@@ -4,6 +4,7 @@ import { useState } from "react"
 import { calculateHCS } from "../../../../packages/core/src/hcs"
 import { calculateSCS } from "../../../../packages/core/src/scs"
 import { calculateTransfer } from "../../../../packages/core/src/transfer"
+import FleetComparisonPanel from "./FleetComparisonPanel"
 
 type Mode = "hcs" | "scs" | "transfer"
 
@@ -632,6 +633,7 @@ export default function FleetManager() {
       >
         Reset current scenario
       </button>
+      <FleetComparisonPanel />
     </section>
   )
 }
