@@ -1,0 +1,34 @@
+import {test} from 'node:test';
+import assert from 'node:assert/strict';
+import {createAcademyDraft,listAcademyMissions,evaluateAcademyMission,getAcademyFeedback} from '../src/academyCatalog.ts';
+import {ACADEMY_PROGRESS_KEY,readAcademyProgress,summarizeAcademyProgress,type AcademyProgressStorage} from '../src/academyProgress.ts';
+import {createAcademySession,selectAcademyMission,editAcademyDecision,revealAcademyHint,applyAcademyExample,restartAcademyMission,loadAcademySessionStorage,submitAcademySession} from '../src/academySession.ts';
+const at='2026-12-05T13:40:00.000Z';
+const fresh=createAcademySession,sel=selectAcademyMission,edit=editAcademyDecision,hint=revealAcademyHint;
+const active=(s:ReturnType<typeof fresh>)=>s.drafts[s.selected];
+const revealAll=(s:ReturnType<typeof fresh>)=>hint(hint(hint(s)));
+class Storage implements AcademyProgressStorage{
+  raw:string|null=null; failRead=false; failWrite=false; writes=0;
+  getItem(k:string){assert.equal(k,ACADEMY_PROGRESS_KEY);if(this.failRead)throw Error('blocked');return this.raw;}
+  setItem(k:string,v:string){assert.equal(k,ACADEMY_PROGRESS_KEY);if(this.failWrite)throw Error('quota');this.raw=v;this.writes++;}
+}
+test('UI initializes all six catalog drafts with no hint use',()=>{const s=fresh();assert.equal(s.selected,'save-the-city');for(const m of listAcademyMissions()){assert.deepEqual(s.drafts[m.id],{decisions:createAcademyDraft(m.id),hintLevel:0,visibleHintLevel:0});}});
+test('Sessions are independent',()=>{const a=fresh(),b=fresh();a.drafts['save-the-city'].decisions.recyclingPercent=55;assert.equal(active(b).decisions.recyclingPercent,30);});
+test('Selecting a mission preserves previously edited draft',()=>{const a=edit(fresh(),'recyclingPercent',50);const b=sel(a,'master-the-compost');assert.equal(active(b).decisions.woodTonnes,0);assert.equal(active(sel(b,'save-the-city')).decisions.recyclingPercent,50);});
+test('Unknown missions are rejected',()=>assert.throws(()=>sel(fresh(),'missing')));
+test('Editing is immutable and affects only selected mission',()=>{const a=fresh(),b=edit(a,'recyclingPercent',50);assert.equal(active(a).decisions.recyclingPercent,30);assert.equal(active(b).decisions.recyclingPercent,50);assert.deepEqual(a.drafts['optimize-the-fleet'],b.drafts['optimize-the-fleet']);});
+test('Unknown keys, off-grid values and invalid numbers are rejected',()=>{for(const [key,v] of [['score',100],['recyclingPercent',55.5],['recyclingPercent',-1],['recyclingPercent',NaN]] as const)assert.throws(()=>edit(fresh(),key,v));});
+test('Hint levels saturate at three',()=>{const a=hint(fresh()),b=hint(a),c=hint(b),d=hint(c);assert.equal(active(a).hintLevel,1);assert.equal(active(b).hintLevel,2);assert.deepEqual(active(c),active(d));assert.equal(active(d).visibleHintLevel,3);});
+test('Editing hides old hints but retains highest hint level used',()=>{const a=revealAll(fresh()),b=edit(a,'recyclingPercent',40);assert.equal(active(b).visibleHintLevel,0);assert.equal(active(b).hintLevel,3);assert.equal(active(hint(b)).hintLevel,3);});
+test('Hints are independent between missions',()=>{const a=hint(fresh()),b=sel(a,'optimize-the-fleet');assert.equal(active(b).hintLevel,0);assert.equal(active(sel(b,'save-the-city')).hintLevel,1);});
+test('Worked example requires a revealed third hint',()=>assert.throws(()=>applyAcademyExample(hint(fresh()))));
+for(const m of listAcademyMissions())test(`${m.id}: applying verified example updates draft without recording an attempt`,()=>{const a=revealAll(sel(fresh(),m.id)),example=getAcademyFeedback(m.id,active(a).decisions,3).workedExample;assert.ok(example?.passed);const b=applyAcademyExample(a);assert.deepEqual(active(b).decisions,example.decisions);assert.equal(active(b).hintLevel,3);assert.equal(active(b).visibleHintLevel,0);assert.equal(evaluateAcademyMission(m.id,active(b).decisions).passed,true);});
+test('Restart clears only selected draft and hint state',()=>{const a=hint(edit(fresh(),'recyclingPercent',50)),b=sel(a,'master-the-compost'),c=edit(b,'woodTonnes',110),d=restartAcademyMission(c);assert.deepEqual(active(d),active(sel(fresh(),'master-the-compost')));assert.equal(d.drafts['save-the-city'].hintLevel,1);assert.equal(d.drafts['save-the-city'].decisions.recyclingPercent,50);});
+test('Storage initializes a valid empty snapshot without writing',()=>{const st=new Storage(),a=loadAcademySessionStorage(st);assert.equal(a.status,'ready');if(a.status==='ready')assert.equal(a.snapshot.progress.attempts.length,0);assert.equal(st.writes,0);});
+test('Corrupt or blocked storage is reported rather than replaced',()=>{const st=new Storage();st.raw='{broken';assert.equal(loadAcademySessionStorage(st).status,'unavailable');st.failRead=true;assert.equal(loadAcademySessionStorage(st).status,'unavailable');assert.equal(st.raw,'{broken');assert.equal(st.writes,0);});
+test('Submitting records exact active mission decisions, used hints and real score',()=>{const st=new Storage(),s=applyAcademyExample(revealAll(sel(fresh(),'master-the-compost'))),a=submitAcademySession(st,readAcademyProgress(st),s,at);assert.equal(a.result.passed,true);assert.deepEqual(a.snapshot.progress.attempts[0],{missionId:s.selected,decisions:active(s).decisions,hintLevel:3,submittedAt:at});assert.deepEqual(readAcademyProgress(st),a.snapshot);assert.equal(st.writes,1);});
+test('Changing draft or revealing hints never persists a submission',()=>{const st=new Storage();hint(edit(fresh(),'recyclingPercent',50));assert.equal(st.writes,0);assert.equal(st.raw,null);});
+test('Failed submission is saved as failed, not awarded XP',()=>{const st=new Storage(),a=submitAcademySession(st,readAcademyProgress(st),fresh(),at);assert.equal(a.result.passed,false);const s=summarizeAcademyProgress(a.snapshot.progress);assert.equal(s.totalAttempts,1);assert.equal(s.xp,0);});
+test('Storage write failure does not return a successful submission or mutate snapshot',()=>{const st=new Storage(),p=readAcademyProgress(st);st.failWrite=true;assert.throws(()=>submitAcademySession(st,p,fresh(),at),/quota/);assert.equal(p.progress.attempts.length,0);assert.equal(st.raw,null);});
+test('Stale tabs cannot record over newer attempts',()=>{const st=new Storage(),p=readAcademyProgress(st);const saved=submitAcademySession(st,p,fresh(),at);assert.throws(()=>submitAcademySession(st,p,fresh(),at),/another tab/);assert.deepEqual(readAcademyProgress(st),saved.snapshot);});
+test('Repeated submissions persist attempts without repeated XP',()=>{const st=new Storage(),s=applyAcademyExample(revealAll(sel(fresh(),'master-the-compost'))),a=submitAcademySession(st,readAcademyProgress(st),s,at),b=submitAcademySession(st,a.snapshot,s,at);assert.equal(b.snapshot.progress.attempts.length,2);assert.equal(summarizeAcademyProgress(a.snapshot.progress).xp,summarizeAcademyProgress(b.snapshot.progress).xp);});

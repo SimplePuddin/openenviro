@@ -1,5 +1,6 @@
 
 import { useState } from "react"
+import EngineeringAcademy from "./components/EngineeringAcademy"
 import CityProvider from "./components/CityProvider"
 import DashboardProvider from "./components/DashboardProvider"
 import CityDashboard from "./components/CityDashboard"
@@ -73,6 +74,7 @@ function AppContent() {
         </p>
       </section>
 
+      <a className="oe-academy-link" href="#engineering-academy">Explore Engineering Academy →</a>
       <CityDashboard />
 
       <h2>Engineering Labs</h2>
@@ -209,6 +211,8 @@ function AppContent() {
         recyclingFraction: recycling / 100,
         compostFractionOfResidual: composting / 100
       }} />
+
+      <EngineeringAcademy />
 
       <footer>
         OpenEnviro · Open-source environmental engineering
