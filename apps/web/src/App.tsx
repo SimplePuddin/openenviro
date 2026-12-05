@@ -182,7 +182,12 @@ function App() {
 
       <CompostLab allocation={allocation} />
 
-      <LandfillLab />
+      <LandfillLab wasteSnapshot={allocation === null ? null : {
+        population: p,
+        wasteRate: r,
+        recyclingFraction: recycling / 100,
+        compostFractionOfResidual: composting / 100
+      }} />
 
       <footer>
         OpenEnviro · Open-source environmental engineering

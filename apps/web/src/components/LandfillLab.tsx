@@ -1,4 +1,6 @@
 import { useState } from "react"
+import { resolveLandfillProjectionBasis } from "../../../../packages/core/src/landfillProjectionLink"
+import type { LandfillProjectionSource, WasteProjectionSnapshot } from "../../../../packages/core/src/landfillProjectionLink"
 import { calculateLandfillScenario, landfillFillHeight, sakaryaLandfillScenario } from "../../../../packages/core/src/landfillScenario"
 import type { LandfillScenarioInput } from "../../../../packages/core/src/landfillScenario"
 
@@ -25,15 +27,15 @@ function numeric(d: Draft, key: keyof Draft) {
   if (!raw.trim() || !Number.isFinite(value)) throw new RangeError(`Enter a finite value for ${key}.`)
   return value
 }
-function inputFromDraft(d: Draft, mode: Mode): LandfillScenarioInput {
+function inputFromDraft(d: Draft, mode: Mode, source: LandfillProjectionSource, snapshot: WasteProjectionSnapshot | null, referenceYear: string): LandfillScenarioInput {
+  const basis = resolveLandfillProjectionBasis(source, d, snapshot, referenceYear)
   const n = (key: keyof Draft) => numeric(d,key)
   const pct = (key: keyof Draft) => n(key)/100
   const startYear = n("startYear"), endYear = n("endYear")
   if (endYear-startYear+1 > 200) throw new RangeError("The interactive lab supports up to 200 operating years.")
   return {
-    projection: { baseYear: n("baseYear"), basePopulation: n("population"), annualPopulationGrowth: pct("growth"), startYear, endYear,
-      baseWasteRate: n("wasteRate"), annualWasteRateGrowth: pct("wasteGrowth"), recyclingFraction: pct("recycling"),
-      compostFractionOfResidual: pct("compost"), compostRejectFraction: pct("rejects"), daysInYear: n("days") },
+    projection: { ...basis, annualPopulationGrowth: pct("growth"), startYear, endYear,
+      annualWasteRateGrowth: pct("wasteGrowth"), compostRejectFraction: pct("rejects"), daysInYear: n("days") },
     compactedDensity: n("density"), coverFraction: pct("cover"), reserveFraction: pct("reserve"),
     geometry: { baseLength: mode === "manual" ? n("length") : 1, baseWidth: mode === "manual" ? n("width") : 1,
       height: n("height"), sideSlope: n("slope"), supportAreaFraction: pct("support") },
@@ -90,22 +92,43 @@ function Mound({ result, selectedYear }: { result: Scenario; selectedYear: numbe
     </svg>
   </>
 }
-export default function LandfillLab() {
+export default function LandfillLab({ wasteSnapshot }: { wasteSnapshot: WasteProjectionSnapshot | null }) {
+  const [source,setSource] = useState<LandfillProjectionSource>("manual")
+  const [referenceYear,setReferenceYear] = useState("")
   const [draft,setDraft] = useState(defaultDraft)
   const [mode,setMode] = useState<Mode>("manual")
   const [year,setYear] = useState(2060)
   function update(key:keyof Draft,value:string){setDraft(old=>({...old,[key]:value}))}
   function fields(items:Field[]){return <div className="lab-grid">{items.map(([key,label])=><div key={key}><label htmlFor={`landfill-${key}`}>{label}</label><input id={`landfill-${key}`} type="number" step="any" value={draft[key]} onChange={e=>update(key,e.target.value)}/></div>)}</div>}
   let result:Scenario|null=null, error=""
-  try {result=calculateLandfillScenario(inputFromDraft(draft,mode))} catch(e){error=e instanceof Error?e.message:"Invalid landfill scenario."}
+  try {result=calculateLandfillScenario(inputFromDraft(draft,mode,source,wasteSnapshot,referenceYear))} catch(e){error=e instanceof Error?e.message:"Invalid landfill scenario."}
   const r=result
   const selected=r?Math.min(r.waste.endYear,Math.max(r.waste.startYear,year)):year
   return <section className="calculator" id="landfill-lab">
     <p className="eyebrow">LAB 05</p><h2>Landfill Builder</h2><p className="lab-description">Project landfill intake, size an above-grade mound and test staged capacity.</p>
-    <div className="lab-actions"><button type="button" onClick={()=>{setDraft(defaultDraft());setMode("manual");setYear(2060)}}>Load Sakarya 2031–2060</button><button type="button" onClick={()=>{setDraft(defaultDraft());setMode("automatic");setYear(2060)}}>Load automatic alternative</button></div>
+    <div className="lab-actions"><button type="button" onClick={()=>{setSource("manual");setReferenceYear("");setDraft(defaultDraft());setMode("manual");setYear(2060)}}>Load Sakarya 2031–2060</button><button type="button" onClick={()=>{setSource("manual");setReferenceYear("");setDraft(defaultDraft());setMode("automatic");setYear(2060)}}>Load automatic alternative</button></div>
     <h3>01 — Waste Projection</h3>
-    {fields([["baseYear","Population base year"],["population","Base population (persons)"],["growth","Annual population growth (%)"],["startYear","Opening year"],["endYear","Last intake year"],["wasteRate","Base waste rate (kg/person/day)"],["wasteGrowth","Annual per-person waste growth (%)"],["days","Represented days per year"],["recycling","Recycling (% generated)"],["compost","Compost (% residual)"],["rejects","Compost rejects (% allocated wet waste)"]])}
-    <p className="lab-description">Manual projection assumptions are independent of Waste Lab in this version. The landfill receives direct disposal plus modeled compost rejects.</p>
+    <label htmlFor="landfill-source">Projection input source</label>
+    <select id="landfill-source" value={source} onChange={e=>{setSource(e.target.value as LandfillProjectionSource);setReferenceYear("")}} style={{padding:"10px",background:"#101914",color:"#e7eee9",border:"1px solid #45614f",borderRadius:"6px",font:"inherit",maxWidth:"100%"}}>
+      <option value="manual">Manual projection</option>
+      <option value="waste-lab">Waste Lab - live reference inputs</option>
+    </select>
+    {source === "manual" ? fields([["baseYear","Population base year"],["population","Base population (persons)"],["wasteRate","Base waste rate (kg/person/day)"],["recycling","Recycling (% generated)"],["compost","Compost (% residual)"]]) : <div className="formula-note" aria-live="polite">
+      <h3>Linked projection basis</h3>
+      {wasteSnapshot === null ? <p className="error-message">Correct the Waste Lab inputs first.</p> : <Stats items={[
+        {label:"Population",value:fmt(wasteSnapshot.population,0),unit:"persons"},
+        {label:"Waste rate",value:fmt(wasteSnapshot.wasteRate,4),unit:"kg/person/day"},
+        {label:"Recycling",value:percent(wasteSnapshot.recyclingFraction)},
+        {label:"Compost share of residual",value:percent(wasteSnapshot.compostFractionOfResidual)}
+      ]}/>}
+      <label htmlFor="landfill-linked-year">Reference year of the Waste Lab population (required)</label>
+      <input id="landfill-linked-year" type="number" min="1" max="9999" step="1" placeholder="e.g. 2025" value={referenceYear} onChange={e=>setReferenceYear(e.target.value)} />
+      <p>Waste Lab does not store a population reference year. Enter and re-check the correct year whenever you change the population or reference scenario. The opening year must be at or after this reference year; no backward projection is performed.</p>
+      <p>Population, waste rate and allocation fractions update live. Growth rates, years, compost rejects and design assumptions remain local to this lab. The allocation fractions are held constant across projected years.</p>
+      <a href="#waste-lab">Edit Waste Lab inputs</a>
+    </div>}
+    {fields([["growth","Annual population growth (%)"],["startYear","Opening year"],["endYear","Last intake year"],["wasteGrowth","Annual per-person waste growth (%)"],["days","Represented days per year"],["rejects","Compost rejects (% allocated wet waste)"]])}
+    <p className="lab-description">The landfill receives direct disposal plus modeled compost rejects. The reference year identifies the linked population and waste rate, not the year of landfill opening.</p>
     <h3>02 — Capacity Planning</h3>{fields([["density","Compacted waste density (t/m³)"],["cover","Cover / waste volume (%)"],["reserve","Target reserve (% occupied volume)"]])}
     <h3>03 — Geometry &amp; Automatic Sizing</h3>
     <div className="lab-actions">{(["manual","automatic"] as Mode[]).map(m=><button type="button" key={m} aria-pressed={mode===m} onClick={()=>setMode(m)} style={{background:mode===m?"#83dba0":"#101914",color:mode===m?"#101914":"#e7eee9",border:"1px solid #45614f"}}>{m==="manual"?"Manual dimensions":"Automatic sizing"}</button>)}</div>
