@@ -1,4 +1,8 @@
 import { useState } from "react"
+import { useDashboardReport } from "./dashboardContext"
+import { fleetDashboardReport } from "../../../../packages/core/src/cityDashboard"
+import { useCityWorkspace } from "./cityContext"
+import { cityConnections } from "../../../../packages/core/src/cityWorkspace"
 import FleetEconomicsPanel from "./FleetEconomicsPanel"
 import { resolveFleetServiceLoad } from "../../../../packages/core/src/fleetServiceLoad"
 import type { FleetLoadSnapshot, FleetLoadSource } from "../../../../packages/core/src/fleetServiceLoad"
@@ -60,10 +64,14 @@ function format(value: number | null, digits = 2) {
   })
 }
 
-export default function FleetComparisonPanel({ allocation }: {
+export default function FleetComparisonPanel({ allocation: independentAllocation }: {
   allocation: FleetLoadSnapshot | null
 }) {
-  const [source, setSource] = useState<FleetLoadSource>("manual")
+  const {state}=useCityWorkspace()
+  const connected=state.mode==="connected"
+  const [localSource, setSource] = useState<FleetLoadSource>("manual")
+  const source:FleetLoadSource=connected?"generated":localSource
+  const allocation=connected?cityConnections(state)!.fleet:independentAllocation
   const [load, setLoad] = useState(String(SAKARYA_SERVICE_LOAD))
   const [zones, setZones] = useState(initialZones)
   const [operating, setOperating] = useState(operatingDefaults)
@@ -115,6 +123,8 @@ export default function FleetComparisonPanel({ allocation }: {
     error = err instanceof Error ? err.message : "Invalid network inputs."
   }
 
+  useDashboardReport(fleetDashboardReport(result,error))
+
   const metrics = result ? [
     { label: "Collection vehicles", hcs: result.hcs.collection.vehicles, scs: result.scs.collection.vehicles },
     { label: "Transfer vehicles", hcs: result.hcs.transfer.vehicles, scs: result.scs.transfer.vehicles },
@@ -135,12 +145,13 @@ export default function FleetComparisonPanel({ allocation }: {
         Compare HCS and SCS for the same collection and transfer network.
         Enter the waste load that actually requires this service, not necessarily all generated waste.
       </p>
+      {connected&&<p className="formula-note">Connected City: total generated waste in {state.result.design.year}. Local zone and vehicle assumptions remain editable.</p>}
       <label htmlFor="network-source">Waste load source</label>
-      <select id="network-source" value={source}
+      <select id="network-source" value={source} disabled={connected}
         onChange={e => setSource(e.target.value as FleetLoadSource)}
         style={{ padding: "10px", background: "#101914", color: "#e7eee9", border: "1px solid #45614f", borderRadius: "6px", font: "inherit", maxWidth: "100%" }}>
         <option value="manual">Manual input</option>
-        <option value="generated">Waste Lab - total generated waste</option>
+        <option value="generated">{connected?"Connected City - total generated waste":"Waste Lab - total generated waste"}</option>
         <option value="residual">Waste Lab - residual after recycling</option>
       </select>
       {source === "manual" ? (
@@ -153,11 +164,11 @@ export default function FleetComparisonPanel({ allocation }: {
         <div className="formula-note" aria-live="polite">
           <h3>Linked daily service load</h3>
           <p>{format(allocation === null ? null : source === "generated" ? allocation.totalWaste : allocation.residual)} t/day</p>
-          <p>Updates automatically when Waste Lab inputs change. Zone shares, distances and vehicle settings remain unchanged.</p>
+          <p>Updates automatically when {connected?"the committed city scenario":"Waste Lab inputs"} changes. Zone shares, distances and vehicle settings remain unchanged.</p>
           <p>{source === "residual"
             ? "Assumes separately recovered recyclables do not enter this collection network. The residual includes both compost and landfill allocations."
             : "Assumes all generated waste is assigned to this network. Separate recycling routes are not modeled."}</p>
-          <a href="#waste-lab">Edit Waste Lab inputs</a>
+          <a href={connected?"#city-scenario":"#waste-lab"}>{connected?"Edit central city scenario":"Edit Waste Lab inputs"}</a>
         </div>
       )}
 
@@ -197,7 +208,7 @@ export default function FleetComparisonPanel({ allocation }: {
         <button type="button" onClick={() => setZones(old => old.map(z => ({ ...z, share: String(100 / old.length) })))}>
           Equal shares
         </button>
-        <button type="button" onClick={reset}>Load Sakarya 2025</button>
+        <button type="button" disabled={connected} onClick={reset}>Load Sakarya 2025</button>
       </div>
 
       <details className="formula-note">

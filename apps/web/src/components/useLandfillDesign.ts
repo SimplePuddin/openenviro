@@ -1,4 +1,7 @@
 import { useState } from "react"
+import { useCityWorkspace } from "./cityContext"
+import { cityConnections, resolveWorkspaceProjection } from "../../../../packages/core/src/cityWorkspace"
+import type { LandfillProjectionInput } from "../../../../packages/core/src/landfillWaste"
 import { resolveLandfillProjectionBasis } from "../../../../packages/core/src/landfillProjectionLink"
 import type { LandfillProjectionSource, WasteProjectionSnapshot } from "../../../../packages/core/src/landfillProjectionLink"
 import { calculateLandfillScenario, sakaryaLandfillScenario } from "../../../../packages/core/src/landfillScenario"
@@ -26,15 +29,17 @@ function numeric(d: Draft, key: keyof Draft) {
   if (!raw.trim() || !Number.isFinite(value)) throw new RangeError(`Enter a finite value for ${key}.`)
   return value
 }
-function inputFromDraft(d: Draft, mode: Mode, source: LandfillProjectionSource, snapshot: WasteProjectionSnapshot | null, referenceYear: string): LandfillScenarioInput {
-  const basis = resolveLandfillProjectionBasis(source, d, snapshot, referenceYear)
+function inputFromDraft(d: Draft, mode: Mode, source: LandfillProjectionSource, snapshot: WasteProjectionSnapshot | null, referenceYear: string, sharedProjection: LandfillProjectionInput | null): LandfillScenarioInput {
   const n = (key: keyof Draft) => numeric(d,key)
   const pct = (key: keyof Draft) => n(key)/100
-  const startYear = n("startYear"), endYear = n("endYear")
-  if (endYear-startYear+1 > 200) throw new RangeError("The interactive lab supports up to 200 operating years.")
+  const projection=resolveWorkspaceProjection(sharedProjection,()=>{
+    const basis=resolveLandfillProjectionBasis(source,d,snapshot,referenceYear)
+    const startYear=n("startYear"),endYear=n("endYear")
+    if(endYear-startYear+1>200)throw new RangeError("The interactive lab supports up to 200 operating years.")
+    return {...basis,annualPopulationGrowth:pct("growth"),startYear,endYear,annualWasteRateGrowth:pct("wasteGrowth"),compostRejectFraction:pct("rejects"),daysInYear:n("days")}
+  })
   return {
-    projection: { ...basis, annualPopulationGrowth: pct("growth"), startYear, endYear,
-      annualWasteRateGrowth: pct("wasteGrowth"), compostRejectFraction: pct("rejects"), daysInYear: n("days") },
+    projection,
     compactedDensity: n("density"), coverFraction: pct("cover"), reserveFraction: pct("reserve"),
     geometry: { baseLength: mode === "manual" ? n("length") : 1, baseWidth: mode === "manual" ? n("width") : 1,
       height: n("height"), sideSlope: n("slope"), supportAreaFraction: pct("support") },
@@ -44,11 +49,13 @@ function inputFromDraft(d: Draft, mode: Mode, source: LandfillProjectionSource, 
   }
 }
 export function useLandfillDesign(wasteSnapshot: WasteProjectionSnapshot | null) {
+  const {state}=useCityWorkspace()
+  const sharedProjection=cityConnections(state)?.landfill??null
   const [source,setSource] = useState<LandfillProjectionSource>("manual")
   const [referenceYear,setReferenceYear] = useState("")
   const [draft,setDraft] = useState(defaultDraft)
   const [mode,setMode] = useState<Mode>("manual")
   let result:ReturnType<typeof calculateLandfillScenario>|null=null, error=""
-  try {result=calculateLandfillScenario(inputFromDraft(draft,mode,source,wasteSnapshot,referenceYear))} catch(e){error=e instanceof Error?e.message:"Invalid landfill scenario."}
-  return {source,setSource,referenceYear,setReferenceYear,draft,setDraft,mode,setMode,result,error}
+  try {result=calculateLandfillScenario(inputFromDraft(draft,mode,source,wasteSnapshot,referenceYear,sharedProjection))} catch(e){error=e instanceof Error?e.message:"Invalid landfill scenario."}
+  return {source,setSource,referenceYear,setReferenceYear,draft,setDraft,mode,setMode,result,error,sharedProjection}
 }

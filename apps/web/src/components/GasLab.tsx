@@ -1,4 +1,7 @@
 import { useState } from "react"
+import { useDashboardReport } from "./dashboardContext"
+import { gasDashboardReport } from "../../../../packages/core/src/cityDashboard"
+import { useCityWorkspace } from "./cityContext"
 import { resolveGasWasteSchedule, type GasWasteSource, type GasWasteSnapshot } from "../../../../packages/core/src/gasWasteLink"
 import { calculateGasScenario, sakaryaGasDefaults, type GasScenarioInput } from "../../../../packages/core/src/gasScenario"
 import { projectLandfillSchedule } from "../../../../packages/core/src/landfillWaste"
@@ -69,22 +72,27 @@ function Flow({row}:{row:Scenario["rows"][number]}){
   </svg><div style={{display:"flex",height:24,background:"#304639",borderRadius:6,overflow:"hidden"}}>{pieces.map(p=><div key={p.label} style={{width:`${total>0?p.v/total*100:0}%`,background:p.color}}/>)}</div>{pieces.map(p=><p key={p.label} style={{margin:"8px 0"}}><span style={{color:p.color}}>● </span>{p.label}: {mm(p.v)} ({total>0?pct(p.v/total):"—"})</p>)}<p className="lab-description">Device slip is included in atmospheric methane, not in destroyed methane.</p></>
 }
 export default function GasLab({landfillSnapshot}:{landfillSnapshot:GasWasteSnapshot|null}){
-  const [source,setSource]=useState<GasWasteSource>("manual")
+  const {state}=useCityWorkspace()
+  const connected=state.mode==="connected"
+  const [localSource,setSource]=useState<GasWasteSource>("manual")
+  const source:GasWasteSource=connected?"landfill-builder":localSource
   const [draft,setDraft]=useState(defaultDraft)
   const [materials,setMaterials]=useState(()=>sakaryaLandfillMaterials(1).map(materialDraft))
   const [mode,setMode]=useState<GasScenarioInput["potentialMode"]>("manual")
   const [year,setYear]=useState(2061)
   let r:Scenario|null=null,error=""
   try{r=calculateGasScenario(inputFromDraft(draft,materials,mode,source,landfillSnapshot))}catch(e){error=e instanceof Error?e.message:"Invalid gas scenario."}
+  useDashboardReport(gasDashboardReport(r,landfillSnapshot?.capacityAdequate===true,error))
   const selected=r?Math.max(r.gas.startYear,Math.min(year,r.gas.endYear)):year
   const row=r?.rows[selected-(r?.gas.startYear??0)]
   const fields=(items:Field[]) => <div className="lab-grid">{items.map(([key,label])=><div key={key}><label htmlFor={`gas-${key}`}>{label}</label><input id={`gas-${key}`} type="number" step="any" value={draft[key]} onChange={e=>setDraft(old=>({...old,[key]:e.target.value}))}/></div>)}</div>
   const reset=()=>{setSource("manual");setDraft(defaultDraft());setMaterials(sakaryaLandfillMaterials(1).map(materialDraft));setMode("manual");setYear(2061)}
   return <section className="lab" id="gas-lab">
     <p className="eyebrow">LAB 06</p><h2>Gas Simulator</h2><p className="lab-description">Connect waste chemistry, annual gas generation, methane management, combined heat and power, and climate screening.</p>
-    <div className="lab-actions"><button type="button" onClick={reset}>Load Sakarya 2031–2060</button><button type="button" onClick={()=>setDraft(old=>({...old,collect:"0"}))}>No collection</button><button type="button" onClick={()=>setDraft(old=>({...old,capacity:"0"}))}>Flare only</button></div>
+    <div className="lab-actions"><button type="button" disabled={connected} onClick={reset}>Load Sakarya 2031–2060</button><button type="button" onClick={()=>setDraft(old=>({...old,collect:"0"}))}>No collection</button><button type="button" onClick={()=>setDraft(old=>({...old,capacity:"0"}))}>Flare only</button></div>
+    {connected&&<p className="formula-note">Connected City: annual planned wet waste from the shared Landfill Builder result. Gas parameters remain editable. Review collection dates for a changed operating period.</p>}
     <label htmlFor="gas-waste-source">Waste schedule source</label>
-    <select id="gas-waste-source" value={source} onChange={e=>setSource(e.target.value as GasWasteSource)} style={{background:"#101914",color:"#e7eee9",border:"1px solid #45614f",borderRadius:6,padding:10,maxWidth:"100%",font:"inherit"}}>
+    <select id="gas-waste-source" value={source} disabled={connected} onChange={e=>setSource(e.target.value as GasWasteSource)} style={{background:"#101914",color:"#e7eee9",border:"1px solid #45614f",borderRadius:6,padding:10,maxWidth:"100%",font:"inherit"}}>
       <option value="manual">Manual projection</option>
       <option value="landfill-builder">Landfill Builder - live annual waste</option>
     </select>

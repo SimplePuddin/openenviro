@@ -54,7 +54,7 @@ function Mound({ result, selectedYear }: { result: Scenario; selectedYear: numbe
   </>
 }
 export default function LandfillLab({ wasteSnapshot, design }: { wasteSnapshot: WasteProjectionSnapshot | null; design: ReturnType<typeof useLandfillDesign> }) {
-  const {source,setSource,referenceYear,setReferenceYear,draft,setDraft,mode,setMode,result,error}=design
+  const {source,setSource,referenceYear,setReferenceYear,draft,setDraft,mode,setMode,result,error,sharedProjection}=design
   const [year,setYear] = useState(2060)
   function update(key:keyof Draft,value:string){setDraft(old=>({...old,[key]:value}))}
   function fields(items:Field[]){return <div className="lab-grid">{items.map(([key,label])=><div key={key}><label htmlFor={`landfill-${key}`}>{label}</label><input id={`landfill-${key}`} type="number" step="any" value={draft[key]} onChange={e=>update(key,e.target.value)}/></div>)}</div>}
@@ -62,9 +62,10 @@ export default function LandfillLab({ wasteSnapshot, design }: { wasteSnapshot: 
   const selected=r?Math.min(r.waste.endYear,Math.max(r.waste.startYear,year)):year
   return <section className="calculator" id="landfill-lab">
     <p className="eyebrow">LAB 05</p><h2>Landfill Builder</h2><p className="lab-description">Project landfill intake, size an above-grade mound and test staged capacity.</p>
-    <div className="lab-actions"><button type="button" onClick={()=>{setSource("manual");setReferenceYear("");setDraft(defaultDraft());setMode("manual");setYear(2060)}}>Load Sakarya 2031–2060</button><button type="button" onClick={()=>{setSource("manual");setReferenceYear("");setDraft(defaultDraft());setMode("automatic");setYear(2060)}}>Load automatic alternative</button></div>
+    <div className="lab-actions"><button type="button" disabled={sharedProjection!==null} onClick={()=>{setSource("manual");setReferenceYear("");setDraft(defaultDraft());setMode("manual");setYear(2060)}}>Load Sakarya 2031–2060</button><button type="button" disabled={sharedProjection!==null} onClick={()=>{setSource("manual");setReferenceYear("");setDraft(defaultDraft());setMode("automatic");setYear(2060)}}>Load automatic alternative</button></div>
     <p className="lab-description">The baseline annual waste schedule can be selected live in <a href="#gas-lab">Gas Simulator</a>. Stress-test loads are not transferred.</p>
     <h3>01 — Waste Projection</h3>
+    {sharedProjection!==null?<div className="formula-note"><h3>Connected City — shared annual projection</h3><Stats items={[{label:"Reference year",value:String(sharedProjection.baseYear)},{label:"Reference population",value:fmt(sharedProjection.basePopulation,0)},{label:"Operating period",value:`${sharedProjection.startYear}–${sharedProjection.endYear}`},{label:"Recycling",value:percent(sharedProjection.recyclingFraction)},{label:"Composting",value:percent(sharedProjection.compostFractionOfResidual)}]}/><p>Projection fields are controlled centrally. Capacity, geometry and stress settings remain local. <a href="#city-scenario">Edit central city scenario</a>.</p></div>:<>
     <label htmlFor="landfill-source">Projection input source</label>
     <select id="landfill-source" value={source} onChange={e=>{setSource(e.target.value as LandfillProjectionSource);setReferenceYear("")}} style={{padding:"10px",background:"#101914",color:"#e7eee9",border:"1px solid #45614f",borderRadius:"6px",font:"inherit",maxWidth:"100%"}}>
       <option value="manual">Manual projection</option>
@@ -85,6 +86,7 @@ export default function LandfillLab({ wasteSnapshot, design }: { wasteSnapshot: 
       <a href="#waste-lab">Edit Waste Lab inputs</a>
     </div>}
     {fields([["growth","Annual population growth (%)"],["startYear","Opening year"],["endYear","Last intake year"],["wasteGrowth","Annual per-person waste growth (%)"],["days","Represented days per year"],["rejects","Compost rejects (% allocated wet waste)"]])}
+    </>}
     <p className="lab-description">The landfill receives direct disposal plus modeled compost rejects. The reference year identifies the linked population and waste rate, not the year of landfill opening.</p>
     <h3>02 — Capacity Planning</h3>{fields([["density","Compacted waste density (t/m³)"],["cover","Cover / waste volume (%)"],["reserve","Target reserve (% occupied volume)"]])}
     <h3>03 — Geometry &amp; Automatic Sizing</h3>
@@ -93,7 +95,7 @@ export default function LandfillLab({ wasteSnapshot, design }: { wasteSnapshot: 
     {fields([["height","Effective fill height (m)"],["slope","External slope (H per 1V)"],["support","Additional support area (% base)"],["lift","Nominal lift thickness (m)"],["ratio","Automatic base length / width"],["increment","Automatic rounding increment (m; 0 = exact)"],["land","Available land (ha)"]])}
     <p className="lab-description">Automatic sizing preserves the target reserve and checks land allowance. The aspect ratio and rounding settings apply to automatic alternatives, even in manual mode.</p>
     <h3>04 — Phase Planning</h3>{fields([["phase","Operating years per phase"]])}
-    <details className="formula-note"><summary>05 — Fixed-design stress test</summary>{fields([["stressDensity","Actual density (t/m³)"],["stressCover","Actual cover / waste volume (%)"],["stressRejects","Actual compost rejects (%)"],["stressGrowth","Actual population growth (%)"]])}<div className="lab-actions"><button type="button" onClick={()=>setDraft(old=>({...old,stressDensity:old.density,stressCover:old.cover,stressRejects:old.rejects,stressGrowth:old.growth}))}>Match baseline</button><button type="button" onClick={()=>setDraft(old=>({...old,stressDensity:"0.7",stressRejects:"10",stressCover:old.cover,stressGrowth:old.growth}))}>Apply low-density / reject case</button></div><p>Stress settings test the selected baseline mound without resizing or moving phase boundaries.</p></details>
+    <details className="formula-note"><summary>05 — Fixed-design stress test</summary>{fields([["stressDensity","Actual density (t/m³)"],["stressCover","Actual cover / waste volume (%)"],["stressRejects","Actual compost rejects (%)"],["stressGrowth","Actual population growth (%)"]])}<div className="lab-actions"><button type="button" onClick={()=>setDraft(old=>({...old,stressDensity:old.density,stressCover:old.cover,stressRejects:sharedProjection?String((sharedProjection.compostRejectFraction??0)*100):old.rejects,stressGrowth:sharedProjection?String(sharedProjection.annualPopulationGrowth*100):old.growth}))}>Match baseline</button><button type="button" onClick={()=>setDraft(old=>({...old,stressDensity:"0.7",stressRejects:"10",stressCover:old.cover,stressGrowth:sharedProjection?String(sharedProjection.annualPopulationGrowth*100):old.growth}))}>Apply low-density / reject case</button></div><p>Stress settings test the selected baseline mound without resizing or moving phase boundaries.</p></details>
     {error&&<p className="error-message" role="alert">{error}</p>}
     {r&&<>
       <div className="result" aria-live="polite"><small>Lifetime landfill mass · {r.waste.startYear}–{r.waste.endYear}</small><h2>{fmt(r.waste.totalLandfillMass)} tonnes</h2><p>{r.capacity.capacityAdequate?(r.capacity.targetAdequate?"Capacity and reserve target satisfied.":"Capacity sufficient; reserve below target."):"Insufficient selected airspace."}</p></div>

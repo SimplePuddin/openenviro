@@ -1,4 +1,8 @@
 import { useState } from "react"
+import { useDashboardReport } from "./dashboardContext"
+import { compostDashboardReport } from "../../../../packages/core/src/cityDashboard"
+import { useCityWorkspace } from "./cityContext"
+import { cityConnections } from "../../../../packages/core/src/cityWorkspace"
 import { resolveCompostFeedLoad } from "../../../../packages/core/src/compostFeedLoad"
 import type { CompostFeedSource, CompostLoadSnapshot } from "../../../../packages/core/src/compostFeedLoad"
 import { calculateCompostMix } from "../../../../packages/core/src/compostMix"
@@ -93,8 +97,12 @@ function WindrowSketch({ g }: { g: WindrowGeometryInput }) {
   </svg>
 }
 
-export default function CompostLab({ allocation }: { allocation: CompostLoadSnapshot | null }) {
-  const [source, setSource] = useState<CompostFeedSource>("manual")
+export default function CompostLab({ allocation: independentAllocation }: { allocation: CompostLoadSnapshot | null }) {
+  const {state}=useCityWorkspace()
+  const connected=state.mode==="connected"
+  const [localSource, setSource] = useState<CompostFeedSource>("manual")
+  const source:CompostFeedSource=connected?"allocated":localSource
+  const allocation=connected?cityConnections(state)!.compost:independentAllocation
   const [feedMass, setFeedMass] = useState(String(referenceFeed.final))
   const [feed, setFeed] = useState(defaultFeed)
   const [amendment, setAmendment] = useState(() => draft(wood))
@@ -138,25 +146,27 @@ export default function CompostLab({ allocation }: { allocation: CompostLoadSnap
     supportAreaFraction: number(process.support, "Support area") / 100, drySolidsLossFraction: percent(process.loss, "Dry-solids loss"),
     productMoistureFraction: percent(process.productMoisture, "Product moisture")
   }) : null)
+  useDashboardReport(compostDashboardReport(facility.value, facility.error || geo.error || pile.error || recipe.error || initial.error || input.error || (recipe.value && !recipe.value.feasible ? recipe.value.reason : "")))
   const f = facility.value
   const a = aeration.value
   return <section className="calculator" id="compost-lab">
     <p className="eyebrow">LAB 04</p><h2>Compost Lab</h2>
     <p className="lab-description">Design a conceptual composting process from feedstock to conditioned mixture, theoretical air demand, windrow dimensions and facility area. All stages use the same recipe.</p>
-    <div className="lab-actions"><button type="button" onClick={() => reset(referenceFeed.early)}>Load Sakarya 2031</button><button type="button" onClick={() => reset(referenceFeed.final)}>Load Sakarya 2060 / reset</button></div>
+    <div className="lab-actions"><button type="button" disabled={connected} onClick={() => reset(referenceFeed.early)}>Load Sakarya 2031</button><button type="button" disabled={connected} onClick={() => reset(referenceFeed.final)}>Load Sakarya 2060 / reset</button></div>
     <p className="lab-description">ENVE307 illustrative residual-stream assumptions, not measured feed chemistry. Source-separated organics and screening are preferred; this example is not a recommendation to compost ash or mixed waste.</p>
     <div className="allocation-panel">
       <p className="eyebrow">01 / FEEDSTOCK</p><h3>Feedstock composition</h3>
+      {connected&&<p className="formula-note">Connected City: incoming allocated compost feed in {state.result.design.year}. Recipe and process assumptions remain editable.</p>}
       <label htmlFor="compost-feed-source">Incoming feed source</label>
-      <select id="compost-feed-source" value={source} onChange={e => setSource(e.target.value as CompostFeedSource)} style={{ padding: "10px", background: "#101914", color: "#e7eee9", border: "1px solid #45614f", borderRadius: "6px", font: "inherit", maxWidth: "100%" }}>
+      <select id="compost-feed-source" value={source} disabled={connected} onChange={e => setSource(e.target.value as CompostFeedSource)} style={{ padding: "10px", background: "#101914", color: "#e7eee9", border: "1px solid #45614f", borderRadius: "6px", font: "inherit", maxWidth: "100%" }}>
         <option value="manual">Manual input</option>
-        <option value="allocated">Waste Lab - compost allocation</option>
+        <option value="allocated">{connected?"Connected City - compost allocation":"Waste Lab - compost allocation"}</option>
       </select>
       {source === "manual" ? <Numeric id="feed" label="Incoming wet feed (t/day)" value={feedMass} onChange={setFeedMass} /> : <div className="formula-note" aria-live="polite">
         <h3>Linked incoming wet feed</h3>
         <p>{format(allocation?.compost ?? null)} t/day</p>
         <p>Only the compost-bound waste mass is linked. Material shares, moisture, elemental composition and oxidation assumptions remain editable and independent of Waste Lab characterization. Confirm that the selected feed composition is appropriate for this stream.</p>
-        <a href="#waste-lab">Edit Waste Lab allocation</a>
+        <a href={connected?"#city-scenario":"#waste-lab"}>{connected?"Edit central city scenario":"Edit Waste Lab allocation"}</a>
       </div>}
       <p className="lab-description">Enter wet-basis shares totaling 100%. Expand each material to edit its composition and assumed oxidation. CHON percentages are dry-basis.</p>
       {feed.map(row => <details className="formula-note" key={row.id}>

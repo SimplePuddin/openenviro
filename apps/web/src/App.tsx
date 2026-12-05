@@ -1,5 +1,10 @@
 
 import { useState } from "react"
+import CityProvider from "./components/CityProvider"
+import DashboardProvider from "./components/DashboardProvider"
+import CityDashboard from "./components/CityDashboard"
+import CityLabGate from "./components/CityLabGate"
+import { useCityWorkspace } from "./components/cityContext"
 import { dailyWaste } from "../../../packages/core/src/waste"
 import { allocateWaste } from "../../../packages/core/src/wasteAllocation"
 
@@ -19,7 +24,9 @@ const modules = [
   { id: "06", name: "Gas Simulator", description: "Methane and landfill gas production" },
 ]
 
-function App() {
+function AppContent() {
+  const {state}=useCityWorkspace()
+  const connected=state.mode==="connected"
   const [population, setPopulation] = useState("1990578")
   const [wasteRate, setWasteRate] = useState("1.1")
   const [recycling, setRecycling] = useState(30)
@@ -66,6 +73,8 @@ function App() {
         </p>
       </section>
 
+      <CityDashboard />
+
       <h2>Engineering Labs</h2>
 
       <section className="modules">
@@ -76,11 +85,11 @@ function App() {
             <p>{module.description}</p>
 
             {module.id === "01" ? (
-              <a href="#population-lab">
+              <a href={connected?"#city-population-lab":"#population-lab"}>
                 Open simulator →
               </a>
             ) : module.id === "02" ? (
-              <a href="#waste-lab">
+              <a href={connected?"#city-waste-lab":"#waste-lab"}>
                 Open calculator →
               </a>
             ) : module.id === "03" ? (
@@ -106,6 +115,7 @@ function App() {
         ))}
       </section>
 
+      <CityLabGate kind="population">
       <PopulationLab
         onUsePopulation={value => {
           setPopulation(String(value))
@@ -116,6 +126,8 @@ function App() {
         }}
       />
 
+      </CityLabGate>
+      <CityLabGate kind="waste">
       <section className="calculator" id="waste-lab">
         <p className="eyebrow">LAB 02</p>
         <h2>Waste Generation Calculator</h2>
@@ -178,8 +190,13 @@ function App() {
           setComposting={setComposting}
         />
 
-        <WasteCharacterizationPanel totalWaste={waste} />
 
+
+      </section>
+
+      </CityLabGate>
+      <section className="calculator" aria-label="Waste characterization">
+        <WasteCharacterizationPanel totalWaste={connected?state.result.design.dailyGenerated:waste} />
       </section>
 
       <FleetManager allocation={allocation} />
@@ -200,4 +217,6 @@ function App() {
   )
 }
 
-export default App
+export default function App() {
+  return <CityProvider><DashboardProvider><AppContent /></DashboardProvider></CityProvider>
+}
