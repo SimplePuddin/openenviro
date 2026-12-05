@@ -1,0 +1,54 @@
+import { useState } from "react"
+import { resolveLandfillProjectionBasis } from "../../../../packages/core/src/landfillProjectionLink"
+import type { LandfillProjectionSource, WasteProjectionSnapshot } from "../../../../packages/core/src/landfillProjectionLink"
+import { calculateLandfillScenario, sakaryaLandfillScenario } from "../../../../packages/core/src/landfillScenario"
+import type { LandfillScenarioInput } from "../../../../packages/core/src/landfillScenario"
+
+export type Mode = LandfillScenarioInput["sizingMode"]
+export function defaultDraft() {
+  const i = sakaryaLandfillScenario()
+  const p = i.projection, g = i.geometry, s = i.stress
+  return {
+    baseYear: String(p.baseYear), population: String(p.basePopulation), growth: String(p.annualPopulationGrowth*100),
+    startYear: String(p.startYear), endYear: String(p.endYear), wasteRate: String(p.baseWasteRate), wasteGrowth: "0",
+    recycling: String(p.recyclingFraction*100), compost: String(p.compostFractionOfResidual*100), rejects: "0", days: "365",
+    density: String(i.compactedDensity), cover: String(i.coverFraction*100), reserve: String(i.reserveFraction*100),
+    length: String(g.baseLength), width: String(g.baseWidth), height: String(g.height), slope: String(g.sideSlope),
+    support: String((g.supportAreaFraction??0)*100), ratio: String(i.aspectRatio), increment: String(i.dimensionIncrement),
+    land: String((i.maxSiteArea??0)/10000), lift: String(i.liftHeight), phase: String(i.yearsPerPhase),
+    stressDensity: String(s.compactedDensity), stressCover: String(s.coverFraction*100),
+    stressRejects: String(s.compostRejectFraction*100), stressGrowth: String(s.annualPopulationGrowth*100)
+  }
+}
+export type Draft = ReturnType<typeof defaultDraft>
+function numeric(d: Draft, key: keyof Draft) {
+  const raw = d[key], value = Number(raw)
+  if (!raw.trim() || !Number.isFinite(value)) throw new RangeError(`Enter a finite value for ${key}.`)
+  return value
+}
+function inputFromDraft(d: Draft, mode: Mode, source: LandfillProjectionSource, snapshot: WasteProjectionSnapshot | null, referenceYear: string): LandfillScenarioInput {
+  const basis = resolveLandfillProjectionBasis(source, d, snapshot, referenceYear)
+  const n = (key: keyof Draft) => numeric(d,key)
+  const pct = (key: keyof Draft) => n(key)/100
+  const startYear = n("startYear"), endYear = n("endYear")
+  if (endYear-startYear+1 > 200) throw new RangeError("The interactive lab supports up to 200 operating years.")
+  return {
+    projection: { ...basis, annualPopulationGrowth: pct("growth"), startYear, endYear,
+      annualWasteRateGrowth: pct("wasteGrowth"), compostRejectFraction: pct("rejects"), daysInYear: n("days") },
+    compactedDensity: n("density"), coverFraction: pct("cover"), reserveFraction: pct("reserve"),
+    geometry: { baseLength: mode === "manual" ? n("length") : 1, baseWidth: mode === "manual" ? n("width") : 1,
+      height: n("height"), sideSlope: n("slope"), supportAreaFraction: pct("support") },
+    sizingMode: mode, aspectRatio: n("ratio"), dimensionIncrement: n("increment"), maxSiteArea: n("land")*10000,
+    liftHeight: n("lift"), yearsPerPhase: n("phase"),
+    stress: { compactedDensity: n("stressDensity"), coverFraction: pct("stressCover"), compostRejectFraction: pct("stressRejects"), annualPopulationGrowth: pct("stressGrowth") }
+  }
+}
+export function useLandfillDesign(wasteSnapshot: WasteProjectionSnapshot | null) {
+  const [source,setSource] = useState<LandfillProjectionSource>("manual")
+  const [referenceYear,setReferenceYear] = useState("")
+  const [draft,setDraft] = useState(defaultDraft)
+  const [mode,setMode] = useState<Mode>("manual")
+  let result:ReturnType<typeof calculateLandfillScenario>|null=null, error=""
+  try {result=calculateLandfillScenario(inputFromDraft(draft,mode,source,wasteSnapshot,referenceYear))} catch(e){error=e instanceof Error?e.message:"Invalid landfill scenario."}
+  return {source,setSource,referenceYear,setReferenceYear,draft,setDraft,mode,setMode,result,error}
+}

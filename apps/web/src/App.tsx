@@ -8,8 +8,7 @@ import WasteAllocationPanel from "./components/WasteAllocationPanel"
 import WasteCharacterizationPanel from "./components/WasteCharacterizationPanel"
 import FleetManager from "./components/FleetManager"
 import CompostLab from "./components/CompostLab"
-import LandfillLab from "./components/LandfillLab"
-import GasLab from "./components/GasLab"
+import ConnectedLandfillGas from "./components/ConnectedLandfillGas"
 
 const modules = [
   { id: "01", name: "Population Lab", description: "Population projection models" },
@@ -187,14 +186,12 @@ function App() {
 
       <CompostLab allocation={allocation} />
 
-      <LandfillLab wasteSnapshot={allocation === null ? null : {
+      <ConnectedLandfillGas wasteSnapshot={allocation === null ? null : {
         population: p,
         wasteRate: r,
         recyclingFraction: recycling / 100,
         compostFractionOfResidual: composting / 100
       }} />
-
-      <GasLab />
 
       <footer>
         OpenEnviro · Open-source environmental engineering

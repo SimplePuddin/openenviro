@@ -1,4 +1,5 @@
 import { useState } from "react"
+import { resolveGasWasteSchedule, type GasWasteSource, type GasWasteSnapshot } from "../../../../packages/core/src/gasWasteLink"
 import { calculateGasScenario, sakaryaGasDefaults, type GasScenarioInput } from "../../../../packages/core/src/gasScenario"
 import { projectLandfillSchedule } from "../../../../packages/core/src/landfillWaste"
 import { sakaryaLandfillMaterials, type BuswellMaterial } from "../../../../packages/core/src/buswell"
@@ -22,11 +23,13 @@ const materialFields: [Exclude<keyof MaterialDraft,"name">,string][]=[["wetMass"
 function materialDraft(m:BuswellMaterial):MaterialDraft {return {name:m.name,wetMass:String(m.wetMass),moistureFraction:String(m.moistureFraction*100),carbonFraction:String(m.carbonFraction*100),hydrogenFraction:String(m.hydrogenFraction*100),oxygenFraction:String(m.oxygenFraction*100),nitrogenFraction:String(m.nitrogenFraction*100),biodegradationFraction:String(m.biodegradationFraction*100)}}
 function number(raw:string,label:string) {const v=Number(raw);if(!raw.trim()||!Number.isFinite(v))throw new RangeError(`Enter a finite value for ${label}.`);return v}
 function parseMaterial(m:MaterialDraft):BuswellMaterial {const n=(key:Exclude<keyof MaterialDraft,"name">)=>number(m[key],`${m.name}: ${key}`);return {name:m.name,wetMass:n("wetMass"),moistureFraction:n("moistureFraction")/100,carbonFraction:n("carbonFraction")/100,hydrogenFraction:n("hydrogenFraction")/100,oxygenFraction:n("oxygenFraction")/100,nitrogenFraction:n("nitrogenFraction")/100,biodegradationFraction:n("biodegradationFraction")/100}}
-function inputFromDraft(d:Draft,materials:MaterialDraft[],potentialMode:GasScenarioInput["potentialMode"]):GasScenarioInput {
+function inputFromDraft(d:Draft,materials:MaterialDraft[],potentialMode:GasScenarioInput["potentialMode"],source:GasWasteSource,landfillSnapshot:GasWasteSnapshot|null):GasScenarioInput {
   const n=(key:keyof Draft)=>number(d[key],key), pct=(key:keyof Draft)=>n(key)/100
-  const startYear=n("start"),endYear=n("end")
-  if(endYear-startYear+1>200)throw new RangeError("The interactive lab supports at most 200 intake years.")
-  const waste=projectLandfillSchedule({baseYear:n("baseYear"),basePopulation:n("population"),annualPopulationGrowth:pct("growth"),startYear,endYear,baseWasteRate:n("rate"),annualWasteRateGrowth:pct("rateGrowth"),recyclingFraction:pct("recycle"),compostFractionOfResidual:pct("compost"),compostRejectFraction:pct("reject"),daysInYear:n("days")}).rows
+  const waste=resolveGasWasteSchedule(source,()=>{
+    const startYear=n("start"),endYear=n("end")
+    if(endYear-startYear+1>200)throw new RangeError("The interactive lab supports at most 200 intake years.")
+    return projectLandfillSchedule({baseYear:n("baseYear"),basePopulation:n("population"),annualPopulationGrowth:pct("growth"),startYear,endYear,baseWasteRate:n("rate"),annualWasteRateGrowth:pct("rateGrowth"),recyclingFraction:pct("recycle"),compostFractionOfResidual:pct("compost"),compostRejectFraction:pct("reject"),daysInYear:n("days")}).rows
+  },landfillSnapshot)
   return {waste,materials:materials.map(parseMaterial),potentialMode,methanePotential:potentialMode==="manual"?n("l0"):0,methaneFraction:potentialMode==="manual"?pct("fraction"):.5,decayRate:n("k"),postClosureYears:n("post"),
     management:{collectionFraction:pct("collect"),coverOxidationFraction:pct("oxidize"),energyFractionOfCollected:pct("energyShare"),flareDestructionFraction:pct("flare"),energyDestructionFraction:pct("destruction")},collectionStartYear:n("collectionStart"),collectionEndYear:n("collectionEnd"),
     energy:{methaneLhvMJPerM3:n("lhv"),installedCapacityKW:n("capacity")*1000,availabilityFraction:pct("availability"),electricalEfficiency:pct("electrical"),thermalRecoveryEfficiency:pct("thermal"),usefulHeatFraction:pct("heatUse"),parasiticFraction:pct("aux"),methaneDestructionFraction:pct("destruction"),electricityPricePerMWh:n("price"),usefulHeatPricePerMWh:n("heatPrice"),variableCostPerGrossMWh:n("variable"),fixedAnnualCost:n("fixed")},
@@ -65,21 +68,36 @@ function Flow({row}:{row:Scenario["rows"][number]}){
     {[{x:5,label:"Engine feed",v:m.energyFeedMethane},{x:165,label:"Flare feed",v:m.flareFeedMethane},{x:325,label:"Oxidation",v:m.oxidizedMethane},{x:485,label:"Fugitive",v:m.fugitiveMethane}].map(z=><g key={z.label}><rect x={z.x} y="156" width="150" height="44" rx="4" fill="#19271e" stroke="#537565"/><text x={z.x+75} y="173" textAnchor="middle" fontSize="10" fill="currentColor">{z.label}</text><text x={z.x+75} y="190" textAnchor="middle" fontSize="12" fill="currentColor">{mm(z.v)}</text></g>)}
   </svg><div style={{display:"flex",height:24,background:"#304639",borderRadius:6,overflow:"hidden"}}>{pieces.map(p=><div key={p.label} style={{width:`${total>0?p.v/total*100:0}%`,background:p.color}}/>)}</div>{pieces.map(p=><p key={p.label} style={{margin:"8px 0"}}><span style={{color:p.color}}>● </span>{p.label}: {mm(p.v)} ({total>0?pct(p.v/total):"—"})</p>)}<p className="lab-description">Device slip is included in atmospheric methane, not in destroyed methane.</p></>
 }
-export default function GasLab(){
+export default function GasLab({landfillSnapshot}:{landfillSnapshot:GasWasteSnapshot|null}){
+  const [source,setSource]=useState<GasWasteSource>("manual")
   const [draft,setDraft]=useState(defaultDraft)
   const [materials,setMaterials]=useState(()=>sakaryaLandfillMaterials(1).map(materialDraft))
   const [mode,setMode]=useState<GasScenarioInput["potentialMode"]>("manual")
   const [year,setYear]=useState(2061)
   let r:Scenario|null=null,error=""
-  try{r=calculateGasScenario(inputFromDraft(draft,materials,mode))}catch(e){error=e instanceof Error?e.message:"Invalid gas scenario."}
+  try{r=calculateGasScenario(inputFromDraft(draft,materials,mode,source,landfillSnapshot))}catch(e){error=e instanceof Error?e.message:"Invalid gas scenario."}
   const selected=r?Math.max(r.gas.startYear,Math.min(year,r.gas.endYear)):year
   const row=r?.rows[selected-(r?.gas.startYear??0)]
   const fields=(items:Field[]) => <div className="lab-grid">{items.map(([key,label])=><div key={key}><label htmlFor={`gas-${key}`}>{label}</label><input id={`gas-${key}`} type="number" step="any" value={draft[key]} onChange={e=>setDraft(old=>({...old,[key]:e.target.value}))}/></div>)}</div>
-  const reset=()=>{setDraft(defaultDraft());setMaterials(sakaryaLandfillMaterials(1).map(materialDraft));setMode("manual");setYear(2061)}
+  const reset=()=>{setSource("manual");setDraft(defaultDraft());setMaterials(sakaryaLandfillMaterials(1).map(materialDraft));setMode("manual");setYear(2061)}
   return <section className="lab" id="gas-lab">
     <p className="eyebrow">LAB 06</p><h2>Gas Simulator</h2><p className="lab-description">Connect waste chemistry, annual gas generation, methane management, combined heat and power, and climate screening.</p>
     <div className="lab-actions"><button type="button" onClick={reset}>Load Sakarya 2031–2060</button><button type="button" onClick={()=>setDraft(old=>({...old,collect:"0"}))}>No collection</button><button type="button" onClick={()=>setDraft(old=>({...old,capacity:"0"}))}>Flare only</button></div>
-    <details className="formula-note"><summary>Waste projection — manual inputs</summary>{fields([["baseYear","Population reference year"],["population","Reference population"],["growth","Population growth (%/year)"],["start","Opening year"],["end","Last intake year"],["rate","Waste rate (kg/person/day)"],["rateGrowth","Waste rate growth (%/year)"],["days","Days per represented year"],["recycle","Recycling (% total)"],["compost","Compost (% residual)"],["reject","Compost rejects (% allocated waste)"]])}<p>Manual projection uses the same annual waste accounting as Landfill Builder. No live link in this version. Chemistry is specified independently of diversion rates.</p></details>
+    <label htmlFor="gas-waste-source">Waste schedule source</label>
+    <select id="gas-waste-source" value={source} onChange={e=>setSource(e.target.value as GasWasteSource)} style={{background:"#101914",color:"#e7eee9",border:"1px solid #45614f",borderRadius:6,padding:10,maxWidth:"100%",font:"inherit"}}>
+      <option value="manual">Manual projection</option>
+      <option value="landfill-builder">Landfill Builder - live annual waste</option>
+    </select>
+    {source==="manual" ? <details className="formula-note"><summary>Waste projection — manual inputs</summary>{fields([["baseYear","Population reference year"],["population","Reference population"],["growth","Population growth (%/year)"],["start","Opening year"],["end","Last intake year"],["rate","Waste rate (kg/person/day)"],["rateGrowth","Waste rate growth (%/year)"],["days","Days per represented year"],["recycle","Recycling (% total)"],["compost","Compost (% residual)"],["reject","Compost rejects (% allocated waste)"]])}<p>Manual projection uses the same annual waste accounting as Landfill Builder. Chemistry is specified independently of diversion rates.</p></details> : <div className="formula-note" aria-live="polite">
+      <h3>Linked baseline intake schedule</h3>
+      {landfillSnapshot===null ? <p className="error-message">Correct the Landfill Builder scenario first. No manual fallback is used.</p> : <>
+        <Stats items={[{label:"Opening year",value:String(landfillSnapshot.waste[0].year)},{label:"Last intake year",value:String(landfillSnapshot.waste.at(-1)!.year)},{label:"Annual records",value:String(landfillSnapshot.waste.length)},{label:"Total planned intake",value:fmt(landfillSnapshot.waste.reduce((s,z)=>s+z.annualLandfill,0)),unit:"tonnes wet waste"}]}/>
+        {!landfillSnapshot.capacityAdequate&&<p className="error-message">Landfill capacity is insufficient. Gas estimates assume all planned waste is accepted; no capacity-based truncation or diversion is modeled.</p>}
+        <details><summary>Transferred annual waste schedule</summary><div className="allocation-table-wrapper"><table className="allocation-table"><thead><tr><th>Year</th><th>Deposited wet waste (t/year)</th></tr></thead><tbody>{landfillSnapshot.waste.map(w=><tr key={w.year}><td>{w.year}</td><td>{fmt(w.annualLandfill)}</td></tr>)}</tbody></table></div></details>
+      </>}
+      <p>Live baseline annual wet waste, including modeled compost rejects. No soil, airspace, stress-test scenario or compost amendment is transferred. Chemistry and gas-management parameters remain local; review representative chemistry and collection dates if the landfill inputs change.</p>
+      <a href="#landfill-lab">Edit Landfill Builder</a>
+    </div>}
     <h3>01 — Methane potential</h3><p className="lab-description">Representative deposited wet waste sample. No compost amendment. CHON fractions are on a dry basis; conversion is a screening assumption.</p>
     <div className="lab-actions"><button type="button" onClick={()=>setMaterials(sakaryaLandfillMaterials(1,0).map(materialDraft))}>Inert ash reference</button><button type="button" onClick={()=>setMaterials(sakaryaLandfillMaterials(1,.5).map(materialDraft))}>Upper ash reference</button></div>
     <details className="formula-note"><summary>Edit representative waste chemistry ({materials.length} materials)</summary>
