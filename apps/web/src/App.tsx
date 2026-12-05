@@ -2,8 +2,8 @@
 import { oeText, oeLocale, useOpenEnviroLanguage } from "./i18n/languageStore"
 import LanguagePicker from "./i18n/LanguagePicker"
 
-import { useState } from "react"
-import EngineeringAcademy from "./components/EngineeringAcademy"
+import { useState , lazy, Suspense } from "react"
+
 import CityProvider from "./components/CityProvider"
 import DashboardProvider from "./components/DashboardProvider"
 import CityDashboard from "./components/CityDashboard"
@@ -18,6 +18,9 @@ import WasteCharacterizationPanel from "./components/WasteCharacterizationPanel"
 import FleetManager from "./components/FleetManager"
 import CompostLab from "./components/CompostLab"
 import ConnectedLandfillGas from "./components/ConnectedLandfillGas"
+/* OE_ACADEMY_SPLIT_V1 */
+const EngineeringAcademy = lazy(() => import("./components/EngineeringAcademy"))
+
 
 const modules = [
   { id: "01", name: "Population Lab", description: "Population projection models" },
@@ -193,7 +196,7 @@ function AppContent() {
         compostFractionOfResidual: composting / 100
       }} />
 
-      <EngineeringAcademy />
+      <Suspense fallback={<section className="oe-ac-loading" id="engineering-academy" role="status">{oeText("Loading…")}</section>}><EngineeringAcademy /></Suspense>
 
       <footer>{oeText("OpenEnviro · Open-source environmental engineering")}</footer>
     </main>
