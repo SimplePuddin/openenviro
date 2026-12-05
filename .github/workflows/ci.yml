@@ -1,5 +1,5 @@
 
-name: OpenEnviro CI
+name: OpenEnviro CI/CD
 
 on:
   push:
@@ -12,6 +12,10 @@ on:
 
 permissions:
   contents: read
+
+concurrency:
+  group: openenviro-${{ github.ref }}
+  cancel-in-progress: false
 
 jobs:
   quality-check:
@@ -43,3 +47,31 @@ jobs:
 
       - name: Build production application
         run: npm --prefix apps/web run build
+
+      - name: Upload website artifact
+        if: github.ref == 'refs/heads/main' && github.event_name != 'pull_request'
+        uses: actions/upload-pages-artifact@v5
+        with:
+          path: apps/web/dist
+
+  deploy:
+    name: Deploy to GitHub Pages
+    needs: quality-check
+
+    if: github.ref == 'refs/heads/main' && github.event_name != 'pull_request'
+
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+
+    permissions:
+      pages: write
+      id-token: write
+
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+
+    steps:
+      - name: Deploy website
+        id: deployment
+        uses: actions/deploy-pages@v5
