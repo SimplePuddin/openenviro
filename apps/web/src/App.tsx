@@ -1,6 +1,7 @@
 
 import { useState } from "react"
 import { dailyWaste } from "../../../packages/core/src/waste"
+import { allocateWaste } from "../../../packages/core/src/wasteAllocation"
 
 import PopulationLab from "./components/PopulationLab"
 import WasteAllocationPanel from "./components/WasteAllocationPanel"
@@ -19,6 +20,8 @@ const modules = [
 function App() {
   const [population, setPopulation] = useState("1990578")
   const [wasteRate, setWasteRate] = useState("1.1")
+  const [recycling, setRecycling] = useState(30)
+  const [composting, setComposting] = useState(50)
 
   const p = Number(population)
   const r = Number(wasteRate)
@@ -31,7 +34,13 @@ function App() {
     p >= 0 &&
     r >= 0
 
-  const waste = valid ? dailyWaste(p, r) : null
+  const calculatedWaste = valid ? dailyWaste(p, r) : null
+  const waste = calculatedWaste !== null && Number.isFinite(calculatedWaste)
+    ? calculatedWaste
+    : null
+  const allocation = waste === null
+    ? null
+    : allocateWaste(waste, recycling / 100, composting / 100)
 
   return (
     <main className="container">
@@ -147,13 +156,19 @@ function App() {
           Load Sakarya 2060
         </button>
 
-        <WasteAllocationPanel totalWaste={waste} />
+        <WasteAllocationPanel
+          allocation={allocation}
+          recycling={recycling}
+          composting={composting}
+          setRecycling={setRecycling}
+          setComposting={setComposting}
+        />
 
         <WasteCharacterizationPanel totalWaste={waste} />
 
       </section>
 
-      <FleetManager />
+      <FleetManager allocation={allocation} />
 
       <footer>
         OpenEnviro · Open-source environmental engineering

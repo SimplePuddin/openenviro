@@ -5,6 +5,7 @@ import { calculateHCS } from "../../../../packages/core/src/hcs"
 import { calculateSCS } from "../../../../packages/core/src/scs"
 import { calculateTransfer } from "../../../../packages/core/src/transfer"
 import FleetComparisonPanel from "./FleetComparisonPanel"
+import type { FleetLoadSnapshot } from "../../../../packages/core/src/fleetServiceLoad"
 
 type Mode = "hcs" | "scs" | "transfer"
 
@@ -278,7 +279,9 @@ function evaluate(mode: Mode, draft: Draft): Summary {
   }
 }
 
-export default function FleetManager() {
+export default function FleetManager({ allocation }: {
+  allocation: FleetLoadSnapshot | null
+}) {
   const [mode, setMode] = useState<Mode>("hcs")
 
   const [drafts, setDrafts] = useState(presets)
@@ -633,7 +636,7 @@ export default function FleetManager() {
       >
         Reset current scenario
       </button>
-      <FleetComparisonPanel />
+      <FleetComparisonPanel allocation={allocation} />
     </section>
   )
 }

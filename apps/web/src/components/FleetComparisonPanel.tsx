@@ -1,4 +1,6 @@
 import { useState } from "react"
+import { resolveFleetServiceLoad } from "../../../../packages/core/src/fleetServiceLoad"
+import type { FleetLoadSnapshot, FleetLoadSource } from "../../../../packages/core/src/fleetServiceLoad"
 import {
   compareFleetNetwork,
   SAKARYA_FLEET_ZONES,
@@ -57,12 +59,16 @@ function format(value: number | null, digits = 2) {
   })
 }
 
-export default function FleetComparisonPanel() {
+export default function FleetComparisonPanel({ allocation }: {
+  allocation: FleetLoadSnapshot | null
+}) {
+  const [source, setSource] = useState<FleetLoadSource>("manual")
   const [load, setLoad] = useState(String(SAKARYA_SERVICE_LOAD))
   const [zones, setZones] = useState(initialZones)
   const [operating, setOperating] = useState(operatingDefaults)
 
   function reset() {
+    setSource("manual")
     setLoad(String(SAKARYA_SERVICE_LOAD))
     setZones(initialZones())
     setOperating(operatingDefaults)
@@ -95,7 +101,7 @@ export default function FleetComparisonPanel() {
       transfer: { ...SAKARYA_FLEET_ASSUMPTIONS.transfer, ...shift, nominalPayload: n("transferPayload") }
     }
     result = compareFleetNetwork(
-      numberInput(load, "daily service load"),
+      resolveFleetServiceLoad(source, load, allocation),
       zones.map(z => ({
         name: z.name,
         share: numberInput(z.share, "zone share") / 100,
@@ -128,9 +134,31 @@ export default function FleetComparisonPanel() {
         Compare HCS and SCS for the same collection and transfer network.
         Enter the waste load that actually requires this service, not necessarily all generated waste.
       </p>
-      <label htmlFor="network-load">Daily service load (t/day)</label>
-      <input id="network-load" type="number" min="0" step="any" value={load}
-        onChange={e => setLoad(e.target.value)} />
+      <label htmlFor="network-source">Waste load source</label>
+      <select id="network-source" value={source}
+        onChange={e => setSource(e.target.value as FleetLoadSource)}
+        style={{ padding: "10px", background: "#101914", color: "#e7eee9", border: "1px solid #45614f", borderRadius: "6px", font: "inherit", maxWidth: "100%" }}>
+        <option value="manual">Manual input</option>
+        <option value="generated">Waste Lab - total generated waste</option>
+        <option value="residual">Waste Lab - residual after recycling</option>
+      </select>
+      {source === "manual" ? (
+        <>
+          <label htmlFor="network-load">Daily service load (t/day)</label>
+          <input id="network-load" type="number" min="0" step="any" value={load}
+            onChange={e => setLoad(e.target.value)} />
+        </>
+      ) : (
+        <div className="formula-note" aria-live="polite">
+          <h3>Linked daily service load</h3>
+          <p>{format(allocation === null ? null : source === "generated" ? allocation.totalWaste : allocation.residual)} t/day</p>
+          <p>Updates automatically when Waste Lab inputs change. Zone shares, distances and vehicle settings remain unchanged.</p>
+          <p>{source === "residual"
+            ? "Assumes separately recovered recyclables do not enter this collection network. The residual includes both compost and landfill allocations."
+            : "Assumes all generated waste is assigned to this network. Separate recycling routes are not modeled."}</p>
+          <a href="#waste-lab">Edit Waste Lab inputs</a>
+        </div>
+      )}
 
       <h3>Service Zones</h3>
       <p className="lab-description">

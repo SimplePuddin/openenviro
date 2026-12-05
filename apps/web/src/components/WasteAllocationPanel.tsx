@@ -1,22 +1,23 @@
 
-import { useState } from "react"
-import { allocateWaste } from "../../../../packages/core/src/wasteAllocation"
+import type { allocateWaste } from "../../../../packages/core/src/wasteAllocation"
 
 type Props = {
-  totalWaste: number | null
+  allocation: ReturnType<typeof allocateWaste> | null
+  recycling: number
+  composting: number
+  setRecycling: (value: number) => void
+  setComposting: (value: number) => void
 }
 
 export default function WasteAllocationPanel({
-  totalWaste
+  allocation: result,
+  recycling,
+  composting,
+  setRecycling,
+  setComposting
 }: Props) {
-  const [recycling, setRecycling] = useState(30)
-  const [composting, setComposting] = useState(50)
 
-  if (
-    totalWaste === null ||
-    !Number.isFinite(totalWaste) ||
-    totalWaste < 0
-  ) {
+  if (result === null) {
     return (
       <p className="error-message">
         Enter valid waste generation inputs
@@ -25,11 +26,7 @@ export default function WasteAllocationPanel({
     )
   }
 
-  const result = allocateWaste(
-    totalWaste,
-    recycling / 100,
-    composting / 100
-  )
+  const totalWaste = result.totalWaste
 
   const format = (value: number) =>
     value.toLocaleString("en-US", {
