@@ -1,0 +1,45 @@
+[build-system]
+requires = ["setuptools>=77.0.3"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "openenviro"
+dynamic = ["version"]
+description = "Environmental engineering simulation SDK for transparent, reproducible planning and education"
+readme = "README.md"
+requires-python = ">=3.11"
+dependencies = []
+license = "MIT"
+license-files = ["LICENSE"]
+keywords = ["environmental engineering", "solid waste", "landfill", "compost", "simulation"]
+classifiers = [
+    "Development Status :: 3 - Alpha",
+    "Programming Language :: Python :: 3",
+    "Programming Language :: Python :: 3 :: Only",
+    "Programming Language :: Python :: 3.11",
+    "Programming Language :: Python :: 3.12",
+    "Programming Language :: Python :: 3.13",
+    "Operating System :: OS Independent",
+    "Topic :: Scientific/Engineering",
+    "Typing :: Typed",
+]
+
+[project.urls]
+Repository = "https://github.com/SimplePuddin/openenviro"
+Documentation = "https://github.com/SimplePuddin/openenviro/tree/main/docs"
+Issues = "https://github.com/SimplePuddin/openenviro/issues"
+Homepage = "https://simplepuddin.github.io/openenviro/"
+
+[tool.setuptools]
+package-dir = {"" = "src"}
+
+[tool.setuptools.packages.find]
+where = ["src"]
+include = ["openenviro*"]
+namespaces = false
+
+[tool.setuptools.dynamic]
+version = {attr = "openenviro._version.__version__"}
+
+[tool.setuptools.package-data]
+openenviro = ["py.typed"]
