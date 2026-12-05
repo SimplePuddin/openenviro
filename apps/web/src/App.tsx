@@ -35,7 +35,7 @@ function App() {
     <main className="container">
       <header>
         <div className="brand">OpenEnviro.</div>
-        <span className="version">Development preview</span>
+        <span className="version">v0.1.0 — Early Preview</span>
       </header>
 
       <section className="hero">

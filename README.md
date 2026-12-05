@@ -1,6 +1,13 @@
 
 # OpenEnviro
 
+[![CI/CD](https://github.com/SimplePuddin/openenviro/actions/workflows/ci.yml/badge.svg)](https://github.com/SimplePuddin/openenviro/actions)
+![Version](https://img.shields.io/badge/version-0.1.0-blue)
+![License](https://img.shields.io/badge/license-MIT-green)
+
+**[Live Demo](https://simplepuddin.github.io/openenviro/)**
+
+
 Open-source environmental engineering simulation
 and education platform.
 
