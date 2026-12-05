@@ -179,3 +179,89 @@ html {
 .calculator button:hover {
   background: #a2e8b8;
 }
+
+.lab-description {
+  color: #aabdb0;
+  line-height: 1.6;
+}
+
+.lab-grid {
+  display: grid;
+  grid-template-columns: repeat(
+    auto-fit, minmax(min(220px, 100%), 1fr)
+  );
+  gap: 16px;
+  margin: 24px 0;
+}
+
+.lab-stat {
+  background: #101914;
+  border: 1px solid #304639;
+  border-radius: 8px;
+  padding: 20px;
+}
+
+.lab-stat small,
+.lab-stat p {
+  color: #aabdb0;
+  font-size: 13px;
+}
+
+.lab-stat h3 {
+  font-size: clamp(24px, 4vw, 36px);
+  color: #83dba0;
+  margin: 12px 0;
+  overflow-wrap: anywhere;
+}
+
+.calculator input[type="range"] {
+  max-width: none;
+  padding: 0;
+  accent-color: #83dba0;
+  cursor: pointer;
+}
+
+.formula-note {
+  border-left: 3px solid #83dba0;
+  padding: 4px 20px;
+  margin: 28px 0;
+  color: #aabdb0;
+  line-height: 1.6;
+}
+
+.formula-note h3 {
+  color: #e7eee9;
+}
+
+.population-chart {
+  margin: 28px 0;
+  padding: 24px;
+  background: #101914;
+  border: 1px solid #304639;
+  border-radius: 8px;
+}
+
+.population-chart h3 {
+  margin: 0 0 20px;
+}
+
+.population-chart svg {
+  display: block;
+  width: 100%;
+  height: auto;
+}
+
+.chart-legend {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 24px;
+  margin-top: 16px;
+  font-size: 13px;
+}
+.lab-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 12px;
+  margin: 24px 0 16px;
+}

@@ -1,6 +1,8 @@
 
 import { useState } from "react"
+import PopulationLab from "./components/PopulationLab"
 import { dailyWaste } from "../../../packages/core/src/waste"
+
 
 const modules = [
   { id: "01", name: "Population Lab", description: "Population projection models" },
@@ -53,7 +55,9 @@ function App() {
             <h3>{module.name}</h3>
             <p>{module.description}</p>
 
-            {module.id === "02" ? (
+            {module.id === "01" ? (
+  <a href="#population-lab">Open simulator →</a>
+) : module.id === "02" ? (
               <a href="#waste-lab">Open calculator →</a>
             ) : (
               <small>Planned module</small>
@@ -61,6 +65,16 @@ function App() {
           </article>
         ))}
       </section>
+      
+<PopulationLab
+  onUsePopulation={(value) => {
+    setPopulation(String(value))
+
+    document
+      .getElementById("waste-lab")
+      ?.scrollIntoView({ behavior: "smooth" })
+  }}
+/>
 
       <section className="calculator" id="waste-lab">
         <p className="eyebrow">LAB 02</p>
