@@ -3,6 +3,7 @@ import { useState } from "react"
 import { dailyWaste } from "../../../packages/core/src/waste"
 import PopulationLab from "./components/PopulationLab"
 import WasteAllocationPanel from "./components/WasteAllocationPanel"
+import WasteCharacterizationPanel from "./components/WasteCharacterizationPanel"
 
 const modules = [
   { id: "01", name: "Population Lab", description: "Population projection models" },
@@ -56,9 +57,13 @@ function App() {
             <p>{module.description}</p>
 
             {module.id === "01" ? (
-              <a href="#population-lab">Open simulator →</a>
+              <a href="#population-lab">
+                Open simulator →
+              </a>
             ) : module.id === "02" ? (
-              <a href="#waste-lab">Open calculator →</a>
+              <a href="#waste-lab">
+                Open calculator →
+              </a>
             ) : (
               <small>Planned module</small>
             )}
@@ -80,14 +85,17 @@ function App() {
         <p className="eyebrow">LAB 02</p>
         <h2>Waste Generation Calculator</h2>
 
-        <label htmlFor="population">Population (persons)</label>
+        <label htmlFor="population">
+          Population (persons)
+        </label>
+
         <input
           id="population"
           type="number"
           min="0"
           step="1"
           value={population}
-          onChange={(e) => setPopulation(e.target.value)}
+          onChange={e => setPopulation(e.target.value)}
         />
 
         <label htmlFor="waste-rate">
@@ -100,19 +108,21 @@ function App() {
           min="0"
           step="0.01"
           value={wasteRate}
-          onChange={(e) => setWasteRate(e.target.value)}
+          onChange={e => setWasteRate(e.target.value)}
         />
 
         <div className="result" aria-live="polite">
           <small>Daily municipal solid waste</small>
+
           <h2>
             {waste !== null && Number.isFinite(waste)
               ? `${waste.toLocaleString("en-US", {
                   minimumFractionDigits: 2,
-                  maximumFractionDigits: 2,
+                  maximumFractionDigits: 2
                 })} t/day`
               : "Invalid input"}
           </h2>
+
           <p>Q = Population × Waste Rate / 1000</p>
         </div>
 
@@ -126,6 +136,8 @@ function App() {
         </button>
 
         <WasteAllocationPanel totalWaste={waste} />
+
+        <WasteCharacterizationPanel totalWaste={waste} />
 
       </section>
 
