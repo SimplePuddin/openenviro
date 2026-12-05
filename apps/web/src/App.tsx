@@ -9,6 +9,7 @@ import WasteCharacterizationPanel from "./components/WasteCharacterizationPanel"
 import FleetManager from "./components/FleetManager"
 import CompostLab from "./components/CompostLab"
 import LandfillLab from "./components/LandfillLab"
+import GasLab from "./components/GasLab"
 
 const modules = [
   { id: "01", name: "Population Lab", description: "Population projection models" },
@@ -94,6 +95,10 @@ function App() {
             ) : module.id === "05" ? (
               <a href="#landfill-lab">
                 Open landfill builder →
+              </a>
+            ) : module.id === "06" ? (
+              <a href="#gas-lab">
+                Open gas simulator →
               </a>
             ) : (
               <small>Planned module</small>
@@ -188,6 +193,8 @@ function App() {
         recyclingFraction: recycling / 100,
         compostFractionOfResidual: composting / 100
       }} />
+
+      <GasLab />
 
       <footer>
         OpenEnviro · Open-source environmental engineering
