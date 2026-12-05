@@ -1,9 +1,11 @@
 
 import { useState } from "react"
 import { dailyWaste } from "../../../packages/core/src/waste"
+
 import PopulationLab from "./components/PopulationLab"
 import WasteAllocationPanel from "./components/WasteAllocationPanel"
 import WasteCharacterizationPanel from "./components/WasteCharacterizationPanel"
+import FleetManager from "./components/FleetManager"
 
 const modules = [
   { id: "01", name: "Population Lab", description: "Population projection models" },
@@ -40,7 +42,13 @@ function App() {
 
       <section className="hero">
         <p className="eyebrow">OPEN-SOURCE ENGINEERING</p>
-        <h1>Simulate.<br />Understand.<br />Build sustainably.</h1>
+
+        <h1>
+          Simulate.<br />
+          Understand.<br />
+          Build sustainably.
+        </h1>
+
         <p className="description">
           An interactive environmental engineering
           simulation and education platform.
@@ -50,7 +58,7 @@ function App() {
       <h2>Engineering Labs</h2>
 
       <section className="modules">
-        {modules.map((module) => (
+        {modules.map(module => (
           <article className="module" key={module.id}>
             <span className="number">{module.id}</span>
             <h3>{module.name}</h3>
@@ -64,6 +72,10 @@ function App() {
               <a href="#waste-lab">
                 Open calculator →
               </a>
+            ) : module.id === "03" ? (
+              <a href="#fleet-lab">
+                Open fleet simulator →
+              </a>
             ) : (
               <small>Planned module</small>
             )}
@@ -72,7 +84,7 @@ function App() {
       </section>
 
       <PopulationLab
-        onUsePopulation={(value) => {
+        onUsePopulation={value => {
           setPopulation(String(value))
 
           document
@@ -140,6 +152,8 @@ function App() {
         <WasteCharacterizationPanel totalWaste={waste} />
 
       </section>
+
+      <FleetManager />
 
       <footer>
         OpenEnviro · Open-source environmental engineering
