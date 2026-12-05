@@ -1,4 +1,5 @@
 import { useState } from "react"
+import FleetEconomicsPanel from "./FleetEconomicsPanel"
 import { resolveFleetServiceLoad } from "../../../../packages/core/src/fleetServiceLoad"
 import type { FleetLoadSnapshot, FleetLoadSource } from "../../../../packages/core/src/fleetServiceLoad"
 import {
@@ -291,6 +292,7 @@ export default function FleetComparisonPanel({ allocation }: {
           <p className="lab-description">Waste is counted once in the mass balance, regardless of how many transport stages it passes through.</p>
         </>
       )}
+      <FleetEconomicsPanel network={result} />
       <div className="formula-note">
         <h3>Model Limitations</h3>
         <p>Dedicated fleets for independent service zones. No vehicle sharing, reserve fleet, traffic simulation, queuing or measured route distances.</p>
