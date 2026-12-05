@@ -264,4 +264,174 @@ html {
   flex-wrap: wrap;
   gap: 12px;
   margin: 24px 0 16px;
+}.error-message {
+  color: #fca5a5;
+  background: #3a2020;
+  border: 1px solid #754040;
+  border-radius: 6px;
+  padding: 14px;
+  line-height: 1.5;
 }
+
+.calculator form {
+  border-bottom: 1px solid #304639;
+  padding-bottom: 24px;
+  margin-bottom: 28px;
+}
+
+.calculator form .lab-grid {
+  margin: 0;
+}
+
+.calculator form input {
+  max-width: none;
+}
+.allocation-panel {
+  margin-top: 36px;
+  padding-top: 30px;
+  border-top: 1px solid #304639;
+}
+
+.allocation-bar {
+  display: flex;
+  height: 34px;
+  width: 100%;
+  overflow: hidden;
+  border-radius: 6px;
+  background: #304639;
+  margin: 20px 0;
+}
+
+.allocation-bar > div {
+  height: 100%;
+  flex-shrink: 0;
+  transition: width 0.15s ease;
+}
+
+.allocation-table-wrapper {
+  overflow-x: auto;
+}
+
+.allocation-table {
+  width: 100%;
+  border-collapse: collapse;
+  margin: 20px 0;
+  font-size: 14px;
+}
+
+.allocation-table th,
+.allocation-table td {
+  padding: 14px 10px;
+  border-bottom: 1px solid #304639;
+  text-align: right;
+}
+
+.allocation-table th:first-child,
+.allocation-table td:first-child {
+  text-align: left;
+}
+
+.allocation-table thead {
+  color: #aabdb0;
+}
+
+.flow-dot {
+  display: inline-block;
+  width: 10px;
+  height: 10px;
+  border-radius: 2px;
+  margin-right: 10px;
+}
+
+.balance-ok {
+  color: #83dba0;
+  background: #101914;
+  border: 1px solid #45614f;
+  border-radius: 6px;
+  padding: 14px;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .allocation-bar > div {
+    transition: none;
+  }
+
+  html {
+    scroll-behavior: auto;
+  }
+}
+.allocation-panel {
+  margin-top: 36px;
+  padding-top: 30px;
+  border-top: 1px solid #304639;
+}
+
+.allocation-bar {
+  display: flex;
+  height: 34px;
+  width: 100%;
+  overflow: hidden;
+  border-radius: 6px;
+  background: #304639;
+  margin: 20px 0;
+}
+
+.allocation-bar > div {
+  height: 100%;
+  flex-shrink: 0;
+  transition: width 0.15s ease;
+}
+
+.allocation-table-wrapper {
+  overflow-x: auto;
+}
+
+.allocation-table {
+  width: 100%;
+  border-collapse: collapse;
+  margin: 20px 0;
+  font-size: 14px;
+}
+
+.allocation-table th,
+.allocation-table td {
+  padding: 14px 10px;
+  border-bottom: 1px solid #304639;
+  text-align: right;
+}
+
+.allocation-table th:first-child,
+.allocation-table td:first-child {
+  text-align: left;
+}
+
+.allocation-table thead {
+  color: #aabdb0;
+}
+
+.flow-dot {
+  display: inline-block;
+  width: 10px;
+  height: 10px;
+  border-radius: 2px;
+  margin-right: 10px;
+}
+
+.balance-ok {
+  color: #83dba0;
+  background: #101914;
+  border: 1px solid #45614f;
+  border-radius: 6px;
+  padding: 14px;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .allocation-bar > div {
+    transition: none;
+  }
+
+  html {
+    scroll-behavior: auto;
+  }
+}
+

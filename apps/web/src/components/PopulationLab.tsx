@@ -1,21 +1,34 @@
 
 import { useState } from "react"
-import PopulationChart from "./PopulationChart"
 import { projectPopulation } from "../../../../packages/core/src/population"
+import PopulationChart from "./PopulationChart"
 
 type Props = {
-    onUsePopulation: (population: number) => void
-  }
-  
-  export default function PopulationLab({
-    onUsePopulation
-  }: Props) {
-  const [targetYear, setTargetYear] = useState(2060)
+  onUsePopulation: (population: number) => void
+}
 
-  const firstYear = 2008
-  const firstPopulation = 851292
-  const baseYear = 2025
-  const basePopulation = 1123693
+const sakarya = {
+  city: "Sakarya",
+  firstYear: "2008",
+  firstPopulation: "851292",
+  baseYear: "2025",
+  basePopulation: "1123693",
+  endYear: "2100"
+}
+
+export default function PopulationLab({
+  onUsePopulation
+}: Props) {
+  const [draft, setDraft] = useState(sakarya)
+  const [scenario, setScenario] = useState(sakarya)
+  const [targetYear, setTargetYear] = useState(2060)
+  const [error, setError] = useState("")
+
+  const firstYear = Number(scenario.firstYear)
+  const firstPopulation = Number(scenario.firstPopulation)
+  const baseYear = Number(scenario.baseYear)
+  const basePopulation = Number(scenario.basePopulation)
+  const endYear = Number(scenario.endYear)
 
   const result = projectPopulation(
     firstYear,
@@ -28,27 +41,151 @@ type Props = {
   const format = (value: number) =>
     Math.round(value).toLocaleString("en-US")
 
+  function applyScenario() {
+    try {
+      if (Object.values(draft).some(v => !v.trim())) {
+        throw new Error("Please complete all fields.")
+      }
+
+      const fy = Number(draft.firstYear)
+      const fp = Number(draft.firstPopulation)
+      const by = Number(draft.baseYear)
+      const bp = Number(draft.basePopulation)
+      const ey = Number(draft.endYear)
+
+      if (
+        ![fy, fp, by, bp, ey].every(Number.isSafeInteger) ||
+        fy < 1 ||
+        by <= fy ||
+        ey <= by ||
+        fp <= 0 ||
+        bp <= 0
+      ) {
+        throw new Error(
+          "Check population values and chronological order."
+        )
+      }
+
+      if (ey - by > 100) {
+        throw new Error(
+          "The projection horizon cannot exceed 100 years."
+        )
+      }
+
+      const final = projectPopulation(
+        fy, fp, by, bp, ey
+      )
+
+      if (
+        !Number.isSafeInteger(Math.round(final.arithmetic)) ||
+        !Number.isSafeInteger(Math.round(final.geometric))
+      ) {
+        throw new Error("Population exceeds model limits.")
+      }
+
+      setScenario({ ...draft, city: draft.city.trim() })
+
+      setTargetYear(previous =>
+        Math.min(ey, Math.max(by, previous))
+      )
+
+      setError("")
+    } catch (err) {
+      setError(
+        err instanceof Error
+          ? err.message + " Check the inputs or shorten the horizon."
+          : "Invalid scenario."
+      )
+    }
+  }
+
+  function resetScenario() {
+    setDraft(sakarya)
+    setScenario(sakarya)
+    setTargetYear(2060)
+    setError("")
+  }
+
+  const fields = [
+    { key: "firstYear", label: "Historical year" },
+    { key: "firstPopulation", label: "Historical population" },
+    { key: "baseYear", label: "Base year" },
+    { key: "basePopulation", label: "Base population" },
+    { key: "endYear", label: "Projection end year" }
+  ] as const
+
   return (
     <section className="calculator" id="population-lab">
       <p className="eyebrow">LAB 01</p>
       <h2>Population Projection</h2>
 
       <p className="lab-description">
-        Compare arithmetic and geometric population
-        growth models using the Sakarya case study.
+        Create your own city scenario and compare
+        population growth models.
       </p>
 
-      <div className="lab-grid">
-        <div className="lab-stat">
-          <small>Historical population ({firstYear})</small>
-          <h3>{format(firstPopulation)}</h3>
+      <form
+        noValidate
+        onSubmit={event => {
+          event.preventDefault()
+          applyScenario()
+        }}
+      >
+        <label htmlFor="city-name">City name</label>
+        <input
+          id="city-name"
+          type="text"
+          value={draft.city}
+          onChange={event =>
+            setDraft(previous => ({
+              ...previous,
+              city: event.target.value
+            }))
+          }
+        />
+
+        <div className="lab-grid">
+          {fields.map(field => (
+            <div key={field.key}>
+              <label htmlFor={field.key}>
+                {field.label}
+              </label>
+
+              <input
+                id={field.key}
+                type="number"
+                min="1"
+                step="1"
+                value={draft[field.key]}
+                onChange={event =>
+                  setDraft(previous => ({
+                    ...previous,
+                    [field.key]: event.target.value
+                  }))
+                }
+              />
+            </div>
+          ))}
         </div>
 
-        <div className="lab-stat">
-          <small>Base population ({baseYear})</small>
-          <h3>{format(basePopulation)}</h3>
+        <div className="lab-actions">
+          <button type="submit">
+            Apply scenario
+          </button>
+
+          <button type="button" onClick={resetScenario}>
+            Load Sakarya
+          </button>
         </div>
-      </div>
+
+        {error && (
+          <p className="error-message" role="alert">
+            {error}
+          </p>
+        )}
+      </form>
+
+      <h2>{scenario.city} — Projection Results</h2>
 
       <label htmlFor="target-year">
         Projection year: {targetYear}
@@ -58,10 +195,10 @@ type Props = {
         id="target-year"
         type="range"
         min={baseYear}
-        max={2100}
+        max={endYear}
         step={1}
         value={targetYear}
-        onChange={(event) =>
+        onChange={event =>
           setTargetYear(Number(event.target.value))
         }
       />
@@ -72,9 +209,15 @@ type Props = {
           <h3>{format(result.arithmetic)}</h3>
           <p>persons</p>
           <p>
-            +{result.arithmeticGrowth.toFixed(2)}
+            {result.arithmeticGrowth.toFixed(2)}
             {" persons/year"}
           </p>
+
+          <button onClick={() =>
+            onUsePopulation(Math.round(result.arithmetic))
+          }>
+            Use population
+          </button>
         </div>
 
         <div className="lab-stat">
@@ -85,16 +228,24 @@ type Props = {
             {(result.geometricGrowth * 100).toFixed(5)}
             {"% annual growth"}
           </p>
+
+          <button onClick={() =>
+            onUsePopulation(Math.round(result.geometric))
+          }>
+            Use population
+          </button>
         </div>
       </div>
+
       <PopulationChart
-  firstYear={firstYear}
-  firstPopulation={firstPopulation}
-  baseYear={baseYear}
-  basePopulation={basePopulation}
-  targetYear={targetYear}
-  endYear={2100}
-/>
+        firstYear={firstYear}
+        firstPopulation={firstPopulation}
+        baseYear={baseYear}
+        basePopulation={basePopulation}
+        targetYear={targetYear}
+        endYear={endYear}
+      />
+
       <div className="formula-note">
         <h3>Mathematical models</h3>
         <p>Arithmetic: P = P₀ + K × t</p>
@@ -104,29 +255,11 @@ type Props = {
           of people each year. Geometric growth
           applies a constant annual percentage.
         </p>
+        <p>
+          These projections are mathematical scenarios,
+          not guaranteed demographic forecasts.
+        </p>
       </div>
-
-      <div className="lab-actions">
-  <button
-    onClick={() =>
-      onUsePopulation(Math.round(result.arithmetic))
-    }
-  >
-    Use Arithmetic Population
-  </button>
-
-  <button
-    onClick={() =>
-      onUsePopulation(Math.round(result.geometric))
-    }
-  >
-    Use Geometric Population
-  </button>
-</div>
-
-      <button onClick={() => setTargetYear(2060)}>
-        Reset Sakarya scenario
-      </button>
     </section>
   )
 }

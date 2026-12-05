@@ -1,8 +1,8 @@
 
 import { useState } from "react"
-import PopulationLab from "./components/PopulationLab"
 import { dailyWaste } from "../../../packages/core/src/waste"
-
+import PopulationLab from "./components/PopulationLab"
+import WasteAllocationPanel from "./components/WasteAllocationPanel"
 
 const modules = [
   { id: "01", name: "Population Lab", description: "Population projection models" },
@@ -56,8 +56,8 @@ function App() {
             <p>{module.description}</p>
 
             {module.id === "01" ? (
-  <a href="#population-lab">Open simulator →</a>
-) : module.id === "02" ? (
+              <a href="#population-lab">Open simulator →</a>
+            ) : module.id === "02" ? (
               <a href="#waste-lab">Open calculator →</a>
             ) : (
               <small>Planned module</small>
@@ -65,16 +65,16 @@ function App() {
           </article>
         ))}
       </section>
-      
-<PopulationLab
-  onUsePopulation={(value) => {
-    setPopulation(String(value))
 
-    document
-      .getElementById("waste-lab")
-      ?.scrollIntoView({ behavior: "smooth" })
-  }}
-/>
+      <PopulationLab
+        onUsePopulation={(value) => {
+          setPopulation(String(value))
+
+          document
+            .getElementById("waste-lab")
+            ?.scrollIntoView({ behavior: "smooth" })
+        }}
+      />
 
       <section className="calculator" id="waste-lab">
         <p className="eyebrow">LAB 02</p>
@@ -93,6 +93,7 @@ function App() {
         <label htmlFor="waste-rate">
           Waste generation rate (kg/person/day)
         </label>
+
         <input
           id="waste-rate"
           type="number"
@@ -115,12 +116,17 @@ function App() {
           <p>Q = Population × Waste Rate / 1000</p>
         </div>
 
-        <button onClick={() => {
-          setPopulation("1990578")
-          setWasteRate("1.1")
-        }}>
+        <button
+          onClick={() => {
+            setPopulation("1990578")
+            setWasteRate("1.1")
+          }}
+        >
           Load Sakarya 2060
         </button>
+
+        <WasteAllocationPanel totalWaste={waste} />
+
       </section>
 
       <footer>
