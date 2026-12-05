@@ -1,3 +1,5 @@
+/* OE_PRESENTATION_V1 */
+import { oeText, oeLocale, useOpenEnviroLanguage } from "../i18n/languageStore"
 import { useState } from "react"
 import { useDashboardReport } from "./dashboardContext"
 import { fleetDashboardReport } from "../../../../packages/core/src/cityDashboard"
@@ -59,7 +61,7 @@ function numberInput(value: string, name: string) {
 }
 
 function format(value: number | null, digits = 2) {
-  return value === null ? "—" : value.toLocaleString("en-US", {
+  return value === null ? "—" : value.toLocaleString(oeLocale(), {
     maximumFractionDigits: digits
   })
 }
@@ -67,6 +69,8 @@ function format(value: number | null, digits = 2) {
 export default function FleetComparisonPanel({ allocation: independentAllocation }: {
   allocation: FleetLoadSnapshot | null
 }) {
+  useOpenEnviroLanguage();
+
   const {state}=useCityWorkspace()
   const connected=state.mode==="connected"
   const [localSource, setSource] = useState<FleetLoadSource>("manual")
@@ -139,12 +143,9 @@ export default function FleetComparisonPanel({ allocation: independentAllocation
 
   return (
     <div className="allocation-panel" id="fleet-comparison">
-      <p className="eyebrow">NETWORK ANALYSIS</p>
-      <h2>Fleet Comparison Dashboard</h2>
-      <p className="lab-description">
-        Compare HCS and SCS for the same collection and transfer network.
-        Enter the waste load that actually requires this service, not necessarily all generated waste.
-      </p>
+      <p className="eyebrow">{oeText("NETWORK ANALYSIS")}</p>
+      <h2>{oeText("Fleet Comparison Dashboard")}</h2>
+      <p className="lab-description">{oeText("Compare HCS and SCS for the same collection and transfer network. Enter the waste load that actually requires this service, not necessarily all generated waste.")}</p>
       {connected&&<p className="formula-note">Connected City: total generated waste in {state.result.design.year}. Local zone and vehicle assumptions remain editable.</p>}
       <label htmlFor="network-source">Waste load source</label>
       <select id="network-source" value={source} disabled={connected}
@@ -156,14 +157,14 @@ export default function FleetComparisonPanel({ allocation: independentAllocation
       </select>
       {source === "manual" ? (
         <>
-          <label htmlFor="network-load">Daily service load (t/day)</label>
+          <label htmlFor="network-load">{oeText("Daily service load (t/day)")}</label>
           <input id="network-load" type="number" min="0" step="any" value={load}
             onChange={e => setLoad(e.target.value)} />
         </>
       ) : (
         <div className="formula-note" aria-live="polite">
           <h3>Linked daily service load</h3>
-          <p>{format(allocation === null ? null : source === "generated" ? allocation.totalWaste : allocation.residual)} t/day</p>
+          <p>{format(allocation === null ? null : source === "generated" ? allocation.totalWaste : allocation.residual)}{oeText(" t/day")}</p>
           <p>Updates automatically when {connected?"the committed city scenario":"Waste Lab inputs"} changes. Zone shares, distances and vehicle settings remain unchanged.</p>
           <p>{source === "residual"
             ? "Assumes separately recovered recyclables do not enter this collection network. The residual includes both compost and landfill allocations."
@@ -172,15 +173,12 @@ export default function FleetComparisonPanel({ allocation: independentAllocation
         </div>
       )}
 
-      <h3>Service Zones</h3>
-      <p className="lab-description">
-        All distances are one-way. Leave the transfer distance blank for direct delivery.
-        Zone shares must add up to 100%. Use decimal percentages if needed.
-      </p>
+      <h3>{oeText("Service Zones")}</h3>
+      <p className="lab-description">{oeText("All distances are one-way. Leave the transfer distance blank for direct delivery. Zone shares must add up to 100%. Use decimal percentages if needed.")}</p>
       <div className="allocation-table-wrapper">
         <table className="allocation-table">
           <thead><tr>
-            <th>Zone</th><th>Share (%)</th><th>Collection (km)</th><th>Transfer (km)</th><th>Action</th>
+            <th>{oeText("Zone")}</th><th>{oeText("Share (%)")}</th><th>{oeText("Collection (km)")}</th><th>{oeText("Transfer (km)")}</th><th>{oeText("Action")}</th>
           </tr></thead>
           <tbody>
             {zones.map(z => (
@@ -190,39 +188,37 @@ export default function FleetComparisonPanel({ allocation: independentAllocation
                 {(["share", "collectionKm", "transferKm"] as const).map(field => (
                   <td key={field}>
                     <input type="number" min="0" step="any" aria-label={`Zone ${z.id} ${field}`}
-                      placeholder={field === "transferKm" ? "Direct" : undefined}
+                      placeholder={field === "transferKm" ? oeText("Direct") : undefined}
                       style={{ minWidth: "90px" }} value={z[field]}
                       onChange={e => updateZone(z.id, field, e.target.value)} />
                   </td>
                 ))}
                 <td><button type="button" disabled={zones.length === 1}
-                  onClick={() => setZones(old => old.filter(row => row.id !== z.id))}>Remove</button></td>
+                  onClick={() => setZones(old => old.filter(row => row.id !== z.id))}>{oeText("Remove")}</button></td>
               </tr>
             ))}
           </tbody>
         </table>
       </div>
-      <p>Total shares: {format(shareTotal, 6)}%</p>
+      <p>{oeText("Total shares: ")}{format(shareTotal, 6)}%</p>
       <div className="lab-actions">
-        <button type="button" disabled={zones.length >= 30} onClick={addZone}>Add zone</button>
-        <button type="button" onClick={() => setZones(old => old.map(z => ({ ...z, share: String(100 / old.length) })))}>
-          Equal shares
-        </button>
-        <button type="button" disabled={connected} onClick={reset}>Load Sakarya 2025</button>
+        <button type="button" disabled={zones.length >= 30} onClick={addZone}>{oeText("Add zone")}</button>
+        <button type="button" onClick={() => setZones(old => old.map(z => ({ ...z, share: String(100 / old.length) })))}>{oeText("Equal shares")}</button>
+        <button type="button" disabled={connected} onClick={reset}>{oeText("Load Sakarya 2025")}</button>
       </div>
 
       <details className="formula-note">
-        <summary>Network operating assumptions</summary>
+        <summary>{oeText("Network operating assumptions")}</summary>
         <div className="lab-grid">
           {operatingFields.map(([key, label]) => (
             <div key={key}>
-              <label htmlFor={`network-${key}`}>{label}</label>
+              <label htmlFor={`network-${key}`}>{oeText(label)}</label>
               <input id={`network-${key}`} type="number" min="0" step="any" value={operating[key]}
                 onChange={e => setOperating(old => ({ ...old, [key]: e.target.value }))} />
             </div>
           ))}
         </div>
-        <p>Other coefficients use the illustrative Sakarya case defaults. These settings are independent of the single-route simulator.</p>
+        <p>{oeText("Other coefficients use the illustrative Sakarya case defaults. These settings are independent of the single-route simulator.")}</p>
       </details>
 
       {error && <p className="error-message" role="alert">{error}</p>}
@@ -231,22 +227,20 @@ export default function FleetComparisonPanel({ allocation: independentAllocation
         <>
           <div className="lab-grid" aria-live="polite">
             <div className="lab-stat">
-              <small>HCS operating fleet</small>
-              <h3>{result.hcs.feasible ? format(result.hcs.total.vehicles, 0) : "Infeasible"}</h3>
-              <p>Collection + transfer vehicles</p>
+              <small>{oeText("HCS operating fleet")}</small>
+              <h3>{result.hcs.feasible ? format(result.hcs.total.vehicles, 0) : oeText("Infeasible")}</h3>
+              <p>{oeText("Collection + transfer vehicles")}</p>
             </div>
             <div className="lab-stat">
-              <small>SCS operating fleet</small>
-              <h3>{result.scs.feasible ? format(result.scs.total.vehicles, 0) : "Infeasible"}</h3>
-              <p>Collection + transfer vehicles</p>
+              <small>{oeText("SCS operating fleet")}</small>
+              <h3>{result.scs.feasible ? format(result.scs.total.vehicles, 0) : oeText("Infeasible")}</h3>
+              <p>{oeText("Collection + transfer vehicles")}</p>
             </div>
           </div>
           {(!result.hcs.feasible || !result.scs.feasible) && (
-            <p className="error-message" role="alert">
-              At least one route cannot be served within the selected capacity and shift limits. Affected totals are undefined.
-            </p>
+            <p className="error-message" role="alert">{oeText("At least one route cannot be served within the selected capacity and shift limits. Affected totals are undefined.")}</p>
           )}
-          <h3>Network Performance</h3>
+          <h3>{oeText("Network Performance")}</h3>
           {[
             { label: "Total vehicles", hcs: result.hcs.total.vehicles, scs: result.scs.total.vehicles },
             { label: "Total trips/day", hcs: result.hcs.total.trips, scs: result.scs.total.trips },
@@ -255,7 +249,7 @@ export default function FleetComparisonPanel({ allocation: independentAllocation
             const max = Math.max(metric.hcs ?? 0, metric.scs ?? 0, 1)
             return (
               <div key={metric.label}>
-                <h4>{metric.label}</h4>
+                <h4>{oeText(metric.label)}</h4>
                 {([
                   ["HCS", metric.hcs, "#60a5fa"],
                   ["SCS", metric.scs, "#83dba0"]
@@ -273,42 +267,40 @@ export default function FleetComparisonPanel({ allocation: independentAllocation
           })}
           <div className="allocation-table-wrapper">
             <table className="allocation-table">
-              <thead><tr><th>Parameter</th><th>HCS</th><th>SCS</th></tr></thead>
+              <thead><tr><th>{oeText("Parameter")}</th><th>HCS</th><th>SCS</th></tr></thead>
               <tbody>{metrics.map(metric => (
-                <tr key={metric.label}><td>{metric.label}</td><td>{format(metric.hcs)}</td><td>{format(metric.scs)}</td></tr>
+                <tr key={metric.label}><td>{oeText(metric.label)}</td><td>{format(metric.hcs)}</td><td>{format(metric.scs)}</td></tr>
               ))}</tbody>
             </table>
           </div>
-          <h3>Zone Breakdown</h3>
+          <h3>{oeText("Zone Breakdown")}</h3>
           <div className="allocation-table-wrapper">
             <table className="allocation-table">
-              <thead><tr><th>Zone</th><th>Waste (t/day)</th><th>HCS collection</th><th>SCS collection</th><th>Transfer fleet</th></tr></thead>
+              <thead><tr><th>{oeText("Zone")}</th><th>{oeText("Waste (t/day)")}</th><th>{oeText("HCS collection")}</th><th>{oeText("SCS collection")}</th><th>{oeText("Transfer fleet")}</th></tr></thead>
               <tbody>{result.rows.map(row => (
                 <tr key={row.name}>
                   <td>{row.name}</td><td>{format(row.dailyWaste)}</td>
-                  <td>{row.hcs.feasible ? format(row.hcs.requiredVehicles, 0) : "Infeasible"}</td>
-                  <td>{row.scs.feasible ? format(row.scs.requiredVehicles, 0) : "Infeasible"}</td>
-                  <td>{row.transfer === null ? "Direct" : row.transfer.feasible ? format(row.transfer.requiredVehicles, 0) : "Infeasible"}</td>
+                  <td>{row.hcs.feasible ? format(row.hcs.requiredVehicles, 0) : oeText("Infeasible")}</td>
+                  <td>{row.scs.feasible ? format(row.scs.requiredVehicles, 0) : oeText("Infeasible")}</td>
+                  <td>{row.transfer === null ? oeText("Direct") : row.transfer.feasible ? format(row.transfer.requiredVehicles, 0) : oeText("Infeasible")}</td>
                 </tr>
               ))}</tbody>
             </table>
           </div>
-          <h3>Waste Mass Balance</h3>
-          <p>Direct delivery: {format(result.directWaste)} t/day</p>
-          <p>Via transfer stations: {format(result.transferredWaste)} t/day</p>
-          <p>Total service load: {format(result.dailyWaste)} t/day</p>
-          <p className={Math.abs(result.massBalanceError) <= Math.max(1e-8, result.dailyWaste * 1e-12) ? "balance-ok" : "error-message"}>
-            Allocation mass balance error: {Math.abs(result.massBalanceError).toExponential(3)} t/day
-          </p>
-          <p className="lab-description">Waste is counted once in the mass balance, regardless of how many transport stages it passes through.</p>
+          <h3>{oeText("Waste Mass Balance")}</h3>
+          <p>{oeText("Direct delivery: ")}{format(result.directWaste)}{oeText(" t/day")}</p>
+          <p>{oeText("Via transfer stations: ")}{format(result.transferredWaste)}{oeText(" t/day")}</p>
+          <p>{oeText("Total service load: ")}{format(result.dailyWaste)}{oeText(" t/day")}</p>
+          <p className={Math.abs(result.massBalanceError) <= Math.max(1e-8, result.dailyWaste * 1e-12) ? "balance-ok" : "error-message"}>{oeText("Allocation mass balance error: ")}{Math.abs(result.massBalanceError).toExponential(3)}{oeText(" t/day")}</p>
+          <p className="lab-description">{oeText("Waste is counted once in the mass balance, regardless of how many transport stages it passes through.")}</p>
         </>
       )}
       <FleetEconomicsPanel network={result} />
       <div className="formula-note">
-        <h3>Model Limitations</h3>
-        <p>Dedicated fleets for independent service zones. No vehicle sharing, reserve fleet, traffic simulation, queuing or measured route distances.</p>
-        <p>Calculated service load is a planned allocation, not evidence that all waste is delivered in an infeasible scenario.</p>
-        <p>Fewer vehicles or shorter routes do not alone establish lower costs or emissions.</p>
+        <h3>{oeText("Model Limitations")}</h3>
+        <p>{oeText("Dedicated fleets for independent service zones. No vehicle sharing, reserve fleet, traffic simulation, queuing or measured route distances.")}</p>
+        <p>{oeText("Calculated service load is a planned allocation, not evidence that all waste is delivered in an infeasible scenario.")}</p>
+        <p>{oeText("Fewer vehicles or shorter routes do not alone establish lower costs or emissions.")}</p>
       </div>
     </div>
   )

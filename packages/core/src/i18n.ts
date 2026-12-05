@@ -1,8 +1,8 @@
 /** M15.01: deterministic translations, with no browser, storage or calculation side effects. */
-import { EN_MESSAGES, TR_MESSAGES, type MessageCatalog, type MessageKey } from './i18nMessages.ts';
+import { EN_MESSAGES, TR_MESSAGES, DE_MESSAGES, type MessageCatalog, type MessageKey } from './i18nMessages.ts';
 export type { MessageKey } from './i18nMessages.ts';
 
-export const SUPPORTED_LANGUAGES = Object.freeze(['en', 'tr'] as const);
+export const SUPPORTED_LANGUAGES = Object.freeze(['en', 'tr', 'de'] as const);
 export type Language = typeof SUPPORTED_LANGUAGES[number];
 export const DEFAULT_LANGUAGE: Language = 'en';
 export type MessageParameters = Readonly<Record<string, string | number>>;
@@ -11,9 +11,10 @@ export type Translator = (key: MessageKey, parameters?: MessageParameters) => st
 export const LANGUAGE_METADATA = Object.freeze({
   en: Object.freeze({ locale: 'en-US', nativeName: 'English', direction: 'ltr' }),
   tr: Object.freeze({ locale: 'tr-TR', nativeName: 'Türkçe', direction: 'ltr' }),
+  de: Object.freeze({ locale: 'de-DE', nativeName: 'Deutsch', direction: 'ltr' }),
 } as const satisfies Record<Language, { locale: string; nativeName: string; direction: 'ltr' | 'rtl' }>);
 
-const CATALOGS: Readonly<Record<Language, MessageCatalog>> = Object.freeze({ en: EN_MESSAGES, tr: TR_MESSAGES });
+const CATALOGS: Readonly<Record<Language, MessageCatalog>> = Object.freeze({ en: EN_MESSAGES, tr: TR_MESSAGES, de: DE_MESSAGES });
 export const MESSAGE_KEYS: readonly MessageKey[] = Object.freeze(Object.keys(EN_MESSAGES) as MessageKey[]);
 const own = (obj: object, key: PropertyKey): boolean => Object.prototype.hasOwnProperty.call(obj, key);
 
@@ -23,7 +24,7 @@ export function resolveLanguage(value: unknown): Language {
   try {
     const canonical = Intl.getCanonicalLocales(value.trim())[0];
     const primary = canonical?.split('-')[0];
-    return primary === 'tr' || primary === 'en' ? primary : DEFAULT_LANGUAGE;
+    return primary === 'tr' || primary === 'en' || primary === 'de' ? primary : DEFAULT_LANGUAGE;
   } catch {
     return DEFAULT_LANGUAGE;
   }

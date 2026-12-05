@@ -1,3 +1,5 @@
+/* OE_PRESENTATION_V1 */
+import { oeText, oeLocale, useOpenEnviroLanguage } from "../i18n/languageStore"
 
 import { useState } from "react"
 import { characterizeWaste } from "../../../../packages/core/src/wasteCharacterization"
@@ -44,6 +46,8 @@ const sakaryaComposition = [
 export default function WasteCharacterizationPanel({
   totalWaste
 }: Props) {
+  useOpenEnviroLanguage();
+
   const [components, setComponents] =
     useState(sakaryaComposition)
 
@@ -62,7 +66,7 @@ export default function WasteCharacterizationPanel({
   }
 
   const format = (value: number) =>
-    value.toLocaleString("en-US", {
+    value.toLocaleString(oeLocale(), {
       minimumFractionDigits: 2,
       maximumFractionDigits: 2
     })
@@ -112,31 +116,26 @@ export default function WasteCharacterizationPanel({
 
   return (
     <div className="allocation-panel">
-      <p className="eyebrow">
-        PHYSICAL CHARACTERIZATION
-      </p>
+      <p className="eyebrow">{oeText("PHYSICAL CHARACTERIZATION")}</p>
 
-      <h2>Waste Characterization</h2>
+      <h2>{oeText("Waste Characterization")}</h2>
 
-      <p className="lab-description">
-        Define the composition and moisture content
-        of raw municipal solid waste.
-      </p>
+      <p className="lab-description">{oeText("Define the composition and moisture content of raw municipal solid waste.")}</p>
 
       <div className="allocation-table-wrapper">
         <table className="allocation-table">
           <thead>
             <tr>
-              <th>Component</th>
-              <th>Share (%)</th>
-              <th>Moisture (%)</th>
+              <th>{oeText("Component")}</th>
+              <th>{oeText("Share (%)")}</th>
+              <th>{oeText("Moisture (%)")}</th>
             </tr>
           </thead>
 
           <tbody>
             {components.map((component, index) => (
               <tr key={component.name}>
-                <td>{component.name}</td>
+                <td>{oeText(component.name)}</td>
 
                 <td>
                   <input
@@ -217,7 +216,7 @@ export default function WasteCharacterizationPanel({
               <h3 style={{ color: "#60a5fa" }}>
                 {format(result.moistureFraction * 100)}%
               </h3>
-              <p>{format(result.totalWater)} t/day</p>
+              <p>{format(result.totalWater)}{oeText(" t/day")}</p>
             </div>
 
             <div className="lab-stat">
@@ -225,7 +224,7 @@ export default function WasteCharacterizationPanel({
               <h3>
                 {format(result.dryFraction * 100)}%
               </h3>
-              <p>{format(result.totalDry)} t/day</p>
+              <p>{format(result.totalDry)}{oeText(" t/day")}</p>
             </div>
           </div>
 
@@ -235,17 +234,17 @@ export default function WasteCharacterizationPanel({
             <table className="allocation-table">
               <thead>
                 <tr>
-                  <th>Component</th>
+                  <th>{oeText("Component")}</th>
                   <th>Wet mass</th>
                   <th>Water</th>
-                  <th>Dry mass</th>
+                  <th>{oeText("Dry mass")}</th>
                 </tr>
               </thead>
 
               <tbody>
                 {result.components.map(component => (
                   <tr key={component.name}>
-                    <td>{component.name}</td>
+                    <td>{oeText(component.name)}</td>
                     <td>{format(component.wetMass)}</td>
                     <td>{format(component.waterMass)}</td>
                     <td>{format(component.dryMass)}</td>
@@ -253,7 +252,7 @@ export default function WasteCharacterizationPanel({
                 ))}
 
                 <tr>
-                  <th>Total</th>
+                  <th>{oeText("Total")}</th>
                   <th>{format(result.totalWaste)}</th>
                   <th>{format(result.totalWater)}</th>
                   <th>{format(result.totalDry)}</th>
@@ -275,8 +274,7 @@ export default function WasteCharacterizationPanel({
             Physical mass balance error:{" "}
             {Math.abs(
               result.massBalanceError
-            ).toExponential(3)} t/day
-          </p>
+            ).toExponential(3)}{oeText(" t/day")}</p>
         </>
       )}
 
@@ -289,7 +287,7 @@ export default function WasteCharacterizationPanel({
 />
 
       <div className="formula-note">
-        <h3>Calculation logic</h3>
+        <h3>{oeText("Calculation logic")}</h3>
         <p>Wet mass = Total waste × Component fraction</p>
         <p>Water mass = Wet mass × Moisture fraction</p>
         <p>Dry mass = Wet mass − Water mass</p>

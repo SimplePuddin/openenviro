@@ -1,3 +1,5 @@
+/* OE_PRESENTATION_V1 */
+import { oeText, oeLocale, useOpenEnviroLanguage } from "../i18n/languageStore"
 
 import { useState } from "react"
 
@@ -137,7 +139,7 @@ function format(
     return "—"
   }
 
-  return value.toLocaleString("en-US", {
+  return value.toLocaleString(oeLocale(), {
     maximumFractionDigits: decimals
   })
 }
@@ -282,6 +284,8 @@ function evaluate(mode: Mode, draft: Draft): Summary {
 export default function FleetManager({ allocation }: {
   allocation: FleetLoadSnapshot | null
 }) {
+  useOpenEnviroLanguage();
+
   const [mode, setMode] = useState<Mode>("hcs")
 
   const [drafts, setDrafts] = useState(presets)
@@ -314,7 +318,7 @@ export default function FleetManager({ allocation }: {
         <label htmlFor={`fleet-${key}`}>
           {key === "utilizationPercent" && mode === "scs"
             ? "Container utilization (%)"
-            : label}
+            : oeText(label)}
         </label>
 
         <input
@@ -356,8 +360,8 @@ export default function FleetManager({ allocation }: {
 
   return (
     <section className="calculator" id="fleet-lab">
-      <p className="eyebrow">LAB 03</p>
-      <h2>Fleet Manager</h2>
+      <p className="eyebrow">{oeText("LAB 03")}</p>
+      <h2>{oeText("Fleet Manager")}</h2>
 
       <p className="lab-description">
         Explore municipal waste collection
@@ -381,18 +385,18 @@ export default function FleetManager({ allocation }: {
               border: "1px solid #45614f"
             }}
           >
-            {item.label}
+            {oeText(item.label)}
           </button>
         ))}
       </div>
 
-      <h3>{modes.find(item => item.id === mode)?.label}</h3>
+      <h3>{oeText(modes.find(item => item.id === mode)?.label)}</h3>
 
       <p className="lab-description">
-        {descriptions[mode]}
+        {oeText(descriptions[mode])}
       </p>
 
-      <h3>Example Scenarios</h3>
+      <h3>{oeText("Example Scenarios")}</h3>
 
       <div className="lab-actions">
         <button
@@ -417,19 +421,13 @@ export default function FleetManager({ allocation }: {
           <button
             type="button"
             onClick={() => loadPreset(15)}
-          >
-            Direct to SEKAY
-          </button>
+          >{oeText("Direct to SEKAY")}</button>
         )}
       </div>
 
-      <p className="lab-description">
-        Presets use illustrative Sakarya 2025
-        engineering assumptions for one service zone.
-        Loading a preset resets the current mode.
-      </p>
+      <p className="lab-description">{oeText("Presets use illustrative Sakarya 2025 engineering assumptions for one service zone. Loading a preset resets the current mode.")}</p>
 
-      <h3>Operational Parameters</h3>
+      <h3>{oeText("Operational Parameters")}</h3>
 
       <div className="lab-grid">
         {sharedFields.map(renderField)}
@@ -437,17 +435,13 @@ export default function FleetManager({ allocation }: {
       </div>
 
       <details className="formula-note">
-        <summary>Advanced travel coefficients</summary>
+        <summary>{oeText("Advanced travel coefficients")}</summary>
 
         <div className="lab-grid">
           {advancedFields.map(renderField)}
         </div>
 
-        <p>
-          These coefficients describe assumed
-          travel-time relationships and should
-          be calibrated with local route data.
-        </p>
+        <p>{oeText("These coefficients describe assumed travel-time relationships and should be calibrated with local route data.")}</p>
       </details>
 
       {error && (
@@ -459,7 +453,7 @@ export default function FleetManager({ allocation }: {
       {result && (
         <>
           <div className="result" aria-live="polite">
-            <small>Required operating fleet</small>
+            <small>{oeText("Required operating fleet")}</small>
 
             <h2 style={{
               color: result.feasible
@@ -468,15 +462,15 @@ export default function FleetManager({ allocation }: {
             }}>
               {result.feasible
                 ? `${format(result.vehicles, 0)} vehicles`
-                : "Infeasible scenario"}
+                : oeText("Infeasible scenario")}
             </h2>
 
             <p>
               {!result.feasible
-                ? "Check payload capacity and available shift time."
+                ? oeText("Check payload capacity and available shift time.")
                 : Number(draft.dailyWaste) === 0
-                  ? "No waste requires transportation."
-                  : "Dedicated active vehicles; reserve fleet excluded."}
+                  ? oeText("No waste requires transportation.")
+                  : oeText("Dedicated active vehicles; reserve fleet excluded.")}
             </p>
           </div>
 
@@ -514,9 +508,9 @@ export default function FleetManager({ allocation }: {
               }
             ].map(item => (
               <div className="lab-stat" key={item.label}>
-                <small>{item.label}</small>
+                <small>{oeText(item.label)}</small>
                 <h3>{item.value}</h3>
-                <p>{item.unit}</p>
+                <p>{oeText(item.unit)}</p>
               </div>
             ))}
           </div>
@@ -524,7 +518,7 @@ export default function FleetManager({ allocation }: {
           {result.tripHours !== null &&
            result.availableHours > 0 && (
             <>
-              <h3>Trip Time vs. Available Shift</h3>
+              <h3>{oeText("Trip Time vs. Available Shift")}</h3>
 
               <div
                 className="allocation-bar"
@@ -547,8 +541,7 @@ export default function FleetManager({ allocation }: {
                 }} />
               </div>
 
-              <p className="lab-description">
-                One planned trip:{" "}
+              <p className="lab-description">{oeText("One planned trip:")}{" "}
                 {format(result.tripHours, 4)} h
                 {" / "}
                 {format(result.availableHours)} h available.
@@ -556,21 +549,21 @@ export default function FleetManager({ allocation }: {
             </>
           )}
 
-          <h3>Engineering Details</h3>
+          <h3>{oeText("Engineering Details")}</h3>
 
           <div className="allocation-table-wrapper">
             <table className="allocation-table">
               <thead>
                 <tr>
-                  <th>Parameter</th>
-                  <th>Result</th>
+                  <th>{oeText("Parameter")}</th>
+                  <th>{oeText("Result")}</th>
                 </tr>
               </thead>
 
               <tbody>
                 {result.details.map(item => (
                   <tr key={item.label}>
-                    <td>{item.label}</td>
+                    <td>{oeText(item.label)}</td>
                     <td>{item.value}</td>
                   </tr>
                 ))}
@@ -584,8 +577,8 @@ export default function FleetManager({ allocation }: {
               : "error-message"
           }>
             {result.feasible
-              ? "Model capacity and shift checks passed."
-              : "The selected operating conditions are infeasible."}
+              ? oeText("Model capacity and shift checks passed.")
+              : oeText("The selected operating conditions are infeasible.")}
           </p>
         </>
       )}

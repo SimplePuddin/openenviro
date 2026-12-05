@@ -1,0 +1,16 @@
+/* Presentation polish only. Preserve existing layout, calculation and print behavior. */
+.oe-language-control { display:flex; flex-wrap:wrap; align-items:center; gap:.55rem; font-size:.86rem; max-width:100%; }
+.oe-language-control label { margin:0; color:inherit; }
+.oe-language-control select { width:auto; max-width:100%; min-height:36px; padding:.35rem .55rem; font:inherit; color:#e7eee9; background:#19271e; border:1px solid #537565; border-radius:7px; }
+.oe-language-control small { flex-basis:100%; }
+.container > header { flex-wrap:wrap; gap:12px; }
+.container :where(a,button,input,select,summary):focus-visible { outline:2px solid #83dba0; outline-offset:3px; }
+.container :where(.module,.calculator) { min-width:0; overflow-wrap:anywhere; }
+.container :where(svg,canvas,img) { max-width:100%; }
+.oe-ac-loading { min-height:120px; padding:24px; border:1px solid #537565; border-radius:12px; }
+@media (max-width:600px) {
+  .container > header { align-items:flex-start; }
+  .oe-language-control { flex-basis:100%; }
+  .container .modules { grid-template-columns:repeat(auto-fit,minmax(min(100%,230px),1fr)); }
+}
+@media (prefers-reduced-motion:reduce) { html { scroll-behavior:auto; } .container *, .container *::before, .container *::after { transition-duration:.01ms!important; animation-duration:.01ms!important; } }

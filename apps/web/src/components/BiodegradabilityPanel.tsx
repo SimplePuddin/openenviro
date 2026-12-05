@@ -1,3 +1,5 @@
+/* OE_PRESENTATION_V1 */
+import { oeText, oeLocale, useOpenEnviroLanguage } from "../i18n/languageStore"
 
 import { useState } from "react"
 
@@ -22,7 +24,7 @@ const defaultFractions: Record<string, string> = {
 }
 
 function format(value: number) {
-  return value.toLocaleString("en-US", {
+  return value.toLocaleString(oeLocale(), {
     minimumFractionDigits: 2,
     maximumFractionDigits: 2
   })
@@ -31,6 +33,8 @@ function format(value: number) {
 export default function BiodegradabilityPanel({
   components
 }: Props) {
+  useOpenEnviroLanguage();
+
   const [fractions, setFractions] =
     useState(defaultFractions)
 
@@ -82,28 +86,21 @@ export default function BiodegradabilityPanel({
 
   return (
     <div className="allocation-panel">
-      <p className="eyebrow">
-        BIOLOGICAL CHARACTERIZATION
-      </p>
+      <p className="eyebrow">{oeText("BIOLOGICAL CHARACTERIZATION")}</p>
 
-      <h2>Biodegradability Analysis</h2>
+      <h2>{oeText("Biodegradability Analysis")}</h2>
 
-      <p className="lab-description">
-        Estimate biodegradable dry matter using
-        component-specific assumptions.
-        Dry masses are received automatically from
-        physical characterization.
-      </p>
+      <p className="lab-description">{oeText("Estimate biodegradable dry matter using component-specific assumptions. Dry masses are received automatically from physical characterization.")}</p>
 
       <div className="allocation-table-wrapper">
         <table className="allocation-table">
           <thead>
             <tr>
-              <th>Component</th>
-              <th>Dry mass (t/day)</th>
-              <th>Biodegradable (%)</th>
-              <th>Biodegradable mass</th>
-              <th>Remaining mass</th>
+              <th>{oeText("Component")}</th>
+              <th>{oeText("Dry mass (t/day)")}</th>
+              <th>{oeText("Biodegradable (%)")}</th>
+              <th>{oeText("Biodegradable mass")}</th>
+              <th>{oeText("Remaining mass")}</th>
             </tr>
           </thead>
 
@@ -155,7 +152,7 @@ export default function BiodegradabilityPanel({
 
             {result && (
               <tr>
-                <th>Total</th>
+                <th>{oeText("Total")}</th>
                 <th>{format(result.totalDryMass)}</th>
                 <th>—</th>
                 <th>
@@ -244,8 +241,7 @@ export default function BiodegradabilityPanel({
             Dry mass balance error:{" "}
             {Math.abs(
               result.massBalanceError
-            ).toExponential(3)} t/day
-          </p>
+            ).toExponential(3)}{oeText(" t/day")}</p>
         </>
       )}
 

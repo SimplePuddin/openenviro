@@ -1,3 +1,5 @@
+/* OE_PRESENTATION_V1 */
+import { oeText, oeLocale, useOpenEnviroLanguage } from "../i18n/languageStore"
 import { useState } from "react"
 import { compareFleetEconomics, EXAMPLE_FLEET_ECONOMICS } from "../../../../packages/core/src/fleetEconomics"
 import type { FleetNetworkResult, VehicleEconomics, FleetEconomicsInput } from "../../../../packages/core/src/fleetEconomics"
@@ -27,13 +29,15 @@ function n(value: string) {
   return Number(value)
 }
 function format(value: number | null, digits = 2) {
-  return value === null ? "—" : value.toLocaleString("en-US", { maximumFractionDigits: digits })
+  return value === null ? "—" : value.toLocaleString(oeLocale(), { maximumFractionDigits: digits })
 }
 function parseVehicle(draft: VehicleDraft): VehicleEconomics {
   return Object.fromEntries(fields.map(([key]) => [key, n(draft[key])])) as VehicleEconomics
 }
 
 export default function FleetEconomicsPanel({ network }: { network: FleetNetworkResult | null }) {
+  useOpenEnviroLanguage();
+
   const [days, setDays] = useState(String(EXAMPLE_FLEET_ECONOMICS.operatingDays))
   const [fuelPrice, setFuelPrice] = useState(String(EXAMPLE_FLEET_ECONOMICS.fuelPricePerLitre))
   const [factor, setFactor] = useState(String(EXAMPLE_FLEET_ECONOMICS.co2KgPerLitre))
@@ -74,9 +78,9 @@ export default function FleetEconomicsPanel({ network }: { network: FleetNetwork
   ] : []
   return (
     <div className="allocation-panel" id="fleet-economics">
-      <p className="eyebrow">ECONOMICS &amp; ENVIRONMENT</p>
-      <h2>Fleet Economics and Environmental Impact</h2>
-      <p className="lab-description">Uses the current multi-zone fleet results above, including transfer vehicles. All monetary inputs use the same user-selected currency unit (CU). Default costs and consumption rates are illustrative, not market prices or measured fleet data.</p>
+      <p className="eyebrow">{oeText("ECONOMICS & ENVIRONMENT")}</p>
+      <h2>{oeText("Fleet Economics and Environmental Impact")}</h2>
+      <p className="lab-description">{oeText("Uses the current multi-zone fleet results above, including transfer vehicles. All monetary inputs use the same user-selected currency unit (CU). Default costs and consumption rates are illustrative, not market prices or measured fleet data.")}</p>
       <div className="lab-grid">
         {([
           ["days", "Operating days per year", days, setDays],
@@ -84,69 +88,69 @@ export default function FleetEconomicsPanel({ network }: { network: FleetNetwork
           ["factor", "Direct CO2 factor (kg/L)", factor, setFactor]
         ] as const).map(([key, label, value, set]) => (
           <div key={key}>
-            <label htmlFor={`economics-${key}`}>{label}</label>
+            <label htmlFor={`economics-${key}`}>{oeText(label)}</label>
             <input id={`economics-${key}`} type="number" min="0" step={key === "days" ? "1" : "any"} value={value} onChange={e => set(e.target.value)} />
           </div>
         ))}
       </div>
-      <h3>Vehicle assumptions</h3>
+      <h3>{oeText("Vehicle assumptions")}</h3>
       <div className="allocation-table-wrapper">
         <table className="allocation-table">
-          <thead><tr><th>Parameter</th>{vehicles.map(v => <th key={v.key}>{v.label}</th>)}</tr></thead>
+          <thead><tr><th>{oeText("Parameter")}</th>{vehicles.map(v => <th key={v.key}>{oeText(v.label)}</th>)}</tr></thead>
           <tbody>{fields.map(([key, label]) => (
-            <tr key={key}><td>{label}</td>{vehicles.map(v => (
+            <tr key={key}><td>{oeText(label)}</td>{vehicles.map(v => (
               <td key={v.key}><input type="number" min="0" step="any" style={{ minWidth: "100px" }} aria-label={`${v.label}: ${label}`} value={drafts[v.key][key]}
                 onChange={e => { const value = e.target.value; setDrafts(old => ({ ...old, [v.key]: { ...old[v.key], [key]: value } })) }} /></td>
             ))}</tr>
           ))}</tbody>
         </table>
       </div>
-      <p className="lab-description">Extra fuel per trip covers assumed handling, idling or compactor operation not already included in the distance-based fuel rate. Set it to zero if your fuel rate already covers these activities.</p>
-      <button type="button" onClick={reset}>Reset economics assumptions</button>
+      <p className="lab-description">{oeText("Extra fuel per trip covers assumed handling, idling or compactor operation not already included in the distance-based fuel rate. Set it to zero if your fuel rate already covers these activities.")}</p>
+      <button type="button" onClick={reset}>{oeText("Reset economics assumptions")}</button>
       {error && <p className="error-message" role="alert">{error}</p>}
       {result && (
         <>
-          <p>Annual unique service mass: {format(result.annualWaste)} tonnes</p>
-          {(!result.hcs || !result.scs) && <p className="error-message">Infeasible networks have no economic or emission estimates.</p>}
+          <p>{oeText("Annual unique service mass: ")}{format(result.annualWaste)}{oeText(" tonnes")}</p>
+          {(!result.hcs || !result.scs) && <p className="error-message">{oeText("Infeasible networks have no economic or emission estimates.")}</p>}
           <div className="lab-grid" aria-live="polite">
             {([
               ["HCS", result.hcs], ["SCS", result.scs]
             ] as const).map(([name, r]) => (
               <div className="lab-stat" key={name}>
-                <small>{name} total annual cost</small><h3>{r ? format(r.annualCost) : "Infeasible"}</h3><p>CU/year</p>
-                <p>{format(r?.costPerTonne ?? null)} CU/tonne</p>
+                <small>{name}{oeText(" total annual cost")}</small><h3>{r ? format(r.annualCost) : oeText("Infeasible")}</h3><p>{oeText("CU/year")}</p>
+                <p>{format(r?.costPerTonne ?? null)}{oeText(" CU/tonne")}</p>
               </div>
             ))}
           </div>
           {result.hcs && result.scs && result.annualWaste > 0 && (
             <div className="formula-note">
-              <h3>Scenario comparison</h3>
-              <p>{result.hcs.annualCost === result.scs.annualCost ? "Equal annual costs." : `${result.hcs.annualCost < result.scs.annualCost ? "HCS" : "SCS"} has the lower modeled annual cost.`} Absolute difference: {format(Math.abs(result.annualCostDifference ?? 0))} CU/year.</p>
-              <p>{result.hcs.annualCO2Kg === result.scs.annualCO2Kg ? "Equal direct CO2 emissions." : `${result.hcs.annualCO2Kg < result.scs.annualCO2Kg ? "HCS" : "SCS"} has the lower modeled direct CO2 emissions.`} Absolute difference: {format(Math.abs(result.annualCO2DifferenceKg ?? 0) / 1000)} t CO2/year.</p>
-              <p>These are conditional comparisons, not a complete system recommendation.</p>
+              <h3>{oeText("Scenario comparison")}</h3>
+              <p>{result.hcs.annualCost === result.scs.annualCost ? oeText("Equal annual costs.") : `${result.hcs.annualCost < result.scs.annualCost ? "HCS" : "SCS"} has the lower modeled annual cost.`}{oeText(" Absolute difference: ")}{format(Math.abs(result.annualCostDifference ?? 0))}{oeText(" CU/year.")}</p>
+              <p>{result.hcs.annualCO2Kg === result.scs.annualCO2Kg ? oeText("Equal direct CO2 emissions.") : `${result.hcs.annualCO2Kg < result.scs.annualCO2Kg ? "HCS" : "SCS"} has the lower modeled direct CO2 emissions.`}{oeText(" Absolute difference: ")}{format(Math.abs(result.annualCO2DifferenceKg ?? 0) / 1000)}{oeText(" t CO2/year.")}</p>
+              <p>{oeText("These are conditional comparisons, not a complete system recommendation.")}</p>
             </div>
           )}
           {metrics.filter(m => ["Fuel (L/day)", "Direct CO2 (t/year)", "Total annual cost (CU)"].includes(m.label)).map(m => {
             const max = Math.max(m.h ?? 0, m.s ?? 0, 1)
-            return <div key={m.label}><h3>{m.label}</h3>{([
+            return <div key={m.label}><h3>{oeText(m.label)}</h3>{([
               ["HCS", m.h, "#60a5fa"], ["SCS", m.s, "#83dba0"]
             ] as const).map(([name, value, color]) => <div key={name}>
               <p>{name}: {format(value)}</p>{value !== null && <div className="allocation-bar" role="img" aria-label={`${name}: ${format(value)} ${m.label}`} style={{ height: "14px" }}><div style={{ width: `${value / max * 100}%`, backgroundColor: color }} /></div>}
             </div>)}</div>
           })}
           <div className="allocation-table-wrapper"><table className="allocation-table">
-            <thead><tr><th>Metric</th><th>HCS + transfer</th><th>SCS + transfer</th></tr></thead>
-            <tbody>{metrics.map(m => <tr key={m.label}><td>{m.label}</td><td>{format(m.h)}</td><td>{format(m.s)}</td></tr>)}</tbody>
+            <thead><tr><th>{oeText("Metric")}</th><th>{oeText("HCS + transfer")}</th><th>{oeText("SCS + transfer")}</th></tr></thead>
+            <tbody>{metrics.map(m => <tr key={m.label}><td>{oeText(m.label)}</td><td>{format(m.h)}</td><td>{format(m.s)}</td></tr>)}</tbody>
           </table></div>
-          <p className="lab-description">Per-tonne values count the service mass once. Zero service mass has no defined per-tonne values.</p>
+          <p className="lab-description">{oeText("Per-tonne values count the service mass once. Zero service mass has no defined per-tonne values.")}</p>
         </>
       )}
       <div className="formula-note">
-        <h3>Calculation logic and limitations</h3>
-        <p>Fuel = Distance × L/100 km ÷ 100 + Trips × extra L/trip.</p>
-        <p>Direct CO2 = Fuel × combustion emission factor.</p>
-        <p>Annual cost = Fuel + crew + distance-based maintenance + purchase cost / useful life. The annualized capital cost assumes straight-line depreciation, no financing and no resale value; initial investment is reported separately, not added again.</p>
-        <p>Repeated identical operating days, dedicated active fleets and no reserve vehicles. Crew cost is the full crew cost per operating vehicle per day. No facility costs, taxes, upstream fuel emissions, CH4, N2O or vehicle manufacturing emissions. Direct CO2 only, not life-cycle CO2e.</p>
+        <h3>{oeText("Calculation logic and limitations")}</h3>
+        <p>{oeText("Fuel = Distance × L/100 km ÷ 100 + Trips × extra L/trip.")}</p>
+        <p>{oeText("Direct CO2 = Fuel × combustion emission factor.")}</p>
+        <p>{oeText("Annual cost = Fuel + crew + distance-based maintenance + purchase cost / useful life. The annualized capital cost assumes straight-line depreciation, no financing and no resale value; initial investment is reported separately, not added again.")}</p>
+        <p>{oeText("Repeated identical operating days, dedicated active fleets and no reserve vehicles. Crew cost is the full crew cost per operating vehicle per day. No facility costs, taxes, upstream fuel emissions, CH4, N2O or vehicle manufacturing emissions. Direct CO2 only, not life-cycle CO2e.")}</p>
         <p>Default diesel factor: 10.21 kg CO2/US gallon ÷ 3.785411784 L/US gallon (approximately 2.697 kg/L). Source: <a href="https://www.epa.gov/system/files/documents/2025-01/ghg-emission-factors-hub-2025.pdf#page=2" target="_blank" rel="noreferrer">US EPA, Emission Factors for Greenhouse Gas Inventories (2025), Table 2</a>.</p>
       </div>
     </div>

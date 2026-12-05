@@ -1,27 +1,27 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { DEFAULT_LANGUAGE, SUPPORTED_LANGUAGES, LANGUAGE_METADATA, MESSAGE_KEYS, resolveLanguage, getLanguageMetadata, translate, createTranslator, type MessageKey } from '../src/i18n.ts';
-import { EN_MESSAGES, TR_MESSAGES } from '../src/i18nMessages.ts';
+import { EN_MESSAGES, TR_MESSAGES, DE_MESSAGES } from '../src/i18nMessages.ts';
 
 test('English remains the default', () => assert.equal(DEFAULT_LANGUAGE, 'en'));
-test('Only implemented languages are advertised', () => assert.deepEqual(SUPPORTED_LANGUAGES, ['en', 'tr']));
-for (const [value, expected] of [['en', 'en'], ['tr', 'tr'], ['TR-tr', 'tr'], ['tr-CY', 'tr'], ['en-GB', 'en'], ['  tr  ', 'tr'], ['de-DE', 'en'], ['tr_TR', 'en'], ['tr-invalid!', 'en'], ['', 'en'], [null, 'en'], [undefined, 'en'], [123, 'en'], [Object.create(null), 'en']] as const) {
+test('Only implemented languages are advertised', () => assert.deepEqual(SUPPORTED_LANGUAGES, ['en', 'tr', 'de']));
+for (const [value, expected] of [['en', 'en'], ['tr', 'tr'], ['TR-tr', 'tr'], ['tr-CY', 'tr'], ['en-GB', 'en'], ['  tr  ', 'tr'], ['de-DE', 'de'], ['tr_TR', 'en'], ['tr-invalid!', 'en'], ['', 'en'], [null, 'en'], [undefined, 'en'], [123, 'en'], [Object.create(null), 'en']] as const) {
   test(`Language resolution: ${typeof value === 'object' && value !== null ? 'object' : String(value)}`, () => assert.equal(resolveLanguage(value), expected));
 }
 test('Metadata exposes native names and BCP 47 locales', () => {
   assert.deepEqual(getLanguageMetadata('tr-TR'), {locale: 'tr-TR', nativeName: 'Türkçe', direction: 'ltr'});
-  assert.deepEqual(getLanguageMetadata('de'), LANGUAGE_METADATA.en);
+  assert.deepEqual(getLanguageMetadata('fr'), LANGUAGE_METADATA.en);
 });
 test('Every English key has a Turkish counterpart and no extra keys', () => assert.deepEqual(Object.keys(TR_MESSAGES).sort(), [...MESSAGE_KEYS].sort()));
 test('Every catalog message is non-empty and has balanced placeholders', () => {
-  for (const catalog of [EN_MESSAGES, TR_MESSAGES]) for (const key of MESSAGE_KEYS) {
+  for (const catalog of [EN_MESSAGES, TR_MESSAGES, DE_MESSAGES]) for (const key of MESSAGE_KEYS) {
     assert.ok(catalog[key].trim(), key);
     assert.doesNotMatch(catalog[key].replace(/\{[A-Za-z][A-Za-z0-9_]*\}/g, ''), /[{}]/, key);
   }
 });
 test('Named placeholder sets match across catalogs', () => {
   const placeholders = (s: string) => [...new Set(s.match(/\{[A-Za-z][A-Za-z0-9_]*\}/g) ?? [])].sort();
-  for (const key of MESSAGE_KEYS) assert.deepEqual(placeholders(TR_MESSAGES[key]), placeholders(EN_MESSAGES[key]), key);
+  for (const key of MESSAGE_KEYS) for (const catalog of [TR_MESSAGES, DE_MESSAGES]) assert.deepEqual(placeholders(catalog[key]), placeholders(EN_MESSAGES[key]), key);
 });
 test('All catalog messages can be rendered in both languages', () => {
   for (const key of MESSAGE_KEYS) {
@@ -34,7 +34,7 @@ test('English and Turkish navigation labels use the requested catalog', () => {
   assert.equal(translate('tr', 'nav.waste.name'), 'Atık Laboratuvarı');
 });
 test('Turkish characters remain intact', () => assert.equal(translate('tr', 'app.hero.build'), 'Sürdürülebilir tasarla.'));
-test('Unknown languages use the English catalog', () => assert.equal(translate('de', 'language.label'), 'Language'));
+test('Unknown languages use the English catalog', () => assert.equal(translate('fr', 'language.label'), 'Language'));
 test('Placeholders accept finite numbers and strings', () => assert.equal(translate('tr', 'common.loadSakarya', {year: 2060}), 'Sakarya 2060 senaryosunu yükle'));
 test('Translation allows a different placeholder order', () => assert.equal(translate('tr', 'common.objectives', {completed: 2, total: 3}), '3 hedeften 2 tanesi karşılandı'));
 test('Inserted text is literal and never recursively expanded', () => assert.equal(translate('en', 'common.comparison', {first: '{second} $&', second: 'B'}), 'Compare {second} $& with B'));
@@ -59,7 +59,7 @@ test('Translators are scoped and do not modify shared language state', () => {
 });
 test('Bound translators support named parameters', () => assert.equal(createTranslator('tr')('common.lab', {number: '02'}), 'LAB 02'));
 test('Catalogs and exposed metadata are frozen', () => {
-  for (const object of [EN_MESSAGES, TR_MESSAGES, SUPPORTED_LANGUAGES, MESSAGE_KEYS, LANGUAGE_METADATA, LANGUAGE_METADATA.en, LANGUAGE_METADATA.tr]) assert.ok(Object.isFrozen(object));
+  for (const object of [EN_MESSAGES, TR_MESSAGES, DE_MESSAGES, SUPPORTED_LANGUAGES, MESSAGE_KEYS, LANGUAGE_METADATA, LANGUAGE_METADATA.en, LANGUAGE_METADATA.tr, LANGUAGE_METADATA.de]) assert.ok(Object.isFrozen(object));
 });
 test('Translation does not mutate supplied engineering values', () => {
   const data = Object.freeze({completed: 2, total: 3});

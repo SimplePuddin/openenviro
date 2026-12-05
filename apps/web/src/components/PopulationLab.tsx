@@ -1,3 +1,5 @@
+/* OE_PRESENTATION_V1 */
+import { oeText, oeLocale, useOpenEnviroLanguage } from "../i18n/languageStore"
 
 import { useState } from "react"
 import { projectPopulation } from "../../../../packages/core/src/population"
@@ -19,6 +21,8 @@ const sakarya = {
 export default function PopulationLab({
   onUsePopulation
 }: Props) {
+  useOpenEnviroLanguage();
+
   const [draft, setDraft] = useState(sakarya)
   const [scenario, setScenario] = useState(sakarya)
   const [targetYear, setTargetYear] = useState(2060)
@@ -39,7 +43,7 @@ export default function PopulationLab({
   )
 
   const format = (value: number) =>
-    Math.round(value).toLocaleString("en-US")
+    Math.round(value).toLocaleString(oeLocale())
 
   function applyScenario() {
     try {
@@ -116,13 +120,10 @@ export default function PopulationLab({
 
   return (
     <section className="calculator" id="population-lab">
-      <p className="eyebrow">LAB 01</p>
-      <h2>Population Projection</h2>
+      <p className="eyebrow">{oeText("LAB 01")}</p>
+      <h2>{oeText("Population Projection")}</h2>
 
-      <p className="lab-description">
-        Create your own city scenario and compare
-        population growth models.
-      </p>
+      <p className="lab-description">{oeText("Create your own city scenario and compare population growth models.")}</p>
 
       <form
         noValidate
@@ -131,7 +132,7 @@ export default function PopulationLab({
           applyScenario()
         }}
       >
-        <label htmlFor="city-name">City name</label>
+        <label htmlFor="city-name">{oeText("City name")}</label>
         <input
           id="city-name"
           type="text"
@@ -148,7 +149,7 @@ export default function PopulationLab({
           {fields.map(field => (
             <div key={field.key}>
               <label htmlFor={field.key}>
-                {field.label}
+                {oeText(field.label)}
               </label>
 
               <input
@@ -169,13 +170,9 @@ export default function PopulationLab({
         </div>
 
         <div className="lab-actions">
-          <button type="submit">
-            Apply scenario
-          </button>
+          <button type="submit">{oeText("Apply scenario")}</button>
 
-          <button type="button" onClick={resetScenario}>
-            Load Sakarya
-          </button>
+          <button type="button" onClick={resetScenario}>{oeText("Load Sakarya")}</button>
         </div>
 
         {error && (
@@ -185,10 +182,9 @@ export default function PopulationLab({
         )}
       </form>
 
-      <h2>{scenario.city} — Projection Results</h2>
+      <h2>{scenario.city}{oeText(" — Projection Results")}</h2>
 
-      <label htmlFor="target-year">
-        Projection year: {targetYear}
+      <label htmlFor="target-year">{oeText("Projection year: ")}{targetYear}
       </label>
 
       <input
@@ -205,35 +201,31 @@ export default function PopulationLab({
 
       <div className="lab-grid" aria-live="polite">
         <div className="lab-stat">
-          <small>Arithmetic projection</small>
+          <small>{oeText("Arithmetic projection")}</small>
           <h3>{format(result.arithmetic)}</h3>
-          <p>persons</p>
+          <p>{oeText("persons")}</p>
           <p>
             {result.arithmeticGrowth.toFixed(2)}
-            {" persons/year"}
+            {oeText(" persons/year")}
           </p>
 
           <button onClick={() =>
             onUsePopulation(Math.round(result.arithmetic))
-          }>
-            Use population
-          </button>
+          }>{oeText("Use population")}</button>
         </div>
 
         <div className="lab-stat">
-          <small>Geometric projection</small>
+          <small>{oeText("Geometric projection")}</small>
           <h3>{format(result.geometric)}</h3>
-          <p>persons</p>
+          <p>{oeText("persons")}</p>
           <p>
             {(result.geometricGrowth * 100).toFixed(5)}
-            {"% annual growth"}
+            {oeText("% annual growth")}
           </p>
 
           <button onClick={() =>
             onUsePopulation(Math.round(result.geometric))
-          }>
-            Use population
-          </button>
+          }>{oeText("Use population")}</button>
         </div>
       </div>
 
@@ -247,18 +239,11 @@ export default function PopulationLab({
       />
 
       <div className="formula-note">
-        <h3>Mathematical models</h3>
-        <p>Arithmetic: P = P₀ + K × t</p>
-        <p>Geometric: P = P₀ × (1 + r)ᵗ</p>
-        <p>
-          Arithmetic growth adds a constant number
-          of people each year. Geometric growth
-          applies a constant annual percentage.
-        </p>
-        <p>
-          These projections are mathematical scenarios,
-          not guaranteed demographic forecasts.
-        </p>
+        <h3>{oeText("Mathematical models")}</h3>
+        <p>{oeText("Arithmetic: P = P₀ + K × t")}</p>
+        <p>{oeText("Geometric: P = P₀ × (1 + r)ᵗ")}</p>
+        <p>{oeText("Arithmetic growth adds a constant number of people each year. Geometric growth applies a constant annual percentage.")}</p>
+        <p>{oeText("These projections are mathematical scenarios, not guaranteed demographic forecasts.")}</p>
       </div>
     </section>
   )

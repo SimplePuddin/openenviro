@@ -1,3 +1,5 @@
+/* OE_PRESENTATION_V1 */
+import { oeText, oeLocale, useOpenEnviroLanguage } from "../i18n/languageStore"
 
 import type { allocateWaste } from "../../../../packages/core/src/wasteAllocation"
 
@@ -16,20 +18,19 @@ export default function WasteAllocationPanel({
   setRecycling,
   setComposting
 }: Props) {
+  useOpenEnviroLanguage();
+
 
   if (result === null) {
     return (
-      <p className="error-message">
-        Enter valid waste generation inputs
-        to calculate waste allocation.
-      </p>
+      <p className="error-message">{oeText("Enter valid waste generation inputs to calculate waste allocation.")}</p>
     )
   }
 
   const totalWaste = result.totalWaste
 
   const format = (value: number) =>
-    value.toLocaleString("en-US", {
+    value.toLocaleString(oeLocale(), {
       minimumFractionDigits: 2,
       maximumFractionDigits: 2
     })
@@ -61,16 +62,12 @@ export default function WasteAllocationPanel({
 
   return (
     <div className="allocation-panel">
-      <p className="eyebrow">MASS FLOW ANALYSIS</p>
-      <h2>Waste Allocation</h2>
+      <p className="eyebrow">{oeText("MASS FLOW ANALYSIS")}</p>
+      <h2>{oeText("Waste Allocation")}</h2>
 
-      <p className="lab-description">
-        Distribute municipal solid waste between
-        recycling, composting and landfill.
-      </p>
+      <p className="lab-description">{oeText("Distribute municipal solid waste between recycling, composting and landfill.")}</p>
 
-      <label htmlFor="recycling-rate">
-        Recycling rate: {recycling}%
+      <label htmlFor="recycling-rate">{oeText("Recycling rate: ")}{recycling}%
       </label>
 
       <input
@@ -85,9 +82,7 @@ export default function WasteAllocationPanel({
         }
       />
 
-      <label htmlFor="composting-rate">
-        Composting fraction of residual waste:
-        {" "}{composting}%
+      <label htmlFor="composting-rate">{oeText("Composting fraction of residual waste:")}{" "}{composting}%
       </label>
 
       <input
@@ -104,19 +99,19 @@ export default function WasteAllocationPanel({
 
       <div className="lab-grid">
         <div className="lab-stat">
-          <small>Total generated waste</small>
+          <small>{oeText("Total generated waste")}</small>
           <h3>{format(result.totalWaste)}</h3>
           <p>tonnes/day</p>
         </div>
 
         <div className="lab-stat">
-          <small>Residual after recycling</small>
+          <small>{oeText("Residual after recycling")}</small>
           <h3>{format(result.residual)}</h3>
           <p>tonnes/day</p>
         </div>
       </div>
 
-      <h3>Waste distribution</h3>
+      <h3>{oeText("Waste distribution")}</h3>
 
       <div
         className="allocation-bar"
@@ -141,9 +136,9 @@ export default function WasteAllocationPanel({
         <table className="allocation-table">
           <thead>
             <tr>
-              <th>Destination</th>
-              <th>Mass (t/day)</th>
-              <th>Share of total</th>
+              <th>{oeText("Destination")}</th>
+              <th>{oeText("Mass (t/day)")}</th>
+              <th>{oeText("Share of total")}</th>
             </tr>
           </thead>
 
@@ -157,7 +152,7 @@ export default function WasteAllocationPanel({
                       backgroundColor: flow.color
                     }}
                   />
-                  {flow.name}
+                  {oeText(flow.name)}
                 </td>
 
                 <td>{format(flow.mass)}</td>
@@ -171,7 +166,7 @@ export default function WasteAllocationPanel({
             ))}
 
             <tr>
-              <th>Total</th>
+              <th>{oeText("Total")}</th>
               <th>{format(result.totalWaste)}</th>
               <th>{totalWaste > 0 ? "100%" : "—"}</th>
             </tr>
@@ -186,23 +181,20 @@ export default function WasteAllocationPanel({
         aria-live="polite"
       >
         {balanced
-          ? "Mass balance conserved"
-          : "Mass balance error"}
+          ? oeText("Mass balance conserved")
+          : oeText("Mass balance error")}
         {" — "}
         {Math.abs(result.massBalanceError).toExponential(3)}
-        {" t/day"}
+        {oeText(" t/day")}
       </p>
 
       <div className="formula-note">
-        <h3>Calculation logic</h3>
-        <p>Recycled = Total × Recycling fraction</p>
-        <p>Residual = Total − Recycled</p>
-        <p>Compost = Residual × Composting fraction</p>
-        <p>Landfill = Residual − Compost</p>
-        <p>
-          Composting percentages apply to residual
-          waste, not total generated waste.
-        </p>
+        <h3>{oeText("Calculation logic")}</h3>
+        <p>{oeText("Recycled = Total × Recycling fraction")}</p>
+        <p>{oeText("Residual = Total − Recycled")}</p>
+        <p>{oeText("Compost = Residual × Composting fraction")}</p>
+        <p>{oeText("Landfill = Residual − Compost")}</p>
+        <p>{oeText("Composting percentages apply to residual waste, not total generated waste.")}</p>
       </div>
 
       <button
@@ -211,9 +203,7 @@ export default function WasteAllocationPanel({
           setRecycling(30)
           setComposting(50)
         }}
-      >
-        Reset allocation rates
-      </button>
+      >{oeText("Reset allocation rates")}</button>
     </div>
   )
 }

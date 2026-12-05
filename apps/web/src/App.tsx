@@ -1,3 +1,6 @@
+/* OE_PRESENTATION_V1 */
+import { oeText, oeLocale, useOpenEnviroLanguage } from "./i18n/languageStore"
+import LanguagePicker from "./i18n/LanguagePicker"
 
 import { useState } from "react"
 import EngineeringAcademy from "./components/EngineeringAcademy"
@@ -26,6 +29,8 @@ const modules = [
 ]
 
 function AppContent() {
+  useOpenEnviroLanguage();
+
   const {state}=useCityWorkspace()
   const connected=state.mode==="connected"
   const [population, setPopulation] = useState("1990578")
@@ -55,63 +60,45 @@ function AppContent() {
   return (
     <main className="container">
       <header>
-        <div className="brand">OpenEnviro.</div>
-        <span className="version">v0.1.0 — Early Preview</span>
+        <div className="brand">{oeText("OpenEnviro.")}</div>
+        <span className="version">{oeText("v0.1.0 — Early Preview")}</span>
+        <LanguagePicker />
       </header>
 
       <section className="hero">
-        <p className="eyebrow">OPEN-SOURCE ENGINEERING</p>
+        <p className="eyebrow">{oeText("OPEN-SOURCE ENGINEERING")}</p>
 
-        <h1>
-          Simulate.<br />
-          Understand.<br />
-          Build sustainably.
-        </h1>
+        <h1>{oeText("Simulate.")}<br />{oeText("Understand.")}<br />{oeText("Build sustainably.")}</h1>
 
-        <p className="description">
-          An interactive environmental engineering
-          simulation and education platform.
-        </p>
+        <p className="description">{oeText("An interactive environmental engineering simulation and education platform.")}</p>
       </section>
 
-      <a className="oe-academy-link" href="#engineering-academy">Explore Engineering Academy →</a>
+      <a className="oe-academy-link" href="#engineering-academy">{oeText("Explore Engineering Academy →")}</a>
       <CityDashboard />
 
-      <h2>Engineering Labs</h2>
+      <h2>{oeText("Engineering Labs")}</h2>
 
       <section className="modules">
         {modules.map(module => (
           <article className="module" key={module.id}>
             <span className="number">{module.id}</span>
-            <h3>{module.name}</h3>
-            <p>{module.description}</p>
+            <h3>{oeText(module.name)}</h3>
+            <p>{oeText(module.description)}</p>
 
             {module.id === "01" ? (
-              <a href={connected?"#city-population-lab":"#population-lab"}>
-                Open simulator →
-              </a>
+              <a href={connected?"#city-population-lab":"#population-lab"}>{oeText("Open simulator →")}</a>
             ) : module.id === "02" ? (
-              <a href={connected?"#city-waste-lab":"#waste-lab"}>
-                Open calculator →
-              </a>
+              <a href={connected?"#city-waste-lab":"#waste-lab"}>{oeText("Open calculator →")}</a>
             ) : module.id === "03" ? (
-              <a href="#fleet-lab">
-                Open fleet simulator →
-              </a>
+              <a href="#fleet-lab">{oeText("Open fleet simulator →")}</a>
             ) : module.id === "04" ? (
-              <a href="#compost-lab">
-                Open compost simulator →
-              </a>
+              <a href="#compost-lab">{oeText("Open compost simulator →")}</a>
             ) : module.id === "05" ? (
-              <a href="#landfill-lab">
-                Open landfill builder →
-              </a>
+              <a href="#landfill-lab">{oeText("Open landfill builder →")}</a>
             ) : module.id === "06" ? (
-              <a href="#gas-lab">
-                Open gas simulator →
-              </a>
+              <a href="#gas-lab">{oeText("Open gas simulator →")}</a>
             ) : (
-              <small>Planned module</small>
+              <small>{oeText("Planned module")}</small>
             )}
           </article>
         ))}
@@ -131,12 +118,10 @@ function AppContent() {
       </CityLabGate>
       <CityLabGate kind="waste">
       <section className="calculator" id="waste-lab">
-        <p className="eyebrow">LAB 02</p>
-        <h2>Waste Generation Calculator</h2>
+        <p className="eyebrow">{oeText("LAB 02")}</p>
+        <h2>{oeText("Waste Generation Calculator")}</h2>
 
-        <label htmlFor="population">
-          Population (persons)
-        </label>
+        <label htmlFor="population">{oeText("Population (persons)")}</label>
 
         <input
           id="population"
@@ -147,9 +132,7 @@ function AppContent() {
           onChange={e => setPopulation(e.target.value)}
         />
 
-        <label htmlFor="waste-rate">
-          Waste generation rate (kg/person/day)
-        </label>
+        <label htmlFor="waste-rate">{oeText("Waste generation rate (kg/person/day)")}</label>
 
         <input
           id="waste-rate"
@@ -161,18 +144,18 @@ function AppContent() {
         />
 
         <div className="result" aria-live="polite">
-          <small>Daily municipal solid waste</small>
+          <small>{oeText("Daily municipal solid waste")}</small>
 
           <h2>
             {waste !== null && Number.isFinite(waste)
-              ? `${waste.toLocaleString("en-US", {
+              ? `${waste.toLocaleString(oeLocale(), {
                   minimumFractionDigits: 2,
                   maximumFractionDigits: 2
                 })} t/day`
-              : "Invalid input"}
+              : oeText("Invalid input")}
           </h2>
 
-          <p>Q = Population × Waste Rate / 1000</p>
+          <p>{oeText("Q = Population × Waste Rate / 1000")}</p>
         </div>
 
         <button
@@ -180,9 +163,7 @@ function AppContent() {
             setPopulation("1990578")
             setWasteRate("1.1")
           }}
-        >
-          Load Sakarya 2060
-        </button>
+        >{oeText("Load Sakarya 2060")}</button>
 
         <WasteAllocationPanel
           allocation={allocation}
@@ -197,7 +178,7 @@ function AppContent() {
       </section>
 
       </CityLabGate>
-      <section className="calculator" aria-label="Waste characterization">
+      <section className="calculator" aria-label={oeText("Waste characterization")}>
         <WasteCharacterizationPanel totalWaste={connected?state.result.design.dailyGenerated:waste} />
       </section>
 
@@ -214,13 +195,13 @@ function AppContent() {
 
       <EngineeringAcademy />
 
-      <footer>
-        OpenEnviro · Open-source environmental engineering
-      </footer>
+      <footer>{oeText("OpenEnviro · Open-source environmental engineering")}</footer>
     </main>
   )
 }
 
 export default function App() {
+  useOpenEnviroLanguage();
+
   return <CityProvider><DashboardProvider><AppContent /></DashboardProvider></CityProvider>
 }

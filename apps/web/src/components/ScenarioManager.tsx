@@ -1,3 +1,5 @@
+/* OE_PRESENTATION_V1 */
+import { oeText, oeLocale, useOpenEnviroLanguage } from "../i18n/languageStore"
 import { useState, type ChangeEvent } from "react"
 import type { CityScenario } from "../../../../packages/core/src/cityScenario"
 import { SCENARIO_LIBRARY_KEY, MAX_SAVED_SCENARIOS, MAX_SCENARIO_JSON_LENGTH, readScenarioLibrary, writeScenarioLibrary, saveCityScenario, loadSavedCityScenario, duplicateSavedCityScenario, replaceSavedCityScenario, removeSavedCityScenario, exportCityScenario, encodeScenarioLibrary, importCityScenarios, type LibrarySnapshot, type ScenarioLibrary } from "../../../../packages/core/src/scenarioLibrary"
@@ -21,8 +23,10 @@ function downloadJson(text:string,filename:string){
   window.setTimeout(()=>URL.revokeObjectURL(url),1000)
 }
 const fileName=(label:string)=>label.replace(/[^a-zA-Z0-9_-]+/g,"-").replace(/^-+|-+$/g,"").slice(0,70)||"city-scenario"
-const dateLabel=(s:string)=>new Date(s).toLocaleString()
+const dateLabel=(s:string)=>new Date(s).toLocaleString(oeLocale())
 export default function ScenarioManager({scenario,dirty,onLoad}:Props){
+  useOpenEnviroLanguage();
+
   const [view,setView]=useState<LibraryView>(readLocal)
   const [selection,setSelection]=useState("")
   const [label,setLabel]=useState("")
@@ -67,23 +71,23 @@ export default function ScenarioManager({scenario,dirty,onLoad}:Props){
   }
   const chooseFile=(e:ChangeEvent<HTMLInputElement>)=>{const file=e.currentTarget.files?.[0];e.currentTarget.value="";if(file)void importFile(file)}
   return <section id="scenario-manager" className="oe-scenario-manager" aria-labelledby="oe-scenario-manager-title">
-    <div className="oe-library-heading"><div><p className="eyebrow">LOCAL SCENARIO LIBRARY / V1</p><h3 id="oe-scenario-manager-title">My Scenarios</h3></div><small>{snapshot?`${records.length} / ${MAX_SAVED_SCENARIOS} saved`:"Storage unavailable"}</small></div>
-    <p>Save and restore applied city inputs. Engineering-specific lab parameters, computed outputs and independent drafts are not included. Saving never applies unapplied edits.</p>
-    <div className="oe-library-active"><small>Current applied scenario</small><strong>{scenario.name}</strong><span>{scenario.city.name} · {scenario.designYear} · {scenario.projection.startYear}–{scenario.projection.endYear}</span>{dirty&&<p className="oe-library-warning">Unapplied edits are not saved or exported. Apply them first if you want to keep them.</p>}</div>
-    <div className="oe-library-actions"><button type="button" onClick={exportCurrent}>Export applied JSON</button><button type="button" disabled={busy} onClick={refresh}>Refresh library</button></div>
-    {view.error&&<div role="alert" className="oe-library-warning"><p>Library unavailable: {view.error}. Existing storage will not be overwritten.</p><button type="button" onClick={exportRaw}>Export raw recovery data</button></div>}
+    <div className="oe-library-heading"><div><p className="eyebrow">{oeText("LOCAL SCENARIO LIBRARY / V1")}</p><h3 id="oe-scenario-manager-title">{oeText("My Scenarios")}</h3></div><small>{snapshot?`${records.length} / ${MAX_SAVED_SCENARIOS} saved`:oeText("Storage unavailable")}</small></div>
+    <p>{oeText("Save and restore applied city inputs. Engineering-specific lab parameters, computed outputs and independent drafts are not included. Saving never applies unapplied edits.")}</p>
+    <div className="oe-library-active"><small>{oeText("Current applied scenario")}</small><strong>{scenario.name}</strong><span>{scenario.city.name} · {scenario.designYear} · {scenario.projection.startYear}–{scenario.projection.endYear}</span>{dirty&&<p className="oe-library-warning">{oeText("Unapplied edits are not saved or exported. Apply them first if you want to keep them.")}</p>}</div>
+    <div className="oe-library-actions"><button type="button" onClick={exportCurrent}>{oeText("Export applied JSON")}</button><button type="button" disabled={busy} onClick={refresh}>{oeText("Refresh library")}</button></div>
+    {view.error&&<div role="alert" className="oe-library-warning"><p>{oeText("Library unavailable: ")}{view.error}{oeText(". Existing storage will not be overwritten.")}</p><button type="button" onClick={exportRaw}>{oeText("Export raw recovery data")}</button></div>}
     {snapshot&&<>
-      <label htmlFor="oe-library-label">Save label (optional)</label><input id="oe-library-label" maxLength={120} value={label} placeholder={scenario.name} onChange={e=>setLabel(e.target.value)}/>
-      <div className="oe-library-actions"><button type="button" disabled={busy||full||dirty} onClick={save}>Save as new scenario</button><button type="button" disabled={busy} onClick={backup}>Export library backup</button><label className="oe-library-import" htmlFor="oe-library-import">Import JSON</label><input id="oe-library-import" type="file" accept=".json,application/json" disabled={busy||full} onChange={chooseFile}/></div>
-      {full&&<p className="oe-library-warning">Library is full. Export a backup and remove an entry before adding another.</p>}
-      {records.length===0?<p className="oe-library-empty">No saved scenarios yet. Apply a city scenario and save your first copy.</p>:<>
-        <div className="oe-library-list" role="group" aria-label="Saved city scenarios">{records.map(r=><button type="button" key={r.id} aria-pressed={r.id===selected?.id} className="oe-library-card" onClick={()=>setSelection(r.id)}><strong>{r.label}</strong><span>{r.scenario.city.name} · {r.scenario.designYear}</span><small>Recycling {Number((r.scenario.projection.recyclingFraction*100).toFixed(2))}% · Updated {dateLabel(r.updatedAt)}</small></button>)}</div>
-        {selected&&<div className="oe-library-detail"><strong>Selected: {selected.label}</strong><p>{selected.scenario.name} · {selected.scenario.projection.startYear}–{selected.scenario.projection.endYear}</p><div className="oe-library-actions"><button type="button" disabled={busy} onClick={load}>Load selected</button><button type="button" disabled={busy||full} onClick={duplicate}>Duplicate selected</button><button type="button" disabled={busy||dirty} onClick={replace}>Replace with applied scenario</button><button type="button" onClick={exportSelected}>Export selected JSON</button><button type="button" className="oe-library-delete" disabled={busy} onClick={remove}>Delete selected</button></div></div>}
+      <label htmlFor="oe-library-label">{oeText("Save label (optional)")}</label><input id="oe-library-label" maxLength={120} value={label} placeholder={scenario.name} onChange={e=>setLabel(e.target.value)}/>
+      <div className="oe-library-actions"><button type="button" disabled={busy||full||dirty} onClick={save}>{oeText("Save as new scenario")}</button><button type="button" disabled={busy} onClick={backup}>{oeText("Export library backup")}</button><label className="oe-library-import" htmlFor="oe-library-import">{oeText("Import JSON")}</label><input id="oe-library-import" type="file" accept=".json,application/json" disabled={busy||full} onChange={chooseFile}/></div>
+      {full&&<p className="oe-library-warning">{oeText("Library is full. Export a backup and remove an entry before adding another.")}</p>}
+      {records.length===0?<p className="oe-library-empty">{oeText("No saved scenarios yet. Apply a city scenario and save your first copy.")}</p>:<>
+        <div className="oe-library-list" role="group" aria-label={oeText("Saved city scenarios")}>{records.map(r=><button type="button" key={r.id} aria-pressed={r.id===selected?.id} className="oe-library-card" onClick={()=>setSelection(r.id)}><strong>{r.label}</strong><span>{r.scenario.city.name} · {r.scenario.designYear}</span><small>{oeText("Recycling ")}{Number((r.scenario.projection.recyclingFraction*100).toFixed(2))}{oeText("% · Updated ")}{dateLabel(r.updatedAt)}</small></button>)}</div>
+        {selected&&<div className="oe-library-detail"><strong>{oeText("Selected: ")}{selected.label}</strong><p>{selected.scenario.name} · {selected.scenario.projection.startYear}–{selected.scenario.projection.endYear}</p><div className="oe-library-actions"><button type="button" disabled={busy} onClick={load}>{oeText("Load selected")}</button><button type="button" disabled={busy||full} onClick={duplicate}>{oeText("Duplicate selected")}</button><button type="button" disabled={busy||dirty} onClick={replace}>{oeText("Replace with applied scenario")}</button><button type="button" onClick={exportSelected}>{oeText("Export selected JSON")}</button><button type="button" className="oe-library-delete" disabled={busy} onClick={remove}>{oeText("Delete selected")}</button></div></div>}
       </>}
     </>}
     {snapshot&&<ScenarioComparison records={records}/>}
     <DataExportPanel scenario={scenario} dirty={dirty} records={records}/>
-    {error&&<p role="alert" className="oe-library-warning">Operation failed: {error}</p>}{notice&&<p role="status">{notice}</p>}{busy&&<p role="status">Reading and validating JSON…</p>}
-    <p className="oe-library-muted">Records remain in this browser profile and website origin. Reloading starts the default city workspace; load a saved record to restore it. JSON backups are recommended before clearing site data. Import creates new records and never overwrites an existing one.</p>
+    {error&&<p role="alert" className="oe-library-warning">{oeText("Operation failed: ")}{error}</p>}{notice&&<p role="status">{notice}</p>}{busy&&<p role="status">{oeText("Reading and validating JSON…")}</p>}
+    <p className="oe-library-muted">{oeText("Records remain in this browser profile and website origin. Reloading starts the default city workspace; load a saved record to restore it. JSON backups are recommended before clearing site data. Import creates new records and never overwrites an existing one.")}</p>
   </section>
 }

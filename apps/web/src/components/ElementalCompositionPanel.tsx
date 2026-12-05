@@ -1,3 +1,5 @@
+/* OE_PRESENTATION_V1 */
+import { oeText, oeLocale, useOpenEnviroLanguage } from "../i18n/languageStore"
 
 import { useState } from "react"
 
@@ -62,6 +64,8 @@ const sakaryaChemistry: Record<string, ElementDraft> = {
 export default function ElementalCompositionPanel({
   components
 }: Props) {
+  useOpenEnviroLanguage();
+
   const [draft, setDraft] =
     useState(sakaryaChemistry)
 
@@ -69,7 +73,7 @@ export default function ElementalCompositionPanel({
     useState<Element>("P")
 
   const format = (value: number, decimals = 2) =>
-    value.toLocaleString("en-US", {
+    value.toLocaleString(oeLocale(), {
       minimumFractionDigits: decimals,
       maximumFractionDigits: decimals
     })
@@ -144,30 +148,23 @@ export default function ElementalCompositionPanel({
 
   return (
     <div className="allocation-panel">
-      <p className="eyebrow">
-        CHEMICAL CHARACTERIZATION
-      </p>
+      <p className="eyebrow">{oeText("CHEMICAL CHARACTERIZATION")}</p>
 
-      <h2>Elemental Composition</h2>
+      <h2>{oeText("Elemental Composition")}</h2>
 
-      <p className="lab-description">
-        Define the elemental composition of each
-        waste component on a dry-mass basis.
-        Dry masses are received automatically from
-        physical characterization.
-      </p>
+      <p className="lab-description">{oeText("Define the elemental composition of each waste component on a dry-mass basis. Dry masses are received automatically from physical characterization.")}</p>
 
       <div className="allocation-table-wrapper">
         <table className="allocation-table">
           <thead>
             <tr>
-              <th>Component</th>
+              <th>{oeText("Component")}</th>
 
               {ELEMENTS.map(element => (
                 <th key={element}>{element} (%)</th>
               ))}
 
-              <th>Total (%)</th>
+              <th>{oeText("Total (%)")}</th>
             </tr>
           </thead>
 
@@ -275,8 +272,7 @@ export default function ElementalCompositionPanel({
             return (
               <div key={element}>
                 <p className="lab-description">
-                  {element}: {format(mass, 4)} t/day
-                </p>
+                  {element}: {format(mass, 4)}{oeText(" t/day")}</p>
 
                 <div className="allocation-bar"
                   style={{ height: "10px" }}>
@@ -322,7 +318,7 @@ export default function ElementalCompositionPanel({
               <thead>
                 <tr>
                   <th>Element</th>
-                  <th>Mass (t/day)</th>
+                  <th>{oeText("Mass (t/day)")}</th>
                   <th>Atomic mass (kg/kmol)</th>
                   <th>Amount (kmol/day)</th>
                   <th>Molar ratio</th>
@@ -409,8 +405,7 @@ export default function ElementalCompositionPanel({
             Elemental mass balance error:{" "}
             {Math.abs(
               result.massBalanceError
-            ).toExponential(3)} t/day
-          </p>
+            ).toExponential(3)}{oeText(" t/day")}</p>
         </>
       )}
 
