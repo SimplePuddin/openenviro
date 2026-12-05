@@ -7,6 +7,7 @@ import PopulationLab from "./components/PopulationLab"
 import WasteAllocationPanel from "./components/WasteAllocationPanel"
 import WasteCharacterizationPanel from "./components/WasteCharacterizationPanel"
 import FleetManager from "./components/FleetManager"
+import CompostLab from "./components/CompostLab"
 
 const modules = [
   { id: "01", name: "Population Lab", description: "Population projection models" },
@@ -84,6 +85,10 @@ function App() {
             ) : module.id === "03" ? (
               <a href="#fleet-lab">
                 Open fleet simulator →
+              </a>
+            ) : module.id === "04" ? (
+              <a href="#compost-lab">
+                Open compost simulator →
               </a>
             ) : (
               <small>Planned module</small>
@@ -169,6 +174,8 @@ function App() {
       </section>
 
       <FleetManager allocation={allocation} />
+
+      <CompostLab allocation={allocation} />
 
       <footer>
         OpenEnviro · Open-source environmental engineering

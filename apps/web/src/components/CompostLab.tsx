@@ -1,0 +1,219 @@
+import { useState } from "react"
+import { resolveCompostFeedLoad } from "../../../../packages/core/src/compostFeedLoad"
+import type { CompostFeedSource, CompostLoadSnapshot } from "../../../../packages/core/src/compostFeedLoad"
+import { calculateCompostMix } from "../../../../packages/core/src/compostMix"
+import { calculateCompostAeration, sakaryaAerobicMaterials, defaultAerationSettings } from "../../../../packages/core/src/compostAeration"
+import { calculateCompostRecipe, scaleCompostFeed } from "../../../../packages/core/src/compostScenario"
+import type { MaterialProperties, RecipeChoice } from "../../../../packages/core/src/compostScenario"
+import { calculateWindrowGeometry, calculateWindrowCapacity, sakaryaWindrowGeometry } from "../../../../packages/core/src/windrowGeometry"
+import type { WindrowGeometryInput } from "../../../../packages/core/src/windrowGeometry"
+import { calculateCompostFacility, sakaryaFacilityDefaults } from "../../../../packages/core/src/compostFacility"
+
+type Properties = Record<keyof MaterialProperties, string>
+type FeedDraft = { id: number; share: string; properties: Properties }
+type Field = [keyof Properties, string]
+const propertyFields: Field[] = [
+  ["moistureFraction", "Moisture (% wet basis)"],
+  ["carbonFraction", "Carbon (% dry basis)"],
+  ["nitrogenFraction", "Nitrogen (% dry basis)"],
+  ["hydrogenFraction", "Hydrogen (% dry basis)"],
+  ["oxygenFraction", "Oxygen (% dry basis)"],
+  ["oxidationFraction", "Assumed oxidation (%)"]
+]
+const referenceFeed = { early: 477.17700771124566, final: 766.3723861496301 }
+const [food, paper, ash, wood] = sakaryaAerobicMaterials(70, 0)
+function draft(p: MaterialProperties): Properties {
+  return { name: p.name, moistureFraction: String(p.moistureFraction * 100),
+    carbonFraction: String(p.carbonFraction * 100), nitrogenFraction: String(p.nitrogenFraction * 100),
+    hydrogenFraction: String(p.hydrogenFraction * 100), oxygenFraction: String(p.oxygenFraction * 100),
+    oxidationFraction: String(p.oxidationFraction * 100) }
+}
+function defaultFeed(): FeedDraft[] {
+  return [food, paper, ash].map((m, id) => ({ id, share: String(m.wetMass / 70 * 100), properties: draft(m) }))
+}
+function number(value: string, label: string) {
+  if (!value.trim() || !Number.isFinite(Number(value)) || Number(value) < 0) {
+    throw new RangeError(`${label}: enter a finite non-negative number.`)
+  }
+  return Number(value)
+}
+function percent(value: string, label: string) {
+  const v = number(value, label) / 100
+  if (v > 1) throw new RangeError(`${label}: enter a percentage from 0 to 100.`)
+  return v
+}
+function properties(p: Properties): MaterialProperties {
+  return { name: p.name, moistureFraction: percent(p.moistureFraction, "Moisture"),
+    carbonFraction: percent(p.carbonFraction, "Carbon"), nitrogenFraction: percent(p.nitrogenFraction, "Nitrogen"),
+    hydrogenFraction: percent(p.hydrogenFraction, "Hydrogen"), oxygenFraction: percent(p.oxygenFraction, "Oxygen"),
+    oxidationFraction: percent(p.oxidationFraction, "Oxidation") }
+}
+function attempt<T>(calculate: () => T): { value: T | null; error: string } {
+  try { return { value: calculate(), error: "" } }
+  catch (err) { return { value: null, error: err instanceof Error ? err.message : "Invalid input." } }
+}
+function format(v: number | null, decimals = 2) {
+  return v === null || !Number.isFinite(v) ? "—" : v.toLocaleString("en-US", { maximumFractionDigits: decimals })
+}
+function ratio(v: number | null) { return v === null ? "—" : `${format(v)} : 1` }
+function moisture(v: number | null) { return v === null ? "—" : `${format(v * 100)}%` }
+function Numeric({ id, label, value, onChange }: { id: string; label: string; value: string; onChange: (v: string) => void }) {
+  return <div><label htmlFor={`compost-${id}`}>{label}</label><input id={`compost-${id}`} type="number" min="0" step="any" value={value} onChange={e => onChange(e.target.value)} /></div>
+}
+function MaterialEditor({ id, data, update }: { id: string; data: Properties; update: (key: keyof Properties, value: string) => void }) {
+  return <div className="lab-grid">
+    <div><label htmlFor={`compost-${id}-name`}>Material name</label><input id={`compost-${id}-name`} value={data.name} onChange={e => update("name", e.target.value)} /></div>
+    {propertyFields.map(([key, label]) => <Numeric key={key} id={`${id}-${key}`} label={label} value={data[key]} onChange={v => update(key, v)} />)}
+  </div>
+}
+function Stats({ items }: { items: { label: string; value: string; unit?: string }[] }) {
+  return <div className="lab-grid" aria-live="polite">{items.map(item => <div className="lab-stat" key={item.label}><small>{item.label}</small><h3>{item.value}</h3>{item.unit && <p>{item.unit}</p>}</div>)}</div>
+}
+function ErrorText({ message }: { message: string }) { return message ? <p className="error-message" role="alert">{message}</p> : null }
+function Breakdown({ items }: { items: { label: string; value: number; color: string }[] }) {
+  const total = items.reduce((s, x) => s + x.value, 0)
+  return <><div className="allocation-bar" role="img" aria-label={items.map(x => `${x.label}: ${format(x.value)}`).join("; ")}>
+    {items.map(x => <div key={x.label} style={{ backgroundColor: x.color, width: `${total > 0 ? x.value / total * 100 : 0}%` }} />)}
+  </div><div className="allocation-table-wrapper"><table className="allocation-table"><thead><tr><th>Stream</th><th>Value</th></tr></thead><tbody>{items.map(x => <tr key={x.label}><td>{x.label}</td><td>{format(x.value)}</td></tr>)}</tbody></table></div></>
+}
+const geometryFields: [keyof WindrowGeometryInput, string][] = [["baseWidth", "Base width (m)"], ["topWidth", "Top width (m)"], ["height", "Height (m)"], ["length", "Length (m)"], ["aisleWidth", "Aisle width (m)"], ["endClearance", "Clearance at each end (m)"]]
+const defaultGeometry = () => Object.fromEntries(geometryFields.map(([k]) => [k, String(sakaryaWindrowGeometry[k])])) as Record<keyof WindrowGeometryInput, string>
+const defaultProcess = () => ({ density: String(sakaryaFacilityDefaults.bulkDensity), active: String(sakaryaFacilityDefaults.activeDays), curing: String(sakaryaFacilityDefaults.curingDays), reduction: "40", support: "30", loss: "40", productMoisture: "40" })
+const defaultAir = () => ({ oxygen: String(defaultAerationSettings.oxygenMassFraction * 100), density: String(defaultAerationSettings.airDensity), factor: String(defaultAerationSettings.airFactor), hours: String(defaultAerationSettings.deliveryHours) })
+const modes: [RecipeChoice["mode"], string][] = [["manual", "Manual recipe"], ["moisture", "Target moisture"], ["cn", "Target C/N"], ["joint", "Both targets"]]
+function WindrowSketch({ g }: { g: WindrowGeometryInput }) {
+  const scale = Math.min(320 / (2 * g.baseWidth + g.aisleWidth), 95 / g.height)
+  const start = 170 - (2 * g.baseWidth + g.aisleWidth) * scale / 2
+  return <svg viewBox="0 0 340 175" style={{ display: "block", width: "100%", maxWidth: "650px", margin: "12px auto" }} role="img" aria-label={`Two windrows: base ${g.baseWidth} m, top ${g.topWidth} m, height ${g.height} m, aisle ${g.aisleWidth} m`}>
+    <line x1="4" x2="336" y1="121" y2="121" stroke="#789486" strokeWidth="2" />
+    {[start, start + (g.baseWidth + g.aisleWidth) * scale].map((x, i) => <path key={i} d={`M${x} 120 L${x + (g.baseWidth - g.topWidth) * scale / 2} ${120 - g.height * scale} H${x + (g.baseWidth + g.topWidth) * scale / 2} L${x + g.baseWidth * scale} 120 Z`} fill="#92714f" stroke="#d6a477" />)}
+    <text x="170" y="12" fontSize="10" fill="#aabdb0" textAnchor="middle">Height {format(g.height)} m · Top {format(g.topWidth)} m</text>
+    <text x="170" y="143" fontSize="11" fill="#e7eee9" textAnchor="middle">Base {format(g.baseWidth)} m · Aisle {format(g.aisleWidth)} m</text>
+    <text x="170" y="160" fontSize="10" fill="#aabdb0" textAnchor="middle">Cross-section · conceptual, not a stability assessment</text>
+  </svg>
+}
+
+export default function CompostLab({ allocation }: { allocation: CompostLoadSnapshot | null }) {
+  const [source, setSource] = useState<CompostFeedSource>("manual")
+  const [feedMass, setFeedMass] = useState(String(referenceFeed.final))
+  const [feed, setFeed] = useState(defaultFeed)
+  const [amendment, setAmendment] = useState(() => draft(wood))
+  const [mode, setMode] = useState<RecipeChoice["mode"]>("moisture")
+  const [targetMoisture, setTargetMoisture] = useState("55")
+  const [targetCN, setTargetCN] = useState("30")
+  const [manualAmendment, setManualAmendment] = useState("0")
+  const [manualWater, setManualWater] = useState("0")
+  const [air, setAir] = useState(defaultAir)
+  const [geometry, setGeometry] = useState(defaultGeometry)
+  const [process, setProcess] = useState(defaultProcess)
+  function reset(mass: number) {
+    setSource("manual")
+    setFeedMass(String(mass)); setFeed(defaultFeed()); setAmendment(draft(wood)); setMode("moisture")
+    setTargetMoisture("55"); setTargetCN("30"); setManualAmendment("0"); setManualWater("0")
+    setAir(defaultAir()); setGeometry(defaultGeometry()); setProcess(defaultProcess())
+  }
+  function updateFeed(id: number, change: (r: FeedDraft) => FeedDraft) { setFeed(old => old.map(r => r.id === id ? change(r) : r)) }
+  const input = attempt(() => scaleCompostFeed(resolveCompostFeedLoad(source, feedMass, allocation), feed.map(r => ({ share: percent(r.share, "Feed share"), material: properties(r.properties) }))))
+  const initial = attempt(() => input.value ? calculateCompostMix(input.value) : null)
+  const recipe = attempt(() => {
+    if (!input.value || !initial.value) return null
+    const choice: RecipeChoice = mode === "manual" ? { mode, amendmentMass: number(manualAmendment, "Amendment mass"), waterMass: number(manualWater, "Water mass") }
+      : mode === "moisture" ? { mode, targetMoisture: percent(targetMoisture, "Target moisture") }
+      : mode === "cn" ? { mode, targetCN: number(targetCN, "Target C/N") }
+      : { mode, targetMoisture: percent(targetMoisture, "Target moisture"), targetCN: number(targetCN, "Target C/N") }
+    return calculateCompostRecipe(input.value, properties(amendment), choice)
+  })
+  const mix = recipe.value?.feasible ? recipe.value.mix : null
+  const aeration = attempt(() => recipe.value?.feasible ? calculateCompostAeration(recipe.value.materials, {
+    oxygenMassFraction: percent(air.oxygen, "Oxygen mass percentage"), airDensity: number(air.density, "Air density"),
+    airFactor: number(air.factor, "Air supply factor"), deliveryHours: number(air.hours, "Delivery hours")
+  }) : null)
+  const geo = attempt(() => Object.fromEntries(geometryFields.map(([k, label]) => [k, number(geometry[k], label)])) as WindrowGeometryInput)
+  const pile = attempt(() => geo.value ? calculateWindrowGeometry(geo.value) : null)
+  const capacity = attempt(() => geo.value && pile.value ? calculateWindrowCapacity({ geometry: geo.value, bulkDensity: number(process.density, "Wet bulk density"), requiredVolume: 0 }) : null)
+  const facility = attempt(() => mix && geo.value && pile.value ? calculateCompostFacility({
+    conditionedWetMass: mix.totalWetMass, initialMoistureFraction: mix.moistureFraction ?? 0,
+    geometry: geo.value, bulkDensity: number(process.density, "Wet bulk density"), activeDays: number(process.active, "Active days"),
+    curingDays: number(process.curing, "Curing days"), volumeReductionFraction: percent(process.reduction, "Volume reduction"),
+    supportAreaFraction: number(process.support, "Support area") / 100, drySolidsLossFraction: percent(process.loss, "Dry-solids loss"),
+    productMoistureFraction: percent(process.productMoisture, "Product moisture")
+  }) : null)
+  const f = facility.value
+  const a = aeration.value
+  return <section className="calculator" id="compost-lab">
+    <p className="eyebrow">LAB 04</p><h2>Compost Lab</h2>
+    <p className="lab-description">Design a conceptual composting process from feedstock to conditioned mixture, theoretical air demand, windrow dimensions and facility area. All stages use the same recipe.</p>
+    <div className="lab-actions"><button type="button" onClick={() => reset(referenceFeed.early)}>Load Sakarya 2031</button><button type="button" onClick={() => reset(referenceFeed.final)}>Load Sakarya 2060 / reset</button></div>
+    <p className="lab-description">ENVE307 illustrative residual-stream assumptions, not measured feed chemistry. Source-separated organics and screening are preferred; this example is not a recommendation to compost ash or mixed waste.</p>
+    <div className="allocation-panel">
+      <p className="eyebrow">01 / FEEDSTOCK</p><h3>Feedstock composition</h3>
+      <label htmlFor="compost-feed-source">Incoming feed source</label>
+      <select id="compost-feed-source" value={source} onChange={e => setSource(e.target.value as CompostFeedSource)} style={{ padding: "10px", background: "#101914", color: "#e7eee9", border: "1px solid #45614f", borderRadius: "6px", font: "inherit", maxWidth: "100%" }}>
+        <option value="manual">Manual input</option>
+        <option value="allocated">Waste Lab - compost allocation</option>
+      </select>
+      {source === "manual" ? <Numeric id="feed" label="Incoming wet feed (t/day)" value={feedMass} onChange={setFeedMass} /> : <div className="formula-note" aria-live="polite">
+        <h3>Linked incoming wet feed</h3>
+        <p>{format(allocation?.compost ?? null)} t/day</p>
+        <p>Only the compost-bound waste mass is linked. Material shares, moisture, elemental composition and oxidation assumptions remain editable and independent of Waste Lab characterization. Confirm that the selected feed composition is appropriate for this stream.</p>
+        <a href="#waste-lab">Edit Waste Lab allocation</a>
+      </div>}
+      <p className="lab-description">Enter wet-basis shares totaling 100%. Expand each material to edit its composition and assumed oxidation. CHON percentages are dry-basis.</p>
+      {feed.map(row => <details className="formula-note" key={row.id}>
+        <summary>{row.properties.name || "Unnamed material"} · {format(Number(row.share), 4)}% of incoming feed</summary>
+        <Numeric id={`share-${row.id}`} label="Wet-basis feed share (%)" value={row.share} onChange={v => updateFeed(row.id, r => ({ ...r, share: v }))} />
+        <MaterialEditor id={`feed-${row.id}`} data={row.properties} update={(key, value) => updateFeed(row.id, r => ({ ...r, properties: { ...r.properties, [key]: value } }))} />
+        <button type="button" disabled={feed.length <= 1} onClick={() => setFeed(old => old.filter(r => r.id !== row.id))}>Remove material</button>
+      </details>)}
+      <div className="lab-actions"><button type="button" disabled={feed.length >= 12} onClick={() => setFeed(old => { const id = Math.max(...old.map(r => r.id)) + 1; return [...old, { id, share: "0", properties: { ...draft(food), name: `Material ${id + 1}` } }] })}>Add material</button><button type="button" onClick={() => setFeed(old => old.map(r => ({ ...r, share: String(100 / old.length) })))}>Equal shares</button></div>
+      <ErrorText message={input.error || initial.error} />
+      {initial.value && <Stats items={[{ label: "Initial wet feed", value: format(initial.value.totalWetMass), unit: "t/day" }, { label: "Initial moisture", value: moisture(initial.value.moistureFraction) }, { label: "Initial C/N", value: ratio(initial.value.carbonNitrogenRatio) }, { label: "Initial dry matter", value: format(initial.value.totalDryMass), unit: "t/day" }]} />}
+    </div>
+    <div className="allocation-panel">
+      <p className="eyebrow">02 / CONDITIONING</p><h3>Recipe optimizer</h3>
+      <details className="formula-note"><summary>Amendment material properties</summary><MaterialEditor id="amendment" data={amendment} update={(key, value) => setAmendment(old => ({ ...old, [key]: value }))} /></details>
+      <label htmlFor="compost-mode">Recipe strategy</label><select id="compost-mode" value={mode} onChange={e => setMode(e.target.value as RecipeChoice["mode"])} style={{ padding: "10px", background: "#101914", color: "#e7eee9", border: "1px solid #45614f", borderRadius: "6px", font: "inherit", maxWidth: "100%" }}>{modes.map(([key, label]) => <option key={key} value={key}>{label}</option>)}</select>
+      <div className="lab-grid">
+        {mode === "manual" ? <><Numeric id="manual-amendment" label="Wet amendment (t/day)" value={manualAmendment} onChange={setManualAmendment} /><Numeric id="manual-water" label="Pure water addition (t/day)" value={manualWater} onChange={setManualWater} /></> : <>
+          {mode !== "cn" && <Numeric id="target-moisture" label="Target moisture (%)" value={targetMoisture} onChange={setTargetMoisture} />}
+          {mode !== "moisture" && <Numeric id="target-cn" label="Target C/N mass ratio" value={targetCN} onChange={setTargetCN} />}
+        </>}
+      </div>
+      <ErrorText message={recipe.error || (recipe.value && !recipe.value.feasible ? recipe.value.reason : "")} />
+      {!initial.value && <p className="lab-description">Correct the feedstock inputs to calculate a recipe.</p>}
+      {recipe.value?.feasible && <>
+        {recipe.value.noIncomingFeed && mode !== "manual" && <p className="lab-description">No incoming waste. Automatic additions are zero; targets are undefined for an empty mixture.</p>}
+        <Stats items={[{ label: "Wet amendment", value: format(recipe.value.amendmentMass), unit: "t/day" }, { label: "Added water", value: format(recipe.value.waterMass), unit: "t/day" }, { label: "Conditioned mixture", value: format(recipe.value.mix.totalWetMass), unit: "t/day" }, { label: "Final moisture", value: moisture(recipe.value.mix.moistureFraction) }, { label: "Final C/N", value: ratio(recipe.value.mix.carbonNitrogenRatio) }]} />
+        <Breakdown items={[{ label: "Incoming feed (t/day)", value: recipe.value.initial.totalWetMass, color: "#537565" }, { label: "Amendment (t/day)", value: recipe.value.amendmentMass, color: "#d6a477" }, { label: "Water (t/day)", value: recipe.value.waterMass, color: "#60a5fa" }]} />
+        <p className="lab-description">Water and dry matter balance residual: {format(recipe.value.mix.massBalanceError, 8)} t/day. Elemental C/N does not measure bioavailable carbon; meeting targets alone does not demonstrate compost quality.</p>
+      </>}
+    </div>
+    <div className="allocation-panel">
+      <p className="eyebrow">03 / AERATION</p><h3>Theoretical oxygen and air demand</h3>
+      <div className="lab-grid">{([ ["oxygen", "Oxygen (% dry air mass)"], ["density", "Air density (kg/m³)"], ["factor", "Total air supply factor"], ["hours", "Equivalent delivery hours/day"] ] as const).map(([k, label]) => <Numeric key={k} id={`air-${k}`} label={label} value={air[k]} onChange={v => setAir(old => ({ ...old, [k]: v }))} />)}</div>
+      <ErrorText message={aeration.error} />
+      {!mix && <p className="lab-description">A feasible recipe is required for air calculations.</p>}
+      {a && <><Stats items={[{ label: "Stoichiometric oxygen", value: format(a.oxygenDemand), unit: "t O₂/day" }, { label: "Stoichiometric dry air", value: format(a.stoichiometricAirVolume, 0), unit: "m³/day" }, { label: "Design dry air", value: format(a.designAirVolume, 0), unit: "m³/day" }, { label: "Equivalent hourly air", value: format(a.equivalentHourlyAirVolume, 0), unit: "m³/h" }]} />
+        <Breakdown items={a.components.map((m, i) => ({ label: `${m.name} (t O₂/day)`, value: m.oxygenDemand, color: ["#83dba0", "#e3d3ad", "#8794a5", "#d6a477", "#60a5fa"][i % 5] }))} />
+        <p className="lab-description">Reaction CHON mass balance residual: {format(a.reactionMassBalanceError, 8)} t/day. Assumed oxidation and theoretical air equivalents are not measured gas emissions or blower specifications.</p></>}
+    </div>
+    <div className="allocation-panel">
+      <p className="eyebrow">04 / GEOMETRY</p><h3>Windrow designer</h3>
+      <div className="lab-grid">{geometryFields.map(([k, label]) => <Numeric key={k} id={`geometry-${k}`} label={label} value={geometry[k]} onChange={v => setGeometry(old => ({ ...old, [k]: v }))} />)}<Numeric id="bulk-density" label="Wet bulk density (t/m³)" value={process.density} onChange={v => setProcess(old => ({ ...old, density: v }))} /></div>
+      <ErrorText message={geo.error || pile.error || capacity.error} />
+      {geo.value && pile.value && <><WindrowSketch g={geo.value} /><Stats items={[{ label: "Cross-sectional area", value: format(pile.value.crossSectionArea), unit: "m²" }, { label: "Volume per windrow", value: format(pile.value.volume), unit: "m³" }, { label: "Planning area per windrow", value: format(pile.value.moduleArea), unit: "m²" }, { label: "Wet mass per windrow", value: format(capacity.value?.massPerWindrow ?? null), unit: "tonnes" }]} /></>}
+    </div>
+    <div className="allocation-panel">
+      <p className="eyebrow">05 / FACILITY</p><h3>Facility sizing and gross product yield</h3>
+      <div className="lab-grid">{([ ["active", "Active composting (days)"], ["curing", "Curing (days)"], ["reduction", "Volume reduction before curing (%)"], ["support", "Additional support area (% of pads)"], ["loss", "Apparent dry-solids loss (%)"], ["productMoisture", "Final product moisture (%)"] ] as const).map(([k, label]) => <Numeric key={k} id={`process-${k}`} label={label} value={process[k]} onChange={v => setProcess(old => ({ ...old, [k]: v }))} />)}</div>
+      <p className="lab-description">Uses the conditioned wet feed and actual recipe moisture above. Volume reduction and apparent dry-solids loss are independent assumptions. Air results are not used to infer decomposition kinetics.</p>
+      <ErrorText message={facility.error} />
+      {!mix && <p className="lab-description">A feasible recipe is required to size the facility.</p>}
+      {f && <><Stats items={[{ label: "Total facility area", value: format(f.totalAreaHa), unit: "ha" }, { label: "Total windrows", value: format(f.totalWindrows, 0), unit: `${f.active.count} active + ${f.curing.count} curing` }, { label: "Active inventory", value: format(f.active.requiredVolume), unit: "m³" }, { label: "Curing inventory", value: format(f.curing.requiredVolume), unit: "m³" }]} />
+        <Breakdown items={[{ label: "Active pad (ha)", value: f.active.padAreaHa, color: "#348449" }, { label: "Curing pad (ha)", value: f.curing.padAreaHa, color: "#8da253" }, { label: "Support / buffer (ha)", value: f.supportArea / 10000, color: "#64748b" }]} />
+        <h3>Apparent solids and water balance</h3><Stats items={[{ label: "Gross wet product", value: format(f.product.grossWetProduct), unit: "t/day" }, { label: "Gross product / feed", value: moisture(f.product.grossProductYield) }, { label: "Apparent dry-solids loss", value: format(f.product.apparentDrySolidsLoss), unit: "t/day" }, { label: f.product.netWaterRemoval < 0 ? "Net water addition" : "Net water removal", value: format(Math.abs(f.product.netWaterRemoval)), unit: "t/day" }]} />
+        <p className="lab-description">Mass balance residual: {format(f.product.massBalanceError, 8)} t/day. Gross product is not certified compost. Apparent dry-solids loss is not measured gas mass.</p></>}
+    </div>
+    <div className="formula-note"><h3>Model limitations</h3><p>Conceptual steady-state sizing using illustrative ENVE307 Sakarya Sections 5.2–5.6 assumptions. No screening rejects, measured process kinetics, blower sizing, equipment clearance verification, site survey or compliance assessment. Independent engineering verification is required before real design or operation.</p><p>The optional Waste Lab connection transfers only allocated wet compost feed mass. It does not infer sorting quality or material composition from the recycling percentage. Manual recipe additions remain explicit, even with zero incoming waste.</p></div>
+  </section>
+}
