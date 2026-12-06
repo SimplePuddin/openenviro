@@ -4,6 +4,7 @@ import {verifyWorkspace} from './workspace_browser_checks.mjs'
 import {verifyDesign, verifyChunkBudget} from './design_browser_checks.mjs'
 import {verifyStudio, verifyStudioOffline} from './studio_browser_checks.mjs'
 import {verifyAcademy, verifyAcademyOffline} from './academy_browser_checks.mjs'
+import {verifyFocusedWorkspace,prepareFocusedOffline,verifyFocusedOffline} from './focused_browser_checks.mjs'
 import {createHash} from 'node:crypto'
 import {spawn} from 'node:child_process'
 import {existsSync} from 'node:fs'
@@ -121,6 +122,7 @@ try {
   await verifyDesign({cdp,viewport,language,until,pass,delay,profile})
   await verifyStudio({cdp,viewport,language,setInput,until,pass,delay,profile})
   await verifyAcademy({cdp,viewport,language,setInput,until,pass,delay,profile})
+  await verifyFocusedWorkspace({cdp,viewport,language,setInput,until,pass,delay})
   const warnings=[]
   for(const width of [320,360,768,1280]){
     await viewport(width);await delay(150)
@@ -137,6 +139,7 @@ try {
   await language('de')
   await cdp.eval(`(()=>{const s=document.querySelector('#oe-theme-select');s.value='light';s.dispatchEvent(new Event('change',{bubbles:true}));return true})()`)
   await until(()=>cdp.eval(`document.documentElement.dataset.oeTheme==='light'`),'saved light theme')
+  await prepareFocusedOffline({cdp,until})
   await cdp.eval(`window.__oeAuditReloadMarker=1;true`)
   try { await cdp.send('Network.emulateNetworkConditions',{offline:true,latency:0,downloadThroughput:0,uploadThroughput:0}) }
   catch { await cdp.send('Network.emulateNetworkConditionsByRule',{offline:true,matchedNetworkConditions:[{urlPattern:'',latency:0,downloadThroughput:0,uploadThroughput:0}]});await cdp.send('Network.overrideNetworkState',{offline:true,latency:0,downloadThroughput:0,uploadThroughput:0}) }
@@ -148,6 +151,7 @@ try {
   pass('Offline reload, saved language and theme, lazy Academy and CSV/XLSX template access')
   await verifyStudioOffline({cdp,until,pass})
   await verifyAcademyOffline({cdp,until,pass})
+  await verifyFocusedOffline({cdp,until,pass})
   assert.equal(exceptions.length,0,exceptions.join('\n'))
   pass('No uncaught browser runtime exception')
   console.log(`OPENENVIRO BROWSER GATE PASS: ${passed} checks; ${warnings.length} responsive audit warning(s).`)

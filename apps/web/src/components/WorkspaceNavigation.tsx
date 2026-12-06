@@ -18,7 +18,7 @@ const paths: Record<WorkspaceIcon, string> = {
 function Glyph({name}:{name:WorkspaceIcon}) {
   return <svg aria-hidden="true" viewBox="0 0 24 24" width="19" height="19" fill="none" stroke="currentColor" strokeWidth="1.65" strokeLinecap="round" strokeLinejoin="round"><path d={paths[name]}/></svg>
 }
-export default function WorkspaceNavigation({connected}:{connected:boolean}) {
+export default function WorkspaceNavigation({connected,onNavigate}:{connected:boolean;onNavigate?:(href:string)=>boolean}) {
   const language = useOpenEnviroLanguage(), t = workspaceCopy[language]
   const [expanded,setExpanded] = useState(false)
   const [query,setQuery] = useState('')
@@ -34,10 +34,11 @@ export default function WorkspaceNavigation({connected}:{connected:boolean}) {
     return () => {window.removeEventListener('hashchange',update);window.removeEventListener('popstate',update)}
   },[])
   function go(href:string) {
+    if (onNavigate?.(href)) {setHash(href);setExpanded(false);setQuery('');return true}
     const target = document.getElementById(href.slice(1))
     if (!target || !target.getClientRects().length) return false
     // Native fragment history remains available; focus moves to the actual lab, not to a hidden menu.
-    if (window.location.hash!==href) window.history.pushState(null,'',href)
+    if (window.location.hash!==href) {window.history.pushState(null,'',href);window.dispatchEvent(new Event('hashchange'))}
     setHash(href)
     setExpanded(false)
     setQuery('')

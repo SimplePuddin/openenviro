@@ -14,7 +14,7 @@ const numericFields: [keyof CityDraft,string][]=[["baseYear","Population referen
 function Stats({items}:{items:[string,string][]}){
   useOpenEnviroLanguage();
 return <div className="lab-grid" aria-live="polite">{items.map(([name,value])=><div className="lab-stat" key={name}><small>{oeText(name)}</small><h3>{value}</h3></div>)}</div>}
-function CityEditor(){
+export function CityEditor(){
   const language=useOpenEnviroLanguage();
 
   const {state,setMode,apply}=useCityWorkspace()
@@ -51,7 +51,6 @@ export default function CityLabGate({kind,children}:{kind:"population"|"waste";c
 
   const {state}=useCityWorkspace(), connected=state.mode==="connected", r=state.result, d=r.design
   return <>
-    {kind==="population"&&<CityEditor/>}
     <div id={kind==="population"?"city-population-lab":"city-waste-lab"}>
       {/* Keep original components mounted to retain their independent input state. */}
       <div hidden={connected} style={connected?{display:"none"}:undefined}>{children}</div>

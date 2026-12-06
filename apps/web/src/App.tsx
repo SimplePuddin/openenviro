@@ -17,7 +17,10 @@ import { useState , lazy, Suspense } from "react"
 import CityProvider from "./components/CityProvider"
 import DashboardProvider from "./components/DashboardProvider"
 import CityDashboard from "./components/CityDashboard"
-import CityLabGate from "./components/CityLabGate"
+import CityLabGate, { CityEditor } from "./components/CityLabGate"
+import { WorkspacePage, WorkspaceViewControls } from "./components/WorkspaceView"
+import { useWorkspaceView } from "./useWorkspaceView"
+import MaterialFlowExplorer from "./components/MaterialFlowExplorer"
 import { useCityWorkspace } from "./components/cityContext"
 import { dailyWaste } from "../../../packages/core/src/waste"
 import { allocateWaste } from "../../../packages/core/src/wasteAllocation"
@@ -53,6 +56,7 @@ function AppContent() {
 
   const {state}=useCityWorkspace()
   const connected=state.mode==="connected"
+  const view=useWorkspaceView(connected)
   const [population, setPopulation] = useState("1990578")
   const [wasteRate, setWasteRate] = useState("1.1")
   const [recycling, setRecycling] = useState(30)
@@ -74,7 +78,7 @@ function AppContent() {
     : allocateWaste(waste, recycling / 100, composting / 100)
 
   return (
-    <main className="container oe-workspace">
+    <main className="container oe-workspace" data-oe-view-mode={view.focused?"focused":"all"} onClickCapture={view.intercept}>
       <a className="oe-skip-link" href="#oe-engineering-labs" onClick={event => {
         if (event.button !== 0 || event.ctrlKey || event.metaKey || event.shiftKey || event.altKey) return
         if (focusNavigationTarget(document.getElementById("oe-engineering-labs"), window.matchMedia("(prefers-reduced-motion: reduce)").matches)) event.preventDefault()
@@ -86,9 +90,10 @@ function AppContent() {
         </div>
         <div className="oe-header-tools"><span className="version">{t.version}</span><LanguagePicker /><ThemePicker /></div>
       </header>
-      <WorkspaceNavigation connected={connected}/>
+      <WorkspaceNavigation connected={connected} onNavigate={view.navigate}/>
       <div className="oe-workspace-main">
-      <section className="hero" aria-labelledby="oe-workspace-title">
+      <WorkspaceViewControls focused={view.focused} page={view.page} onChange={view.change}/>
+      <section className="hero" data-oe-page="overview" hidden={view.hidden("overview")} aria-labelledby="oe-workspace-title">
         <div className="oe-hero-copy">
           <p className="eyebrow">{t.eyebrow}</p>
           <h1 id="oe-workspace-title">{t.heading}</h1>
@@ -104,12 +109,12 @@ function AppContent() {
       </section>
       <OfflineStatus />
 
-      <a className="oe-academy-link" href="#engineering-academy">{oeText("Explore Engineering Academy →")}</a>
-      <CityDashboard />
+      <a className="oe-academy-link" data-oe-page="overview" hidden={view.hidden("overview")} href="#engineering-academy">{oeText("Explore Engineering Academy →")}</a>
+      <WorkspacePage page="overview" hidden={view.hidden("overview")}><CityDashboard /><MaterialFlowExplorer /></WorkspacePage>
 
-      <h2 id="oe-engineering-labs" tabIndex={-1}>{oeText("Engineering Labs")}</h2>
+      <h2 id="oe-engineering-labs" data-oe-page="overview" hidden={view.hidden("overview")} tabIndex={-1}>{oeText("Engineering Labs")}</h2>
 
-      <nav className="modules" aria-labelledby="oe-engineering-labs">
+      <nav className="modules" data-oe-page="overview" hidden={view.hidden("overview")} aria-labelledby="oe-engineering-labs">
         {modules.map(module => (
           <article className="module" key={module.id}>
             <span className="number">{module.id}</span>
@@ -135,10 +140,12 @@ function AppContent() {
         ))}
       </nav>
 
-      <CityLabGate kind="population">
+      <WorkspacePage page="scenario" hidden={view.hidden("scenario")}><CityEditor /></WorkspacePage>
+      <WorkspacePage page="population" hidden={view.hidden("population")}><CityLabGate kind="population">
       <PopulationLab
         onUsePopulation={value => {
           setPopulation(String(value))
+          if (view.navigate("#waste-lab")) return
 
           document
             .getElementById("waste-lab")
@@ -146,8 +153,8 @@ function AppContent() {
         }}
       />
 
-      </CityLabGate>
-      <CityLabGate kind="waste">
+      </CityLabGate></WorkspacePage>
+      <WorkspacePage page="waste" hidden={view.hidden("waste")}><CityLabGate kind="waste">
       <section className="calculator" id="waste-lab">
         <p className="eyebrow">{oeText("LAB 02")}</p>
         <h2>{oeText("Waste Generation Calculator")}</h2>
@@ -210,23 +217,23 @@ function AppContent() {
 
       </section>
 
-      </CityLabGate>
-      <section className="calculator" id="waste-characterization" aria-label={oeText("Waste characterization")}>
+      </CityLabGate></WorkspacePage>
+      <WorkspacePage page="composition" hidden={view.hidden("composition")}><section className="calculator" id="waste-characterization" aria-label={oeText("Waste characterization")}>
         <WasteCharacterizationPanel totalWaste={connected?state.result.design.dailyGenerated:waste} />
-      </section>
+      </section></WorkspacePage>
 
-      <FleetManager allocation={allocation} />
+      <WorkspacePage page="fleet" hidden={view.hidden("fleet")}><FleetManager allocation={allocation} /></WorkspacePage>
 
-      <CompostLab allocation={allocation} />
+      <WorkspacePage page="compost" hidden={view.hidden("compost")}><CompostLab allocation={allocation} /></WorkspacePage>
 
-      <ConnectedLandfillGas wasteSnapshot={allocation === null ? null : {
+      <ConnectedLandfillGas hideLandfill={view.hidden("landfill")} hideGas={view.hidden("gas")} wasteSnapshot={allocation === null ? null : {
         population: p,
         wasteRate: r,
         recyclingFraction: recycling / 100,
         compostFractionOfResidual: composting / 100
       }} />
 
-      <Suspense fallback={<section className="oe-ac-loading" id="engineering-academy" role="status">{oeText("Loading…")}</section>}><EngineeringAcademy /></Suspense>
+      <WorkspacePage page="academy" hidden={view.hidden("academy")}><Suspense fallback={<section className="oe-ac-loading" id="engineering-academy" role="status">{oeText("Loading…")}</section>}><EngineeringAcademy /></Suspense></WorkspacePage>
 
       <footer><span>{oeText("OpenEnviro · Open-source environmental engineering")}</span><a href="#oe-workspace-top">{t.back} ↑</a></footer>
       </div>
