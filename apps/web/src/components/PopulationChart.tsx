@@ -74,13 +74,13 @@ export default function PopulationChart({
                 x2="690"
                 y1={y(value)}
                 y2={y(value)}
-                stroke="#304639"
+                stroke="var(--oe-c-304639,#304639)"
               />
               <text
                 x="55"
                 y={y(value) + 4}
                 textAnchor="end"
-                fill="#aabdb0"
+                fill="var(--oe-c-aabdb0,#aabdb0)"
                 fontSize="12"
               >
                 {chartNumber(value / 1000000, oeLocale(), 2, '—')}M
@@ -93,7 +93,7 @@ export default function PopulationChart({
           points={data.map(d =>
             `${x(d.year)},${y(d.arithmetic)}`
           ).join(" ")}
-          stroke="#60a5fa"
+          stroke="var(--oe-c-60a5fa,#60a5fa)"
           strokeWidth="3"
           fill="none"
         />
@@ -102,7 +102,7 @@ export default function PopulationChart({
           points={data.map(d =>
             `${x(d.year)},${y(d.geometric)}`
           ).join(" ")}
-          stroke="#83dba0"
+          stroke="var(--oe-c-83dba0,#83dba0)"
           strokeDasharray="8 4"
           strokeWidth="3"
           fill="none"
@@ -113,7 +113,7 @@ export default function PopulationChart({
           x2={x(targetYear)}
           y1="20"
           y2="250"
-          stroke="#aabdb0"
+          stroke="var(--oe-c-aabdb0,#aabdb0)"
           strokeDasharray="5 5"
         />
 
@@ -121,14 +121,14 @@ export default function PopulationChart({
           cx={x(targetYear)}
           cy={y(selected.arithmetic)}
           r="5"
-          fill="#60a5fa"
+          fill="var(--oe-c-60a5fa,#60a5fa)"
         />
 
         <circle
           cx={x(targetYear)}
           cy={y(selected.geometric)}
           r="5"
-          fill="#83dba0"
+          fill="var(--oe-c-83dba0,#83dba0)"
         />
 
         {Array.from({ length: 4 }, (_, i) =>
@@ -139,7 +139,7 @@ export default function PopulationChart({
             x={x(year)}
             y="275"
             textAnchor="middle"
-            fill="#aabdb0"
+            fill="var(--oe-c-aabdb0,#aabdb0)"
             fontSize="12"
           >
             {year}
@@ -148,10 +148,10 @@ export default function PopulationChart({
       </svg>
 
       <div className="chart-legend">
-        <span style={{ color: "#60a5fa" }}>
+        <span style={{ color: "var(--oe-c-60a5fa,#60a5fa)" }}>
           {t('arithmetic')}
         </span>
-        <span style={{ color: "#83dba0" }}>
+        <span style={{ color: "var(--oe-c-83dba0,#83dba0)" }}>
           {t('geometric')}
         </span>
       </div>

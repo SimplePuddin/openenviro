@@ -1,21 +1,21 @@
 /* M18.03: Scoped controls matching the existing dark OpenEnviro theme. */
-.population-csv-import { color-scheme: dark; min-width: 0; }
+.population-csv-import { color-scheme:var(--oe-scheme,dark); min-width: 0; }
 .population-csv-import select {
   display: block;
   width: 100%;
   min-width: 0;
   min-height: 44px;
   padding: 10px 12px;
-  background: #101914;
-  color: #e7eee9;
-  border: 1px solid #45614f;
+  background: var(--oe-c-101914,#101914);
+  color: var(--oe-c-e7eee9,#e7eee9);
+  border: 1px solid var(--oe-c-45614f,#45614f);
   border-radius: 6px;
   font: inherit;
 }
 .population-csv-import input[type="file"] { max-width: 100%; }
 .population-csv-import input[type="file"]::file-selector-button {
-  background: #83dba0;
-  color: #101914;
+  background: var(--oe-c-83dba0,#83dba0);
+  color: var(--oe-c-101914,#101914);
   border: 0;
   border-radius: 4px;
   padding: 6px 10px;
@@ -24,17 +24,17 @@
   cursor: pointer;
 }
 .population-csv-import :is(input, select, button):focus-visible {
-  outline: 2px solid #a2e8b8;
+  outline: 2px solid var(--oe-c-a2e8b8,#a2e8b8);
   outline-offset: 3px;
 }
 .population-csv-templates {
-  border: 1px solid #45614f;
+  border: 1px solid var(--oe-c-45614f,#45614f);
   border-radius: 8px;
   padding: 16px;
   margin-block: 16px;
   min-width: 0;
 }
-.population-csv-templates h4 { margin: 0; color: #e7eee9; }
+.population-csv-templates h4 { margin: 0; color: var(--oe-c-e7eee9,#e7eee9); }
 .population-csv-templates .lab-grid { margin-block: 8px; }
 .population-csv-import .lab-grid > div { min-width: 0; }
 @media (max-width: 480px) {

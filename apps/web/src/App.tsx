@@ -31,6 +31,8 @@ import ConnectedLandfillGas from "./components/ConnectedLandfillGas"
 import WorkspaceNavigation from "./components/WorkspaceNavigation"
 import { workspaceCopy } from "./workspaceNavigation"
 import "./workspace.css"
+import "./designTheme.css"
+import ThemePicker from "./components/ThemePicker"
 /* OE_ACADEMY_SPLIT_V1 */
 const EngineeringAcademy = lazy(() => import("./components/EngineeringAcademy"))
 
@@ -81,7 +83,7 @@ function AppContent() {
           <span className="oe-brand-symbol" aria-hidden="true"><svg viewBox="0 0 32 32" width="29" height="29" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><path d="M7 22C2 10 16 5 25 6c0 11-4 20-14 20M7 26l15-15M11 22l-1-7M15 18l7 1"/></svg></span>
           <div><div className="brand">OpenEnviro.</div><p className="oe-brand-subtitle">{t.brand}</p></div>
         </div>
-        <div className="oe-header-tools"><span className="version">{t.version}</span><LanguagePicker /></div>
+        <div className="oe-header-tools"><span className="version">{t.version}</span><LanguagePicker /><ThemePicker /></div>
       </header>
       <WorkspaceNavigation connected={connected}/>
       <div className="oe-workspace-main">

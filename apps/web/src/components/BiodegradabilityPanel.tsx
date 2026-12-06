@@ -186,12 +186,12 @@ export default function BiodegradabilityPanel({
           >
             <div style={{
               width: `${bioPercent ?? 0}%`,
-              backgroundColor: "#83dba0"
+              backgroundColor: "var(--oe-c-83dba0,#83dba0)"
             }} />
 
             <div style={{
               width: `${remainingPercent ?? 0}%`,
-              backgroundColor: "#64748b"
+              backgroundColor: "var(--oe-c-64748b,#64748b)"
             }} />
           </div>
 
@@ -215,7 +215,7 @@ export default function BiodegradabilityPanel({
             <div className="lab-stat">
               <small>Remaining dry mass</small>
 
-              <h3 style={{ color: "#aabdb0" }}>
+              <h3 style={{ color: "var(--oe-c-aabdb0,#aabdb0)" }}>
                 {format(result.remainingDryMass)}
               </h3>
 

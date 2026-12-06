@@ -44,17 +44,17 @@ export default function WasteAllocationPanel({
     {
       name: "Recycling",
       mass: result.recycled,
-      color: "#60a5fa"
+      color: "var(--oe-c-60a5fa,#60a5fa)"
     },
     {
       name: "Composting",
       mass: result.compost,
-      color: "#83dba0"
+      color: "var(--oe-c-83dba0,#83dba0)"
     },
     {
       name: "Landfill",
       mass: result.landfill,
-      color: "#d6a477"
+      color: "var(--oe-c-d6a477,#d6a477)"
     }
   ]
 

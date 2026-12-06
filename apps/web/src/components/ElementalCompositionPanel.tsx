@@ -206,8 +206,8 @@ export default function ElementalCompositionPanel({
 
                   <td style={{
                     color: sum > 100.000000001
-                      ? "#fca5a5"
-                      : "#aabdb0"
+                      ? "var(--oe-c-fca5a5,#fca5a5)"
+                      : "var(--oe-c-aabdb0,#aabdb0)"
                   }}>
                     {format(sum)}
                   </td>
@@ -278,7 +278,7 @@ export default function ElementalCompositionPanel({
                   style={{ height: "10px" }}>
                   <div style={{
                     width: `${percentage}%`,
-                    backgroundColor: "#83dba0"
+                    backgroundColor: "var(--oe-c-83dba0,#83dba0)"
                   }} />
                 </div>
               </div>
@@ -296,9 +296,9 @@ export default function ElementalCompositionPanel({
             value={reference}
             style={{
               padding: "10px",
-              background: "#101914",
-              color: "#e7eee9",
-              border: "1px solid #45614f",
+              background: "var(--oe-c-101914,#101914)",
+              color: "var(--oe-c-e7eee9,#e7eee9)",
+              border: "1px solid var(--oe-c-45614f,#45614f)",
               borderRadius: "6px",
               font: "inherit"
             }}
@@ -362,7 +362,7 @@ export default function ElementalCompositionPanel({
 
               <p style={{
                 fontSize: "22px",
-                color: "#83dba0",
+                color: "var(--oe-c-83dba0,#83dba0)",
                 overflowWrap: "anywhere"
               }}>
                 {ELEMENTS.filter(

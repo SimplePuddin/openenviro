@@ -1,4 +1,5 @@
 import { useState } from 'react'
+import ChartInspector from './ChartInspector'
 import { chartCopy, chartRows, chartNumber, type ChartSeries } from '../../../../packages/core/src/chartAccessibility'
 import { oeLocale, useOpenEnviroLanguage } from '../i18n/languageStore'
 
@@ -8,7 +9,7 @@ export default function AccessibleChartTable({caption, years, series, selectedYe
   const language = useOpenEnviroLanguage()
   const [open, setOpen] = useState(false)
   const text = (key: Parameters<typeof chartCopy>[1]) => chartCopy(language, key)
-  return <details className="oe-chart-data" onToggle={event => setOpen(event.currentTarget.open)}>
+  return <><ChartInspector caption={caption} years={years} series={series} selectedYear={selectedYear} digits={digits} /><details className="oe-chart-data" onToggle={event => setOpen(event.currentTarget.open)}>
     <summary>{text('data')}: {caption}</summary>
     {open && <div className="oe-chart-scroll" tabIndex={0} role="region" aria-label={caption}>
       <table className="oe-chart-table">
@@ -20,5 +21,5 @@ export default function AccessibleChartTable({caption, years, series, selectedYe
         </tr>)}</tbody>
       </table>
     </div>}
-  </details>
+  </details></>
 }

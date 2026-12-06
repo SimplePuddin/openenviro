@@ -11,7 +11,7 @@ const fmt = (value: number | null, digits=2) => value === null || !Number.isFini
 const mm = (value: number) => `${fmt(value/1e6,3)} Mm³`
 const ha = (value: number) => `${fmt(value/10000,4)} ha`
 const percent = (value: number | null) => value === null ? "—" : `${fmt(value*100)}%`
-const colors = ["#6495bf", "#83dba0", "#d6a477", "#a99bc8", "#72b9b5", "#a3ad79"]
+const colors = ["var(--oe-c-6495bf,#6495bf)", "var(--oe-c-83dba0,#83dba0)", "var(--oe-c-d6a477,#d6a477)", "var(--oe-c-a99bc8,#a99bc8)", "var(--oe-c-72b9b5,#72b9b5)", "var(--oe-c-a3ad79,#a3ad79)"]
 function Stats({ items }: { items: { label:string; value:string; unit?:string }[] }) {
   useOpenEnviroLanguage();
 
@@ -27,9 +27,9 @@ function AnnualChart({ result }: { result: Scenario }) {
   const y = (v:number) => 178-150*v/scale
   const line = `M${x(0)} ${y(0)} `+rows.map((r,i)=>`L${x(i+1)} ${y(r.cumulativeOccupiedVolume)}`).join(" ")
   return <svg viewBox="0 0 650 222" role="img" aria-label={oeText("Cumulative occupied airspace compared with selected gross capacity")} style={{width:"100%",maxWidth:760}}>
-    {[0,.25,.5,.75,1].map(f=><g key={f}><line x1="62" x2="632" y1={y(scale*f)} y2={y(scale*f)} stroke="#45614f" strokeDasharray="3 4"/><text x="56" y={y(scale*f)+4} textAnchor="end" fill="currentColor" fontSize="10">{fmt(scale*f/1e6,2)}</text></g>)}
-    <path d={`${line} L632 178 Z`} fill="#83dba0" fillOpacity=".12"/><path d={line} fill="none" stroke="#83dba0" strokeWidth="2.5"/>
-    <line x1="62" x2="632" y1={y(cap)} y2={y(cap)} stroke="#60a5fa" strokeWidth="2" strokeDasharray="7 4"/>
+    {[0,.25,.5,.75,1].map(f=><g key={f}><line x1="62" x2="632" y1={y(scale*f)} y2={y(scale*f)} stroke="var(--oe-c-45614f,#45614f)" strokeDasharray="3 4"/><text x="56" y={y(scale*f)+4} textAnchor="end" fill="currentColor" fontSize="10">{fmt(scale*f/1e6,2)}</text></g>)}
+    <path d={`${line} L632 178 Z`} fill="var(--oe-c-83dba0,#83dba0)" fillOpacity=".12"/><path d={line} fill="none" stroke="var(--oe-c-83dba0,#83dba0)" strokeWidth="2.5"/>
+    <line x1="62" x2="632" y1={y(cap)} y2={y(cap)} stroke="var(--oe-c-60a5fa,#60a5fa)" strokeWidth="2" strokeDasharray="7 4"/>
     <text x="62" y="13" fontSize="11" fill="currentColor">{oeText("Million m³")}</text><text x="62" y="196" fontSize="11" fill="currentColor">{oeText("Before opening")}</text><text x="632" y="196" fontSize="11" textAnchor="end" fill="currentColor">{result.waste.endYear}</text><text x="347" y="218" fontSize="11" textAnchor="middle" fill="currentColor">{oeText("Operating years · blue dashed line: gross capacity")}</text>
   </svg>
 }
@@ -45,18 +45,18 @@ function Mound({ result, selectedYear }: { result: Scenario; selectedYear: numbe
   const scale = Math.min(560/g.baseLength,180/g.baseWidth), w=g.baseLength*scale,h=g.baseWidth*scale
   return <>
     <svg viewBox="0 0 600 190" style={{width:"100%",maxWidth:760}} role="img" aria-label={`Uniform fill cross section at the end of ${row.year}: ${fmt(filled)} metres`}>
-      <path d={line(1)} fill="#304639" stroke="#aabdb0" strokeDasharray="5 4"/>
-      <path d={line(f)} fill="#92714f" stroke="#d6a477"/>
-      {result.lifts?.rows.filter((r,i)=>r.upperElevation<=filled && i%Math.max(1,Math.ceil((result.lifts?.count??1)/25))===0).map(r=><line key={r.lift} x1={20+setback*r.upperElevation/g.height} x2={580-setback*r.upperElevation/g.height} y1={160-132*r.upperElevation/g.height} y2={160-132*r.upperElevation/g.height} stroke="#d6a477" strokeOpacity=".6"/>)}
-      <line x1="12" x2="588" y1="160" y2="160" stroke="#aabdb0" strokeWidth="2"/><text x="300" y="18" textAnchor="middle" fontSize="12" fill="currentColor">{oeText("Height ")}{fmt(g.height)} m · 1V:{fmt(g.sideSlope)}H</text><text x="300" y="182" textAnchor="middle" fontSize="11" fill="currentColor">{oeText("Base width ")}{fmt(g.baseWidth)}{oeText(" m · schematic cross-section")}</text>
+      <path d={line(1)} fill="var(--oe-c-304639,#304639)" stroke="var(--oe-c-aabdb0,#aabdb0)" strokeDasharray="5 4"/>
+      <path d={line(f)} fill="var(--oe-c-92714f,#92714f)" stroke="var(--oe-c-d6a477,#d6a477)"/>
+      {result.lifts?.rows.filter((r,i)=>r.upperElevation<=filled && i%Math.max(1,Math.ceil((result.lifts?.count??1)/25))===0).map(r=><line key={r.lift} x1={20+setback*r.upperElevation/g.height} x2={580-setback*r.upperElevation/g.height} y1={160-132*r.upperElevation/g.height} y2={160-132*r.upperElevation/g.height} stroke="var(--oe-c-d6a477,#d6a477)" strokeOpacity=".6"/>)}
+      <line x1="12" x2="588" y1="160" y2="160" stroke="var(--oe-c-aabdb0,#aabdb0)" strokeWidth="2"/><text x="300" y="18" textAnchor="middle" fontSize="12" fill="currentColor">{oeText("Height ")}{fmt(g.height)} m · 1V:{fmt(g.sideSlope)}H</text><text x="300" y="182" textAnchor="middle" fontSize="11" fill="currentColor">{oeText("Base width ")}{fmt(g.baseWidth)}{oeText(" m · schematic cross-section")}</text>
     </svg>
     <Stats items={[{label:"Occupied at selected year-end",value:mm(row.cumulativeOccupiedVolume)},{label:"Equivalent uniform fill height",value:`${fmt(filled)} m`},{label:"Capacity utilization",value:percent(row.cumulativeOccupiedVolume/g.grossVolume)},{label:"Excess demand",value:`${fmt(Math.max(0,row.cumulativeOccupiedVolume-g.grossVolume))} m³`}]}/>
     <p className="lab-description">{oeText("Uniform horizontal fill is an equivalent geometric illustration, not the actual operational filling sequence.")}</p>
     <h3>{oeText("Phase plan — top view")}</h3>
     <svg viewBox="0 0 600 220" style={{width:"100%",maxWidth:760}} role="img" aria-label={oeText("Planning divisions proportional to the actual phase footprints")}>
-      <rect x={300-w/2} y={20+(180-h)/2} width={w} height={h} fill="#19271e" stroke="#aabdb0"/>
+      <rect x={300-w/2} y={20+(180-h)/2} width={w} height={h} fill="var(--oe-c-19271e,#19271e)" stroke="var(--oe-c-aabdb0,#aabdb0)"/>
       {result.plan?.rows.map((p,i)=><g key={p.phase}><rect x={300-w/2+p.startX*scale} y={20+(180-h)/2} width={p.baseLength*scale} height={h} fill={colors[i%colors.length]} fillOpacity=".25" stroke={colors[i%colors.length]}/>{p.baseLength*scale>30&&<text x={300-w/2+(p.startX+p.endX)/2*scale} y="115" fontSize="11" textAnchor="middle" fill="currentColor">P{p.phase}</text>}</g>)}
-      <rect x={300-w/2+g.setback*scale} y={20+(180-h)/2+g.setback*scale} width={g.topLength*scale} height={g.topWidth*scale} fill="none" stroke="#aabdb0" strokeDasharray="4 3"/>
+      <rect x={300-w/2+g.setback*scale} y={20+(180-h)/2+g.setback*scale} width={g.topLength*scale} height={g.topWidth*scale} fill="none" stroke="var(--oe-c-aabdb0,#aabdb0)" strokeDasharray="4 3"/>
       <text x="300" y="214" fill="currentColor" textAnchor="middle" fontSize="11">{fmt(g.baseLength)} × {fmt(g.baseWidth)}{oeText(" m · shared exterior slopes")}</text>
     </svg>
   </>
@@ -77,7 +77,7 @@ export default function LandfillLab({ wasteSnapshot, design }: { wasteSnapshot: 
     <h3>{oeText("01 — Waste Projection")}</h3>
     {sharedProjection!==null?<div className="formula-note"><h3>Connected City — shared annual projection</h3><Stats items={[{label:"Reference year",value:String(sharedProjection.baseYear)},{label:"Reference population",value:fmt(sharedProjection.basePopulation,0)},{label:"Operating period",value:`${sharedProjection.startYear}–${sharedProjection.endYear}`},{label:"Recycling",value:percent(sharedProjection.recyclingFraction)},{label:"Composting",value:percent(sharedProjection.compostFractionOfResidual)}]}/><p>Projection fields are controlled centrally. Capacity, geometry and stress settings remain local. <a href="#city-scenario">Edit central city scenario</a>.</p></div>:<>
     <label htmlFor="landfill-source">Projection input source</label>
-    <select id="landfill-source" value={source} onChange={e=>{setSource(e.target.value as LandfillProjectionSource);setReferenceYear("")}} style={{padding:"10px",background:"#101914",color:"#e7eee9",border:"1px solid #45614f",borderRadius:"6px",font:"inherit",maxWidth:"100%"}}>
+    <select id="landfill-source" value={source} onChange={e=>{setSource(e.target.value as LandfillProjectionSource);setReferenceYear("")}} style={{padding:"10px",background:"var(--oe-c-101914,#101914)",color:"var(--oe-c-e7eee9,#e7eee9)",border:"1px solid var(--oe-c-45614f,#45614f)",borderRadius:"6px",font:"inherit",maxWidth:"100%"}}>
       <option value="manual">Manual projection</option>
       <option value="waste-lab">Waste Lab - live reference inputs</option>
     </select>
@@ -100,7 +100,7 @@ export default function LandfillLab({ wasteSnapshot, design }: { wasteSnapshot: 
     <p className="lab-description">The landfill receives direct disposal plus modeled compost rejects. The reference year identifies the linked population and waste rate, not the year of landfill opening.</p>
     <h3>{oeText("02 — Capacity Planning")}</h3>{fields([["density","Compacted waste density (t/m³)"],["cover","Cover / waste volume (%)"],["reserve","Target reserve (% occupied volume)"]])}
     <h3>{oeText("03 — Geometry & Automatic Sizing")}</h3>
-    <div className="lab-actions">{(["manual","automatic"] as Mode[]).map(m=><button type="button" key={m} aria-pressed={mode===m} onClick={()=>setMode(m)} style={{background:mode===m?"#83dba0":"#101914",color:mode===m?"#101914":"#e7eee9",border:"1px solid #45614f"}}>{m==="manual"?oeText("Manual dimensions"):oeText("Automatic sizing")}</button>)}</div>
+    <div className="lab-actions">{(["manual","automatic"] as Mode[]).map(m=><button type="button" key={m} aria-pressed={mode===m} onClick={()=>setMode(m)} style={{background:mode===m?"var(--oe-c-83dba0,#83dba0)":"var(--oe-c-101914,#101914)",color:mode===m?"var(--oe-c-101914,#101914)":"var(--oe-c-e7eee9,#e7eee9)",border:"1px solid var(--oe-c-45614f,#45614f)"}}>{m==="manual"?oeText("Manual dimensions"):oeText("Automatic sizing")}</button>)}</div>
     {mode==="manual"&&fields([["length","Base length (m)"],["width","Base width (m)"]])}
     {fields([["height","Effective fill height (m)"],["slope","External slope (H per 1V)"],["support","Additional support area (% base)"],["lift","Nominal lift thickness (m)"],["ratio","Automatic base length / width"],["increment","Automatic rounding increment (m; 0 = exact)"],["land","Available land (ha)"]])}
     <p className="lab-description">{oeText("Automatic sizing preserves the target reserve and checks land allowance. The aspect ratio and rounding settings apply to automatic alternatives, even in manual mode.")}</p>

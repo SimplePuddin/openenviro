@@ -108,11 +108,11 @@ function WindrowSketch({ g }: { g: WindrowGeometryInput }) {
   const scale = Math.min(320 / (2 * g.baseWidth + g.aisleWidth), 95 / g.height)
   const start = 170 - (2 * g.baseWidth + g.aisleWidth) * scale / 2
   return <svg viewBox="0 0 340 175" style={{ display: "block", width: "100%", maxWidth: "650px", margin: "12px auto" }} role="img" aria-label={`Two windrows: base ${g.baseWidth} m, top ${g.topWidth} m, height ${g.height} m, aisle ${g.aisleWidth} m`}>
-    <line x1="4" x2="336" y1="121" y2="121" stroke="#789486" strokeWidth="2" />
-    {[start, start + (g.baseWidth + g.aisleWidth) * scale].map((x, i) => <path key={i} d={`M${x} 120 L${x + (g.baseWidth - g.topWidth) * scale / 2} ${120 - g.height * scale} H${x + (g.baseWidth + g.topWidth) * scale / 2} L${x + g.baseWidth * scale} 120 Z`} fill="#92714f" stroke="#d6a477" />)}
-    <text x="170" y="12" fontSize="10" fill="#aabdb0" textAnchor="middle">{oeText("Height ")}{format(g.height)}{oeText(" m · Top ")}{format(g.topWidth)} m</text>
-    <text x="170" y="143" fontSize="11" fill="#e7eee9" textAnchor="middle">{oeText("Base ")}{format(g.baseWidth)}{oeText(" m · Aisle ")}{format(g.aisleWidth)} m</text>
-    <text x="170" y="160" fontSize="10" fill="#aabdb0" textAnchor="middle">{oeText("Cross-section · conceptual, not a stability assessment")}</text>
+    <line x1="4" x2="336" y1="121" y2="121" stroke="var(--oe-c-789486,#789486)" strokeWidth="2" />
+    {[start, start + (g.baseWidth + g.aisleWidth) * scale].map((x, i) => <path key={i} d={`M${x} 120 L${x + (g.baseWidth - g.topWidth) * scale / 2} ${120 - g.height * scale} H${x + (g.baseWidth + g.topWidth) * scale / 2} L${x + g.baseWidth * scale} 120 Z`} fill="var(--oe-c-92714f,#92714f)" stroke="var(--oe-c-d6a477,#d6a477)" />)}
+    <text x="170" y="12" fontSize="10" fill="var(--oe-c-aabdb0,#aabdb0)" textAnchor="middle">{oeText("Height ")}{format(g.height)}{oeText(" m · Top ")}{format(g.topWidth)} m</text>
+    <text x="170" y="143" fontSize="11" fill="var(--oe-c-e7eee9,#e7eee9)" textAnchor="middle">{oeText("Base ")}{format(g.baseWidth)}{oeText(" m · Aisle ")}{format(g.aisleWidth)} m</text>
+    <text x="170" y="160" fontSize="10" fill="var(--oe-c-aabdb0,#aabdb0)" textAnchor="middle">{oeText("Cross-section · conceptual, not a stability assessment")}</text>
   </svg>
 }
 
@@ -180,7 +180,7 @@ export default function CompostLab({ allocation: independentAllocation }: { allo
       <LocalizedNumberHint />
       {connected&&<p className="formula-note">Connected City: incoming allocated compost feed in {state.result.design.year}. Recipe and process assumptions remain editable.</p>}
       <label htmlFor="compost-feed-source">Incoming feed source</label>
-      <select id="compost-feed-source" value={source} disabled={connected} onChange={e => setSource(e.target.value as CompostFeedSource)} style={{ padding: "10px", background: "#101914", color: "#e7eee9", border: "1px solid #45614f", borderRadius: "6px", font: "inherit", maxWidth: "100%" }}>
+      <select id="compost-feed-source" value={source} disabled={connected} onChange={e => setSource(e.target.value as CompostFeedSource)} style={{ padding: "10px", background: "var(--oe-c-101914,#101914)", color: "var(--oe-c-e7eee9,#e7eee9)", border: "1px solid var(--oe-c-45614f,#45614f)", borderRadius: "6px", font: "inherit", maxWidth: "100%" }}>
         <option value="manual">Manual input</option>
         <option value="allocated">{connected?"Connected City - compost allocation":"Waste Lab - compost allocation"}</option>
       </select>
@@ -204,7 +204,7 @@ export default function CompostLab({ allocation: independentAllocation }: { allo
     <div className="allocation-panel">
       <p className="eyebrow">{oeText("02 / CONDITIONING")}</p><h3>{oeText("Recipe optimizer")}</h3>
       <details className="formula-note"><summary>{oeText("Amendment material properties")}</summary><MaterialEditor id="amendment" data={amendment} update={(key, value) => setAmendment(old => ({ ...old, [key]: value }))} /></details>
-      <label htmlFor="compost-mode">{oeText("Recipe strategy")}</label><select id="compost-mode" value={mode} onChange={e => setMode(e.target.value as RecipeChoice["mode"])} style={{ padding: "10px", background: "#101914", color: "#e7eee9", border: "1px solid #45614f", borderRadius: "6px", font: "inherit", maxWidth: "100%" }}>{modes.map(([key, label]) => <option key={key} value={key}>{oeText(label)}</option>)}</select>
+      <label htmlFor="compost-mode">{oeText("Recipe strategy")}</label><select id="compost-mode" value={mode} onChange={e => setMode(e.target.value as RecipeChoice["mode"])} style={{ padding: "10px", background: "var(--oe-c-101914,#101914)", color: "var(--oe-c-e7eee9,#e7eee9)", border: "1px solid var(--oe-c-45614f,#45614f)", borderRadius: "6px", font: "inherit", maxWidth: "100%" }}>{modes.map(([key, label]) => <option key={key} value={key}>{oeText(label)}</option>)}</select>
       <div className="lab-grid">
         {mode === "manual" ? <><Numeric id="manual-amendment" label={oeText("Wet amendment (t/day)")} value={manualAmendment} onChange={setManualAmendment} /><Numeric id="manual-water" label={oeText("Pure water addition (t/day)")} value={manualWater} onChange={setManualWater} /></> : <>
           {mode !== "cn" && <Numeric id="target-moisture" label={oeText("Target moisture (%)")} value={targetMoisture} onChange={setTargetMoisture} />}
@@ -216,7 +216,7 @@ export default function CompostLab({ allocation: independentAllocation }: { allo
       {recipe.value?.feasible && <>
         {recipe.value.noIncomingFeed && mode !== "manual" && <p className="lab-description">{oeText("No incoming waste. Automatic additions are zero; targets are undefined for an empty mixture.")}</p>}
         <Stats items={[{ label: "Wet amendment", value: format(recipe.value.amendmentMass), unit: "t/day" }, { label: "Added water", value: format(recipe.value.waterMass), unit: "t/day" }, { label: "Conditioned mixture", value: format(recipe.value.mix.totalWetMass), unit: "t/day" }, { label: "Final moisture", value: moisture(recipe.value.mix.moistureFraction) }, { label: "Final C/N", value: ratio(recipe.value.mix.carbonNitrogenRatio) }]} />
-        <Breakdown items={[{ label: "Incoming feed (t/day)", value: recipe.value.initial.totalWetMass, color: "#537565" }, { label: "Amendment (t/day)", value: recipe.value.amendmentMass, color: "#d6a477" }, { label: "Water (t/day)", value: recipe.value.waterMass, color: "#60a5fa" }]} />
+        <Breakdown items={[{ label: "Incoming feed (t/day)", value: recipe.value.initial.totalWetMass, color: "var(--oe-c-537565,#537565)" }, { label: "Amendment (t/day)", value: recipe.value.amendmentMass, color: "var(--oe-c-d6a477,#d6a477)" }, { label: "Water (t/day)", value: recipe.value.waterMass, color: "var(--oe-c-60a5fa,#60a5fa)" }]} />
         <p className="lab-description">{oeText("Water and dry matter balance residual: ")}{format(recipe.value.mix.massBalanceError, 8)}{oeText(" t/day. Elemental C/N does not measure bioavailable carbon; meeting targets alone does not demonstrate compost quality.")}</p>
       </>}
     </div>
@@ -226,7 +226,7 @@ export default function CompostLab({ allocation: independentAllocation }: { allo
       <ErrorText message={aeration.error} />
       {!mix && <p className="lab-description">{oeText("A feasible recipe is required for air calculations.")}</p>}
       {a && <><Stats items={[{ label: "Stoichiometric oxygen", value: format(a.oxygenDemand), unit: "t O₂/day" }, { label: "Stoichiometric dry air", value: format(a.stoichiometricAirVolume, 0), unit: "m³/day" }, { label: "Design dry air", value: format(a.designAirVolume, 0), unit: "m³/day" }, { label: "Equivalent hourly air", value: format(a.equivalentHourlyAirVolume, 0), unit: "m³/h" }]} />
-        <Breakdown items={a.components.map((m, i) => ({ label: `${m.name} (t O₂/day)`, value: m.oxygenDemand, color: ["#83dba0", "#e3d3ad", "#8794a5", "#d6a477", "#60a5fa"][i % 5] }))} />
+        <Breakdown items={a.components.map((m, i) => ({ label: `${m.name} (t O₂/day)`, value: m.oxygenDemand, color: ["var(--oe-c-83dba0,#83dba0)", "var(--oe-c-e3d3ad,#e3d3ad)", "var(--oe-c-8794a5,#8794a5)", "var(--oe-c-d6a477,#d6a477)", "var(--oe-c-60a5fa,#60a5fa)"][i % 5] }))} />
         <p className="lab-description">{oeText("Reaction CHON mass balance residual: ")}{format(a.reactionMassBalanceError, 8)}{oeText(" t/day. Assumed oxidation and theoretical air equivalents are not measured gas emissions or blower specifications.")}</p></>}
     </div>
     <div className="allocation-panel">
@@ -242,7 +242,7 @@ export default function CompostLab({ allocation: independentAllocation }: { allo
       <ErrorText message={facility.error} />
       {!mix && <p className="lab-description">{oeText("A feasible recipe is required to size the facility.")}</p>}
       {f && <><Stats items={[{ label: "Total facility area", value: format(f.totalAreaHa), unit: "ha" }, { label: "Total windrows", value: format(f.totalWindrows, 0), unit: `${f.active.count} active + ${f.curing.count} curing` }, { label: "Active inventory", value: format(f.active.requiredVolume), unit: "m³" }, { label: "Curing inventory", value: format(f.curing.requiredVolume), unit: "m³" }]} />
-        <Breakdown items={[{ label: "Active pad (ha)", value: f.active.padAreaHa, color: "#348449" }, { label: "Curing pad (ha)", value: f.curing.padAreaHa, color: "#8da253" }, { label: "Support / buffer (ha)", value: f.supportArea / 10000, color: "#64748b" }]} />
+        <Breakdown items={[{ label: "Active pad (ha)", value: f.active.padAreaHa, color: "var(--oe-c-348449,#348449)" }, { label: "Curing pad (ha)", value: f.curing.padAreaHa, color: "var(--oe-c-8da253,#8da253)" }, { label: "Support / buffer (ha)", value: f.supportArea / 10000, color: "var(--oe-c-64748b,#64748b)" }]} />
         <h3>{oeText("Apparent solids and water balance")}</h3><Stats items={[{ label: "Gross wet product", value: format(f.product.grossWetProduct), unit: "t/day" }, { label: "Gross product / feed", value: moisture(f.product.grossProductYield) }, { label: "Apparent dry-solids loss", value: format(f.product.apparentDrySolidsLoss), unit: "t/day" }, { label: f.product.netWaterRemoval < 0 ? "Net water addition" : "Net water removal", value: format(Math.abs(f.product.netWaterRemoval)), unit: "t/day" }]} />
         <p className="lab-description">{oeText("Mass balance residual: ")}{format(f.product.massBalanceError, 8)}{oeText(" t/day. Gross product is not certified compost. Apparent dry-solids loss is not measured gas mass.")}</p></>}
     </div>

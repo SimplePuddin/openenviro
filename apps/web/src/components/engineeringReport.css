@@ -1,8 +1,8 @@
 .oe-report{margin:1rem 0;padding:1rem;border:1px solid currentColor;border-radius:.75rem;min-width:0}
 .oe-report h4{margin-top:0}
 .oe-report label{display:block;margin:.5rem 0}
-.oe-report select{max-width:100%;font:inherit;color:inherit;background:transparent;border:1px solid currentColor;border-radius:.35rem;padding:.45rem;color-scheme:dark}
-.oe-report select option{background:#17251d;color:#f2faf5}
+.oe-report select{max-width:100%;font:inherit;color:inherit;background:transparent;border:1px solid currentColor;border-radius:.35rem;padding:.45rem;color-scheme:var(--oe-scheme,dark)}
+.oe-report select option{background:var(--oe-c-17251d,#17251d);color:var(--oe-c-f2faf5,#f2faf5)}
 .oe-report-actions{display:flex;flex-wrap:wrap;gap:.5rem;margin:.85rem 0}
-.oe-report-preview{display:block;width:100%;height:min(75vh,760px);min-height:340px;border:1px solid #8a9f91;border-radius:.4rem;background:#fff}
+.oe-report-preview{display:block;width:100%;height:min(75vh,760px);min-height:340px;border:1px solid var(--oe-c-8a9f91,#8a9f91);border-radius:.4rem;background:#fff}
 .oe-report :focus-visible{outline:2px solid currentColor;outline-offset:3px}

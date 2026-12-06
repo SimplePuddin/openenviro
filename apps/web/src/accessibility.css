@@ -8,8 +8,8 @@
   padding: 12px 16px;
   border: 2px solid currentColor;
   border-radius: 6px;
-  color: #101914;
-  background: #83dba0;
+  color: var(--oe-c-101914,#101914);
+  background: var(--oe-c-83dba0,#83dba0);
   font-weight: 700;
   overflow-wrap: anywhere;
 }
@@ -23,18 +23,18 @@
   white-space: nowrap;
 }
 .container :focus-visible {
-  outline: 3px solid #f9dc78;
+  outline: 3px solid var(--oe-c-f9dc78,#f9dc78);
   outline-offset: 3px;
 }
 .container #oe-engineering-labs {
   scroll-margin-block-start: 20px;
 }
 .container #oe-engineering-labs:focus {
-  outline: 3px solid #f9dc78;
+  outline: 3px solid var(--oe-c-f9dc78,#f9dc78);
   outline-offset: 4px;
 }
 .container input[aria-invalid="true"] {
-  border-color: #fca5a5;
+  border-color: var(--oe-c-fca5a5,#fca5a5);
 }
 .container :is(input, select, textarea, button) {
   max-inline-size: 100%;

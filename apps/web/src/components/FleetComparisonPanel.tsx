@@ -150,7 +150,7 @@ export default function FleetComparisonPanel({ allocation: independentAllocation
       <label htmlFor="network-source">Waste load source</label>
       <select id="network-source" value={source} disabled={connected}
         onChange={e => setSource(e.target.value as FleetLoadSource)}
-        style={{ padding: "10px", background: "#101914", color: "#e7eee9", border: "1px solid #45614f", borderRadius: "6px", font: "inherit", maxWidth: "100%" }}>
+        style={{ padding: "10px", background: "var(--oe-c-101914,#101914)", color: "var(--oe-c-e7eee9,#e7eee9)", border: "1px solid var(--oe-c-45614f,#45614f)", borderRadius: "6px", font: "inherit", maxWidth: "100%" }}>
         <option value="manual">Manual input</option>
         <option value="generated">{connected?"Connected City - total generated waste":"Waste Lab - total generated waste"}</option>
         <option value="residual">Waste Lab - residual after recycling</option>
@@ -251,8 +251,8 @@ export default function FleetComparisonPanel({ allocation: independentAllocation
               <div key={metric.label}>
                 <h4>{oeText(metric.label)}</h4>
                 {([
-                  ["HCS", metric.hcs, "#60a5fa"],
-                  ["SCS", metric.scs, "#83dba0"]
+                  ["HCS", metric.hcs, "var(--oe-c-60a5fa,#60a5fa)"],
+                  ["SCS", metric.scs, "var(--oe-c-83dba0,#83dba0)"]
                 ] as const).map(([name, value, color]) => (
                   <div key={name}>
                     <p className="lab-description">{name}: {format(value)}</p>

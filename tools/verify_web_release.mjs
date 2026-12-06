@@ -1,6 +1,7 @@
 /** Production browser gate. No npm additions; uses a fresh local Chromium/Edge profile. */
 import assert from 'node:assert/strict'
 import {verifyWorkspace} from './workspace_browser_checks.mjs'
+import {verifyDesign, verifyChunkBudget} from './design_browser_checks.mjs'
 import {createHash} from 'node:crypto'
 import {spawn} from 'node:child_process'
 import {existsSync} from 'node:fs'
@@ -39,6 +40,7 @@ assert.ok([...expected].some(p=>p.startsWith('assets/')&&/EngineeringAcademy.*\.
 const manifest=JSON.parse(await readFile(join(dist,'manifest.webmanifest'),'utf8'))
 assert.equal(manifest.start_url,'./');assert.equal(manifest.scope,'./');assert.equal(manifest.display,'standalone')
 pass('All production shell hashes, templates, lazy Academy chunk and manifest verified')
+verifyChunkBudget(shell.entries, pass)
 const profile=await mkdtemp(join(tmpdir(),'openenviro-browser-'))
 const server=createServer(async(req,res)=>{
   try{
@@ -114,6 +116,7 @@ try {
   const gas=await cdp.eval(`([...document.querySelectorAll('#gas-lab .oe-chart-table')].map(t=>({columns:t.querySelectorAll('th[scope=col]').length,rows:t.tBodies[0].rows.length,caption:!!t.caption,selected:!!t.querySelector('.oe-chart-selected')})))`)
   assert.ok(gas.every(t=>t.columns===4&&t.rows>0&&t.caption&&t.selected))
   pass('All three gas, electricity/heat and climate charts expose complete accessible data tables')
+  await verifyDesign({cdp,viewport,language,until,pass,delay,profile})
   const warnings=[]
   for(const width of [320,360,768,1280]){
     await viewport(width);await delay(150)
@@ -128,15 +131,17 @@ try {
   const cached=await cdp.eval(`(async()=>{const key='openenviro-shell-v1:'+location.origin+'/openenviro/:'+${JSON.stringify(shell.version)};const c=await caches.open(key);return (await c.keys()).map(r=>new URL(r.url).pathname.replace('/openenviro/','')).sort()})()`)
   assert.deepEqual(cached,[...expected].sort());pass('All versioned build assets are actually cached by the service worker')
   await language('de')
+  await cdp.eval(`(()=>{const s=document.querySelector('#oe-theme-select');s.value='light';s.dispatchEvent(new Event('change',{bubbles:true}));return true})()`)
+  await until(()=>cdp.eval(`document.documentElement.dataset.oeTheme==='light'`),'saved light theme')
   await cdp.eval(`window.__oeAuditReloadMarker=1;true`)
   try { await cdp.send('Network.emulateNetworkConditions',{offline:true,latency:0,downloadThroughput:0,uploadThroughput:0}) }
   catch { await cdp.send('Network.emulateNetworkConditionsByRule',{offline:true,matchedNetworkConditions:[{urlPattern:'',latency:0,downloadThroughput:0,uploadThroughput:0}]});await cdp.send('Network.overrideNetworkState',{offline:true,latency:0,downloadThroughput:0,uploadThroughput:0}) }
   await cdp.send('Page.reload',{ignoreCache:false})
-  await until(()=>cdp.eval(`!window.__oeAuditReloadMarker && !navigator.onLine && !!navigator.serviceWorker.controller && !!document.querySelector('#oe-engineering-labs') && document.documentElement.lang==='de'`),'offline reload with saved language',45000)
+  await until(()=>cdp.eval(`!window.__oeAuditReloadMarker && !navigator.onLine && !!navigator.serviceWorker.controller && !!document.querySelector('#oe-engineering-labs') && document.documentElement.lang==='de' && document.documentElement.dataset.oeTheme==='light'`),'offline reload with saved language and theme',45000)
   await until(()=>cdp.eval(`!!document.querySelector('#engineering-academy.oe-academy') || !!document.querySelector('#engineering-academy .oe-academy') || !!document.querySelector('.oe-academy')`),'offline lazy Academy')
   const downloaded=await cdp.eval(`(async()=>{const paths=['templates/population.csv','templates/population.xlsx'];const out=[];for(const path of paths){const r=await fetch(new URL(path,location.href));out.push([path,r.ok,(await r.arrayBuffer()).byteLength])}return out})()`)
   for(const [path,ok,size] of downloaded){assert.ok(ok);assert.equal(size,shell.entries.find(e=>e.path===path).size)}
-  pass('Offline reload, saved language, lazy Academy and CSV/XLSX template access')
+  pass('Offline reload, saved language and theme, lazy Academy and CSV/XLSX template access')
   assert.equal(exceptions.length,0,exceptions.join('\n'))
   pass('No uncaught browser runtime exception')
   console.log(`OPENENVIRO BROWSER GATE PASS: ${passed} checks; ${warnings.length} responsive audit warning(s).`)

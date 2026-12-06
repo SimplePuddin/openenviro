@@ -201,19 +201,19 @@ export default function WasteCharacterizationPanel({
           >
             <div style={{
               width: `${result.moistureFraction * 100}%`,
-              backgroundColor: "#60a5fa"
+              backgroundColor: "var(--oe-c-60a5fa,#60a5fa)"
             }} />
 
             <div style={{
               width: `${result.dryFraction * 100}%`,
-              backgroundColor: "#83dba0"
+              backgroundColor: "var(--oe-c-83dba0,#83dba0)"
             }} />
           </div>
 
           <div className="lab-grid" aria-live="polite">
             <div className="lab-stat">
               <small>Moisture content</small>
-              <h3 style={{ color: "#60a5fa" }}>
+              <h3 style={{ color: "var(--oe-c-60a5fa,#60a5fa)" }}>
                 {format(result.moistureFraction * 100)}%
               </h3>
               <p>{format(result.totalWater)}{oeText(" t/day")}</p>

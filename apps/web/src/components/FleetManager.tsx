@@ -375,12 +375,12 @@ export default function FleetManager({ allocation }: {
             onClick={() => setMode(item.id)}
             style={{
               background: mode === item.id
-                ? "#83dba0"
-                : "#101914",
+                ? "var(--oe-c-83dba0,#83dba0)"
+                : "var(--oe-c-101914,#101914)",
               color: mode === item.id
-                ? "#101914"
-                : "#e7eee9",
-              border: "1px solid #45614f"
+                ? "var(--oe-c-101914,#101914)"
+                : "var(--oe-c-e7eee9,#e7eee9)",
+              border: "1px solid var(--oe-c-45614f,#45614f)"
             }}
           >
             {oeText(item.label)}
@@ -456,8 +456,8 @@ export default function FleetManager({ allocation }: {
 
             <h2 style={{
               color: result.feasible
-                ? "#83dba0"
-                : "#fca5a5"
+                ? "var(--oe-c-83dba0,#83dba0)"
+                : "var(--oe-c-fca5a5,#fca5a5)"
             }}>
               {result.feasible
                 ? `${format(result.vehicles, 0)} vehicles`
@@ -535,8 +535,8 @@ export default function FleetManager({ allocation }: {
                   )}%`,
                   backgroundColor:
                     result.tripHours > result.availableHours + 1e-9
-                      ? "#dc6363"
-                      : "#83dba0"
+                      ? "var(--oe-c-dc6363,#dc6363)"
+                      : "var(--oe-c-83dba0,#83dba0)"
                 }} />
               </div>
 

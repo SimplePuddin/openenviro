@@ -133,7 +133,7 @@ export default function FleetEconomicsPanel({ network }: { network: FleetNetwork
           {metrics.filter(m => ["Fuel (L/day)", "Direct CO2 (t/year)", "Total annual cost (CU)"].includes(m.label)).map(m => {
             const max = Math.max(m.h ?? 0, m.s ?? 0, 1)
             return <div key={m.label}><h3>{oeText(m.label)}</h3>{([
-              ["HCS", m.h, "#60a5fa"], ["SCS", m.s, "#83dba0"]
+              ["HCS", m.h, "var(--oe-c-60a5fa,#60a5fa)"], ["SCS", m.s, "var(--oe-c-83dba0,#83dba0)"]
             ] as const).map(([name, value, color]) => <div key={name}>
               <p>{name}: {format(value)}</p>{value !== null && <div className="allocation-bar" role="img" aria-label={`${name}: ${format(value)} ${m.label}`} style={{ height: "14px" }}><div style={{ width: `${value / max * 100}%`, backgroundColor: color }} /></div>}
             </div>)}</div>
