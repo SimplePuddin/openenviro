@@ -1,3 +1,6 @@
+/* OE_M19_M20_BATCH */
+import LocalizedNumberInput, { LocalizedNumberHint } from "./LocalizedNumberInput"
+import { parseCanonicalEngineeringNumber } from "../../../../packages/core/src/localizedNumber"
 /* OE_PRESENTATION_V1 */
 import { oeText, oeLocale, useOpenEnviroLanguage } from "../i18n/languageStore"
 import { useState, type ReactNode } from "react"
@@ -12,7 +15,7 @@ function Stats({items}:{items:[string,string][]}){
   useOpenEnviroLanguage();
 return <div className="lab-grid" aria-live="polite">{items.map(([name,value])=><div className="lab-stat" key={name}><small>{oeText(name)}</small><h3>{value}</h3></div>)}</div>}
 function CityEditor(){
-  useOpenEnviroLanguage();
+  const language=useOpenEnviroLanguage();
 
   const {state,setMode,apply}=useCityWorkspace()
   const [draft,setDraft]=useState(()=>cityScenarioDraft(state.result.scenario))
@@ -21,14 +24,15 @@ function CityEditor(){
   const current=cityScenarioDraft(state.result.scenario)
   const dirty=Object.keys(current).some(k=>current[k as keyof CityDraft]!==draft[k as keyof CityDraft])
   const update=(key:keyof CityDraft,value:string)=>{setDraft(old=>({...old,[key]:value}));setError("");setNotice("")}
-  const commit=()=>{try{setDraft(cityScenarioDraft(apply(scenarioFromCityDraft(draft,state.result.scenario))));setError("");setNotice("Scenario applied to the shared workspace.")}catch(e){setError(e instanceof Error?e.message:"Invalid scenario.");setNotice("")}}
+  const commit=()=>{try{if(numericFields.some(([key])=>!Number.isFinite(parseCanonicalEngineeringNumber(draft[key])))) throw new RangeError(language==='tr'?'Tüm sayısal alanlara geçerli değerler girin.':language==='de'?'Geben Sie gültige Werte in alle Zahlenfelder ein.':'Enter valid values in all numeric fields.');setDraft(cityScenarioDraft(apply(scenarioFromCityDraft(draft,state.result.scenario))));setError("");setNotice("Scenario applied to the shared workspace.")}catch(e){setError(e instanceof Error?e.message:"Invalid scenario.");setNotice("")}}
   return <section className="calculator" id="city-scenario">
     <p className="eyebrow">{oeText("CITY WORKSPACE / SCHEMA V1")}</p><h2>{oeText("City Scenario")}</h2>
     <p className="lab-description">{oeText("Independent labs preserve their local inputs. Connected City shares one validated city scenario. Engineering-specific settings such as vehicle sizes, feed chemistry, geometry and gas recovery remain editable in the relevant lab.")}</p>
     <div className="lab-actions"><button type="button" aria-pressed={state.mode==="independent"} onClick={()=>setMode("independent")}>{oeText("Independent Labs")}</button><button type="button" aria-pressed={state.mode==="connected"} onClick={()=>setMode("connected")}>{oeText("Connected City")}</button></div>
     <p role="status">{oeText("Active mode: ")}<strong>{state.mode==="connected"?oeText("Connected City"):oeText("Independent Labs")}</strong>{oeText(" · committed scenario: ")}{state.result.scenario.name} ({state.result.scenario.designYear})</p>
     <form onSubmit={e=>{e.preventDefault();commit()}}>
-      <div className="lab-grid">{textFields.map(([key,label])=><div key={key}><label htmlFor={`city-${key}`}>{oeText(label)}</label><input id={`city-${key}`} value={draft[key]} onChange={e=>update(key,e.target.value)}/></div>)}{numericFields.map(([key,label])=><div key={key}><label htmlFor={`city-${key}`}>{oeText(label)}</label><input id={`city-${key}`} type="number" step="any" value={draft[key]} onChange={e=>update(key,e.target.value)}/></div>)}</div>
+      <LocalizedNumberHint />
+      <div className="lab-grid">{textFields.map(([key,label])=><div key={key}><label htmlFor={`city-${key}`}>{oeText(label)}</label><input id={`city-${key}`} value={draft[key]} onChange={e=>update(key,e.target.value)}/></div>)}{numericFields.map(([key,label])=><div key={key}><label htmlFor={`city-${key}`}>{oeText(label)}</label><LocalizedNumberInput id={`city-${key}`} value={draft[key]} onValueChange={value=>update(key,value)}/></div>)}</div>
       <div className="lab-actions"><button type="submit">{oeText("Apply city scenario")}</button><button type="button" onClick={()=>{setDraft(cityScenarioDraft(state.result.scenario));setError("");setNotice("")}}>{oeText("Discard edits")}</button><button type="button" onClick={()=>{const s=sakaryaCityScenario();apply(s);setDraft(cityScenarioDraft(s));setError("");setNotice("Sakarya reference restored.")}}>{oeText("Restore Sakarya")}</button></div>
     </form>
     {dirty&&<p className="lab-description">{oeText("Unapplied edits. All connected outputs still use the last committed scenario.")}</p>}

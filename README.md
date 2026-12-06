@@ -245,3 +245,15 @@ architectural changes.
 ## License
 
 MIT License. See the LICENSE file for details.
+
+<!-- OE_M19_M20_BATCH -->
+## Data Studio, accessibility and offline use
+
+- Historical population CSV/XLSX import with validation and preview.
+- Scenario CSV, JSON, static XLSX and recalculable formula workbook exports; HTML and native print/PDF reports.
+- English, Turkish and German UI, localized engineering decimal inputs and chart data tables.
+- Production builds include an installable web manifest and a content-verified, versioned offline shell. Visit the live application online once, wait until offline files are ready, then use it without a connection. Browser storage can be evicted; keep important scenario backups.
+- The web application stores scenarios locally; the service worker caches only published build assets, not user files or private data.
+- Run `node tools/verify_web_release.mjs` after a production build for the automated Chromium/Edge browser gate (requires a locally installed browser).
+
+See `docs/M19_M20_ACCESSIBILITY_OFFLINE.md` for scope and limitations. The application remains an alpha educational and screening tool, not a professional design approval.

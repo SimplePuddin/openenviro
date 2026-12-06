@@ -1,3 +1,5 @@
+/* OE_M19_M20_BATCH */
+import { chartCopy } from "../../../../packages/core/src/chartAccessibility"
 /* OE_PRESENTATION_V1 */
 import { oeText, oeLocale, useOpenEnviroLanguage, oeEngineeringMessage } from "../i18n/languageStore"
 import type { ReactNode } from "react"
@@ -19,17 +21,16 @@ function Panel({title,href,report,children}:{title:string;href:string;report:Das
   </article>
 }
 function WasteTrend({summary}:{summary:ReturnType<typeof cityDashboardSummary>}){
-  useOpenEnviroLanguage();
-
+  const language=useOpenEnviroLanguage();
   const rows=summary.annual,max=summary.totalLandfillMass||1,x=(i:number)=>72+548*i/rows.length,y=(v:number)=>164-132*(v/max)
   const line=`M${x(0)} 164 `+rows.map((r,i)=>`L${x(i+1)} ${y(r.cumulativeLandfill)}`).join(" ")
   const selected=rows.findIndex(r=>r.year===summary.designYear)+1
-  return <><svg className="oe-dash-chart" viewBox="0 0 650 201" role="img" aria-label={`Cumulative planned landfill mass from ${summary.startYear} to ${summary.endYear}: ${fmt(summary.totalLandfillMass)} tonnes`}>
+  return <><svg className="oe-dash-chart" viewBox="0 0 650 201" role="img" aria-label={`${chartCopy(language,"landfill")}: ${summary.startYear}–${summary.endYear}, ${fmt(summary.totalLandfillMass)} t`}>
     {[0,.25,.5,.75,1].map(f=><g key={f}><line x1="72" x2="620" y1={y(max*f)} y2={y(max*f)} stroke="#375044" strokeDasharray="4 4"/><text x="65" y={y(max*f)+4} textAnchor="end" fontSize="10" fill="currentColor">{fmt(max*f/1e6,2)}</text></g>)}
     <path d={`${line} L620 164 Z`} fill="#83dba0" fillOpacity=".12"/><path d={line} fill="none" stroke="#83dba0" strokeWidth="2.5"/>
     {selected>0&&<g><line x1={x(selected)} x2={x(selected)} y1="27" y2="164" stroke="#aabdb0" strokeDasharray="3 4"/><circle cx={x(selected)} cy={y(rows[selected-1].cumulativeLandfill)} r="4" fill="#83dba0"/></g>}
     <text x="72" y="16" fontSize="11" fill="currentColor">{oeText("Million tonnes")}</text><text x="72" y="182" fontSize="10" fill="currentColor">{oeText("Start ")}{summary.startYear}</text><text x="620" y="182" textAnchor="end" fontSize="10" fill="currentColor">{oeText("End ")}{summary.endYear}</text><text x="346" y="197" textAnchor="middle" fontSize="10" fill="currentColor">{oeText("Dashed marker: end of selected design year")}</text>
-  </svg><details><summary>{oeText("Annual planned waste schedule")}</summary><div className="oe-dash-table"><table><thead><tr><th scope="col">{oeText("Year")}</th><th scope="col">{oeText("Population")}</th><th scope="col">{oeText("Generated t/day")}</th><th scope="col">{oeText("Landfill t/year")}</th><th scope="col">{oeText("Cumulative t")}</th></tr></thead><tbody>{rows.map(r=><tr key={r.year}><th scope="row">{r.year}</th><td>{fmt(r.population,0)}</td><td>{fmt(r.dailyGenerated)}</td><td>{fmt(r.annualLandfill)}</td><td>{fmt(r.cumulativeLandfill)}</td></tr>)}</tbody></table></div></details></>
+  </svg><details><summary>{chartCopy(language,"annual")}</summary><div className="oe-dash-table" role="region" tabIndex={0} aria-label={chartCopy(language,"annual")}><table><caption>{chartCopy(language,"annual")}</caption><thead><tr><th scope="col">{oeText("Year")}</th><th scope="col">{oeText("Population")}</th><th scope="col">{oeText("Generated t/day")}</th><th scope="col">{oeText("Landfill t/year")}</th><th scope="col">{oeText("Cumulative t")}</th></tr></thead><tbody>{rows.map(r=><tr key={r.year}><th scope="row">{r.year}</th><td>{fmt(r.population,0)}</td><td>{fmt(r.dailyGenerated)}</td><td>{fmt(r.annualLandfill)}</td><td>{fmt(r.cumulativeLandfill)}</td></tr>)}</tbody></table></div></details></>
 }
 export default function CityDashboard(){
   useOpenEnviroLanguage();

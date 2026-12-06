@@ -1,0 +1,42 @@
+/* M19.04–05. Preserve genuine horizontal scrolling for data tables. */
+.container :is(.oe-chart-data, .oe-chart-scroll, .allocation-table-wrapper, .oe-dash-table) {
+  min-inline-size: 0;
+  max-inline-size: 100%;
+}
+.container :is(.oe-chart-scroll, .allocation-table-wrapper, .oe-dash-table) { overflow-x: auto; }
+.oe-chart-data { margin-block: 16px; }
+.oe-chart-data summary { cursor: pointer; color: #e7eee9; padding-block: 10px; overflow-wrap: anywhere; }
+.oe-chart-scroll { margin-block-start: 10px; padding: 2px; }
+.oe-chart-table { width: 100%; border-collapse: collapse; font-variant-numeric: tabular-nums; }
+.oe-chart-table caption, .container .allocation-table caption, .container .oe-dash-table caption { text-align: start; font-weight: 600; color: #e7eee9; padding: 10px 6px; }
+.oe-chart-table :is(th,td) { padding: 8px 10px; border-bottom: 1px solid #45614f; text-align: end; }
+.oe-chart-table th[scope="row"] { text-align: start; }
+.oe-chart-table td { white-space: nowrap; }
+.oe-chart-selected { background: #83dba015; }
+.oe-chart-selection { font-weight: 400; color: #aabdb0; }
+.container :is(.lab, .calculator, .population-chart, .oe-academy, .oe-export, .oe-dash-panel, fieldset, form, .lab-grid, .lab-grid > *, .lab-stat, .oe-export-grid > *) { min-inline-size: 0; max-inline-size: 100%; }
+.container :is(h1,h2,h3,h4,p,summary,label,a,button,caption) { overflow-wrap: anywhere; }
+.container :is(svg,img,iframe,video,canvas) { max-inline-size: 100%; }
+.container :is(input,select,textarea,button) { min-inline-size: 0; max-inline-size: 100%; }
+.container select { color-scheme: dark; }
+.container :is(button, summary) { white-space: normal; }
+.container button { min-block-size: 40px; }
+.container :is(a,button,summary) { touch-action: manipulation; }
+.oe-offline-panel { margin-block: 16px; padding: 12px; border: 1px solid #45614f; border-radius: 8px; color: #e7eee9; }
+.oe-offline-panel p { margin: 6px 0; }
+.oe-offline-panel button { color: #101914; background: #83dba0; border: 1px solid #83dba0; border-radius: 6px; padding: 8px 12px; font: inherit; cursor: pointer; }
+@media (max-width: 600px) {
+  .container :is(.lab-grid, .oe-export-grid) { grid-template-columns: minmax(0, 1fr); }
+  .container .lab-grid > * { width: auto; }
+  .container :is(.lab, .calculator, .population-chart, .oe-academy) { padding-inline: 14px; }
+  .container .hero { padding-block: 32px; }
+  .container h1 { font-size: clamp(2rem, 10vw, 3rem); letter-spacing: -0.035em; }
+  .container :is(.lab-actions,.oe-dash-actions,.chart-legend) { gap: 10px; }
+  .container :is(input:not([type=checkbox]):not([type=radio]),select,textarea) { font-size: 1rem; }
+  .container :is(.oe-chart-table,.allocation-table) :is(th,td) { padding: 8px 6px; }
+}
+@media (forced-colors: active) {
+  .oe-chart-selected th[scope="row"] { border-inline-start: 3px solid Highlight; }
+  .oe-offline-panel { border-color: CanvasText; }
+  .oe-offline-panel button { color: ButtonText; background: ButtonFace; border-color: ButtonText; }
+}

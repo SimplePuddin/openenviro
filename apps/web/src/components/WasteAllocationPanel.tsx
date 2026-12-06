@@ -1,3 +1,5 @@
+/* OE_M19_M20_BATCH */
+import { chartCopy } from "../../../../packages/core/src/chartAccessibility"
 /* OE_PRESENTATION_V1 */
 import { oeText, oeLocale, useOpenEnviroLanguage } from "../i18n/languageStore"
 
@@ -18,7 +20,7 @@ export default function WasteAllocationPanel({
   setRecycling,
   setComposting
 }: Props) {
-  useOpenEnviroLanguage();
+  const language=useOpenEnviroLanguage();
 
 
   if (result === null) {
@@ -117,7 +119,7 @@ export default function WasteAllocationPanel({
         className="allocation-bar"
         role="img"
         aria-label={flows.map(flow =>
-          `${flow.name}: ${format(flow.mass)} tonnes per day`
+          `${oeText(flow.name)}: ${format(flow.mass)} t/day`
         ).join(", ")}
       >
         {flows.map(flow => (
@@ -132,43 +134,44 @@ export default function WasteAllocationPanel({
         ))}
       </div>
 
-      <div className="allocation-table-wrapper">
+      <div className="allocation-table-wrapper" role="region" tabIndex={0} aria-label={chartCopy(language,"waste")}>
         <table className="allocation-table">
+          <caption>{chartCopy(language,"waste")}</caption>
           <thead>
             <tr>
-              <th>{oeText("Destination")}</th>
-              <th>{oeText("Mass (t/day)")}</th>
-              <th>{oeText("Share of total")}</th>
+              <th scope="col">{oeText("Destination")}</th>
+              <th scope="col">{oeText("Mass (t/day)")}</th>
+              <th scope="col">{oeText("Share of total")}</th>
             </tr>
           </thead>
 
           <tbody>
             {flows.map(flow => (
               <tr key={flow.name}>
-                <td>
-                  <span
+                <th scope="row">
+                  <span aria-hidden="true"
                     className="flow-dot"
                     style={{
                       backgroundColor: flow.color
                     }}
                   />
                   {oeText(flow.name)}
-                </td>
+                </th>
 
                 <td>{format(flow.mass)}</td>
 
                 <td>
                   {totalWaste > 0
-                    ? `${percentage(flow.mass).toFixed(2)}%`
+                    ? `${format(percentage(flow.mass))}%`
                     : "—"}
                 </td>
               </tr>
             ))}
 
             <tr>
-              <th>{oeText("Total")}</th>
-              <th>{format(result.totalWaste)}</th>
-              <th>{totalWaste > 0 ? "100%" : "—"}</th>
+              <th scope="row">{oeText("Total")}</th>
+              <td>{format(result.totalWaste)}</td>
+              <td>{totalWaste > 0 ? "100%" : "—"}</td>
             </tr>
           </tbody>
         </table>

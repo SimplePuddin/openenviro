@@ -1,3 +1,7 @@
+/* OE_M19_M20_BATCH */
+import AccessibleChartTable from "./AccessibleChartTable"
+import { chartCopy, chartNumber } from "../../../../packages/core/src/chartAccessibility"
+import { oeLocale, useOpenEnviroLanguage } from "../i18n/languageStore"
 
 import { projectPopulation } from "../../../../packages/core/src/population"
 
@@ -18,6 +22,8 @@ export default function PopulationChart({
   targetYear,
   endYear
 }: Props) {
+  const language = useOpenEnviroLanguage()
+  const t = (key: Parameters<typeof chartCopy>[1]) => chartCopy(language, key)
   const data = Array.from(
     { length: endYear - baseYear + 1 },
     (_, i) => ({
@@ -51,12 +57,12 @@ export default function PopulationChart({
 
   return (
     <div className="population-chart">
-      <h3>Population Growth Comparison</h3>
+      <h3>{t('population')}</h3>
 
       <svg
         viewBox="0 0 720 290"
         role="img"
-        aria-label="Arithmetic and geometric population projections"
+        aria-label={t('population')}
       >
         {Array.from({ length: 5 }, (_, i) => {
           const value = yMax * i / 4
@@ -77,7 +83,7 @@ export default function PopulationChart({
                 fill="#aabdb0"
                 fontSize="12"
               >
-                {(value / 1000000).toFixed(2)}M
+                {chartNumber(value / 1000000, oeLocale(), 2, '—')}M
               </text>
             </g>
           )
@@ -97,6 +103,7 @@ export default function PopulationChart({
             `${x(d.year)},${y(d.geometric)}`
           ).join(" ")}
           stroke="#83dba0"
+          strokeDasharray="8 4"
           strokeWidth="3"
           fill="none"
         />
@@ -142,12 +149,15 @@ export default function PopulationChart({
 
       <div className="chart-legend">
         <span style={{ color: "#60a5fa" }}>
-          ● Arithmetic
+          {t('arithmetic')}
         </span>
         <span style={{ color: "#83dba0" }}>
-          ● Geometric
+          {t('geometric')}
         </span>
       </div>
+      <AccessibleChartTable caption={t('population')} years={data.map(d => d.year)} selectedYear={targetYear} digits={0}
+        series={[{label: `${t('arithmetic')} (${t('persons')})`, values: data.map(d => d.arithmetic)},
+          {label: `${t('geometric')} (${t('persons')})`, values: data.map(d => d.geometric)}]} />
     </div>
   )
 }

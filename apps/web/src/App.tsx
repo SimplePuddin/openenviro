@@ -1,3 +1,6 @@
+/* OE_M19_M20_BATCH */
+import OfflineStatus from "./components/OfflineStatus"
+import "./responsiveAccessibility.css"
 /* OE_LOCALIZED_NUMBER_M1903 */
 import LocalizedNumberInput, { LocalizedNumberHint } from "./components/LocalizedNumberInput"
 import { parseCanonicalEngineeringNumber } from "../../../packages/core/src/localizedNumber"
@@ -70,10 +73,10 @@ function AppContent() {
       }}>{accessibilityCopy(language).skipLabs}</a>
       <header>
         <div className="brand">{oeText("OpenEnviro.")}</div>
-        <span className="version">{oeText("v0.1.0 — Early Preview")}</span>
+        <span className="version">{language==="tr"?"Alfa önizleme":language==="de"?"Alpha-Vorschau":"Alpha preview"}</span>
         <LanguagePicker />
       </header>
-
+      <OfflineStatus />
       <section className="hero">
         <p className="eyebrow">{oeText("OPEN-SOURCE ENGINEERING")}</p>
 

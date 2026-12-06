@@ -1,3 +1,4 @@
+/* OE_M19_M20_BATCH */
 /* OE_LOCALIZED_NUMBER_M1903 */
 import LocalizedNumberInput, { LocalizedNumberHint } from "./LocalizedNumberInput"
 import { parseCanonicalEngineeringNumber } from "../../../../packages/core/src/localizedNumber"
@@ -94,7 +95,7 @@ function Breakdown({ items }: { items: { label: string; value: number; color: st
   const total = items.reduce((s, x) => s + x.value, 0)
   return <><div className="allocation-bar" role="img" aria-label={items.map(x => `${x.label}: ${format(x.value)}`).join("; ")}>
     {items.map(x => <div key={x.label} style={{ backgroundColor: x.color, width: `${total > 0 ? x.value / total * 100 : 0}%` }} />)}
-  </div><div className="allocation-table-wrapper"><table className="allocation-table"><thead><tr><th>{oeText("Stream")}</th><th>{oeText("Value")}</th></tr></thead><tbody>{items.map(x => <tr key={x.label}><td>{x.label}</td><td>{format(x.value)}</td></tr>)}</tbody></table></div></>
+  </div><div className="allocation-table-wrapper"><table className="allocation-table"><thead><tr><th scope="col">{oeText("Stream")}</th><th scope="col">{oeText("Value")}</th></tr></thead><tbody>{items.map(x => <tr key={x.label}><th scope="row">{x.label}</th><td>{format(x.value)}</td></tr>)}</tbody></table></div></>
 }
 const geometryFields: [keyof WindrowGeometryInput, string][] = [["baseWidth", "Base width (m)"], ["topWidth", "Top width (m)"], ["height", "Height (m)"], ["length", "Length (m)"], ["aisleWidth", "Aisle width (m)"], ["endClearance", "Clearance at each end (m)"]]
 const defaultGeometry = () => Object.fromEntries(geometryFields.map(([k]) => [k, String(sakaryaWindrowGeometry[k])])) as Record<keyof WindrowGeometryInput, string>

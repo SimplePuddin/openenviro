@@ -48,6 +48,11 @@ jobs:
       - name: Build production application
         run: npm --prefix apps/web run build
 
+      # OE_M19_M20_BATCH: production browser and offline smoke gate
+      - name: Verify production browser and offline application
+        timeout-minutes: 4
+        run: node tools/verify_web_release.mjs
+
       - name: Upload website artifact
         if: github.ref == 'refs/heads/main' && github.event_name != 'pull_request'
         uses: actions/upload-pages-artifact@v5
