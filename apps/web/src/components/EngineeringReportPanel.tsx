@@ -3,6 +3,7 @@ import type { CityScenario } from '../../../../packages/core/src/cityScenario';
 import { createEngineeringExport, exportFilename } from '../../../../packages/core/src/dataExport';
 import { encodeEngineeringReport } from '../../../../packages/core/src/engineeringReport';
 import type { ReportDetail, ReportLanguage } from '../../../../packages/core/src/engineeringReport';
+import { requestEngineeringReportPrint } from '../../../../packages/core/src/engineeringReportPrint';
 import './engineeringReport.css';
 
 type Props={scenario:CityScenario; label:string; available:boolean; language:string; onDownload:(content:string,mime:string,filename:string)=>void};
@@ -28,6 +29,17 @@ export default function EngineeringReportPanel({scenario,label,available,languag
       setMessage(t('Report download requested.','Rapor indirme isteği gönderildi.','Berichtsdownload angefordert.'));
     }catch(e){setError(e instanceof Error?e.message:String(e));}
   }
+  function printReport(){
+    setMessage('');setError('');
+    try{
+      if(!available)throw Error('Scenario is not available');
+      requestEngineeringReportPrint(createEngineeringExport(scenario,label),{language:lang,detail});
+      setMessage(t('Print requested. Select Save as PDF in the browser dialog, or use Ctrl+P in the report tab.','Yazdırma istendi. Tarayıcı penceresinde PDF olarak kaydet seçeneğini kullanın veya rapor sekmesinde Ctrl+P tuşlarına basın.','Druck angefordert. Im Browserdialog Als PDF speichern wählen oder im Berichtstab Strg+P drücken.'));
+    }catch(e){
+      const msg=e instanceof Error?e.message:String(e);
+      setError(msg==='PRINT_POPUP_BLOCKED'?t('The report window was blocked. Allow pop-ups for this site and retry, or download the HTML report and print it locally.','Rapor penceresi engellendi. Bu site için açılır pencerelere izin verip tekrar deneyin veya HTML raporunu indirip yerelde yazdırın.','Das Berichtsfenster wurde blockiert. Pop-ups für diese Website erlauben und erneut versuchen oder den HTML-Bericht herunterladen und lokal drucken.'):msg);
+    }
+  }
   return <section className="oe-report" aria-labelledby="oe-report-title">
     <h4 id="oe-report-title">{t('Engineering Report Studio','Mühendislik Rapor Stüdyosu','Technisches Berichtsstudio')}</h4>
     <p>{t('Standalone HTML report using the same reference calculations as the results exports. Report headings and numbers follow the app language; canonical technical fields and warnings remain English.','Sonuç çıktılarıyla aynı referans hesaplarını kullanan bağımsız HTML raporu. Başlıklar ve sayılar uygulama diline uyar; teknik alan adları ve motor uyarıları İngilizce kalır.','Eigenständiger HTML-Bericht mit denselben Referenzberechnungen wie die Ergebnisexporte. Überschriften und Zahlen folgen der App-Sprache; technische Felder und Warnungen bleiben englisch.')}</p>
@@ -39,7 +51,9 @@ export default function EngineeringReportPanel({scenario,label,available,languag
     <div className="oe-report-actions">
       <button type="button" disabled={!available} aria-expanded={visible&&available} onClick={()=>setVisible(v=>!v)}>{visible?t('Hide preview','Önizlemeyi kapat','Vorschau ausblenden'):t('Preview report','Raporu önizle','Berichtsvorschau')}</button>
       <button type="button" disabled={!available} onClick={downloadReport}>{t('Download HTML report','HTML raporunu indir','HTML-Bericht herunterladen')}</button>
+      <button type="button" disabled={!available} onClick={printReport}>{t('Print / Save as PDF','Yazdır / PDF olarak kaydet','Drucken / Als PDF speichern')}</button>
     </div>
+    <p className="oe-report-print-help">{t('PDF uses the browser print dialog. Choose A4, 100% scale and Save as PDF; turn browser headers and footers off if duplicated.','PDF için tarayıcının yazdırma penceresi kullanılır. A4, %100 ölçek ve PDF olarak kaydet seçeneklerini seçin; yineleniyorsa tarayıcı üstbilgi ve altbilgilerini kapatın.','PDF nutzt den Druckdialog des Browsers. A4, 100 % Skalierung und Als PDF speichern wählen; doppelte Browser-Kopf- und Fußzeilen deaktivieren.')}</p>
     {preview?.html&&<iframe className="oe-report-preview" title={t('Engineering report preview','Mühendislik raporu önizlemesi','Technische Berichtsvorschau')} sandbox="" referrerPolicy="no-referrer" srcDoc={preview.html}/>}
     {preview?.error&&<p role="alert">{preview.error}</p>}
     {message&&<p role="status">{message}</p>}{error&&<p role="alert">{error}</p>}
