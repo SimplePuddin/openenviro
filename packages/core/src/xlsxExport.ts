@@ -19,18 +19,37 @@ function column(index:number) {
   while(n>0){n--;result=String.fromCharCode(65+n%26)+result;n=Math.floor(n/26);}
   return result;
 }
-function cell(value:ExportCell, ref:string, header:boolean) {
+type FormulaMap = ReadonlyMap<string, ReadonlyMap<string, string>>;
+
+// Only internally generated arithmetic, simple spreadsheet functions and local references.
+// Never accept user-provided text as a formula.
+function checkedFormula(formula: string) {
+  if (typeof formula !== 'string' || formula.length < 1 || formula.length > 2048) throw new RangeError('Invalid trusted formula length');
+  const rest = formula.replace(/(?:Inputs|Population|Waste|Airspace|Gas|Summary)!/g,'')
+    .replace(/\$?[A-Z]{1,3}\$?[1-9][0-9]*/g,'')
+    .replace(/(?:IFERROR|IF|AND|COUNT|INT|NA|EXP|SUM|MAX)(?=\()/g,'')
+    .replace(/[0-9]+(?:\.[0-9]+)?/g,'');
+  if (!/^[+\-*/^(),:<> =]*$/.test(rest)) throw new RangeError('Unsupported trusted formula syntax');
+  return formula;
+}
+
+function cell(value:ExportCell, ref:string, header:boolean, formula?:string) {
   const style=header?' s="1"':'';
+  if (formula !== undefined) {
+    if (header || typeof value !== 'number' || !Number.isFinite(value)) throw new RangeError('Formula requires a finite numeric cached result');
+    // XML-escape operators such as < and >. Text cells use the original literal path.
+    return `<c r="${ref}"${style}><f>${xml(checkedFormula(formula))}</f><v>${value}</v></c>`;
+  }
   if(value===null)return `<c r="${ref}"${style}/>`;
   if(typeof value==='number')return `<c r="${ref}"${style}><v>${value}</v></c>`;
   if(typeof value==='boolean')return `<c r="${ref}" t="b"${style}><v>${value?1:0}</v></c>`;
   return `<c r="${ref}" t="inlineStr"${style}><is><t xml:space="preserve">${xml(value)}</t></is></c>`;
 }
-function sheet(table: ExportTable) {
+function sheet(table: ExportTable, formulas?:ReadonlyMap<string,string>) {
   const last=column(table.headers.length-1), end=`${last}${table.rows.length+1}`;
   const range=`A1:${end}`;
   const cols=table.headers.map((h,i)=>`<col min="${i+1}" max="${i+1}" width="${Math.min(64,table.rows.reduce((w,r)=>Math.max(w,typeof r[i]==='string'?String(r[i]).length+2:16),Math.max(16,h.length+4)))}" customWidth="1"/>`).join('');
-  const rows=[table.headers,...table.rows].map((r,i)=>`<row r="${i+1}"${i===0?' ht="24" customHeight="1"':''}>${r.map((v,j)=>cell(v,`${column(j)}${i+1}`,i===0)).join('')}</row>`).join('');
+  const rows=[table.headers,...table.rows].map((r,i)=>`<row r="${i+1}"${i===0?' ht="24" customHeight="1"':''}>${r.map((v,j)=>cell(v,`${column(j)}${i+1}`,i===0,formulas?.get(`${column(j)}${i+1}`))).join('')}</row>`).join('');
   return `${XML}<worksheet xmlns="${NS}"><dimension ref="${range}"/><sheetViews><sheetView workbookViewId="0"><pane ySplit="1" topLeftCell="A2" activePane="bottomLeft" state="frozen"/><selection pane="bottomLeft" activeCell="A2" sqref="A2"/></sheetView></sheetViews><sheetFormatPr defaultRowHeight="15"/><cols>${cols}</cols><sheetData>${rows}</sheetData><autoFilter ref="${range}"/></worksheet>`;
 }
 const styles = `${XML}<styleSheet xmlns="${NS}"><fonts count="2"><font><sz val="11"/><name val="Calibri"/></font><font><b/><sz val="11"/><color rgb="FFFFFFFF"/><name val="Calibri"/></font></fonts><fills count="3"><fill><patternFill patternType="none"/></fill><fill><patternFill patternType="gray125"/></fill><fill><patternFill patternType="solid"><fgColor rgb="FF234B38"/><bgColor indexed="64"/></patternFill></fill></fills><borders count="1"><border><left/><right/><top/><bottom/><diagonal/></border></borders><cellStyleXfs count="1"><xf numFmtId="0" fontId="0" fillId="0" borderId="0"/></cellStyleXfs><cellXfs count="2"><xf numFmtId="0" fontId="0" fillId="0" borderId="0" xfId="0"/><xf numFmtId="0" fontId="1" fillId="2" borderId="0" xfId="0" applyFont="1" applyFill="1"/></cellXfs><cellStyles count="1"><cellStyle name="Normal" xfId="0" builtinId="0"/></cellStyles></styleSheet>`;
@@ -53,6 +72,25 @@ function zip(parts:{name:string;body:string}[]) {
   return result;
 }
 export function encodeXlsx(tables: readonly ExportTable[]) {
+  return encodeWorkbook(tables);
+}
+
+/** Internal formula export boundary. Call only with application-generated formula maps. */
+export function encodeTrustedFormulaXlsx(tables: readonly ExportTable[], formulas: FormulaMap) {
+  for (const [name, map] of formulas) {
+    const table = tables.find(t => t.name === name);
+    if (!table) throw new RangeError('Formula references an unknown worksheet');
+    const valid = new Set<string>();
+    table.rows.forEach((row,i)=>row.forEach((value,j)=>{if(typeof value==='number'&&Number.isFinite(value))valid.add(`${column(j)}${i+2}`);}));
+    for (const [ref, formula] of map) {
+      if (!valid.has(ref)) throw new RangeError('Formula references a nonnumeric or nonexistent data cell');
+      checkedFormula(formula);
+    }
+  }
+  return encodeWorkbook(tables, formulas);
+}
+
+function encodeWorkbook(tables: readonly ExportTable[], formulas?: FormulaMap) {
   if(!tables.length||tables.length>32)throw new RangeError('Provide 1-32 worksheets');
   const names=new Set<string>();let cells=0;
   for(const t of tables){
@@ -66,10 +104,10 @@ export function encodeXlsx(tables: readonly ExportTable[]) {
   const parts=[
     {name:'[Content_Types].xml',body:`${XML}<Types xmlns="http://schemas.openxmlformats.org/package/2006/content-types"><Default Extension="rels" ContentType="application/vnd.openxmlformats-package.relationships+xml"/><Default Extension="xml" ContentType="application/xml"/><Override PartName="/xl/workbook.xml" ContentType="${type}.sheet.main+xml"/><Override PartName="/xl/styles.xml" ContentType="${type}.styles+xml"/>${tables.map((_,i)=>`<Override PartName="/xl/worksheets/sheet${i+1}.xml" ContentType="${type}.worksheet+xml"/>`).join('')}</Types>`},
     {name:'_rels/.rels',body:`${XML}<Relationships xmlns="${PKG}"><Relationship Id="rId1" Type="${REL}/officeDocument" Target="xl/workbook.xml"/></Relationships>`},
-    {name:'xl/workbook.xml',body:`${XML}<workbook xmlns="${NS}" xmlns:r="${REL}"><bookViews><workbookView/></bookViews><sheets>${tables.map((t,i)=>`<sheet name="${xml(t.name)}" sheetId="${i+1}" r:id="rId${i+1}"/>`).join('')}</sheets></workbook>`},
+    {name:'xl/workbook.xml',body:`${XML}<workbook xmlns="${NS}" xmlns:r="${REL}"><bookViews><workbookView/></bookViews><sheets>${tables.map((t,i)=>`<sheet name="${xml(t.name)}" sheetId="${i+1}" r:id="rId${i+1}"/>`).join('')}</sheets>${formulas?'<calcPr calcId="0" calcMode="auto" fullCalcOnLoad="1" forceFullCalc="1"/>':''}</workbook>`},
     {name:'xl/_rels/workbook.xml.rels',body:`${XML}<Relationships xmlns="${PKG}">${tables.map((_,i)=>`<Relationship Id="rId${i+1}" Type="${REL}/worksheet" Target="worksheets/sheet${i+1}.xml"/>`).join('')}<Relationship Id="rId${tables.length+1}" Type="${REL}/styles" Target="styles.xml"/></Relationships>`},
     {name:'xl/styles.xml',body:styles},
-    ...tables.map((t,i)=>({name:`xl/worksheets/sheet${i+1}.xml`,body:sheet(t)})),
+    ...tables.map((t,i)=>({name:`xl/worksheets/sheet${i+1}.xml`,body:sheet(t,formulas?.get(t.name))})),
   ];
   return zip(parts);
 }

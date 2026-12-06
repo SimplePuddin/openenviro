@@ -4,6 +4,7 @@ import { useState } from "react"
 import type { CityScenario } from "../../../../packages/core/src/cityScenario"
 import { createEngineeringExport, encodeCsv, encodeEngineeringJson, exportFilename } from "../../../../packages/core/src/dataExport"
 import { encodeXlsx } from "../../../../packages/core/src/xlsxExport"
+import { encodeFormulaWorkbook } from "../../../../packages/core/src/formulaWorkbook"
 import "./dataExport.css"
 
 type Props={scenario:CityScenario;dirty:boolean;records:readonly {id:string;label:string;scenario:CityScenario}[]}
@@ -14,16 +15,21 @@ function download(content:string|Uint8Array,mime:string,filename:string){
 }
 const datasets=["Summary","Inputs","Annual waste","Airspace","Gas energy climate","Notes and warnings"]
 export default function DataExportPanel({scenario,dirty,records}:Props){
-  useOpenEnviroLanguage();
+  const language=useOpenEnviroLanguage();
+  const t=(en:string,tr:string,de:string)=>language==="tr"?tr:language==="de"?de:en;
 
   const [source,setSource]=useState("active"),[table,setTable]=useState("Annual waste"),[status,setStatus]=useState(""),[error,setError]=useState("")
   const selected=source==="active"?undefined:records.find(r=>`saved:${r.id}`===source)
   const available=source==="active"||!!selected
   const label=selected?.label??scenario.name
-  function run(format:"xlsx"|"csv"|"json"){
+  function run(format:"xlsx"|"csv"|"json"|"formula"){
     setStatus("");setError("")
     try{
       if(!available)throw Error("Selected record is no longer available. Choose a scenario.")
+      if(format==="formula"){
+        download(encodeFormulaWorkbook(selected?.scenario??scenario,label),"application/vnd.openxmlformats-officedocument.spreadsheetml.sheet",exportFilename(label,"formula.xlsx"))
+        setStatus(t("Formula workbook download requested.","Formüllü çalışma kitabı indirme isteği gönderildi.","Download der Formelarbeitsmappe angefordert."));return;
+      }
       const result=createEngineeringExport(selected?.scenario??scenario,label)
       if(format==="xlsx")download(encodeXlsx(result.tables),"application/vnd.openxmlformats-officedocument.spreadsheetml.sheet",exportFilename(label,"results.xlsx"))
       else if(format==="json")download(encodeEngineeringJson(result),"application/json;charset=utf-8",exportFilename(label,"results.json"))
@@ -40,7 +46,8 @@ export default function DataExportPanel({scenario,dirty,records}:Props){
     {dirty&&source==="active"&&<p role="status" className="oe-export-note">{oeText("Unapplied edits are excluded. Results use the last applied scenario.")}</p>}
     <div className="oe-export-grid">
       <article><h4>{oeText("Excel workbook (.xlsx)")}</h4><p>{oeText("Six worksheets, numeric cells, frozen headers and filters.")}</p><button type="button" disabled={!available} onClick={()=>run("xlsx")}>{oeText("Download Excel")}</button></article>
-      <article><h4>{oeText("CSV dataset (.csv)")}</h4><label htmlFor="oe-export-table">{oeText("Dataset")}</label><select id="oe-export-table" value={table} onChange={e=>setTable(e.target.value)}>{datasets.map(d=><option key={d} value={d}>{oeText(d)}</option>)}</select><button type="button" disabled={!available} onClick={()=>run("csv")}>{oeText("Download CSV")}</button></article>
+      <article><h4>{t("Formula workbook (.xlsx)","Formüllü çalışma kitabı (.xlsx)","Formelarbeitsmappe (.xlsx)")}</h4><p>{t("Editable numeric inputs; population, waste, airspace and generated gas recalculate in Excel. Fixed years. No fleet, compost facility, recovery, energy or climate formulas.","Düzenlenebilir sayısal girdiler; nüfus, atık, depolama hacmi ve üretilen gaz Excel'de yeniden hesaplanır. Yıllar sabittir. Filo, kompost tesisi, gaz geri kazanımı, enerji ve iklim formülleri yoktur.","Bearbeitbare Zahlenwerte; Bevölkerung, Abfall, Deponievolumen und erzeugtes Gas werden in Excel neu berechnet. Feste Jahre. Keine Formeln für Fuhrpark, Kompostanlage, Gasnutzung, Energie oder Klima.")}</p><button type="button" disabled={!available} onClick={()=>run("formula")}>{t("Download formula workbook","Formüllü Excel indir","Formelarbeitsmappe herunterladen")}</button></article>
+    <article><h4>{oeText("CSV dataset (.csv)")}</h4><label htmlFor="oe-export-table">{oeText("Dataset")}</label><select id="oe-export-table" value={table} onChange={e=>setTable(e.target.value)}>{datasets.map(d=><option key={d} value={d}>{oeText(d)}</option>)}</select><button type="button" disabled={!available} onClick={()=>run("csv")}>{oeText("Download CSV")}</button></article>
       <article><h4>{oeText("Results JSON (.json)")}</h4><p>{oeText("Versioned scenario, reference assumptions, metrics, warnings and all tables. Not a scenario import file.")}</p><button type="button" disabled={!available} onClick={()=>run("json")}>{oeText("Download results JSON")}</button></article>
     </div>
     <p className="oe-export-note">{oeText("CSV: UTF-8 with BOM, comma-delimited, decimal point. Text that could be interpreted as a formula is escaped. Use the scenario library's JSON export to restore editable city inputs.")}</p>
