@@ -1,5 +1,5 @@
 /* OE_PRESENTATION_V1 */
-import { oeText, oeLocale, useOpenEnviroLanguage } from "../i18n/languageStore"
+import { oeText, oeLocale, useOpenEnviroLanguage, oeEngineeringMessage } from "../i18n/languageStore"
 import { useMemo, useState } from "react"
 import { compareCityScenarios, comparisonBasis } from "../../../../packages/core/src/scenarioComparison"
 import type { SavedScenario } from "../../../../packages/core/src/scenarioLibrary"
@@ -34,7 +34,7 @@ export default function ScenarioComparison({ records }: Props) {
         <div><label htmlFor="oe-compare-b">{oeText("Alternative")}</label><select id="oe-compare-b" value={second?.id??""} onChange={e=>setSecondId(e.target.value)}>{records.filter(x=>x.id!==first?.id).map(x=><option key={x.id} value={x.id}>{x.label}</option>)}</select></div>
       </div>
       <button type="button" onClick={()=>{if(first&&second){setFirstId(second.id);setSecondId(first.id)}}}>{oeText("Swap baseline and alternative")}</button>
-      {comparison.error&&<p className="oe-comparison-warning" role="alert">{oeText("Comparison unavailable: ")}{comparison.error}</p>}
+      {comparison.error&&<p className="oe-comparison-warning" role="alert">{oeText("Comparison unavailable: ")}{oeEngineeringMessage(comparison.error)}</p>}
       {r&&first&&second&&<>
         <div className="oe-comparison-summary">
           <div><small>{oeText("Baseline")}</small><strong>{first.label}</strong><span>{r.baseline.scenario.city.name}, {r.baseline.scenario.city.country}</span><span>{oeText("Design ")}{r.baseline.scenario.designYear}{oeText(" · Waste ")}{r.baseline.city.schedule.startYear}–{r.baseline.city.schedule.endYear} · {r.baseline.scenario.projection.daysInYear}{oeText(" d/year")}</span><span>{oeText("Gas through ")}{r.baseline.gasEndYear}{oeText(" · Collection ")}{r.baseline.collectionStartYear}–{r.baseline.collectionEndYear}</span></div>
@@ -51,7 +51,7 @@ export default function ScenarioComparison({ records }: Props) {
           <tr><th scope="row">{oeText("Target reserve met")}</th><td>{r.baseline.capacity.targetAdequate?oeText("Yes"):oeText("No")}</td><td>{r.alternative.capacity.targetAdequate?oeText("Yes"):oeText("No")}</td><td>—</td></tr>
         </tbody></table></div>
         <p className="oe-comparison-note">{oeText("pp = percentage points. A dash means unavailable, undefined or not comparable. A smaller climate benefit does not mean a worse waste strategy: each case uses its own no-collection counterfactual.")}</p>
-        <div className="oe-comparison-warning"><strong>{oeText("Interpretation and warnings")}</strong><ul>{[...r.warnings,...r.baseline.warnings.map(w=>`Baseline: ${w}`),...r.alternative.warnings.map(w=>`Alternative: ${w}`)].map((w,i)=><li key={i}>{w}</li>)}</ul></div>
+        <div className="oe-comparison-warning"><strong>{oeText("Interpretation and warnings")}</strong><ul>{[...r.warnings,...r.baseline.warnings.map(w=>`Baseline: ${w}`),...r.alternative.warnings.map(w=>`Alternative: ${w}`)].map((w,i)=><li key={i}>{oeEngineeringMessage(w)}</li>)}</ul></div>
       </>}
     </>}
     <details className="oe-comparison-basis"><summary>{oeText("Common engineering assumptions")}</summary>

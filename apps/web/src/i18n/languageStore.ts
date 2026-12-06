@@ -1,4 +1,5 @@
 import { useSyncExternalStore } from 'react'
+import { localizeEngineeringMessage } from '../../../../packages/core/src/engineeringLocalization'
 import { getLanguageMetadata, resolveLanguage, type Language } from '../../../../packages/core/src/i18n'
 import { LANGUAGE_PREFERENCE_KEY, readLanguagePreference, saveLanguagePreference, displayText } from '../../../../packages/core/src/presentation'
 
@@ -29,3 +30,8 @@ export function oeLocale() { return getLanguageMetadata(current).locale }
 export function oeText(value: string): string
 export function oeText(value: string | null | undefined): string | null | undefined
 export function oeText(value: string | null | undefined) { return typeof value === "string" ? displayText(current, value) : value }
+
+/* OE_ENGINEERING_LOCALIZATION_M1902 */
+export function oeEngineeringMessage(value: string): string {
+  return localizeEngineeringMessage(current, value)
+}
