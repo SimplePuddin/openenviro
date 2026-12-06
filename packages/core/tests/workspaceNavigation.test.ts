@@ -1,0 +1,24 @@
+import assert from 'node:assert/strict'
+import test from 'node:test'
+import {activeWorkspaceLink,normalizeWorkspaceSearch,workspaceCopy,workspaceGroups,workspaceLinks,type WorkspaceLanguage} from '../../../apps/web/src/workspaceNavigation.ts'
+const languages:WorkspaceLanguage[]=['en','tr','de']
+for(const lang of languages){
+  for(const connected of [true,false]){
+    test(`${lang} ${connected?'connected':'independent'} routes are unique and complete`,()=>{
+      const links=workspaceLinks(lang,connected);assert.equal(links.length,11);assert.equal(new Set(links.map(x=>x.id)).size,11);assert.equal(new Set(links.map(x=>x.href)).size,11)
+      assert.deepEqual([...new Set(links.map(x=>x.group))],workspaceGroups)
+      assert.equal(links.find(x=>x.id==='population')?.href,connected?'#city-population-lab':'#population-lab')
+      assert.equal(links.find(x=>x.id==='waste')?.href,connected?'#city-waste-lab':'#waste-lab')
+      for(const x of links){assert.ok(x.title.length>0);assert.equal(activeWorkspaceLink(x.href,connected),x.id);assert.ok(workspaceLinks(lang,connected,x.title).some(y=>y.id===x.id))}
+    })
+  }
+}
+for(const [value,expected] of [['NÜFUS','nufus'],['Atık','atik'],['İKLİM','iklim'],['Über  Größe','uber grosse'],['  abc\n def  ','abc def']]) test('search normalization '+value,()=>assert.equal(normalizeWorkspaceSearch(value),expected))
+for(const [query,id] of [['Nufus','population'],['BEVÖLKERUNG','population'],['xlsx','population'],['metan','gas'],['wärme','gas'],['hcs','fleet'],['kompost','compost'],['şehir senaryosu','scenario'],['backup','library'],['deponie','landfill'],['bilesim','composition'],['missions','academy']])test('search '+query,()=>assert.ok(workspaceLinks('tr',true,query).some(x=>x.id===id)))
+test('unknown query gives no result',()=>assert.deepEqual(workspaceLinks('en',false,'zzzzxxx123'),[]))
+test('whitespace gives all links',()=>assert.equal(workspaceLinks('de',true,' \n ').length,11))
+test('all words must match same tool',()=>assert.deepEqual(workspaceLinks('en',false,'methane population'),[]))
+test('old fragments preserve navigation context',()=>{assert.equal(activeWorkspaceLink('#population-lab',true),'population');assert.equal(activeWorkspaceLink('#city-waste-lab',false),'waste')})
+test('unknown fragment has no selected item',()=>{for(const hash of ['','#garbage','#oe-engineering-labs','javascript:alert(1)'])assert.equal(activeWorkspaceLink(hash,false),undefined)})
+test('language copies have identical keys and nonempty values',()=>{const keys=Object.keys(workspaceCopy.en).sort();for(const l of languages){assert.deepEqual(Object.keys(workspaceCopy[l]).sort(),keys);assert.ok(Object.values(workspaceCopy[l]).every(x=>x.trim().length>0))}})
+test('query does not change target or language',()=>{const one=workspaceLinks('de',true,'methane');assert.equal(one.length,1);assert.equal(one[0].title,'Gas, Energie & Klima');assert.equal(one[0].href,'#gas-lab')})

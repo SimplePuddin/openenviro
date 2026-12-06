@@ -27,6 +27,10 @@ import WasteCharacterizationPanel from "./components/WasteCharacterizationPanel"
 import FleetManager from "./components/FleetManager"
 import CompostLab from "./components/CompostLab"
 import ConnectedLandfillGas from "./components/ConnectedLandfillGas"
+/* OE_DESIGN_WORKSPACE_D01 */
+import WorkspaceNavigation from "./components/WorkspaceNavigation"
+import { workspaceCopy } from "./workspaceNavigation"
+import "./workspace.css"
 /* OE_ACADEMY_SPLIT_V1 */
 const EngineeringAcademy = lazy(() => import("./components/EngineeringAcademy"))
 
@@ -42,6 +46,7 @@ const modules = [
 
 function AppContent() {
   const language = useOpenEnviroLanguage();
+  const t = workspaceCopy[language]
 
   const {state}=useCityWorkspace()
   const connected=state.mode==="connected"
@@ -66,24 +71,35 @@ function AppContent() {
     : allocateWaste(waste, recycling / 100, composting / 100)
 
   return (
-    <main className="container">
+    <main className="container oe-workspace">
       <a className="oe-skip-link" href="#oe-engineering-labs" onClick={event => {
         if (event.button !== 0 || event.ctrlKey || event.metaKey || event.shiftKey || event.altKey) return
         if (focusNavigationTarget(document.getElementById("oe-engineering-labs"), window.matchMedia("(prefers-reduced-motion: reduce)").matches)) event.preventDefault()
       }}>{accessibilityCopy(language).skipLabs}</a>
-      <header>
-        <div className="brand">{oeText("OpenEnviro.")}</div>
-        <span className="version">{language==="tr"?"Alfa önizleme":language==="de"?"Alpha-Vorschau":"Alpha preview"}</span>
-        <LanguagePicker />
+      <header className="oe-workspace-header" id="oe-workspace-top">
+        <div className="oe-brand-lockup">
+          <span className="oe-brand-symbol" aria-hidden="true"><svg viewBox="0 0 32 32" width="29" height="29" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><path d="M7 22C2 10 16 5 25 6c0 11-4 20-14 20M7 26l15-15M11 22l-1-7M15 18l7 1"/></svg></span>
+          <div><div className="brand">OpenEnviro.</div><p className="oe-brand-subtitle">{t.brand}</p></div>
+        </div>
+        <div className="oe-header-tools"><span className="version">{t.version}</span><LanguagePicker /></div>
       </header>
-      <OfflineStatus />
-      <section className="hero">
-        <p className="eyebrow">{oeText("OPEN-SOURCE ENGINEERING")}</p>
-
-        <h1>{oeText("Simulate.")}<br />{oeText("Understand.")}<br />{oeText("Build sustainably.")}</h1>
-
-        <p className="description">{oeText("An interactive environmental engineering simulation and education platform.")}</p>
+      <WorkspaceNavigation connected={connected}/>
+      <div className="oe-workspace-main">
+      <section className="hero" aria-labelledby="oe-workspace-title">
+        <div className="oe-hero-copy">
+          <p className="eyebrow">{t.eyebrow}</p>
+          <h1 id="oe-workspace-title">{t.heading}</h1>
+          <p className="description">{t.subheading}</p>
+          <div className="oe-hero-actions"><a href="#city-dashboard">{t.overview}</a><a href="#oe-engineering-labs">{t.modelsAction}</a></div>
+        </div>
+        <svg className="oe-hero-art" aria-hidden="true" viewBox="0 0 200 200" fill="none" stroke="currentColor" strokeWidth="1.3">
+          <circle cx="100" cy="100" r="86" opacity=".18"/><circle cx="100" cy="100" r="65" opacity=".34"/><circle cx="100" cy="100" r="43" opacity=".55"/>
+          <path d="M100 14v172M14 100h172M39 39l122 122M161 39L39 161" opacity=".26"/><path d="M35 126 69 76 106 111 143 54 172 80M69 76l74-22M106 111l66-31M35 126l67 41 70-87" strokeWidth="1.5" opacity=".75"/>
+          {[ [35,126],[69,76],[106,111],[143,54],[172,80],[102,167] ].map(([x,y])=><circle key={`${x}-${y}`} cx={x} cy={y} r="4" fill="currentColor" stroke="none"/>)}
+          <circle cx="100" cy="100" r="12" strokeWidth="1.8"/><circle cx="100" cy="100" r="3" fill="currentColor" stroke="none"/>
+        </svg>
       </section>
+      <OfflineStatus />
 
       <a className="oe-academy-link" href="#engineering-academy">{oeText("Explore Engineering Academy →")}</a>
       <CityDashboard />
@@ -192,7 +208,7 @@ function AppContent() {
       </section>
 
       </CityLabGate>
-      <section className="calculator" aria-label={oeText("Waste characterization")}>
+      <section className="calculator" id="waste-characterization" aria-label={oeText("Waste characterization")}>
         <WasteCharacterizationPanel totalWaste={connected?state.result.design.dailyGenerated:waste} />
       </section>
 
@@ -209,7 +225,8 @@ function AppContent() {
 
       <Suspense fallback={<section className="oe-ac-loading" id="engineering-academy" role="status">{oeText("Loading…")}</section>}><EngineeringAcademy /></Suspense>
 
-      <footer>{oeText("OpenEnviro · Open-source environmental engineering")}</footer>
+      <footer><span>{oeText("OpenEnviro · Open-source environmental engineering")}</span><a href="#oe-workspace-top">{t.back} ↑</a></footer>
+      </div>
     </main>
   )
 }

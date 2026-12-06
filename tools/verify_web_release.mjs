@@ -1,5 +1,6 @@
 /** Production browser gate. No npm additions; uses a fresh local Chromium/Edge profile. */
 import assert from 'node:assert/strict'
+import {verifyWorkspace} from './workspace_browser_checks.mjs'
 import {createHash} from 'node:crypto'
 import {spawn} from 'node:child_process'
 import {existsSync} from 'node:fs'
@@ -101,6 +102,7 @@ try {
   await until(()=>cdp.eval(`document.querySelector('#waste-rate').value==='1,1'`),'German decimal display')
   await language('en');await until(()=>cdp.eval(`document.querySelector('#waste-rate').value==='1.1'`),'canonical English display')
   pass('EN/TR/DE locale switch, decimal calculation and ambiguous input rejection')
+  await verifyWorkspace({cdp,viewport,language,setInput,until,pass,delay})
   await cdp.eval(`(()=>{const d=document.querySelector('.population-chart .oe-chart-data');d.open=true;return true})()`)
   await until(()=>cdp.eval(`!!document.querySelector('.population-chart .oe-chart-table tbody tr')`),'population data table')
   const table=await cdp.eval(`(()=>{const t=document.querySelector('.population-chart .oe-chart-table');return {rows:t.tBodies[0].rows.length,expected:Number(document.getElementById('endYear').value)-Number(document.getElementById('baseYear').value)+1,head:t.querySelectorAll('th[scope=col]').length,selected:!!t.querySelector('.oe-chart-selected th[scope=row]'),region:t.parentElement.getAttribute('role'),caption:!!t.caption,dashed:!!document.querySelector('.population-chart polyline[stroke-dasharray]')}})()`)
