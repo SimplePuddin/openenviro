@@ -1,4 +1,6 @@
 import { useId, useMemo, useRef, useState } from 'react';
+import { createPopulationTemplate, type PopulationExampleId, type PopulationTemplateFormat } from '../../../../packages/core/src/populationTemplates';
+import './PopulationCsvImport.css';
 import { useOpenEnviroLanguage } from '../i18n/languageStore';
 import { parsePopulationCsv, POPULATION_CSV_MAX_BYTES, PopulationCsvError, type PopulationCsvOptions, type PopulationCsvResult } from '../../../../packages/core/src/populationCsv';
 import { decodePopulationCsv, populationCsvDraft, type PopulationCsvDraftFields } from '../../../../packages/core/src/populationCsvDraft';
@@ -21,6 +23,35 @@ export default function PopulationCsvImport({ endYear, onCopy }: Props) {
   const [numberFormat, setNumberFormat] = useState<PopulationCsvOptions['numberFormat']>('plain');
   const [copied, setCopied] = useState(false);
   const [showAll, setShowAll] = useState(false);
+  const [example, setExample] = useState<PopulationExampleId>('sakarya');
+  const [templateFormat, setTemplateFormat] = useState<PopulationTemplateFormat>('plain');
+  const [downloadError, setDownloadError] = useState(false);
+  const template = createPopulationTemplate(example, templateFormat);
+
+  function loadExample() {
+    ++revision.current; // Ignore any earlier asynchronous file read.
+    setSource({name: template.filename, text: template.text});
+    setDelimiter(template.options.delimiter); setNumberFormat(template.options.numberFormat);
+    setCopied(false); setShowAll(false); setFileError(null); setLoading(false);
+  }
+  function downloadExample() {
+    setDownloadError(false);
+    let url: string | undefined;
+    let link: HTMLAnchorElement | undefined;
+    try {
+      url = URL.createObjectURL(new Blob([template.text], {type:'text/csv;charset=utf-8'}));
+      link = document.createElement('a');
+      link.href = url; link.download = template.filename;
+      document.body.appendChild(link); link.click();
+    } catch { setDownloadError(true); }
+    finally {
+      link?.remove();
+      if (url !== undefined) {
+        const objectUrl = url;
+        window.setTimeout(() => URL.revokeObjectURL(objectUrl), 1000);
+      }
+    }
+  }
   const preview = useMemo<Preview | null>(() => {
     if (!source) return null;
     try { return { result: parsePopulationCsv(source.text, { delimiter, numberFormat }), error: null }; }
@@ -66,9 +97,32 @@ export default function PopulationCsvImport({ endYear, onCopy }: Props) {
     : fileError === 'read' ? t('File unreadable or not valid UTF-8.','Dosya okunamıyor veya geçerli UTF-8 değil.','Datei nicht lesbar oder kein gültiges UTF-8.')
     : preview && !preview.result ? describeError(preview.error) : null;
 
-  return <section className="formula-note" aria-labelledby={`${id}-title`}>
+  return <section className="formula-note population-csv-import" aria-labelledby={`${id}-title`}>
     <h3 id={`${id}-title`}>{t('Import historical population (CSV)','Tarihsel nüfusu içe aktar (CSV)','Historische Bevölkerung importieren (CSV)')}</h3>
     <p>{t('UTF-8 CSV, year and population columns, up to 5 MiB and 10,000 rows. Data stays on your device.','UTF-8 CSV, year ve population sütunları, en fazla 5 MiB ve 10.000 satır. Veriler cihazınızda kalır.','UTF-8-CSV, Spalten year und population, bis 5 MiB und 10.000 Zeilen. Daten bleiben auf Ihrem Gerät.')}</p>
+    <div className="population-csv-templates" aria-labelledby={`${id}-templates-title`}>
+      <h4 id={`${id}-templates-title`}>{t('CSV templates and examples','CSV şablonları ve örnekler','CSV-Vorlagen und Beispiele')}</h4>
+      <div className="lab-grid">
+        <div><label htmlFor={`${id}-example`}>{t('Example dataset','Örnek veri seti','Beispieldatensatz')}</label>
+          <select id={`${id}-example`} value={example} onChange={event => { setExample(event.target.value as PopulationExampleId); setDownloadError(false); }}>
+            <option value="sakarya">{t('Sakarya (project reference)','Sakarya (proje referansı)','Sakarya (Projektreferenz)')}</option>
+            <option value="growth">{t('Growing city (synthetic)','Büyüyen şehir (sentetik)','Wachsende Stadt (synthetisch)')}</option>
+            <option value="decline">{t('Declining city (synthetic)','Nüfusu azalan şehir (sentetik)','Schrumpfende Stadt (synthetisch)')}</option>
+          </select></div>
+        <div><label htmlFor={`${id}-template-format`}>{t('Template format','Şablon biçimi','Vorlagenformat')}</label>
+          <select id={`${id}-template-format`} value={templateFormat} onChange={event => { setTemplateFormat(event.target.value as PopulationTemplateFormat); setDownloadError(false); }}>
+            <option value="plain">{t('Standard (comma, digits only)','Standart (virgül, yalnız rakam)','Standard (Komma, nur Ziffern)')}</option>
+            <option value="en">English (1,123,693)</option><option value="tr">Türkçe (1.123.693)</option><option value="de">Deutsch (1.123.693)</option>
+          </select></div>
+      </div>
+      <p>{example === 'sakarya' ? t('Two project reference values; not an independently verified official dataset.','İki proje referans değeri; bağımsız doğrulanmış resmî veri seti değildir.','Zwei Projektreferenzwerte; kein unabhängig geprüfter amtlicher Datensatz.') : t('Fictional educational data, not measured city statistics.','Kurgusal eğitim verisi; ölçülmüş şehir istatistiği değildir.','Fiktive Lerndaten, keine gemessene Stadtstatistik.')}</p>
+      <div className="lab-actions">
+        <button type="button" onClick={downloadExample}>{t('Download CSV template','CSV şablonunu indir','CSV-Vorlage herunterladen')}</button>
+        <button type="button" onClick={loadExample}>{t('Load example into preview','Örneği önizlemeye yükle','Beispiel in Vorschau laden')}</button>
+      </div>
+      {downloadError && <p className="error-message" role="alert">{t('Could not prepare download.','İndirme hazırlanamadı.','Download konnte nicht vorbereitet werden.')}</p>}
+      <p>{t('Loading an example replaces only the CSV preview and format settings. It does not change your city or applied scenario.','Örnek yüklemek yalnızca CSV önizlemesini ve biçim ayarlarını değiştirir. Şehrinizi veya uygulanmış senaryonuzu değiştirmez.','Ein Beispiel ersetzt nur die CSV-Vorschau und Formatoptionen. Stadt und angewendetes Szenario bleiben unverändert.')}</p>
+    </div>
     <label htmlFor={`${id}-file`}>{t('CSV file','CSV dosyası','CSV-Datei')}</label>
     <input id={`${id}-file`} type="file" accept=".csv,text/csv" onChange={event => {
       const file = event.currentTarget.files?.[0];
