@@ -1,0 +1,9 @@
+# M19.03 — Localized engineering decimal inputs
+
+The standalone Waste Lab's decimal waste rate, Fleet Manager's individual HCS/SCS/transfer fields, Compost Lab numeric fields and Gas Simulator parameter/material fields now use a shared decimal input. Their existing controlled string drafts remain in canonical dot notation when valid. Turkish and German display a decimal comma; users may type a comma or a dot as a decimal separator in those languages. English uses a dot. No thousands/group separators are supported in these fields. A single separator is decimal, not grouping: enter `1234,5` or `1234.5`, never `1.234,5` or `1,234.5`.
+
+Incomplete and malformed drafts remain visible and are invalid until corrected. Empty inputs, hexadecimal/binary/octal literals, nonfinite values, overflow, nonzero underflow, and mixed/multiple separators cannot silently enter the calculation. Scientific notation and full precision of preset strings are retained. The original model-level range, integer and cross-field validation is retained. Labels, IDs and the Waste Lab's existing accessible error association are preserved. The text inputs use a decimal keyboard hint rather than native number-input spinner controls. Each integrated lab explains the input convention in the selected language.
+
+No scientific calculation implementation, Python SDK, CSV/XLSX parser, committed city records or export contract is modified. Population/year forms outside these targeted fields, the connected city editor, separate fleet network panel and landfill editor still use their existing inputs. Further integration and browser acceptance are separate work. This is not a claim of complete localization or WCAG conformance.
+
+Run the full Node test suite, lint and production build before committing. The new pure TypeScript tests verify parsing, formatting, switching, editing states and rejection of malformed input.

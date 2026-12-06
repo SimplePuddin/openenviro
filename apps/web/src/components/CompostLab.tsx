@@ -1,3 +1,6 @@
+/* OE_LOCALIZED_NUMBER_M1903 */
+import LocalizedNumberInput, { LocalizedNumberHint } from "./LocalizedNumberInput"
+import { parseCanonicalEngineeringNumber } from "../../../../packages/core/src/localizedNumber"
 /* OE_PRESENTATION_V1 */
 import { oeText, oeLocale, useOpenEnviroLanguage } from "../i18n/languageStore"
 import { useState } from "react"
@@ -38,10 +41,11 @@ function defaultFeed(): FeedDraft[] {
   return [food, paper, ash].map((m, id) => ({ id, share: String(m.wetMass / 70 * 100), properties: draft(m) }))
 }
 function number(value: string, label: string) {
-  if (!value.trim() || !Number.isFinite(Number(value)) || Number(value) < 0) {
+  const parsed = parseCanonicalEngineeringNumber(value)
+  if (!Number.isFinite(parsed) || parsed < 0) {
     throw new RangeError(`${label}: enter a finite non-negative number.`)
   }
-  return Number(value)
+  return parsed
 }
 function percent(value: string, label: string) {
   const v = number(value, label) / 100
@@ -66,7 +70,7 @@ function moisture(v: number | null) { return v === null ? "—" : `${format(v * 
 function Numeric({ id, label, value, onChange }: { id: string; label: string; value: string; onChange: (v: string) => void }) {
   useOpenEnviroLanguage();
 
-  return <div><label htmlFor={`compost-${id}`}>{oeText(label)}</label><input id={`compost-${id}`} type="number" min="0" step="any" value={value} onChange={e => onChange(e.target.value)} /></div>
+  return <div><label htmlFor={`compost-${id}`}>{oeText(label)}</label><LocalizedNumberInput id={`compost-${id}`} value={value} onValueChange={onChange} /></div>
 }
 function MaterialEditor({ id, data, update }: { id: string; data: Properties; update: (key: keyof Properties, value: string) => void }) {
   useOpenEnviroLanguage();
@@ -137,7 +141,7 @@ export default function CompostLab({ allocation: independentAllocation }: { allo
     setAir(defaultAir()); setGeometry(defaultGeometry()); setProcess(defaultProcess())
   }
   function updateFeed(id: number, change: (r: FeedDraft) => FeedDraft) { setFeed(old => old.map(r => r.id === id ? change(r) : r)) }
-  const input = attempt(() => scaleCompostFeed(resolveCompostFeedLoad(source, feedMass, allocation), feed.map(r => ({ share: percent(r.share, "Feed share"), material: properties(r.properties) }))))
+  const input = attempt(() => scaleCompostFeed(resolveCompostFeedLoad(source, source === "manual" && feedMass.trim() ? String(parseCanonicalEngineeringNumber(feedMass)) : feedMass, allocation), feed.map(r => ({ share: percent(r.share, "Feed share"), material: properties(r.properties) }))))
   const initial = attempt(() => input.value ? calculateCompostMix(input.value) : null)
   const recipe = attempt(() => {
     if (!input.value || !initial.value) return null
@@ -172,6 +176,7 @@ export default function CompostLab({ allocation: independentAllocation }: { allo
     <p className="lab-description">{oeText("ENVE307 illustrative residual-stream assumptions, not measured feed chemistry. Source-separated organics and screening are preferred; this example is not a recommendation to compost ash or mixed waste.")}</p>
     <div className="allocation-panel">
       <p className="eyebrow">{oeText("01 / FEEDSTOCK")}</p><h3>{oeText("Feedstock composition")}</h3>
+      <LocalizedNumberHint />
       {connected&&<p className="formula-note">Connected City: incoming allocated compost feed in {state.result.design.year}. Recipe and process assumptions remain editable.</p>}
       <label htmlFor="compost-feed-source">Incoming feed source</label>
       <select id="compost-feed-source" value={source} disabled={connected} onChange={e => setSource(e.target.value as CompostFeedSource)} style={{ padding: "10px", background: "#101914", color: "#e7eee9", border: "1px solid #45614f", borderRadius: "6px", font: "inherit", maxWidth: "100%" }}>
@@ -186,7 +191,7 @@ export default function CompostLab({ allocation: independentAllocation }: { allo
       </div>}
       <p className="lab-description">{oeText("Enter wet-basis shares totaling 100%. Expand each material to edit its composition and assumed oxidation. CHON percentages are dry-basis.")}</p>
       {feed.map(row => <details className="formula-note" key={row.id}>
-        <summary>{row.properties.name || "Unnamed material"} · {format(Number(row.share), 4)}{oeText("% of incoming feed")}</summary>
+        <summary>{row.properties.name || "Unnamed material"} · {format(parseCanonicalEngineeringNumber(row.share), 4)}{oeText("% of incoming feed")}</summary>
         <Numeric id={`share-${row.id}`} label={oeText("Wet-basis feed share (%)")} value={row.share} onChange={v => updateFeed(row.id, r => ({ ...r, share: v }))} />
         <MaterialEditor id={`feed-${row.id}`} data={row.properties} update={(key, value) => updateFeed(row.id, r => ({ ...r, properties: { ...r.properties, [key]: value } }))} />
         <button type="button" disabled={feed.length <= 1} onClick={() => setFeed(old => old.filter(r => r.id !== row.id))}>{oeText("Remove material")}</button>

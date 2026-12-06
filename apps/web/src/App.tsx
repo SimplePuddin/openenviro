@@ -1,3 +1,6 @@
+/* OE_LOCALIZED_NUMBER_M1903 */
+import LocalizedNumberInput, { LocalizedNumberHint } from "./components/LocalizedNumberInput"
+import { parseCanonicalEngineeringNumber } from "../../../packages/core/src/localizedNumber"
 /* OE_PRESENTATION_V1 */
 import { oeText, oeLocale, useOpenEnviroLanguage } from "./i18n/languageStore"
 import LanguagePicker from "./i18n/LanguagePicker"
@@ -45,10 +48,10 @@ function AppContent() {
   const [composting, setComposting] = useState(50)
 
   const p = Number(population)
-  const r = Number(wasteRate)
+  const r = parseCanonicalEngineeringNumber(wasteRate)
 
   const populationValid = validWasteDraftNumber(population, true)
-  const wasteRateValid = validWasteDraftNumber(wasteRate, false)
+  const wasteRateValid = Number.isFinite(r) && validWasteDraftNumber(wasteRate, false)
   const valid = populationValid && wasteRateValid
 
   const calculatedWaste = valid ? dailyWaste(p, r) : null
@@ -142,16 +145,14 @@ function AppContent() {
 
         <label htmlFor="waste-rate">{oeText("Waste generation rate (kg/person/day)")}</label>
 
-        <input
+        <LocalizedNumberInput
           id="waste-rate"
           aria-invalid={!wasteRateValid}
           aria-describedby={!wasteRateValid ? "oe-waste-result" : undefined}
-          type="number"
-          min="0"
-          step="0.01"
           value={wasteRate}
-          onChange={e => setWasteRate(e.target.value)}
+          onValueChange={setWasteRate}
         />
+        <LocalizedNumberHint />
 
         <div className="result" id="oe-waste-result" aria-live="polite">
           <small>{oeText("Daily municipal solid waste")}</small>

@@ -1,3 +1,6 @@
+/* OE_LOCALIZED_NUMBER_M1903 */
+import LocalizedNumberInput, { LocalizedNumberHint } from "./LocalizedNumberInput"
+import { parseCanonicalEngineeringNumber } from "../../../../packages/core/src/localizedNumber"
 /* OE_PRESENTATION_V1 */
 import { oeText, oeLocale, useOpenEnviroLanguage } from "../i18n/languageStore"
 
@@ -147,7 +150,7 @@ function format(
 function evaluate(mode: Mode, draft: Draft): Summary {
   function n(key: keyof Draft) {
     const raw = draft[key]
-    const value = Number(raw)
+    const value = parseCanonicalEngineeringNumber(raw)
 
     if (!raw.trim() || !Number.isFinite(value)) {
       throw new RangeError(
@@ -321,15 +324,10 @@ export default function FleetManager({ allocation }: {
             : oeText(label)}
         </label>
 
-        <input
+        <LocalizedNumberInput
           id={`fleet-${key}`}
-          type="number"
-          min="0"
-          step="any"
           value={draft[key]}
-          onChange={event =>
-            update(key, event.target.value)
-          }
+          onValueChange={value => update(key, value)}
         />
       </div>
     )
@@ -428,6 +426,7 @@ export default function FleetManager({ allocation }: {
       <p className="lab-description">{oeText("Presets use illustrative Sakarya 2025 engineering assumptions for one service zone. Loading a preset resets the current mode.")}</p>
 
       <h3>{oeText("Operational Parameters")}</h3>
+      <LocalizedNumberHint />
 
       <div className="lab-grid">
         {sharedFields.map(renderField)}
