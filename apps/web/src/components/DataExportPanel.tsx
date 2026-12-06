@@ -5,6 +5,7 @@ import type { CityScenario } from "../../../../packages/core/src/cityScenario"
 import { createEngineeringExport, encodeCsv, encodeEngineeringJson, exportFilename } from "../../../../packages/core/src/dataExport"
 import { encodeXlsx } from "../../../../packages/core/src/xlsxExport"
 import { encodeFormulaWorkbook } from "../../../../packages/core/src/formulaWorkbook"
+import EngineeringReportPanel from "./EngineeringReportPanel"
 import "./dataExport.css"
 
 type Props={scenario:CityScenario;dirty:boolean;records:readonly {id:string;label:string;scenario:CityScenario}[]}
@@ -50,6 +51,7 @@ export default function DataExportPanel({scenario,dirty,records}:Props){
     <article><h4>{oeText("CSV dataset (.csv)")}</h4><label htmlFor="oe-export-table">{oeText("Dataset")}</label><select id="oe-export-table" value={table} onChange={e=>setTable(e.target.value)}>{datasets.map(d=><option key={d} value={d}>{oeText(d)}</option>)}</select><button type="button" disabled={!available} onClick={()=>run("csv")}>{oeText("Download CSV")}</button></article>
       <article><h4>{oeText("Results JSON (.json)")}</h4><p>{oeText("Versioned scenario, reference assumptions, metrics, warnings and all tables. Not a scenario import file.")}</p><button type="button" disabled={!available} onClick={()=>run("json")}>{oeText("Download results JSON")}</button></article>
     </div>
+    <EngineeringReportPanel key={source} scenario={selected?.scenario??scenario} label={label} available={available} language={language} onDownload={download}/>
     <p className="oe-export-note">{oeText("CSV: UTF-8 with BOM, comma-delimited, decimal point. Text that could be interpreted as a formula is escaped. Use the scenario library's JSON export to restore editable city inputs.")}</p>
     {status&&<p role="status">{status}</p>}{error&&<p role="alert" className="oe-export-error">{oeText("Export failed: ")}{error}</p>}
   </section>
