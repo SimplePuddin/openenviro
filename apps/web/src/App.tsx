@@ -1,6 +1,7 @@
 /* OE_M19_M20_BATCH */
 import OfflineStatus from "./components/OfflineStatus"
 import "./responsiveAccessibility.css"
+import "./tableReadability.css"
 /* OE_LOCALIZED_NUMBER_M1903 */
 import LocalizedNumberInput, { LocalizedNumberHint } from "./components/LocalizedNumberInput"
 import { parseCanonicalEngineeringNumber } from "../../../packages/core/src/localizedNumber"

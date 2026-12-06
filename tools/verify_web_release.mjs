@@ -3,6 +3,7 @@ import assert from 'node:assert/strict'
 import {verifyWorkspace} from './workspace_browser_checks.mjs'
 import {verifyDesign, verifyChunkBudget} from './design_browser_checks.mjs'
 import {verifyStudio, verifyStudioOffline} from './studio_browser_checks.mjs'
+import {verifyAcademy, verifyAcademyOffline} from './academy_browser_checks.mjs'
 import {createHash} from 'node:crypto'
 import {spawn} from 'node:child_process'
 import {existsSync} from 'node:fs'
@@ -119,6 +120,7 @@ try {
   pass('All three gas, electricity/heat and climate charts expose complete accessible data tables')
   await verifyDesign({cdp,viewport,language,until,pass,delay,profile})
   await verifyStudio({cdp,viewport,language,setInput,until,pass,delay,profile})
+  await verifyAcademy({cdp,viewport,language,setInput,until,pass,delay,profile})
   const warnings=[]
   for(const width of [320,360,768,1280]){
     await viewport(width);await delay(150)
@@ -145,6 +147,7 @@ try {
   for(const [path,ok,size] of downloaded){assert.ok(ok);assert.equal(size,shell.entries.find(e=>e.path===path).size)}
   pass('Offline reload, saved language and theme, lazy Academy and CSV/XLSX template access')
   await verifyStudioOffline({cdp,until,pass})
+  await verifyAcademyOffline({cdp,until,pass})
   assert.equal(exceptions.length,0,exceptions.join('\n'))
   pass('No uncaught browser runtime exception')
   console.log(`OPENENVIRO BROWSER GATE PASS: ${passed} checks; ${warnings.length} responsive audit warning(s).`)

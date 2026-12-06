@@ -1,0 +1,17 @@
+/* D09: keep engineering quantities legible without shrinking the entire page. */
+.oe-workspace :is(.allocation-table-wrapper,.oe-chart-scroll,.oe-dash-table,.oe-comparison-table-wrap) {min-width:0;max-width:100%;overflow-x:auto;overscroll-behavior-x:contain;}
+.oe-workspace .allocation-table-wrapper .allocation-table {width:100%;table-layout:auto;}
+.oe-workspace .allocation-table-wrapper .allocation-table :is(th,td) {overflow-wrap:normal;word-break:normal;}
+.oe-workspace .allocation-table-wrapper .allocation-table td:not(:first-child) {white-space:nowrap;}
+.oe-workspace .allocation-table-wrapper .allocation-table :is(th,td):first-child {min-width:9ch;white-space:normal;overflow-wrap:normal;}
+.oe-workspace .allocation-table-wrapper .allocation-table td input:not([type=checkbox]):not([type=radio]) {min-width:5.5rem;}
+@media(max-width:760px){
+  .oe-workspace .allocation-table-wrapper .allocation-table:has(tr > :nth-child(4)) {min-width:32rem;}
+  .oe-workspace .allocation-table-wrapper .allocation-table:has(tr > :nth-child(6)) {min-width:44rem;}
+}
+@media print {
+  .oe-workspace :is(.allocation-table-wrapper,.oe-chart-scroll,.oe-dash-table,.oe-comparison-table-wrap) {overflow:visible;}
+  .oe-workspace .allocation-table-wrapper .allocation-table {min-width:0!important;}
+  .oe-workspace .allocation-table-wrapper .allocation-table td:not(:first-child) {white-space:normal;}
+  .oe-workspace .allocation-table-wrapper .allocation-table td input:not([type=checkbox]):not([type=radio]) {min-width:0;}
+}
