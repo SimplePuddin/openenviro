@@ -36,7 +36,7 @@ def run(args, cwd, *, env=None, log=None, timeout=1800, check=True, tail=18):
     print('RUN:',subprocess.list2cmdline(cmd),flush=True)
     p=subprocess.run(cmd,cwd=cwd,env=env or clean_env(),stdout=subprocess.PIPE,stderr=subprocess.STDOUT,encoding='utf-8',errors='replace',timeout=timeout)
     if log: log.write_text(p.stdout,encoding='utf-8')
-    print('\n'.join(p.stdout.rstrip().splitlines()[-tail:]),flush=True)
+    print('\n'.join(p.stdout.rstrip().splitlines()[-(160 if p.returncode else tail):]),flush=True)
     if check: require(p.returncode==0, f'Command failed ({p.returncode}): {cmd[0]} {cmd[1] if len(cmd)>1 else ""}')
     return p
 
@@ -243,8 +243,8 @@ def main():
         if args.mode in ('all','python'): report['checks']['python_candidate']=python_package(root,out)
         if args.mode=='all': json_write(out/'registry-readiness.json',registry_probe())
         report['status']='PASS'
-    except BaseException:
-        report['status']='FAIL'; raise
+    except BaseException as exc:
+        report['status']='FAIL'; report['failure']={'type':type(exc).__name__,'message':str(exc)}; raise
     finally: json_write(out/'quality-report.json',report)
     # Distribute evidence, not raw console logs (which may include local paths).
     files=[p for p in out.rglob('*') if p.is_file() and (p.suffix in ('.whl','.tgz','.zip') or p.name.endswith('.tar.gz') or p.name in ('quality-report.json','numerical-parity.json','m1408-release-report.json','API.json','package-metadata.json','web-dependency-inventory.json','registry-readiness.json'))]

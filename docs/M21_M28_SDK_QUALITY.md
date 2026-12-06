@@ -42,3 +42,7 @@ After the full gate, source commit and push, the installer assembles a `release-
 ## Git preflight and release-artifact verification
 
 The FIX2 installer writes exactly one terminal newline in its README addition. Before expensive tests, it checks tracked whitespace and stages only planned changes, checks staged whitespace (including new files), verifies paths and records the Git tree identifier. After the full local gate it validates the report against the original checkout and rehearses candidate assembly in a temporary directory, including artifact digests, without publishing a candidate. The staged tree and committed tree must match the verified identifier before push. The final acceptance report records that identifier. No whitespace checks, scientific tests or browser gates are disabled.
+
+## Clean CI preparation and failure diagnostics
+
+The SDK Readiness Python and numerical parity jobs install the project as an editable, dependency-free SDK in their selected interpreter before source regressions. An isolated interpreter (`python -I`) must resolve the exact repository source and matching installed version metadata. The parity job also installs locked web dependencies before the complete TypeScript regression. The release verification still installs and tests the built wheel in its own fresh virtual environment. Failure diagnostics are retained separately from successful distribution artifacts. A failed remote gate never certifies a release candidate.

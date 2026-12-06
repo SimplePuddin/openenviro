@@ -45,8 +45,8 @@ def wait_ci(commit, seconds=600):
         statuses={r['status'] for r in states.values()}
         print('CI exact commit:',', '.join(k+'='+v['status'] for k,v in states.items()),flush=True)
         if statuses=={'PASS'}: return {'status':'PASS','workflows':states}
-        if 'FAIL' in statuses: return {'status':'FAIL','workflows':states}
-        if time.monotonic()>=deadline: return {'status':'PENDING','workflows':states}
+        if 'FAIL' in statuses and statuses <= {'PASS','FAIL'}: return {'status':'FAIL','workflows':states}
+        if time.monotonic()>=deadline: return {'status':'FAIL' if 'FAIL' in statuses else 'PENDING','workflows':states}
         time.sleep(min(20,max(0,deadline-time.monotonic())))
 
 def check_pages(dist, commit, attempts=4):

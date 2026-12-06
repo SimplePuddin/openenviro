@@ -26,6 +26,8 @@ jobs:
       - uses: actions/setup-python@v7
         with:
           python-version: ${{ matrix.python-version }}
+      - name: Install release tooling and source SDK
+        run: python tools/sdk/ci_bootstrap.py --root .
       - name: Build and verify source and installed SDK
         run: python tools/sdk/quality.py --mode python --out "$RUNNER_TEMP/oe-python"
       - uses: actions/upload-artifact@v7
@@ -39,6 +41,15 @@ jobs:
             ${{ runner.temp }}/oe-python/SHA256SUMS.txt
           if-no-files-found: error
           retention-days: 14
+      - name: Preserve failed gate diagnostics
+        if: failure()
+        uses: actions/upload-artifact@v7
+        with:
+          name: python-sdk-failure-${{ matrix.python-version }}
+          path: |
+            ${{ runner.temp }}/oe-python/quality-report.json
+          if-no-files-found: warn
+          retention-days: 7
   numerical-parity:
     name: Cross-language numerical parity
     runs-on: ubuntu-latest
@@ -53,6 +64,10 @@ jobs:
       - uses: actions/setup-python@v7
         with:
           python-version: '3.13'
+      - name: Install source SDK and release tooling
+        run: python tools/sdk/ci_bootstrap.py --root .
+      - name: Install locked web dependencies for full TypeScript regression
+        run: npm --prefix apps/web ci
       - name: Run verification tooling tests
         run: python -m unittest discover -s tools/sdk -p 'test_*.py'
       - name: Run full scientific parity
@@ -66,6 +81,16 @@ jobs:
             ${{ runner.temp }}/oe-parity/SHA256SUMS.txt
           if-no-files-found: error
           retention-days: 14
+      - name: Preserve failed gate diagnostics
+        if: failure()
+        uses: actions/upload-artifact@v7
+        with:
+          name: scientific-parity-failure
+          path: |
+            ${{ runner.temp }}/oe-parity/quality-report.json
+            ${{ runner.temp }}/oe-parity/numerical-parity.json
+          if-no-files-found: warn
+          retention-days: 7
   core-and-web:
     name: TypeScript SDK and web distribution
     runs-on: ubuntu-latest
