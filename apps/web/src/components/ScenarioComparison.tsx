@@ -4,13 +4,17 @@ import { useMemo, useState } from "react"
 import { compareCityScenarios, comparisonBasis } from "../../../../packages/core/src/scenarioComparison"
 import type { SavedScenario } from "../../../../packages/core/src/scenarioLibrary"
 import "./scenarioComparison.css"
+import { comparisonCsv, comparisonFilter, filterComparison, studioText, type ComparisonFilter } from "../scenarioStudio"
+import "../scenarioStudio.css"
 
 type Props = { records: readonly SavedScenario[] }
 const fmt = (value: number | null) => value === null ? "—" : value.toLocaleString(oeLocale(), { maximumFractionDigits: 2 })
 const signed = (value: number) => `${value > 0 ? "+" : ""}${fmt(value)}`
 const basis = comparisonBasis()
 export default function ScenarioComparison({ records }: Props) {
-  useOpenEnviroLanguage();
+  const t=studioText(useOpenEnviroLanguage())
+  const [filter,setFilter]=useState<ComparisonFilter>("all")
+  const [exportNotice,setExportNotice]=useState("")
 
   const [firstId,setFirstId] = useState("")
   const [secondId,setSecondId] = useState("")
@@ -22,6 +26,16 @@ export default function ScenarioComparison({ records }: Props) {
     catch(e) {return {result:null,error:e instanceof Error?e.message:String(e)}}
   },[first,second])
   const r = comparison.result
+  const visibleRows=r?filterComparison(r.rows,filter):[]
+  const download=()=>{
+    if(!r||!first||!second)return
+    let url:string|undefined
+    try{
+      url=URL.createObjectURL(new Blob([comparisonCsv(r.rows,first,second)],{type:"text/csv;charset=utf-8"}))
+      const a=document.createElement("a");a.href=url;a.download="openenviro-scenario-comparison.csv";document.body.appendChild(a)
+      try{a.click();setExportNotice(t.exportReady)}finally{a.remove()}
+    }catch{setExportNotice(t.exportFailed)}finally{if(url){const objectUrl=url;window.setTimeout(()=>URL.revokeObjectURL(objectUrl),1000)}}
+  }
   const land = r?.rows.find(m=>m.key==='totalLandfill')
   const landMax = r ? Math.max(r.baseline.metrics.totalLandfill,r.alternative.metrics.totalLandfill,1) : 1
   return <section className="oe-scenario-compare" id="scenario-comparison" aria-labelledby="oe-comparison-title">
@@ -44,8 +58,12 @@ export default function ScenarioComparison({ records }: Props) {
         {r.sameOperatingBasis?<><div className="oe-comparison-bars" aria-label={oeText("Comparison of total landfill waste")}>
           {[{name:first.label,value:r.baseline.metrics.totalLandfill,style:"baseline"},{name:second.label,value:r.alternative.metrics.totalLandfill,style:"alternative"}].map(x=><div key={x.style}><div className="oe-comparison-bar-label"><span>{x.name}</span><strong>{fmt(x.value)} t</strong></div><div className="oe-comparison-track"><div className={`oe-comparison-fill ${x.style}`} style={{width:`${x.value/landMax*100}%`}}/></div></div>)}
           </div><p><strong>{land?.relativePercent!=null?`${signed(land.relativePercent)}% vs. baseline`:oeText("Relative change unavailable (zero baseline).")}</strong></p></>:<p className="oe-comparison-warning">{oeText("Different operating bases: a landfill reduction percentage is not reported.")}</p>}
-        <div className="oe-comparison-table-wrap"><table className="oe-comparison-table"><caption>{oeText("Screening results — alternative minus baseline")}</caption><thead><tr><th scope="col">{oeText("Indicator")}</th><th scope="col">{oeText("Baseline")}</th><th scope="col">{oeText("Alternative")}</th><th scope="col">{oeText("Change")}</th></tr></thead><tbody>
-          {r.rows.map(m=><tr key={m.key}><th scope="row">{oeText(m.label)}<small>{oeText(m.unit)}</small></th><td>{fmt(m.baseline)}</td><td>{fmt(m.alternative)}</td><td>{m.absolute===null?"—":<>{signed(m.absolute)} {m.unit==='%'?'pp':oeText(m.unit)}{m.relativePercent!==null&&<small>{signed(m.relativePercent)}%</small>}</>}</td></tr>)}
+        <div className="oe-studio-toolbar oe-studio-comparison-toolbar"><div><label htmlFor="oe-compare-filter">{t.filter}</label><select id="oe-compare-filter" value={filter} onChange={e=>setFilter(comparisonFilter(e.target.value))}><option value="all">{t.all}</option><option value="changed">{t.changed}</option><option value="unavailable">{t.unavailable}</option></select></div><button type="button" data-oe-comparison-export onClick={download}>{t.download}</button></div>
+        <p className="oe-studio-count" role="status" data-oe-comparison-count>{visibleRows.length} / {r.rows.length} · {t.comparisonCount}</p><p className="oe-library-muted">{t.exportHint}</p>{exportNotice&&<p role="status">{exportNotice}</p>}
+        <div className="oe-comparison-table-wrap" role="region" tabIndex={0} aria-label={oeText("Screening results — alternative minus baseline")}><table className="oe-comparison-table"><caption>{oeText("Screening results — alternative minus baseline")}</caption><thead><tr><th scope="col">{oeText("Indicator")}</th><th scope="col">{oeText("Baseline")}</th><th scope="col">{oeText("Alternative")}</th><th scope="col">{oeText("Change")}</th></tr></thead><tbody>
+          {visibleRows.map(m=><tr key={m.key} data-oe-comparison-row={m.key}><th scope="row">{oeText(m.label)}<small>{oeText(m.unit)}</small></th><td>{fmt(m.baseline)}</td><td>{fmt(m.alternative)}</td><td>{m.absolute===null?"—":<>{signed(m.absolute)} {m.unit==='%'?'pp':oeText(m.unit)}{m.relativePercent!==null&&<small>{signed(m.relativePercent)}%</small>}</>}</td></tr>)}
+          {!visibleRows.length&&<tr><td colSpan={4}>{t.noRows}</td></tr>}
+          <tr className="oe-studio-table-heading"><th colSpan={4} scope="row">{t.status}</th></tr>
           <tr><th scope="row">{oeText("Peak gas year")}</th><td>{r.baseline.gas?.gas.peak?.year??"—"}</td><td>{r.alternative.gas?.gas.peak?.year??"—"}</td><td>—</td></tr>
           <tr><th scope="row">{oeText("Fixed landfill fits planned intake")}</th><td>{r.baseline.capacity.capacityAdequate?oeText("Yes"):oeText("No")}</td><td>{r.alternative.capacity.capacityAdequate?oeText("Yes"):oeText("No")}</td><td>—</td></tr>
           <tr><th scope="row">{oeText("Target reserve met")}</th><td>{r.baseline.capacity.targetAdequate?oeText("Yes"):oeText("No")}</td><td>{r.alternative.capacity.targetAdequate?oeText("Yes"):oeText("No")}</td><td>—</td></tr>

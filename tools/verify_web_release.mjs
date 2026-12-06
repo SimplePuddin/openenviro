@@ -2,6 +2,7 @@
 import assert from 'node:assert/strict'
 import {verifyWorkspace} from './workspace_browser_checks.mjs'
 import {verifyDesign, verifyChunkBudget} from './design_browser_checks.mjs'
+import {verifyStudio, verifyStudioOffline} from './studio_browser_checks.mjs'
 import {createHash} from 'node:crypto'
 import {spawn} from 'node:child_process'
 import {existsSync} from 'node:fs'
@@ -117,6 +118,7 @@ try {
   assert.ok(gas.every(t=>t.columns===4&&t.rows>0&&t.caption&&t.selected))
   pass('All three gas, electricity/heat and climate charts expose complete accessible data tables')
   await verifyDesign({cdp,viewport,language,until,pass,delay,profile})
+  await verifyStudio({cdp,viewport,language,setInput,until,pass,delay,profile})
   const warnings=[]
   for(const width of [320,360,768,1280]){
     await viewport(width);await delay(150)
@@ -142,6 +144,7 @@ try {
   const downloaded=await cdp.eval(`(async()=>{const paths=['templates/population.csv','templates/population.xlsx'];const out=[];for(const path of paths){const r=await fetch(new URL(path,location.href));out.push([path,r.ok,(await r.arrayBuffer()).byteLength])}return out})()`)
   for(const [path,ok,size] of downloaded){assert.ok(ok);assert.equal(size,shell.entries.find(e=>e.path===path).size)}
   pass('Offline reload, saved language and theme, lazy Academy and CSV/XLSX template access')
+  await verifyStudioOffline({cdp,until,pass})
   assert.equal(exceptions.length,0,exceptions.join('\n'))
   pass('No uncaught browser runtime exception')
   console.log(`OPENENVIRO BROWSER GATE PASS: ${passed} checks; ${warnings.length} responsive audit warning(s).`)

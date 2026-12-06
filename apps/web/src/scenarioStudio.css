@@ -1,0 +1,28 @@
+/* D06-D08: scenario studio. Uses existing theme tokens, no schema migration. */
+.oe-workspace .oe-studio-toolbar,.oe-workspace .oe-studio-rename {
+  display:grid;grid-template-columns:minmax(0,1.5fr) minmax(0,1fr) auto;gap:12px;align-items:end;
+  min-width:0;padding:16px;margin:16px 0 10px;border:1px solid var(--oe-border);border-radius:12px;background:var(--oe-inset);
+}
+.oe-workspace .oe-studio-rename,.oe-workspace .oe-studio-comparison-toolbar {grid-template-columns:minmax(0,1fr) auto}
+.oe-workspace :is(.oe-studio-toolbar,.oe-studio-rename)>div {min-width:0}
+.oe-workspace :is(.oe-studio-toolbar,.oe-studio-rename) label {display:block;margin:0 0 7px;font-size:.85rem;font-weight:600;color:var(--oe-text)}
+.oe-workspace :is(.oe-studio-toolbar,.oe-studio-rename) :is(input,select) {width:100%;max-width:none;min-width:0;min-height:44px;color:var(--oe-text);background:var(--oe-surface);border:1px solid var(--oe-control-border);border-radius:9px;padding:10px 12px;font:inherit}
+.oe-workspace :is(.oe-studio-toolbar,.oe-studio-rename) button {min-height:44px;margin:0}
+.oe-workspace .oe-studio-toolbar .oe-studio-secondary,.oe-workspace .oe-library-detail button.oe-studio-secondary,.oe-workspace .oe-library-actions button:is([data-oe-library-action="duplicate"],[data-oe-library-action="replace"],[data-oe-library-action="refresh"],[data-oe-library-action="backup"]) {background:var(--oe-surface);color:var(--oe-text);border:1px solid var(--oe-control-border)}
+.oe-workspace .oe-studio-count {font-size:.85rem;color:var(--oe-muted);font-variant-numeric:tabular-nums;margin:9px 0}
+.oe-workspace .oe-studio-rename small {grid-column:1/-1;color:var(--oe-muted);font-size:.83rem;line-height:1.5}
+.oe-workspace .oe-library-list {grid-template-columns:repeat(auto-fit,minmax(min(100%,240px),1fr));max-height:32rem;padding:4px}
+.oe-workspace .oe-library-list .oe-library-card {align-content:start;padding:16px;min-height:100px;gap:6px;border-radius:12px}
+.oe-workspace .oe-library-detail {padding:16px;margin-top:12px;border:1px solid var(--oe-border);border-radius:12px;background:var(--oe-inset)}
+.oe-workspace .oe-library-detail>strong {font-size:1.12rem;color:var(--oe-text)}
+.oe-workspace .oe-studio-table-heading th {text-align:start;font-size:.8rem;letter-spacing:.025em;background:var(--oe-raised);color:var(--oe-text)}
+.oe-workspace .oe-comparison-table-wrap {max-width:100%;min-width:0;overflow:auto;scrollbar-gutter:stable}
+.oe-workspace .oe-studio-report {padding:18px;border:1px solid var(--oe-border);border-radius:14px;background:var(--oe-surface);margin-top:20px}
+.oe-workspace .oe-studio-report h5 {margin:18px 0 8px;font-size:1rem}
+.oe-workspace .oe-studio-report-source {display:grid;gap:5px;background:var(--oe-inset);border:1px solid var(--oe-border);padding:14px;border-radius:10px;margin:12px 0;overflow-wrap:anywhere}
+.oe-workspace .oe-studio-report-source small,.oe-workspace .oe-studio-report-source span {font-size:.85rem;color:var(--oe-muted)}
+.oe-workspace .oe-studio-report-source strong {font-size:1.13rem;color:var(--oe-text)}
+.oe-workspace .oe-studio-report .oe-report-preview {width:100%;max-width:100%;border-radius:9px;background:#fff}
+@media(max-width:1000px){.oe-workspace .oe-studio-toolbar,.oe-workspace .oe-studio-rename {grid-template-columns:minmax(0,1fr) minmax(0,1fr)}.oe-workspace .oe-studio-toolbar>button {grid-column:1/-1}}
+@media(max-width:650px){.oe-workspace :is(.oe-studio-toolbar,.oe-studio-rename){scroll-margin-top:72px}.oe-workspace .oe-studio-toolbar,.oe-workspace .oe-studio-rename {grid-template-columns:minmax(0,1fr);padding:12px}.oe-workspace .oe-studio-report,.oe-workspace .oe-library-detail {padding:12px}.oe-workspace .oe-studio-rename>button {width:100%}}
+@media print{.oe-workspace :is(.oe-studio-toolbar,.oe-studio-rename,.oe-report-actions){display:none!important}}
