@@ -1,6 +1,9 @@
 /* OE_PRESENTATION_V1 */
 import { oeText, oeLocale, useOpenEnviroLanguage } from "./i18n/languageStore"
 import LanguagePicker from "./i18n/LanguagePicker"
+/* OE_ACCESSIBILITY_M1901 */
+import { accessibilityCopy, focusNavigationTarget, preferredScrollBehavior, validWasteDraftNumber } from "./accessibility"
+import "./accessibility.css"
 
 import { useState , lazy, Suspense } from "react"
 
@@ -32,7 +35,7 @@ const modules = [
 ]
 
 function AppContent() {
-  useOpenEnviroLanguage();
+  const language = useOpenEnviroLanguage();
 
   const {state}=useCityWorkspace()
   const connected=state.mode==="connected"
@@ -44,13 +47,9 @@ function AppContent() {
   const p = Number(population)
   const r = Number(wasteRate)
 
-  const valid =
-    population.trim() !== "" &&
-    wasteRate.trim() !== "" &&
-    Number.isSafeInteger(p) &&
-    Number.isFinite(r) &&
-    p >= 0 &&
-    r >= 0
+  const populationValid = validWasteDraftNumber(population, true)
+  const wasteRateValid = validWasteDraftNumber(wasteRate, false)
+  const valid = populationValid && wasteRateValid
 
   const calculatedWaste = valid ? dailyWaste(p, r) : null
   const waste = calculatedWaste !== null && Number.isFinite(calculatedWaste)
@@ -62,6 +61,10 @@ function AppContent() {
 
   return (
     <main className="container">
+      <a className="oe-skip-link" href="#oe-engineering-labs" onClick={event => {
+        if (event.button !== 0 || event.ctrlKey || event.metaKey || event.shiftKey || event.altKey) return
+        if (focusNavigationTarget(document.getElementById("oe-engineering-labs"), window.matchMedia("(prefers-reduced-motion: reduce)").matches)) event.preventDefault()
+      }}>{accessibilityCopy(language).skipLabs}</a>
       <header>
         <div className="brand">{oeText("OpenEnviro.")}</div>
         <span className="version">{oeText("v0.1.0 — Early Preview")}</span>
@@ -79,9 +82,9 @@ function AppContent() {
       <a className="oe-academy-link" href="#engineering-academy">{oeText("Explore Engineering Academy →")}</a>
       <CityDashboard />
 
-      <h2>{oeText("Engineering Labs")}</h2>
+      <h2 id="oe-engineering-labs" tabIndex={-1}>{oeText("Engineering Labs")}</h2>
 
-      <section className="modules">
+      <nav className="modules" aria-labelledby="oe-engineering-labs">
         {modules.map(module => (
           <article className="module" key={module.id}>
             <span className="number">{module.id}</span>
@@ -105,7 +108,7 @@ function AppContent() {
             )}
           </article>
         ))}
-      </section>
+      </nav>
 
       <CityLabGate kind="population">
       <PopulationLab
@@ -114,7 +117,7 @@ function AppContent() {
 
           document
             .getElementById("waste-lab")
-            ?.scrollIntoView({ behavior: "smooth" })
+            ?.scrollIntoView({ behavior: preferredScrollBehavior(window.matchMedia("(prefers-reduced-motion: reduce)").matches) })
         }}
       />
 
@@ -128,6 +131,8 @@ function AppContent() {
 
         <input
           id="population"
+          aria-invalid={!populationValid}
+          aria-describedby={!populationValid ? "oe-waste-result" : undefined}
           type="number"
           min="0"
           step="1"
@@ -139,6 +144,8 @@ function AppContent() {
 
         <input
           id="waste-rate"
+          aria-invalid={!wasteRateValid}
+          aria-describedby={!wasteRateValid ? "oe-waste-result" : undefined}
           type="number"
           min="0"
           step="0.01"
@@ -146,7 +153,7 @@ function AppContent() {
           onChange={e => setWasteRate(e.target.value)}
         />
 
-        <div className="result" aria-live="polite">
+        <div className="result" id="oe-waste-result" aria-live="polite">
           <small>{oeText("Daily municipal solid waste")}</small>
 
           <h2>
