@@ -1,3 +1,4 @@
+import PopulationXlsxImport from "./PopulationXlsxImport";
 import { useId, useMemo, useRef, useState } from 'react';
 import { createPopulationTemplate, type PopulationExampleId, type PopulationTemplateFormat } from '../../../../packages/core/src/populationTemplates';
 import './PopulationCsvImport.css';
@@ -158,6 +159,7 @@ export default function PopulationCsvImport({ endYear, onCopy }: Props) {
       {copied && <p role="status">{t('Copied to draft. Review the fields and apply the scenario below.','Taslağa aktarıldı. Alanları kontrol edip aşağıda senaryoyu uygula.','In den Entwurf übernommen. Felder prüfen und Szenario unten anwenden.')}</p>}
     </>}
     {(source || loading || fileError) && <button type="button" onClick={() => { void selectFile(undefined); }}>{t('Clear CSV preview','CSV önizlemesini temizle','CSV-Vorschau löschen')}</button>}
+    <PopulationXlsxImport endYear={endYear} onCopy={fields => { setCopied(false); onCopy(fields); }} />
     <p>{t('Previewing or clearing a file never changes the committed scenario.','Önizleme veya dosyayı temizleme uygulanmış senaryoyu değiştirmez.','Vorschau oder Löschen einer Datei ändert das angewendete Szenario nicht.')}</p>
   </section>;
 }
