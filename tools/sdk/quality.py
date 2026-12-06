@@ -1,0 +1,260 @@
+#!/usr/bin/env python3
+"""Build/test local SDK candidates and evidence. No publish, tag or remote mutations."""
+from __future__ import annotations
+import argparse, hashlib, json, os, re, shutil, subprocess, sys, tarfile, tempfile, zipfile
+from datetime import datetime, timezone
+from pathlib import Path, PurePosixPath
+from html.parser import HTMLParser
+
+BASE_TS = 1395  # 1376 from M19/M20 + 19 independent-engineering regression groups.
+BASE_PY = 261
+ROOT = Path(__file__).resolve().parents[2]
+
+def require(value, message):
+    if not value: raise ValueError(message)
+
+def sha(blob): return hashlib.sha256(blob).hexdigest()
+def json_write(path, obj): path.write_text(json.dumps(obj, indent=2, ensure_ascii=False, allow_nan=False)+'\n', encoding='utf-8')
+def read_json(path): return json.loads(path.read_text(encoding='utf-8'))
+def safe_name(name):
+    return bool(re.fullmatch(r'[A-Za-z0-9_@.+/-]+',name)) and all(p not in ('','.','..') and not p.startswith('.') for p in name.split('/'))
+def clean_env():
+    e=os.environ.copy()
+    for k in ('PYTHONPATH','PYTHONHOME','VIRTUAL_ENV','NODE_OPTIONS','NODE_PATH'): e.pop(k,None)
+    e.update(PYTHONDONTWRITEBYTECODE='1',PYTHONNOUSERSITE='1',PIP_DISABLE_PIP_VERSION_CHECK='1',NO_COLOR='1',FORCE_COLOR='0',PYTHONUTF8='1',PYTHONIOENCODING='utf-8:backslashreplace')
+    return e
+
+def configure_console():
+    # Piped Python output otherwise uses the Windows ANSI code page (e.g. CP1252).
+    for stream in (sys.stdout, sys.stderr):
+        if hasattr(stream, 'reconfigure'):
+            stream.reconfigure(encoding='utf-8', errors='backslashreplace')
+
+def run(args, cwd, *, env=None, log=None, timeout=1800, check=True, tail=18):
+    cmd=list(map(str,args))
+    if os.name=='nt' and cmd[0]=='npm': cmd=['cmd.exe','/d','/c',*cmd]
+    print('RUN:',subprocess.list2cmdline(cmd),flush=True)
+    p=subprocess.run(cmd,cwd=cwd,env=env or clean_env(),stdout=subprocess.PIPE,stderr=subprocess.STDOUT,encoding='utf-8',errors='replace',timeout=timeout)
+    if log: log.write_text(p.stdout,encoding='utf-8')
+    print('\n'.join(p.stdout.rstrip().splitlines()[-tail:]),flush=True)
+    if check: require(p.returncode==0, f'Command failed ({p.returncode}): {cmd[0]} {cmd[1] if len(cmd)>1 else ""}')
+    return p
+
+class HtmlRefs(HTMLParser):
+    def __init__(self): super().__init__(); self.refs=[]
+    def handle_starttag(self,tag,attrs):
+        attrs=dict(attrs)
+        if tag=='script' and attrs.get('src'): self.refs.append(attrs['src'])
+        if tag=='link' and attrs.get('href') and attrs.get('rel') in ('stylesheet','modulepreload','manifest','icon','apple-touch-icon'): self.refs.append(attrs['href'])
+
+def check_shell(dist, template):
+    from urllib.parse import urlsplit, unquote
+    manifest=read_json(dist/'openenviro-shell.json')
+    entries=manifest['entries']; version=manifest['version']
+    require(isinstance(entries,list) and 1<=len(entries)<=600,'Invalid shell entry count')
+    require(isinstance(version,str) and re.fullmatch('[a-f0-9]{32}',version),'Invalid shell version')
+    paths=[]; total=0
+    for item in entries:
+        require(set(item)=={'path','sha256','size'},'Unexpected shell entry fields')
+        name=item['path']; require(isinstance(name,str) and safe_name(name),'Unsafe shell path')
+        require(name not in ('sw.js','openenviro-shell.json'),'Recursive shell entry')
+        p=dist/name
+        require(p.is_file() and not p.is_symlink() and p.resolve().is_relative_to(dist.resolve()),'Missing or unsafe shell file: '+name)
+        blob=p.read_bytes(); total+=len(blob)
+        require(type(item['size']) is int and len(blob)==item['size'] and sha(blob)==item['sha256'],'Shell hash or size mismatch: '+name)
+        paths.append(name)
+    require(paths==sorted(set(paths)),'Duplicate or unsorted shell paths')
+    require(total<=30*1024*1024,'Offline shell too large')
+    actual=[]
+    for p in dist.rglob('*'):
+        require(not p.is_symlink(),'Unexpected symlink in web output')
+        if p.is_file(): actual.append(p.relative_to(dist).as_posix())
+    require(set(actual)==set(paths)|{'sw.js','openenviro-shell.json'},'Shell does not cover complete web build')
+    for needed in ('index.html','manifest.webmanifest','icons/icon-192.png','icons/icon-512.png','templates/population.csv','templates/population.xlsx'):
+        require(needed in paths,'Missing distribution asset: '+needed)
+    # Match the build plugin's exact serialization, including checked-out worker line endings.
+    raw=template.read_bytes().decode('utf-8'); token='/*__OE_SHELL__*/null'
+    compact=lambda obj:json.dumps(obj,separators=(',',':'),ensure_ascii=False)
+    require(raw.count(token)==1,'Unexpected worker template')
+    require(sha((compact(entries)+'\n'+raw).encode())[:32]==version,'Offline version mismatch')
+    require((dist/'sw.js').read_bytes().decode('utf-8')==raw.replace(token,compact(manifest)),'Worker contents differ from manifest')
+    refs=HtmlRefs(); refs.feed((dist/'index.html').read_text(encoding='utf-8'))
+    require(any(v.endswith('.js') for v in refs.refs),'No application script in index')
+    for value in refs.refs:
+        u=urlsplit(value); require(not u.scheme and not u.netloc,'Remote index asset: '+value)
+        path=unquote(u.path)
+        if path.startswith('/openenviro/'): path=path[len('/openenviro/'):]
+        else: require(not path.startswith('/'),'Incorrect GitHub Pages base path: '+value); path=path.removeprefix('./')
+        require(path in paths,'Unresolved index asset: '+value)
+    return {'status':'PASS','files':len(paths),'bytes':total,'version':version,'index_assets':len(refs.refs)}
+
+def node_count(text):
+    fields={}
+    for k in ('tests','pass','fail','cancelled','skipped','todo'):
+        matches=re.findall(r'^# '+k+r' (\d+)\s*$',text,re.M)
+        require(len(matches)==1,'Missing/ambiguous Node count: '+k); fields[k]=int(matches[0])
+    require(fields['tests']>=BASE_TS and fields['pass']==fields['tests'] and not any(fields[k] for k in ('fail','cancelled','skipped','todo')),'Node test baseline failed')
+    return fields['tests']
+
+def parity(root,out):
+    env=clean_env(); env['PYTHONPATH']=str(root/'packages/python/src')
+    path=out/'numerical-parity.json'
+    run([sys.executable,root/'packages/python/tools/verify_m1407_all.py','--report',path],root,env=env,log=out/'parity.log',timeout=2400)
+    report=read_json(path); require(report['status']=='FULL PASS','Parity not FULL PASS')
+    t=report['parity_totals']; require(t['cases']>=856 and t['scalar_fields']>=1069052 and t['matching_rejections']>=22,'Parity below established baseline')
+    return t
+
+def source_tests(root,out):
+    env=clean_env(); env['PYTHONPATH']=str(root/'packages/python/src')
+    p=run([sys.executable,'-m','unittest','discover','-s',root/'packages/python/tests'],root,env=env,log=out/'python-source.log')
+    counts=re.findall(r'Ran (\d+) tests? in',p.stdout)
+    require(len(counts)==1 and int(counts[0])>=BASE_PY and re.search(r'^OK\s*$',p.stdout,re.M),'Python source regression below baseline')
+    return int(counts[0])
+
+def python_package(root,out):
+    count=source_tests(root,out)
+    # Install build tooling only when absent; never change project dependency metadata.
+    import importlib.util
+    needed=[m for m in ('build','twine') if importlib.util.find_spec(m) is None]
+    if needed: run([sys.executable,'-m','pip','install','--disable-pip-version-check',*needed],root,log=out/'python-build-tools.log')
+    dist=out/'python'; dist.mkdir()
+    with tempfile.TemporaryDirectory(prefix='oe-python-build-') as tmp:
+        copy=Path(tmp)/'python'
+        copy.mkdir()
+        # Only tracked package files enter the temporary build context; ignored local data stays out.
+        tracked=subprocess.check_output(['git','ls-files','-z','--','packages/python'],cwd=root).decode('utf-8').split('\0')
+        for name in filter(None,tracked):
+            rel=Path(name).relative_to('packages/python'); src=root/name; target=copy/rel
+            require(src.is_file() and not src.is_symlink() and src.resolve().is_relative_to((root/'packages/python').resolve()),'Unsafe Python build source: '+name)
+            target.parent.mkdir(parents=True,exist_ok=True); shutil.copyfile(src,target)
+        run([sys.executable,'-m','build','--outdir',dist,copy],root,log=out/'python-build.log')
+    artifacts=sorted([*dist.glob('*.whl'),*dist.glob('*.tar.gz')]); require(len(artifacts)==2,'Expected exactly one wheel and one source archive')
+    run([sys.executable,'-m','twine','check','--strict',*artifacts],root,log=out/'python-twine.log')
+    run([sys.executable,root/'packages/python/tools/verify_m1408_release.py','--dist',dist],root,log=out/'python-installed.log',timeout=1800)
+    checked=read_json(dist/'m1408-release-report.json'); require(checked['status']=='PASS' and checked['installed_tests']>=BASE_PY,'Installed Python regression failed')
+    for p in artifacts:
+        require(checked['artifacts'][p.name]['sha256']==sha(p.read_bytes()),'Python archive hash differs after verification')
+    return {'source_tests':count,'installed_tests':checked['installed_tests'],'version':checked['version'],'artifacts':{p.name:{'sha256':sha(p.read_bytes()),'bytes':p.stat().st_size} for p in artifacts}}
+
+def check_npm_archive(path, expected_license):
+    with tarfile.open(path,'r:gz') as t:
+        members=t.getmembers(); names=[]; total=0
+        for m in members:
+            require(m.isfile() and m.name.startswith('package/') and safe_name(m.name),'Unsafe npm archive member: '+m.name)
+            names.append(m.name); total+=m.size
+            require(total<=30*1024*1024 and len(names)<=1000,'npm archive exceeds limits')
+            require(m.name in ('package/package.json','package/LICENSE','package/README.md','package/API.json') or re.fullmatch(r'package/dist/[A-Za-z0-9_/]+(?:\.d\.ts|\.js)',m.name),'Unexpected npm archive entry: '+m.name)
+        require(len(names)==len(set(names)),'Duplicate npm archive members')
+        data=json.load(t.extractfile('package/package.json'))
+        require(data['name']=='@simplepuddin/openenviro-core' and data['version']=='0.1.0-alpha.1' and data['type']=='module' and data['license']=='MIT','Unexpected npm metadata')
+        require(not any(data.get(k) for k in ('dependencies','devDependencies','optionalDependencies','peerDependencies','scripts','bin')),'Unexpected package dependency or script')
+        require(t.extractfile('package/LICENSE').read()==expected_license,'npm license mismatch')
+        for spec,targets in data['exports'].items():
+            require(spec=='.' or spec.startswith('./'),'Invalid package export')
+            for target in targets.values(): require(target.startswith('./dist/') and 'package/'+target[2:] in names,'Missing exported file: '+target)
+        return data
+
+def npm_package(root,out):
+    dest=out/'npm'; dest.mkdir()
+    with tempfile.TemporaryDirectory(prefix='oe-core-sdk-') as temp:
+        temp=Path(temp); pkg=temp/'candidate'; consumer=temp/'consumer'
+        run(['node',root/'tools/sdk/build_core.mjs',root,pkg],root,log=out/'core-compile.log')
+        run(['npm','pack','--ignore-scripts','--offline','--pack-destination',dest],pkg,log=out/'npm-pack.log')
+        archives=list(dest.glob('*.tgz')); require(len(archives)==1,'Expected one npm archive')
+        artifact=archives[0]; metadata=check_npm_archive(artifact,(root/'LICENSE').read_bytes())
+        consumer.mkdir(); json_write(consumer/'package.json',{'name':'openenviro-local-consumer','version':'0.0.0','private':True,'type':'module'})
+        run(['npm','install','--ignore-scripts','--offline','--no-audit','--no-fund','--no-save','--package-lock=false',artifact],consumer,log=out/'npm-consumer-install.log')
+        # Test actual installed tarball, not the repository's TypeScript sources.
+        specs=[metadata['name']+(k[1:] if k!='.' else '') for k in metadata['exports']]
+        (consumer/'smoke.mjs').write_text('''import assert from 'node:assert/strict';
+import {dailyWaste, projectPopulation} from '@simplepuddin/openenviro-core';
+import {calculateLandfillYear} from '@simplepuddin/openenviro-core/landfillWaste';
+assert.equal(dailyWaste(1000000,1.1),1100);
+const r=projectPopulation(2010,500000,2020,600000,2030);
+assert.ok(Math.abs(r.arithmetic-700000)<1e-6&&Math.abs(r.geometric-720000)<1e-6);
+const w=calculateLandfillYear({year:2025,population:1000000,wasteRate:1,recyclingFraction:0.5,compostFractionOfResidual:0.5,compostRejectFraction:0.2});
+assert.ok(Math.abs(w.annualLandfill-109500)<1e-6);
+for (const spec of '''+json.dumps(specs)+''') await import(spec);
+console.log('Installed ESM package PASS; '+'''+str(len(specs))+'''+' entry points');\n''',encoding='utf-8')
+        run(['node','smoke.mjs'],consumer,log=out/'npm-consumer-runtime.log')
+        (consumer/'smoke.ts').write_text("import { dailyWaste, projectPopulation } from '@simplepuddin/openenviro-core';\nimport type { CityScenario } from '@simplepuddin/openenviro-core/cityScenario';\nconst t: number = dailyWaste(100,1);\nconst v: number = projectPopulation(2000,100,2010,110,2020).geometric;\nexport type Scenario = CityScenario;\nexport {t,v};\n",encoding='utf-8')
+        run(['node',root/'apps/web/node_modules/typescript/bin/tsc','--noEmit','--strict','--target','es2023','--module','nodenext','--moduleResolution','nodenext','smoke.ts'],consumer,log=out/'npm-consumer-types.log')
+        shutil.copyfile(pkg/'API.json',dest/'API.json')
+        shutil.copyfile(pkg/'package.json',dest/'package-metadata.json')
+    return {'name':metadata['name'],'version':metadata['version'],'entry_points':len(specs),'sha256':sha(artifact.read_bytes())}
+
+def web_gate(root,out,*,browser):
+    p=run(['node','--test','--test-reporter=tap','--experimental-test-coverage','packages/core/tests/*.test.ts'],root,log=out/'typescript-coverage.tap',timeout=1200)
+    count=node_count(p.stdout)
+    run(['npm','--prefix','apps/web','run','lint'],root,log=out/'web-lint.log')
+    run(['npm','--prefix','apps/web','run','build'],root,log=out/'web-build.log')
+    dist=root/'apps/web/dist'; shell=check_shell(dist,root/'apps/web/build/openenviro-sw.txt')
+    browser_checks=0
+    if browser:
+        browser_result=run(['node',root/'tools/verify_web_release.mjs'],root,log=out/'browser.log',timeout=1200)
+        match=re.search(r'OPENENVIRO BROWSER GATE PASS: (\d+) checks; (\d+) responsive audit warning\(s\)\.',browser_result.stdout)
+        require(match is not None and int(match[1])>=10 and int(match[2])==0,'Browser gate evidence missing or responsive warnings present')
+        browser_checks=int(match[1])
+    archive=out/'openenviro-web-candidate.zip'
+    with zipfile.ZipFile(archive,'w',compression=zipfile.ZIP_DEFLATED,compresslevel=9) as z:
+        for p in sorted(dist.rglob('*')):
+            if p.is_file(): z.write(p,p.relative_to(dist).as_posix())
+    with zipfile.ZipFile(archive) as z: require(z.testzip() is None,'Invalid web ZIP')
+    lock=read_json(root/'apps/web/package-lock.json'); packages=lock.get('packages',{})
+    inventory=[{'path':name,'version':d.get('version'),'dev':bool(d.get('dev',False)),'license':d.get('license')} for name,d in sorted(packages.items()) if name]
+    json_write(out/'web-dependency-inventory.json',inventory)
+    # Network audit is informational; distinguish unavailable audit from a clean audit.
+    try:
+        audit=run(['npm','--prefix','apps/web','audit','--omit=dev','--json'],root,log=out/'npm-audit.json',timeout=90,check=False,tail=10)
+        result=json.loads(audit.stdout)
+        vulnerabilities=result.get('metadata',{}).get('vulnerabilities')
+        audit_status={'status':'REPORTED' if vulnerabilities is not None else 'UNAVAILABLE','vulnerabilities':vulnerabilities,'exit_code':audit.returncode}
+    except (ValueError,OSError,subprocess.SubprocessError): audit_status={'status':'UNAVAILABLE'}
+    return {'typescript_tests':count,'shell':shell,'browser':'PASS' if browser else 'NOT_RUN_IN_THIS_JOB','browser_checks':browser_checks,'web_zip_sha256':sha(archive.read_bytes()),'dependency_audit':audit_status}
+
+def registry_probe():
+    from urllib.request import Request, urlopen
+    from urllib.error import HTTPError, URLError
+    endpoints={'npm':'https://registry.npmjs.org/@simplepuddin%2fopenenviro-core','pypi':'https://pypi.org/pypi/openenviro/json','testpypi':'https://test.pypi.org/pypi/openenviro/json'}
+    result={}
+    for name,url in endpoints.items():
+        try:
+            with urlopen(Request(url,method='HEAD',headers={'User-Agent':'OpenEnviro-readiness/1'}),timeout=8) as response:
+                result[name]={'status':'LISTED' if response.status==200 else 'UNKNOWN','http_status':response.status}
+        except HTTPError as exc:
+            result[name]={'status':'NOT_FOUND' if exc.code==404 else 'UNKNOWN','http_status':exc.code}
+        except (OSError,URLError): result[name]={'status':'UNAVAILABLE'}
+    return {'note':'Read-only public endpoint probe; NOT_FOUND is not ownership or publishing authorization.', 'registries':result}
+
+def main():
+    ap=argparse.ArgumentParser(description=__doc__);ap.add_argument('--mode',choices=('all','python','parity','web-sdk'),default='all');ap.add_argument('--out',required=True);ap.add_argument('--root',default=str(ROOT));args=ap.parse_args()
+    root=Path(args.root).resolve(); out=Path(args.out).resolve()
+    require(not out.is_relative_to(root),'Evidence directory must be outside the source tree')
+    out.mkdir(parents=True,exist_ok=False)
+    report={'schema_version':1,'status':'IN_PROGRESS','mode':args.mode,'created_utc':datetime.now(timezone.utc).isoformat(),'base_commit':run(['git','rev-parse','HEAD'],root).stdout.strip(),'python':sys.version.split()[0],'checks':{},'registry_publication':'NOT_PERFORMED'}
+    try:
+        if args.mode in ('all','web-sdk'):
+            require(shutil.which('node') is not None and shutil.which('npm') is not None,'Node and npm required')
+            report['node']=run(['node','--version'],root).stdout.strip()
+            if not (root/'apps/web/node_modules/typescript').is_dir(): run(['npm','--prefix','apps/web','ci'],root,log=out/'npm-ci.log')
+            report['checks']['web']=web_gate(root,out,browser=args.mode=='all')
+            report['checks']['npm_candidate']=npm_package(root,out)
+        if args.mode in ('all','parity'): report['checks']['parity']=parity(root,out)
+        if args.mode in ('all','python'): report['checks']['python_candidate']=python_package(root,out)
+        if args.mode=='all': json_write(out/'registry-readiness.json',registry_probe())
+        report['status']='PASS'
+    except BaseException:
+        report['status']='FAIL'; raise
+    finally: json_write(out/'quality-report.json',report)
+    # Distribute evidence, not raw console logs (which may include local paths).
+    files=[p for p in out.rglob('*') if p.is_file() and (p.suffix in ('.whl','.tgz','.zip') or p.name.endswith('.tar.gz') or p.name in ('quality-report.json','numerical-parity.json','m1408-release-report.json','API.json','package-metadata.json','web-dependency-inventory.json','registry-readiness.json'))]
+    (out/'SHA256SUMS.txt').write_text(''.join(f'{sha(p.read_bytes())}  {p.relative_to(out).as_posix()}\n' for p in sorted(files)),encoding='ascii')
+    print('QUALITY GATE PASS:',args.mode,flush=True)
+    print('EVIDENCE:',out,flush=True)
+    return 0
+
+if __name__=='__main__':
+    configure_console()
+    try: sys.exit(main())
+    except (OSError,ValueError,KeyError,TypeError,subprocess.SubprocessError,zipfile.BadZipFile,tarfile.TarError,KeyboardInterrupt) as e:
+        print('QUALITY GATE STOP:',e,file=sys.stderr);sys.exit(1)

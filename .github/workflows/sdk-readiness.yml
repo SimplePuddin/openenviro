@@ -1,0 +1,100 @@
+name: OpenEnviro SDK Readiness
+on:
+  push:
+    branches: [main]
+  pull_request:
+    branches: [main]
+  workflow_dispatch:
+permissions:
+  contents: read
+concurrency:
+  group: sdk-readiness-${{ github.ref }}
+  cancel-in-progress: true
+jobs:
+  python-package:
+    name: Python ${{ matrix.python-version }} installed package
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    strategy:
+      fail-fast: false
+      matrix:
+        python-version: ['3.11', '3.12', '3.13']
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@v7
+        with:
+          python-version: ${{ matrix.python-version }}
+      - name: Build and verify source and installed SDK
+        run: python tools/sdk/quality.py --mode python --out "$RUNNER_TEMP/oe-python"
+      - uses: actions/upload-artifact@v7
+        with:
+          name: python-sdk-${{ matrix.python-version }}
+          path: |
+            ${{ runner.temp }}/oe-python/python/*.whl
+            ${{ runner.temp }}/oe-python/python/*.tar.gz
+            ${{ runner.temp }}/oe-python/python/m1408-release-report.json
+            ${{ runner.temp }}/oe-python/quality-report.json
+            ${{ runner.temp }}/oe-python/SHA256SUMS.txt
+          if-no-files-found: error
+          retention-days: 14
+  numerical-parity:
+    name: Cross-language numerical parity
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v7
+        with:
+          node-version: '24'
+      - uses: actions/setup-python@v7
+        with:
+          python-version: '3.13'
+      - name: Run verification tooling tests
+        run: python -m unittest discover -s tools/sdk -p 'test_*.py'
+      - name: Run full scientific parity
+        run: python tools/sdk/quality.py --mode parity --out "$RUNNER_TEMP/oe-parity"
+      - uses: actions/upload-artifact@v7
+        with:
+          name: scientific-parity
+          path: |
+            ${{ runner.temp }}/oe-parity/numerical-parity.json
+            ${{ runner.temp }}/oe-parity/quality-report.json
+            ${{ runner.temp }}/oe-parity/SHA256SUMS.txt
+          if-no-files-found: error
+          retention-days: 14
+  core-and-web:
+    name: TypeScript SDK and web distribution
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v7
+        with:
+          node-version: '24'
+          cache: npm
+          cache-dependency-path: apps/web/package-lock.json
+      - uses: actions/setup-python@v7
+        with:
+          python-version: '3.13'
+      - run: npm --prefix apps/web ci
+      - name: Check coverage, offline build and installed TypeScript SDK
+        run: python tools/sdk/quality.py --mode web-sdk --out "$RUNNER_TEMP/oe-web"
+      - uses: actions/upload-artifact@v7
+        with:
+          name: web-and-core-candidates
+          path: |
+            ${{ runner.temp }}/oe-web/openenviro-web-candidate.zip
+            ${{ runner.temp }}/oe-web/npm/*.tgz
+            ${{ runner.temp }}/oe-web/npm/API.json
+            ${{ runner.temp }}/oe-web/npm/package-metadata.json
+            ${{ runner.temp }}/oe-web/quality-report.json
+            ${{ runner.temp }}/oe-web/SHA256SUMS.txt
+            ${{ runner.temp }}/oe-web/web-dependency-inventory.json
+          if-no-files-found: error
+          retention-days: 14

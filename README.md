@@ -257,3 +257,15 @@ MIT License. See the LICENSE file for details.
 - Run `node tools/verify_web_release.mjs` after a production build for the automated Chromium/Edge browser gate (requires a locally installed browser).
 
 See `docs/M19_M20_ACCESSIBILITY_OFFLINE.md` for scope and limitations. The application remains an alpha educational and screening tool, not a professional design approval.
+
+<!-- OE_SDK_QUALITY_M21_M28 -->
+## Integrated Alpha and SDK readiness
+
+The current development line includes the integrated city workspace, fleet, compost, landfill, gas/energy/climate models, Engineering Academy, scenario management, CSV/XLSX population import, formula workbooks, HTML reports and native PDF printing. The web application supports English, Turkish and German interfaces, keyboard accessibility improvements and an offline PWA after a successful initial load. These capabilities are subject to the alpha model limitations.
+
+- [SDK usage and local package candidates](docs/SDK_USAGE.md)
+- [Scientific, packaging and CI quality gate](docs/M21_M28_SDK_QUALITY.md)
+- [Data Studio verification](docs/M18_08_DATA_STUDIO_RELEASE.md)
+- [Accessibility and offline development](docs/M19_M20_ACCESSIBILITY_OFFLINE.md)
+
+Run the documented regression and package gates to obtain current test counts. Numerical parity, conservation checks, software tests and offline verification are not equivalent to independent scientific field validation, professional design certification or full accessibility compliance. npm/PyPI distribution availability must be confirmed separately.
