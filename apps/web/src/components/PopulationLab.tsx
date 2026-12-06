@@ -4,6 +4,7 @@ import { oeText, oeLocale, useOpenEnviroLanguage } from "../i18n/languageStore"
 import { useState } from "react"
 import { projectPopulation } from "../../../../packages/core/src/population"
 import PopulationChart from "./PopulationChart"
+import PopulationCsvImport from "./PopulationCsvImport"
 
 type Props = {
   onUsePopulation: (population: number) => void
@@ -27,6 +28,7 @@ export default function PopulationLab({
   const [scenario, setScenario] = useState(sakarya)
   const [targetYear, setTargetYear] = useState(2060)
   const [error, setError] = useState("")
+  const [csvReset, setCsvReset] = useState(0) // M18.02 CSV import
 
   const firstYear = Number(scenario.firstYear)
   const firstPopulation = Number(scenario.firstPopulation)
@@ -104,6 +106,7 @@ export default function PopulationLab({
   }
 
   function resetScenario() {
+    setCsvReset(previous => previous + 1)
     setDraft(sakarya)
     setScenario(sakarya)
     setTargetYear(2060)
@@ -124,6 +127,8 @@ export default function PopulationLab({
       <h2>{oeText("Population Projection")}</h2>
 
       <p className="lab-description">{oeText("Create your own city scenario and compare population growth models.")}</p>
+
+      <PopulationCsvImport key={csvReset} endYear={draft.endYear} onCopy={fields => { setDraft(previous => ({ ...previous, ...fields })); setError("") }} />
 
       <form
         noValidate
