@@ -9,6 +9,7 @@ import {verifyGeometry,verifyGeometryOffline} from './geometry_browser_checks.mj
 import {auditProduct} from './product_audit.mjs'
 import {verifyProductAssets} from './product_assets.mjs'
 import {verifyLauncher,verifyLauncherOffline} from './launcher_browser_checks.mjs'
+import {verifySensitivity,verifySensitivityOffline} from './sensitivity_browser_checks.mjs'
 import {createHash} from 'node:crypto'
 import {spawn} from 'node:child_process'
 import {existsSync} from 'node:fs'
@@ -131,6 +132,7 @@ try {
   await verifyFocusedWorkspace({cdp,viewport,language,setInput,until,pass,delay})
   await verifyGeometry({cdp,viewport,language,setInput,until,pass,delay})
   await verifyLauncher({cdp,viewport,language,setInput,until,pass,delay})
+  await verifySensitivity({cdp,viewport,language,setInput,until,pass,delay,profile})
   const warnings=[]
   for(const width of [320,360,768,1280]){
     await viewport(width);await delay(150)
@@ -162,6 +164,7 @@ try {
   await verifyFocusedOffline({cdp,until,pass})
   await verifyGeometryOffline({cdp,until,pass})
   await verifyLauncherOffline({cdp,until,pass})
+  await verifySensitivityOffline({cdp,until,pass})
   assert.equal(exceptions.length,0,exceptions.join('\n'))
   pass('No uncaught browser runtime exception')
   console.log(`OPENENVIRO BROWSER GATE PASS: ${passed} checks; ${warnings.length} responsive audit warning(s).`)

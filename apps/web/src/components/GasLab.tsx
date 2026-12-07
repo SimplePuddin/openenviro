@@ -1,5 +1,6 @@
 /* OE_M19_M20_BATCH */
 import AccessibleChartTable from "./AccessibleChartTable"
+import GasSensitivityPanel from "./GasSensitivityPanel"
 import { chartCopy, chartPattern } from "../../../../packages/core/src/chartAccessibility"
 /* OE_LOCALIZED_NUMBER_M1903 */
 import LocalizedNumberInput, { LocalizedNumberHint } from "./LocalizedNumberInput"
@@ -96,7 +97,8 @@ export default function GasLab({landfillSnapshot}:{landfillSnapshot:GasWasteSnap
   const [mode,setMode]=useState<GasScenarioInput["potentialMode"]>("manual")
   const [year,setYear]=useState(2061)
   let r:Scenario|null=null,error=""
-  try{r=calculateGasScenario(inputFromDraft(draft,materials,mode,source,landfillSnapshot))}catch(e){error=e instanceof Error?e.message:"Invalid gas scenario."}
+  let sensitivityInput:GasScenarioInput|null=null
+  try{sensitivityInput=inputFromDraft(draft,materials,mode,source,landfillSnapshot);r=calculateGasScenario(sensitivityInput)}catch(e){error=e instanceof Error?e.message:"Invalid gas scenario."}
   useDashboardReport(gasDashboardReport(r,landfillSnapshot?.capacityAdequate===true,error))
   const selected=r?Math.max(r.gas.startYear,Math.min(year,r.gas.endYear)):year
   const row=r?.rows[selected-(r?.gas.startYear??0)]
@@ -139,6 +141,7 @@ export default function GasLab({landfillSnapshot}:{landfillSnapshot:GasWasteSnap
       {r.warnings.map(w=><p key={w} className="formula-note">{oeEngineeringMessage(w)}</p>)}
       <div className="result" aria-live="polite"><small>{oeText("Peak generated landfill gas · ")}{r.gas.peak?.year??oeEngineeringMessage("No generation")}</small><h2>{mm(r.gas.peak?.totalGasVolume??0)}{oeText("/year")}</h2><p>{fmt(r.gas.totalAcceptedMass)}{oeText(" tonnes accepted · ")}{r.gas.startYear}–{r.gas.closureYear}</p></div>
       <Stats items={[{label:"FOD methane potential",value:fmt(r.gas.methanePotential),unit:"m³/t wet"},{label:"FOD methane fraction",value:pct(r.gas.methaneFraction)},{label:"Ultimate CH₄ potential",value:mm(r.gas.ultimateMethanePotential)},{label:"Modeled cumulative CH₄",value:mm(r.gas.cumulativeMethaneVolume)}]}/>
+      {sensitivityInput&&<GasSensitivityPanel input={sensitivityInput} year={selected}/>}
       <h3>{oeText("Annual generation and emissions")}</h3><label htmlFor="gas-simulation-year">{oeText("Simulation year: ")}{selected}</label><input id="gas-simulation-year" type="range" min={r.gas.startYear} max={r.gas.endYear} step="1" value={selected} onChange={e=>setYear(Number(e.target.value))}/>
       <Trend rows={r.rows} selected={selected} closure={r.gas.closureYear} unit={oeText("Million m³/year")} series={[{label:"Total generated gas",color:"var(--oe-c-60a5fa,#60a5fa)",values:r.rows.map(z=>z.gas.totalGasVolume/1e6)},{label:"Generated methane",color:"var(--oe-c-83dba0,#83dba0)",values:r.rows.map(z=>z.gas.methaneVolume/1e6)},{label:"Emitted methane",color:"var(--oe-c-d6a477,#d6a477)",values:r.rows.map(z=>z.management.emittedMethane/1e6)}]}/>
       <Stats items={[{label:"Accepted waste",value:fmt(row.gas.acceptedMass),unit:"t/year"},{label:"Generated methane",value:mm(row.gas.methaneVolume)+"/year"},{label:"Generated CO₂",value:mm(row.gas.carbonDioxideVolume)+"/year"},{label:"Equivalent total gas flow",value:fmt(row.gas.totalGasVolumePerHour),unit:"m³/hour"}]}/>

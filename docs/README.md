@@ -7,6 +7,7 @@ Start with the [project overview](../README.md), [release history](../CHANGELOG.
 - [Scientific model register](models/README.md) — equations, units, implementation map and validation limits.
 - [References and provenance](models/references.md) — public sources, course-data gaps and review requirements.
 - [LandGEM external example](models/landgem-reference.md) — fixed published outputs, observed gap and reproduction.
+- [Gas sensitivity and reproducibility](models/gas-sensitivity.md) — deterministic perturbations, bounded replay and scientific limits.
 - [Scientific review and archival checklist](models/review-and-archive.md) — independent review, data permissions and DOI.
 
 ## Engineering engines and SDK
