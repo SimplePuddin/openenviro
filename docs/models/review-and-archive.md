@@ -16,8 +16,9 @@ Before archiving: review attribution, the source rights register, release assets
 
 - Unresolved external LandGEM reference discrepancy and missing independent validation of other engineering groups.
 - Course-data provenance and permission decisions.
-- Sensitivity/uncertainty and teaching workflows still to be implemented and tested.
-- XML-level XLSX import coverage and adversarial parser review; automated dependency updates must pass the full gate.
+- Independent evaluation of the implemented [sensitivity workflow](gas-sensitivity.md), broader uncertainty analysis, and actual classroom feedback on [synthetic exercises](scenario-sharing.md).
+- Independent parser/security review beyond the implemented [XML-level XLSX browser cases](xlsx-xml-validation.md); automated dependency updates must pass the full gate.
+- Confirm the [LandGEM age-grid audit](landgem-age-audit.md) against the actual official workbook; do not treat the diagnostic match as independent validation.
 - Independent accessibility/user feedback and an archival record.
 
 The alpha can continue to be used for education and screening with explicit model limits. Stable acceptance remains separate from product feature completion.

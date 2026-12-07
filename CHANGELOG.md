@@ -7,6 +7,8 @@ Public releases and their immutable source tags are the publication record. SDK 
 - Updated the public documentation, citation metadata and model traceability register.
 - Recorded the LandGEM 3.02 published-example discrepancy and added a reproducible comparison with a strict scientific mode. Existing solver and SDK behavior are unchanged.
 - Added reference checks for published diesel CO2 and corrected biogenic methane GWP constants.
+- Added deterministic gas sensitivity, local scenario links and three synthetic classroom exercises; verified 31 XLSX fixtures in real Chromium.
+- Added independent high-precision LandGEM age-grid diagnosis, structured review and teaching feedback templates, and canonical public shell assets for cross-platform reproducibility. External scientific acceptance and DOI are still pending.
 
 ## v0.5.0-alpha.2 — Masterpiece Product Baseline (2026-12-07)
 
