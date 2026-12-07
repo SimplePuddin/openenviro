@@ -10,6 +10,8 @@ Public releases and their immutable source tags are the publication record. SDK 
 - Added deterministic gas sensitivity, local scenario links and three synthetic classroom exercises; verified 31 XLSX fixtures in real Chromium.
 - Added independent high-precision LandGEM age-grid diagnosis, structured review and teaching feedback templates, and canonical public shell assets for cross-platform reproducibility. External scientific acceptance and DOI are still pending.
 
+- Started Masterpiece 2.0 internal project contracts, static architecture inventory and five original synthetic project-start profiles. Existing web defaults and public SDK versions remain unchanged.
+
 ## v0.5.0-alpha.2 — Masterpiece Product Baseline (2026-12-07)
 
 - Added a localized global tool launcher, keyboard focus management and a quick-start guide.

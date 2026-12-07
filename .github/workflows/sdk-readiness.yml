@@ -72,6 +72,10 @@ jobs:
         run: python -m unittest discover -s tools/sdk -p 'test_*.py'
       - name: Run reproducibility replay tests
         run: node --test tools/science/replay_sensitivity.test.mjs
+      - name: Test foundation inventory tooling
+        run: node --test tools/foundation/inventory.test.mjs
+      - name: Type-check internal project contracts
+        run: node apps/web/node_modules/typescript/bin/tsc --noEmit --strict --target es2023 --module esnext --moduleResolution bundler --allowImportingTsExtensions packages/core/src/projectContracts.ts packages/core/src/projectStarter.ts
       - name: Run full scientific parity
         run: python tools/sdk/quality.py --mode parity --out "$RUNNER_TEMP/oe-parity"
       - name: Record published scientific reference comparison

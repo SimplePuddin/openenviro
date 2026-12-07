@@ -1,0 +1,40 @@
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import { PROJECT_PARAMETERS, PROJECT_PARAMETER_KEYS, MODEL_CONTRACTS, validateProjectParameter } from '../src/projectContracts.ts';
+import { blankProjectDraft, syntheticProjectDraft, previewProjectDraft, editProjectParameter, SYNTHETIC_PROFILES, type ProjectDraft } from '../src/projectStarter.ts';
+const make=()=>syntheticProjectDraft('medium','test-city');
+const preview=(d:ProjectDraft)=>{const p=previewProjectDraft(d);assert.equal(p.status,'READY');if(p.status!=='READY')throw Error('Expected READY');return p;};
+const close=(a:number,b:number)=>assert.ok(Math.abs(a-b)<=1e-10*Math.max(1,Math.abs(b)),`${a} != ${b}`);
+test('contract parameter IDs are unique and metadata is immutable',()=>{assert.equal(PROJECT_PARAMETER_KEYS.length,12);assert.equal(new Set(Object.values(PROJECT_PARAMETERS).map(x=>x.id)).size,12);assert.ok(Object.isFrozen(PROJECT_PARAMETER_KEYS));for(const s of Object.values(PROJECT_PARAMETERS)){assert.ok(Object.isFrozen(s)&&Object.isFrozen(s.affects));assert.ok(s.description&&s.unit&&s.minimum<=s.maximum);}});
+test('model contract separates two-point, daily and annual calculations',()=>{assert.deepEqual(MODEL_CONTRACTS.map(x=>x.id),['population-two-observation-v1','daily-waste-v1','annual-waste-v1']);for(const m of MODEL_CONTRACTS)assert.equal(m.inputs.length,m.units.length);});
+test('blank project contains no numeric defaults or geographic identity',()=>{const d=blankProjectDraft('blank');assert.equal(d.name,'');assert.equal(d.city,'');assert.equal(d.country,'');assert.ok(Object.values(d.parameters).every(p=>p.source==='missing'&&p.value===null));const p=previewProjectDraft(d);assert.equal(p.status,'MISSING');assert.equal(p.issues.length,15);assert.equal(p.scenario,null);assert.equal(p.summary,null);});
+test('blank project IDs are explicit and safe',()=>{for(const id of ['', '../city', 'bad id','x'.repeat(81),'_bad'])assert.throws(()=>blankProjectDraft(id));});
+test('unknown synthetic profile is never silently replaced',()=>assert.throws(()=>syntheticProjectDraft('invalid' as never,'new')));
+test('new profiles are distinct and independently constructed',()=>{assert.deepEqual(SYNTHETIC_PROFILES.map(p=>p.population),[5000,50000,250000,1000000,5000000]);const a=make(),b=make();a.parameters.basePopulation.value=1;assert.equal(b.parameters.basePopulation.value,250000);assert.ok(Object.isFrozen(SYNTHETIC_PROFILES));});
+for(const def of SYNTHETIC_PROFILES){
+ test(`${def.id} synthetic profile: independent closed-form mass and growth`,()=>{
+   const d=syntheticProjectDraft(def.id,'test-'+def.id),p=preview(d),s=p.scenario.projection;
+   assert.equal(p.scenario.city.country,'Synthetic teaching case');assert.match(p.scenario.provenance.note,/not measured/);assert.equal(p.scenario.provenance.origin,'user-defined');assert.ok(Object.values(d.parameters).every(x=>x.source==='synthetic'));
+   const factor=1-def.recycling-(1-def.recycling)*def.compost*(1-def.reject);
+   const q=def.population*def.rate/1000, final=q*(1+def.growth)**20;
+   let total=0;for(let n=1;n<=20;n++)total+=q*(1+def.growth)**n*365*factor;
+   close(p.summary.population,def.population*(1+def.growth)**20);close(p.summary.dailyGenerated,final);close(p.summary.annualGenerated,final*365);close(p.summary.annualLandfill,final*365*factor);close(p.summary.lifetimeLandfill,total);assert.equal(p.summary.operatingYears,20);assert.equal(s.basePopulation,def.population);
+ });
+}
+test('preview does not mutate or alias inputs',()=>{const d=make(),before=JSON.stringify(d);const a=preview(d),b=preview(d);assert.equal(JSON.stringify(d),before);a.scenario.projection.basePopulation=1;assert.equal(b.scenario.projection.basePopulation,250000);assert.equal(d.parameters.basePopulation.value,250000);});
+test('edited numeric value has explicit user provenance and keeps other sources',()=>{const d=make(),n=editProjectParameter(d,'baseWasteRate',1.4);assert.equal(d.parameters.baseWasteRate.source,'synthetic');assert.deepEqual(n.parameters.baseWasteRate,{value:1.4,source:'user'});assert.equal(n.parameters.basePopulation.source,'synthetic');assert.ok(!preview(n).scenario.provenance.note.split('standards): ')[1].split('. ')[0].split(', ').includes('baseWasteRate'));});
+test('deleting a value marks it missing and suppresses the old result',()=>{const d=make();assert.equal(preview(d).status,'READY');const r=previewProjectDraft(editProjectParameter(d,'baseWasteRate',null));assert.equal(r.status,'MISSING');assert.equal(r.summary,null);assert.deepEqual(r.issues,[{field:'baseWasteRate',code:'MISSING'}]);});
+test('zero is an explicit valid input, not missing',()=>{const p=preview(editProjectParameter(make(),'baseWasteRate',0));assert.equal(p.summary.dailyGenerated,0);assert.equal(p.summary.lifetimeLandfill,0);});
+test('complete recycling yields no landfill mass',()=>assert.equal(preview(editProjectParameter(make(),'recyclingFraction',1)).summary.lifetimeLandfill,0));
+test('base population uses stricter whole-person new-project boundary',()=>{assert.equal(validateProjectParameter('basePopulation',1.5),false);assert.equal(validateProjectParameter('basePopulation',0),true);assert.equal(validateProjectParameter('basePopulation',Number.MAX_SAFE_INTEGER+1),false);});
+for(const value of [NaN,Infinity,-1,'1',false,undefined])test(`invalid rate rejected: ${String(value)}`,()=>{const d=make();d.parameters.baseWasteRate={value,source:'user'} as never;const r=previewProjectDraft(d);assert.equal(r.status,'INVALID');assert.equal(r.summary,null);});
+test('missing tag with numeric value and synthetic tag with null rejected',()=>{for(const item of [{value:1,source:'missing'},{value:null,source:'synthetic'},{value:1,source:'unknown'}]){const d=make();d.parameters.baseWasteRate=item as never;assert.equal(previewProjectDraft(d).status,'INVALID');}});
+test('percent cannot be passed as a fraction',()=>assert.throws(()=>editProjectParameter(make(),'recyclingFraction',30)));
+test('invalid ordering cannot compute',()=>{const d=editProjectParameter(make(),'designYear',2030);assert.deepEqual(previewProjectDraft(d).issues,[{field:'schedule',code:'ORDER'}]);});
+test('201-year horizon is refused before allocating an annual schedule',()=>{const d=editProjectParameter(make(),'endYear',2231);assert.deepEqual(previewProjectDraft(d).issues,[{field:'endYear',code:'HORIZON'}]);});
+test('overflow is a calculation failure not a stale result',()=>{const d=editProjectParameter(make(),'annualPopulationGrowth',Number.MAX_VALUE);const r=previewProjectDraft(d);assert.equal(r.status,'INVALID');assert.equal(r.summary,null);assert.deepEqual(r.issues,[{field:'projection',code:'CALCULATION'}]);});
+test('unknown version and extra or absent fields rejected',()=>{const d=make();for(const x of [null,[],{}, {...d,schemaVersion:2},{...d,extra:1},{...d,parameters:{...d.parameters,extra:0}},{...d,parameters:{}}])assert.equal(previewProjectDraft(x).status,'INVALID');});
+test('JSON roundtrip, Unicode names and explicit provenance',()=>{const d=make();d.name='  Örnek şehir  ';d.city='München – 教学';const p=preview(JSON.parse(JSON.stringify(d)));assert.equal(p.scenario.name,'Örnek şehir');assert.equal(p.scenario.city.name,d.city);});
+test('all-user case records no synthetic assumptions',()=>{let d=make();for(const key of PROJECT_PARAMETER_KEYS)d=editProjectParameter(d,key,d.parameters[key].value);assert.match(preview(d).scenario.provenance.note,/New user-supplied/);});
+test('bad name length, shape and accessors rejected',()=>{const d=make();for(const x of [{...d,name:'x'.repeat(121)},{...d,city:0},{...d,parameters:Object.create(d.parameters)},{...d,get city(){throw Error('must not execute')}}])assert.equal(previewProjectDraft(x).status,'INVALID');});
+test('editing a parameter produces an isolated snapshot',()=>{const d=make(),n=editProjectParameter(d,'baseWasteRate',1);n.parameters.basePopulation.value=2;assert.equal(d.parameters.basePopulation.value,250000);});

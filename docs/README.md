@@ -2,6 +2,10 @@
 
 Start with the [project overview](../README.md), [release history](../CHANGELOG.md), [SDK guide](SDK_USAGE.md) and [scientific model register](models/README.md). Historical milestone files are retained for reproducibility; their test counts and feature status refer to their original development stage.
 
+## Masterpiece architecture
+
+- [Foundation inventory and project-start contracts](architecture/foundation-contracts.md) — static review leads, first shared model metadata and independent synthetic examples.
+
 ## Academic evidence
 
 - [Scientific model register](models/README.md) — equations, units, implementation map and validation limits.
