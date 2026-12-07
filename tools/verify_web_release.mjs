@@ -14,6 +14,7 @@ import {verifyScenarioSharing,verifyScenarioSharingOffline} from './scenario_sha
 import {verifyXlsxXml,verifyXlsxOffline} from './xlsx_browser_checks.mjs'
 import {verifyGuidedProject,verifyGuidedProjectOffline} from './guided_project_browser_checks.mjs'
 import {verifyProductReliability,verifyProductReliabilityOffline} from './product_reliability_browser_checks.mjs'
+import {verifyLandfillReplay,verifyLandfillReplayOffline} from './landfill_replay_browser_checks.mjs'
 import {createHash} from 'node:crypto'
 import {spawn} from 'node:child_process'
 import {existsSync} from 'node:fs'
@@ -118,6 +119,7 @@ try {
   pass('EN/TR/DE locale switch, decimal calculation and ambiguous input rejection')
   await verifyGuidedProject({cdp,viewport,language,setInput,until,pass,delay})
   await verifyProductReliability({cdp,viewport,language,setInput,until,pass,profile})
+  await verifyLandfillReplay({cdp,viewport,language,setInput,until,pass,delay,profile})
   await verifyProductAssets({cdp,dist,shell,pass})
   await auditProduct({cdp,viewport,language,until,pass,delay})
   await verifyWorkspace({cdp,viewport,language,setInput,until,pass,delay})
@@ -177,6 +179,7 @@ try {
   await verifyXlsxOffline({cdp,shell,pass})
   await verifyGuidedProjectOffline({cdp,viewport,language,until,pass})
   await verifyProductReliabilityOffline({cdp,until,pass,profile})
+  await verifyLandfillReplayOffline({cdp,viewport,language,until,pass,profile})
   assert.equal(exceptions.length,0,exceptions.join('\n'))
   pass('No uncaught browser runtime exception')
   console.log(`OPENENVIRO BROWSER GATE PASS: ${passed} checks; ${warnings.length} responsive audit warning(s).`)

@@ -1,0 +1,6 @@
+.oe-landfill-transfer-panel{min-width:0;max-width:100%;overflow-wrap:anywhere}
+.oe-landfill-transfer-panel textarea,.oe-landfill-transfer-panel input[type=file]{display:block;box-sizing:border-box;max-width:100%;width:100%;margin:6px 0 12px;padding:10px;font:inherit;color:inherit;background:var(--oe-c-101914,#101914);border:1px solid var(--oe-c-45614f,#45614f);border-radius:6px}
+.oe-landfill-transfer-panel textarea{resize:vertical;min-height:76px;overflow-wrap:anywhere}
+.oe-landfill-transfer-panel button{min-height:44px;max-width:100%;white-space:normal}
+.oe-landfill-transfer-panel pre{max-width:100%;white-space:pre-wrap;overflow-wrap:anywhere;font-size:.85rem}
+.oe-landfill-transfer-panel details{margin:8px 0}

@@ -10,6 +10,8 @@ Start with the [project overview](../README.md), [release history](../CHANGELOG.
 
 - [Product reliability and live landfill records](architecture/product-reliability.md) — common input contract, bounded import horizon, scientific export status and exact current baseline record.
 
+- [Reproducible landfill records](architecture/landfill-record-replay.md) — source identity, strict input/replay boundary, static Excel, local links and acceptance criteria.
+
 ## Academic evidence
 
 - [Scientific model register](models/README.md) — equations, units, implementation map and validation limits.

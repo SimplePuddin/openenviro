@@ -1,4 +1,6 @@
 import { useRef, useState } from 'react'
+import LandfillTransferEntry from './LandfillTransferEntry'
+import type { LandfillDownloadFormat } from '../landfillDownload'
 import { useOpenEnviroLanguage, oeLocale } from '../i18n/languageStore'
 import type { LiveLandfillRecord } from '../../../../packages/core/src/liveLandfillRecord'
 
@@ -9,19 +11,16 @@ export default function LiveLandfillReport({record}:{record:LiveLandfillRecord|n
   const exportLock=useRef(false)
   const format=(n:number)=>n.toLocaleString(oeLocale(),{maximumFractionDigits:3})
   const yes=(v:boolean|null)=>v===null?t('Not available','Mevcut değil','Nicht verfügbar'):v?t('Yes','Evet','Ja'):t('No','Hayır','Nein')
-  async function download(type:'json'|'html') {
+  async function download(type:LandfillDownloadFormat) {
     if(!record||exportLock.current)return
     // Capture the exact record at the user's click; edits during loading do not change it.
     const snapshot=record
     exportLock.current=true;setBusy(true);setError('')
-    let url:string|undefined,link:HTMLAnchorElement|undefined
     try {
-      const {encodeLiveLandfillJson,encodeLiveLandfillHtml}=await import('../../../../packages/core/src/liveLandfillEncoding')
-      const content=type==='json'?encodeLiveLandfillJson(snapshot):encodeLiveLandfillHtml(snapshot)
-      url=URL.createObjectURL(new Blob([content],{type:type==='json'?'application/json;charset=utf-8':'text/html;charset=utf-8'}))
-      link=document.createElement('a');link.href=url;link.download=`openenviro-current-landfill.${type}`;document.body.append(link);link.click();setError('')
+      const {downloadLandfillSnapshot}=await import('../landfillDownload')
+      await downloadLandfillSnapshot(snapshot,type,'openenviro-current-landfill')
     } catch(e){setError(e instanceof Error?e.message:String(e))}
-    finally{link?.remove();if(url){const release=url;window.setTimeout(()=>URL.revokeObjectURL(release),1000)}exportLock.current=false;setBusy(false)}
+    finally{exportLock.current=false;setBusy(false)}
   }
   return <section className="formula-note" id="oe-live-landfill-report" aria-labelledby="oe-live-landfill-title">
     <h3 id="oe-live-landfill-title">{t('Report this exact landfill design','Bu depolama tasarımını raporla','Aktuellen Deponieentwurf berichten')}</h3>
@@ -32,7 +31,8 @@ export default function LiveLandfillReport({record}:{record:LiveLandfillRecord|n
       <div className="lab-stat"><small>{t('Geometric capacity adequate','Geometrik kapasite yeterli','Geometrische Kapazität ausreichend')}</small><h3 data-oe-live-adequate={String(record.summary.capacityAdequate)}>{yes(record.summary.capacityAdequate)}</h3></div>
       <div className="lab-stat"><small>{t('Target reserve adequate','Hedef rezerv yeterli','Zielreserve ausreichend')}</small><h3 data-oe-live-reserve={String(record.summary.targetAdequate)}>{yes(record.summary.targetAdequate)}</h3></div>
     </div>:<p role="status" data-oe-live-status="INVALID">{t('Correct invalid inputs before exporting. No stale result is available.','Dışa aktarmadan önce geçersiz girdileri düzelt. Eski sonuç kullanılmaz.','Ungültige Eingaben vor Export korrigieren. Kein veraltetes Ergebnis.')}</p>}
-    <div className="lab-actions"><button type="button" data-oe-live-download="json" disabled={!record||busy} onClick={()=>{void download('json')}}>{t('Download current JSON','Güncel JSON indir','Aktuelles JSON laden')}</button><button type="button" data-oe-live-download="html" disabled={!record||busy} onClick={()=>{void download('html')}}>{t('Download current HTML','Güncel HTML indir','Aktuelles HTML laden')}</button></div>
+    <div className="lab-actions"><button type="button" data-oe-live-download="json" disabled={!record||busy} onClick={()=>{void download('json')}}>{t('Download current JSON','Güncel JSON indir','Aktuelles JSON laden')}</button><button type="button" data-oe-live-download="html" disabled={!record||busy} onClick={()=>{void download('html')}}>{t('Download current HTML','Güncel HTML indir','Aktuelles HTML laden')}</button><button type="button" data-oe-live-download="xlsx" disabled={!record||busy} onClick={()=>{void download('xlsx')}}>{t('Download current Excel (static)','Güncel Excel indir (sabit)','Aktuelles Excel laden (statisch)')}</button></div>
+    <LandfillTransferEntry record={record}/>
     <p>{t('Conceptual screening, not verified professional design. Export is local; it does not save or share a scenario.','Kavramsal ön değerlendirmedir, doğrulanmış profesyonel tasarım değildir. Yerel dışa aktarım senaryoyu kaydetmez veya paylaşmaz.','Konzeptionelle Vorprüfung, keine geprüfte Fachplanung. Lokaler Export speichert oder teilt kein Szenario.')}</p>
     {busy&&<p role="status">{t('Preparing the design captured when you clicked…','Tıkladığın anda alınan tasarım kaydı hazırlanıyor…','Der beim Klick erfasste Entwurf wird vorbereitet…')}</p>}
     {error&&<p role="alert" className="error-message">{error}</p>}
