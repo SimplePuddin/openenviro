@@ -2,7 +2,7 @@
 
 from dataclasses import dataclass
 
-from ._validation import nonnegative, positive, finite_number, year
+from ._validation import nonnegative, positive, finite_number, year, safe_integer
 from .errors import ValidationError
 
 
@@ -18,12 +18,15 @@ class PopulationProjection:
 
 def project_population(
     historical_year: int,
-    historical_population: float,
+    historical_population: int | float,
     base_year: int,
-    base_population: float,
+    base_population: int | float,
     target_year: int,
 ) -> PopulationProjection:
-    """Fit arithmetic and geometric growth to two positive observations.
+    """Fit arithmetic and geometric growth to two positive whole-person observations.
+
+    Historical observations must be positive safe integers (integral floats
+    are allowed). Calendar years are integers in 1..9999, matching TypeScript.
 
     ``geometric_growth`` is a compound annual fraction, not the mean of
     individual year-over-year growth rates. Results are not rounded to persons.
@@ -32,8 +35,8 @@ def project_population(
     y0 = year(historical_year, "Historical year")
     y1 = year(base_year, "Base year")
     yt = year(target_year, "Target year")
-    p0 = positive(historical_population, "Historical population")
-    p1 = positive(base_population, "Base population")
+    p0 = safe_integer(historical_population, "Historical population", minimum=1)
+    p1 = safe_integer(base_population, "Base population", minimum=1)
     if y1 <= y0:
         raise ValidationError("Base year must be after historical year")
     if yt < y1:

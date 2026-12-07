@@ -4,6 +4,7 @@ import { cityConnections, resolveWorkspaceProjection } from "../../../../package
 import type { LandfillProjectionInput } from "../../../../packages/core/src/landfillWaste"
 import { resolveLandfillProjectionBasis } from "../../../../packages/core/src/landfillProjectionLink"
 import type { LandfillProjectionSource, WasteProjectionSnapshot } from "../../../../packages/core/src/landfillProjectionLink"
+import { captureLiveLandfill, type LiveLandfillRecord } from "../../../../packages/core/src/liveLandfillRecord"
 import { calculateLandfillScenario, sakaryaLandfillScenario } from "../../../../packages/core/src/landfillScenario"
 import type { LandfillScenarioInput } from "../../../../packages/core/src/landfillScenario"
 
@@ -55,7 +56,12 @@ export function useLandfillDesign(wasteSnapshot: WasteProjectionSnapshot | null)
   const [referenceYear,setReferenceYear] = useState("")
   const [draft,setDraft] = useState(defaultDraft)
   const [mode,setMode] = useState<Mode>("manual")
-  let result:ReturnType<typeof calculateLandfillScenario>|null=null, error=""
-  try {result=calculateLandfillScenario(inputFromDraft(draft,mode,source,wasteSnapshot,referenceYear,sharedProjection))} catch(e){error=e instanceof Error?e.message:"Invalid landfill scenario."}
-  return {source,setSource,referenceYear,setReferenceYear,draft,setDraft,mode,setMode,result,error,sharedProjection}
+  let result:ReturnType<typeof calculateLandfillScenario>|null=null, record:LiveLandfillRecord|null=null, error=""
+  try {
+    const input=inputFromDraft(draft,mode,source,wasteSnapshot,referenceYear,sharedProjection)
+    const computed=calculateLandfillScenario(input)
+    const captured=captureLiveLandfill(input,computed,sharedProjection!==null?"connected-city":source)
+    result=computed;record=captured
+  } catch(e){error=e instanceof Error?e.message:"Invalid landfill scenario."}
+  return {source,setSource,referenceYear,setReferenceYear,draft,setDraft,mode,setMode,result,record,error,sharedProjection}
 }

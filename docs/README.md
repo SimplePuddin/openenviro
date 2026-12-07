@@ -8,6 +8,8 @@ Start with the [project overview](../README.md), [release history](../CHANGELOG.
 
 - [Guided project creation](architecture/guided-project.md) — neutral browser startup, blank or synthetic drafts, explicit commit and offline acceptance.
 
+- [Product reliability and live landfill records](architecture/product-reliability.md) — common input contract, bounded import horizon, scientific export status and exact current baseline record.
+
 ## Academic evidence
 
 - [Scientific model register](models/README.md) — equations, units, implementation map and validation limits.

@@ -1,6 +1,6 @@
 /** M12.06: reproducible reference-basis result datasets. No browser or storage dependency. */
 import type { CityScenario } from './cityScenario.ts';
-import { comparisonBasis, evaluateComparisonScenario, COMPARISON_METRICS } from './scenarioComparison.ts';
+import { comparisonBasis, evaluateComparisonScenario, COMPARISON_METRICS, LANDGEM_REFERENCE_STATUS } from './scenarioComparison.ts';
 
 export type ExportCell = string | number | boolean | null;
 export type ExportTable = { name: string; headers: string[]; rows: ExportCell[][] };
@@ -29,6 +29,7 @@ export function createEngineeringExport(input: CityScenario, label?: string) {
     ['Capacity limitation', 'Gas results use planned waste intake even when geometric capacity is insufficient.'],
     ['Gas conditions', 'Reference volume basis assumed compatible with methane density and LHV; 8760 nominal hours/year.'],
     ['Climate limitation', 'Comparative landfill gas model, not whole-system LCA, certified inventory or carbon credit.'],
+    ['Scientific reference status', LANDGEM_REFERENCE_STATUS],
     ['Missing results', 'Blank numeric cells indicate unavailable or undefined results, not zero.'],
   ];
   const withContext = (name: string, headers: string[], rows: ExportCell[][]): ExportTable => ({

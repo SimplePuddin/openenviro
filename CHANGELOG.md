@@ -14,6 +14,8 @@ Public releases and their immutable source tags are the publication record. SDK 
 
 - Added a localized, offline guided project workflow with missing-data validation and explicit application to the existing city workspace. Browser startup now uses a clearly identified synthetic demonstration; historical reference and expert calculators remain available.
 
+- Product reliability: unified endpoint population input validation across source SDKs (positive safe whole counts, calendar years 1–9999; existing published packages unchanged), safe CSV/XLSX horizon suggestions, visible open LandGEM scientific status and gas policy boundaries in reference outputs. Added separate current landfill design JSON/HTML snapshots from the same effective lab inputs and calculation; fixed reference exports retained. Sharing and replay integration remain pending. Defer current report serialization and reference Excel writers to explicit export actions; keep startup budgets and offline shell coverage unchanged.
+
 ## v0.5.0-alpha.2 — Masterpiece Product Baseline (2026-12-07)
 
 - Added a localized global tool launcher, keyboard focus management and a quick-start guide.

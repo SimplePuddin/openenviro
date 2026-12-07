@@ -23,6 +23,7 @@ export function projectPopulation(
   
     if (
       !values.every(Number.isSafeInteger) ||
+      [firstYear, baseYear, targetYear].some(year => year < 1 || year > 9999) ||
       firstPopulation <= 0 ||
       basePopulation <= 0 ||
       baseYear <= firstYear ||

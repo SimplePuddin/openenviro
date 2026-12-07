@@ -12,6 +12,7 @@ import { useDashboardReport } from "./dashboardContext"
 import { gasDashboardReport } from "../../../../packages/core/src/cityDashboard"
 import { useCityWorkspace } from "./cityContext"
 import { resolveGasWasteSchedule, type GasWasteSource, type GasWasteSnapshot } from "../../../../packages/core/src/gasWasteLink"
+import { LANDGEM_REFERENCE_WARNING, GAS_POLICY_SCOPE_WARNING } from "../../../../packages/core/src/scenarioComparison"
 import { calculateGasScenario, sakaryaGasDefaults, type GasScenarioInput } from "../../../../packages/core/src/gasScenario"
 import { projectLandfillSchedule } from "../../../../packages/core/src/landfillWaste"
 import { sakaryaLandfillMaterials, type BuswellMaterial } from "../../../../packages/core/src/buswell"
@@ -106,6 +107,7 @@ export default function GasLab({landfillSnapshot}:{landfillSnapshot:GasWasteSnap
   const reset=()=>{setSource("manual");setDraft(defaultDraft());setMaterials(sakaryaLandfillMaterials(1).map(materialDraft));setMode("manual");setYear(2061)}
   return <section className="lab" id="gas-lab">
     <p className="eyebrow">{oeText("LAB 06")}</p><h2>{oeText("Gas Simulator")}</h2>
+    <div className="formula-note" data-oe-gas-reference-status="OPEN_REFERENCE_DISCREPANCY"><p>{LANDGEM_REFERENCE_WARNING}</p><p>{GAS_POLICY_SCOPE_WARNING}</p></div>
     <LocalizedNumberHint /><p className="lab-description">{oeText("Connect waste chemistry, annual gas generation, methane management, combined heat and power, and climate screening.")}</p>
     <div className="lab-actions"><button type="button" disabled={connected} onClick={reset}>{oeText("Load Sakarya 2031–2060")}</button><button type="button" onClick={()=>setDraft(old=>({...old,collect:"0"}))}>{oeText("No collection")}</button><button type="button" onClick={()=>setDraft(old=>({...old,capacity:"0"}))}>{oeText("Flare only")}</button></div>
     {connected&&<p className="formula-note">Connected City: annual planned wet waste from the shared Landfill Builder result. Gas parameters remain editable. Review collection dates for a changed operating period.</p>}

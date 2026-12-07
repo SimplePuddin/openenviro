@@ -1,7 +1,7 @@
 /** M18.05: formula workbook on the applied/saved city comparison basis. */
 import type { CityScenario } from './cityScenario.ts';
 import type { ExportCell, ExportTable } from './dataExport.ts';
-import { comparisonBasis, evaluateComparisonScenario } from './scenarioComparison.ts';
+import { comparisonBasis, evaluateComparisonScenario, LANDGEM_REFERENCE_WARNING, GAS_POLICY_SCOPE_WARNING } from './scenarioComparison.ts';
 import { encodeTrustedFormulaXlsx } from './xlsxExport.ts';
 
 export function createFormulaWorkbook(input: CityScenario, label?: string) {
@@ -89,6 +89,7 @@ export function createFormulaWorkbook(input: CityScenario, label?: string) {
     ['Validation','A 0 validity flag means invalid inputs; dependent formulas return #N/A. Spreadsheet numeric precision and overflow differ from JavaScript.'],
     ['Scope','Population, annual waste, airspace and generated gas only. Fleet, compost facility sizing, gas recovery, energy and climate are not included in this formula workbook. Use the unchanged results snapshot for available reference outputs.'],
     ['Gas',gas?'LandGEM-style 10 age increments, 0.1-1 year, first contribution next year; planned intake even if capacity is insufficient. L0 and methane fraction are resolved at export and editable.':'Gas unavailable at export; no Gas sheet. Regenerate from a valid scenario.'],
+    ['Scientific reference',LANDGEM_REFERENCE_WARNING],['Gas policy scope',GAS_POLICY_SCOPE_WARNING],
     ['Waste','Net compost pathway is incoming feed less rejects, not final compost product.'],['Landfill','Cover ratio is relative to waste volume. Reserve is a design allowance, not occupied space.'],['Source','US EPA LandGEM 3.02 User Guide EPA-600/R-05/047 (2005), section 1.2; OpenEnviro landfillWaste, landfillCapacity, landfillGas and scenarioComparison models.'],
     ['Disclaimer','Educational screening only; not professional engineering approval. Cached values are calculated by OpenEnviro at export. Excel must recalculate after edits.'],
   ]);

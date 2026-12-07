@@ -8,6 +8,14 @@ import { calculateLandfillGeometry } from './landfillGeometry.ts';
 import { sakaryaLandfillScenario } from './landfillScenario.ts';
 import { calculateGasScenario, sakaryaGasDefaults } from './gasScenario.ts';
 
+/** Explicit model acceptance state, not a correction or a field validation claim.
+ * Source: docs/models/landgem-reference.md and landgem-age-audit.md; EPA-600/R-05/047.
+ * Update only with the matching independent scientific evidence and review.
+ */
+export const LANDGEM_REFERENCE_STATUS = 'OPEN_REFERENCE_DISCREPANCY' as const;
+export const LANDGEM_REFERENCE_WARNING = 'OPEN_REFERENCE_DISCREPANCY: EPA LandGEM 3.02 Example 2 combined 2021 methane: published 27520000 m3/year; OpenEnviro 27381301.646 m3/year (-0.504%). The age-grid hypothesis explains published rounding under inferred assumptions; official workbook execution and field validation have not been established. Do not treat this as certified equivalence.';
+export const GAS_POLICY_SCOPE_WARNING = 'Gas screening uses planned landfill tonnes and selected methane potential/composition assumptions; diversion rates do not automatically change remaining material chemistry. Each climate benefit is relative to its own no-collection baseline. Not a ranking of whole-system climate impacts.';
+
 export function comparisonBasis() {
   const landfill=sakaryaLandfillScenario(), gas=sakaryaGasDefaults();
   return {version:1 as const, compactedDensity:landfill.compactedDensity, coverFraction:landfill.coverFraction,
@@ -21,7 +29,7 @@ export function evaluateComparisonScenario(scenario: CityScenario) {
   const capacity=calculateLandfillCapacitySchedule(city.schedule.rows.map(({year,annualLandfill})=>({year,annualLandfill,
     compactedDensity:basis.compactedDensity,coverFractionOfWasteVolume:basis.coverFraction})),
     {reserveFraction:basis.reserveFraction,availableAirspace:geometry.grossVolume});
-  const warnings=[...city.warnings];
+  const warnings=[...city.warnings,LANDGEM_REFERENCE_WARNING,GAS_POLICY_SCOPE_WARNING];
   const collectionStartYear=city.schedule.startYear+basis.collectionDelayYears;
   const collectionEndYear=city.schedule.endYear+basis.collectionYearsAfterClosure;
   const gasEndYear=city.schedule.endYear+basis.gas.postClosureYears;
@@ -82,7 +90,7 @@ export function compareCityScenarios(baseline: CityScenario, alternative: CitySc
   const sameOperatingBasis=ap.startYear===bp.startYear&&ap.endYear===bp.endYear&&ap.daysInYear===bp.daysInYear;
   const sameGasBasis=sameOperatingBasis&&a.gasEndYear===b.gasEndYear;
   const sameCity=a.scenario.city.name.toLocaleLowerCase('en-US')===b.scenario.city.name.toLocaleLowerCase('en-US')&&a.scenario.city.country.toLocaleLowerCase('en-US')===b.scenario.city.country.toLocaleLowerCase('en-US');
-  const warnings:string[]=[];
+  const warnings:string[]=[LANDGEM_REFERENCE_WARNING,GAS_POLICY_SCOPE_WARNING];
   if(!sameCity)warnings.push('Different city identifiers: absolute values reflect city scale as well as management choices.');
   if(!sameDesignYear)warnings.push('Design years differ. Daily metrics are shown but their deltas are withheld.');
   if(!sameOperatingBasis)warnings.push('Operating periods or represented days differ. Operating-period and gas deltas are withheld.');

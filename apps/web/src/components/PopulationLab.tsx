@@ -61,7 +61,7 @@ export default function PopulationLab({
 
       if (
         ![fy, fp, by, bp, ey].every(Number.isSafeInteger) ||
-        fy < 1 ||
+        fy < 1 || ey > 9999 ||
         by <= fy ||
         ey <= by ||
         fp <= 0 ||

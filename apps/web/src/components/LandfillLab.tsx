@@ -2,6 +2,7 @@
 import { oeText, oeLocale, useOpenEnviroLanguage } from "../i18n/languageStore"
 import { useState } from "react"
 import { LandfillGeometryStudio } from "./GeometryStudio"
+import LiveLandfillReport from "./LiveLandfillReport"
 import type { LandfillProjectionSource, WasteProjectionSnapshot } from "../../../../packages/core/src/landfillProjectionLink"
 import { landfillFillHeight } from "../../../../packages/core/src/landfillScenario"
 import type { calculateLandfillScenario } from "../../../../packages/core/src/landfillScenario"
@@ -122,6 +123,7 @@ export default function LandfillLab({ wasteSnapshot, design }: { wasteSnapshot: 
       {r.stress&&<><div className="allocation-table-wrapper"><table className="allocation-table"><thead><tr><th>{oeText("Years")}</th><th>{oeText("Stress demand")}</th><th>{oeText("Capacity")}</th><th>{oeText("Reserve")}</th><th>{oeText("First shortfall year")}</th></tr></thead><tbody>{r.stress.rows.map(p=><tr key={p.phase}><td>{p.startYear}–{p.endYear}</td><td>{mm(p.requiredVolume)}</td><td>{mm(p.designVolume)}</td><td>{percent(p.reserveFraction)}</td><td>{p.firstShortfallYear??"—"}</td></tr>)}</tbody></table></div><p className={r.stress.capacityAdequate?"balance-ok":"error-message"}>{r.stress.capacityAdequate?oeText("All phases fit the stress scenario."):`First phase capacity shortfall: ${r.stress.firstShortfallYear}.`}</p>{!r.stress.targetAdequate&&<p>{oeText("At least one phase falls below the requested reserve.")}</p>}</>}
       {r.stress&&r.stress.aggregateCapacityAdequate&&!r.stress.capacityAdequate&&<p className="error-message">{oeText("Overall capacity fits, but a dedicated phase is inadequate.")}</p>}
     </>}
+    <LiveLandfillReport record={design.record}/>
     <div className="formula-note"><h3>{oeText("Model assumptions")}</h3><p>{oeText("Waste and cover consume gross airspace; reserve does not. Rectangular mound with equal exterior slopes, no permanent internal phase walls. No settlement credit, liner or final-cap displacement, geotechnical checks, or permitting assessment. Temporary slopes and construction sequencing require separate engineering design.")}</p></div>
   </section>
 }
