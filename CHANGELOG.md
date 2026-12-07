@@ -12,6 +12,8 @@ Public releases and their immutable source tags are the publication record. SDK 
 
 - Started Masterpiece 2.0 internal project contracts, static architecture inventory and five original synthetic project-start profiles. Existing web defaults and public SDK versions remain unchanged.
 
+- Added a localized, offline guided project workflow with missing-data validation and explicit application to the existing city workspace. Browser startup now uses a clearly identified synthetic demonstration; historical reference and expert calculators remain available.
+
 ## v0.5.0-alpha.2 — Masterpiece Product Baseline (2026-12-07)
 
 - Added a localized global tool launcher, keyboard focus management and a quick-start guide.

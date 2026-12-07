@@ -6,6 +6,8 @@ Start with the [project overview](../README.md), [release history](../CHANGELOG.
 
 - [Foundation inventory and project-start contracts](architecture/foundation-contracts.md) — static review leads, first shared model metadata and independent synthetic examples.
 
+- [Guided project creation](architecture/guided-project.md) — neutral browser startup, blank or synthetic drafts, explicit commit and offline acceptance.
+
 ## Academic evidence
 
 - [Scientific model register](models/README.md) — equations, units, implementation map and validation limits.

@@ -8,6 +8,8 @@ import { sakaryaCityScenario } from "../../../../packages/core/src/cityScenario"
 import { cityScenarioDraft, scenarioFromCityDraft, type CityDraft } from "../../../../packages/core/src/cityWorkspace"
 import { useCityWorkspace } from "./cityContext"
 import ScenarioManager from "./ScenarioManager"
+import GuidedProject from "./GuidedProject"
+import { guidedCopy } from "../guidedProjectCopy"
 const fmt=(n:number,digits=2)=>n.toLocaleString(oeLocale(),{maximumFractionDigits:digits})
 const textFields: [keyof CityDraft,string][]=[["name","Scenario name"],["city","City"],["country","Country"]]
 const numericFields: [keyof CityDraft,string][]=[["baseYear","Population reference year"],["basePopulation","Reference population"],["growth","Annual population growth (%)"],["baseWasteRate","Base waste rate (kg/person/day)"],["wasteGrowth","Annual waste rate growth (%)"],["startYear","First operating year"],["endYear","Last operating year"],["designYear","Design year"],["recycling","Recycling (% generated)"],["compost","Composting (% residual)"],["rejects","Compost rejects (% allocated feed)"],["days","Represented days per year"]]
@@ -15,7 +17,7 @@ function Stats({items}:{items:[string,string][]}){
   useOpenEnviroLanguage();
 return <div className="lab-grid" aria-live="polite">{items.map(([name,value])=><div className="lab-stat" key={name}><small>{oeText(name)}</small><h3>{value}</h3></div>)}</div>}
 export function CityEditor(){
-  const language=useOpenEnviroLanguage();
+  const language=useOpenEnviroLanguage(), guide=guidedCopy(language);
 
   const {state,setMode,apply}=useCityWorkspace()
   const [draft,setDraft]=useState(()=>cityScenarioDraft(state.result.scenario))
@@ -30,11 +32,14 @@ export function CityEditor(){
     <p className="lab-description">{oeText("Independent labs preserve their local inputs. Connected City shares one validated city scenario. Engineering-specific settings such as vehicle sizes, feed chemistry, geometry and gas recovery remain editable in the relevant lab.")}</p>
     <div className="lab-actions"><button type="button" aria-pressed={state.mode==="independent"} onClick={()=>setMode("independent")}>{oeText("Independent Labs")}</button><button type="button" aria-pressed={state.mode==="connected"} onClick={()=>setMode("connected")}>{oeText("Connected City")}</button></div>
     <p role="status">{oeText("Active mode: ")}<strong>{state.mode==="connected"?oeText("Connected City"):oeText("Independent Labs")}</strong>{oeText(" · committed scenario: ")}{state.result.scenario.name} ({state.result.scenario.designYear})</p>
+    <GuidedProject onApply={scenario=>{if(dirty&&!window.confirm(guide.confirm))return false;setDraft(cityScenarioDraft(apply(scenario)));setError("");setNotice(guide.applied);return true}}/>
+    <p className="lab-description">{guide.expert}</p>
     <form onSubmit={e=>{e.preventDefault();commit()}}>
       <LocalizedNumberHint />
       <div className="lab-grid">{textFields.map(([key,label])=><div key={key}><label htmlFor={key==="name"?"oe-city-scenario-name":`city-${key}`}>{oeText(label)}</label><input id={key==="name"?"oe-city-scenario-name":`city-${key}`} value={draft[key]} onChange={e=>update(key,e.target.value)}/></div>)}{numericFields.map(([key,label])=><div key={key}><label htmlFor={`city-${key}`}>{oeText(label)}</label><LocalizedNumberInput id={`city-${key}`} value={draft[key]} onValueChange={value=>update(key,value)}/></div>)}</div>
-      <div className="lab-actions"><button type="submit">{oeText("Apply city scenario")}</button><button type="button" onClick={()=>{setDraft(cityScenarioDraft(state.result.scenario));setError("");setNotice("")}}>{oeText("Discard edits")}</button><button type="button" onClick={()=>{const s=sakaryaCityScenario();apply(s);setDraft(cityScenarioDraft(s));setError("");setNotice("Sakarya reference restored.")}}>{oeText("Restore Sakarya")}</button></div>
+      <div className="lab-actions"><button type="submit">{oeText("Apply city scenario")}</button><button type="button" onClick={()=>{setDraft(cityScenarioDraft(state.result.scenario));setError("");setNotice("")}}>{oeText("Discard edits")}</button><button type="button" onClick={()=>{if(dirty&&!window.confirm(guide.legacyConfirm))return;const s=sakaryaCityScenario();apply(s);setDraft(cityScenarioDraft(s));setError("");setNotice("Sakarya reference restored.")}}>{oeText("Restore Sakarya")}</button></div>
     </form>
+    <p className="lab-description">{guide.legacy}</p>
     {dirty&&<p className="lab-description">{oeText("Unapplied edits. All connected outputs still use the last committed scenario.")}</p>}
     {error&&<p role="alert" className="error-message">{oeText("Not applied: ")}{error}{oeText(" The previous scenario is still active.")}</p>}
     {notice&&<p role="status">{notice}</p>}
