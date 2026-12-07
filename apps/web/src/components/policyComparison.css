@@ -3,3 +3,9 @@
 
 /* Scope to this tool; outrank the workspace-wide 36px summary rule. Retain native disclosure semantics. */
 #oe-policy-comparison :is(button,input,textarea,summary){box-sizing:border-box;min-height:44px;min-block-size:44px;min-inline-size:44px}
+.oe-policy-annual{min-width:0;max-width:100%}.oe-policy-annual svg{width:100%;height:auto;display:block}.oe-policy-annual .allocation-table-wrapper{overflow:auto;max-width:100%;min-width:0}.oe-policy-annual table{min-width:600px}.oe-policy-annual td{white-space:nowrap}
+/* Explicit zero-minimum track: a scrollable wide table must not widen its grid ancestors. */
+#oe-policy-comparison .oe-policy{grid-template-columns:minmax(0,1fr);max-inline-size:100%}
+#oe-policy-comparison :is(#oe-policy-body,.oe-policy > *,[data-oe-policy-result] > *,.oe-policy-annual > *){min-inline-size:0;max-inline-size:100%}
+#oe-policy-comparison .oe-policy-annual :is(details,.allocation-table-wrapper){box-sizing:border-box;inline-size:100%;min-inline-size:0;max-inline-size:100%}
+#oe-policy-comparison .oe-policy-annual .allocation-table-wrapper{overflow:auto}

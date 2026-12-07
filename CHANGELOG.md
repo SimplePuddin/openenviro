@@ -20,6 +20,8 @@ Public releases and their immutable source tags are the publication record. SDK 
 
 - PR03: add a lazy overview A/B policy comparison based on original classroom cases, shared geometry and density thresholds, strict local JSON and paired share replay, and offline browser acceptance. No solver changes, SDK publication or stable scientific claim.
 
+- PR04: optional bounded common calendar projection with version-2 comparison records and fragments, retained version-1 semantics, exact local annual capacity view and on-demand static paired HTML/XLSX. No changes to solver equations, public SDKs or scientific acceptance.
+
 ## v0.5.0-alpha.2 — Masterpiece Product Baseline (2026-12-07)
 
 - Added a localized global tool launcher, keyboard focus management and a quick-start guide.

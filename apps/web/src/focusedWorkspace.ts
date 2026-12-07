@@ -12,7 +12,7 @@ export function fragmentId(hash:string):string|null {
  // Share fragments carry a local input snapshot; the receiving panel validates all bytes.
  if(hash.startsWith('#oe-share-v1.'))return 'scenario-manager'
  if(hash.startsWith('#oe-landfill-v1.'))return 'oe-live-landfill-report'
- if(hash.startsWith('#oe-policy-v1.'))return 'oe-policy-comparison'
+ if(hash.startsWith('#oe-policy-v1.')||hash.startsWith('#oe-policy-v2.'))return 'oe-policy-comparison'
  if(!hash.startsWith('#')||hash.length>512)return null
  try {
    const id=decodeURIComponent(hash.slice(1))

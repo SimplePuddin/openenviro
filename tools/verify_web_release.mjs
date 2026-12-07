@@ -16,6 +16,7 @@ import {verifyGuidedProject,verifyGuidedProjectOffline} from './guided_project_b
 import {verifyProductReliability,verifyProductReliabilityOffline} from './product_reliability_browser_checks.mjs'
 import {verifyLandfillReplay,verifyLandfillReplayOffline} from './landfill_replay_browser_checks.mjs'
 import {verifyPolicyComparison,verifyPolicyComparisonOffline} from './policy_comparison_browser_checks.mjs'
+import {verifyPolicyReports,verifyPolicyReportsOffline} from './policy_reports_browser_checks.mjs'
 import {createHash} from 'node:crypto'
 import {spawn} from 'node:child_process'
 import {existsSync} from 'node:fs'
@@ -122,6 +123,7 @@ try {
   await verifyProductReliability({cdp,viewport,language,setInput,until,pass,profile})
   await verifyLandfillReplay({cdp,viewport,language,setInput,until,pass,delay,profile})
   await verifyPolicyComparison({cdp,viewport,language,setInput,until,pass,delay,profile})
+  await verifyPolicyReports({cdp,viewport,language,setInput,until,pass,delay,profile})
   await verifyProductAssets({cdp,dist,shell,pass})
   await auditProduct({cdp,viewport,language,until,pass,delay})
   await verifyWorkspace({cdp,viewport,language,setInput,until,pass,delay})
@@ -183,6 +185,7 @@ try {
   await verifyProductReliabilityOffline({cdp,until,pass,profile})
   await verifyLandfillReplayOffline({cdp,viewport,language,until,pass,profile})
   await verifyPolicyComparisonOffline({cdp,viewport,language,until,pass,profile})
+  await verifyPolicyReportsOffline({cdp,viewport,language,until,pass,profile})
   assert.equal(exceptions.length,0,exceptions.join('\n'))
   pass('No uncaught browser runtime exception')
   console.log(`OPENENVIRO BROWSER GATE PASS: ${passed} checks; ${warnings.length} responsive audit warning(s).`)

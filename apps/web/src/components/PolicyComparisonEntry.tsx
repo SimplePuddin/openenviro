@@ -1,6 +1,6 @@
 import {useEffect,useState,type ComponentType} from 'react'
 import {useOpenEnviroLanguage} from '../i18n/languageStore'
-const incoming=()=>window.location.hash.startsWith('#oe-policy-v1.')||window.location.hash==='#oe-policy-comparison'
+const incoming=()=>window.location.hash.startsWith('#oe-policy-v1.')||window.location.hash.startsWith('#oe-policy-v2.')||window.location.hash==='#oe-policy-comparison'
 export default function PolicyComparisonEntry(){
  const lang=useOpenEnviroLanguage(),t=(en:string,tr:string,de:string)=>lang==='tr'?tr:lang==='de'?de:en
  const [open,setOpen]=useState(incoming),[Panel,setPanel]=useState<ComponentType|null>(null),[failed,setFailed]=useState(false),[attempt,setAttempt]=useState(0)

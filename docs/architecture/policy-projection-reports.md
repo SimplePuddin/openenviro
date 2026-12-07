@@ -1,0 +1,25 @@
+# Paired annual projection and static reports (PR04)
+
+The independent overview comparison remains a conceptual mass/airspace screening tool, not a complete waste-management optimization, certified site design, permit decision, or climate assessment.
+
+## Compatibility and calculation basis
+
+- PR03 schema 1 (`policy-mass-capacity-v1`, `#oe-policy-v1.`) is unchanged. Its nominal calendar begins in 2026, base year 2025, 365 represented days/year, constant generation. Existing links and JSON records keep their original numerical meaning.
+- Enable the optional projection in the comparison. Schema 2 (`policy-mass-capacity-v2`, `#oe-policy-v2.`) adds one shared projection: base year, first operating year, annual population growth, annual per-person waste-rate growth, and represented days per year. Base population and base waste rate are the common inputs already present in the comparison. The last year is first operating year + duration - 1. The daily summary describes the last operating year; both annual tables and reports retain the complete series.
+- Calendar years are integers 1–9999; 1–100 operating years; last operating year at most 200 years after base; base <= first <= last; growth fractions -1 to 1; days integer 1–366. These are software screening bounds, not recommendations or locally validated demographic parameters. The zero-growth defaults are explicit. Days are a fixed represented count, not automatic leap-year or downtime scheduling. There is no intermediate policy change.
+- Population P(y)=P0*(1+gp)^(y-base), rate q(y)=q0*(1+gq)^(y-base), generated t/year=P*q*days/1000. Recycling is a fraction of generated mass; compost allocation is a fraction of residual; rejects are a fraction of incoming allocated feed. Annual landfill is direct landfill plus rejects. Occupied volume is landfill mass divided by density, multiplied by (1+cover). Reserve target is occupied volume multiplied by (1+reserve). The existing landfill waste, geometry and capacity solvers are used, unchanged.
+- Both policies share all generation and geometry inputs; the only alternative-specific inputs are recycling, compost allocation and reject fractions. Net compost path is incoming feed less rejects, not final compost product. No gas, material chemistry, whole-system LCA, cost, stochastic forecast, stability, settlement or regulatory checks are implied. Synthetic/user-assumed input provenance is not measured municipal data.
+
+## Reproduction and reports
+
+Schema 2 uses the existing landfill source-set identity and a distinct policy model identifier. JSON imports recompute and validate every field, row and decision against the model; bounded links carry inputs and summary and recompute all annual rows. Numeric tolerance is max(1e-8, 1e-10 * max(abs(a),abs(b))) for result numbers; inputs, years, strings and decisions are exact. A source identity is not a signature or scientific certification. Neither schema writes to other labs or local scenario storage. Link contents are unencrypted.
+
+The annual chart uses cumulative occupied volume (cover included, reserve excluded), same y-axis for both alternatives and geometric capacity. The accessible annual table exposes exact data attributes and rounded display values. HTML and XLSX are static English snapshots of the record at the moment the respective export is clicked, including all inputs, all summary metrics, all annual flows for both policies and scope/model metadata. No formulas, scripts, external assets or server requests are required. The HTML is standalone and can be printed; the workbook is not a live spreadsheet solver. The download handlers load serializers on demand. JSON remains the replay format. Imported V1/V2 records are locally recomputed before display and export. Existing fixed reference reports and single landfill snapshots are separate, unchanged.
+
+## Acceptance
+
+The [original paired screening](policy-comparison.md) and [live landfill replay](landfill-record-replay.md) remain supported. Unit tests independently calculate the annual schedule, mass conservation, volume and decisions for constant, growth, decline, zero demand and bounded extreme horizons; reject malformed calendars, links and altered records; check report cells, deterministic XLSX XML/CRC and HTML. Browser acceptance opens the V1 case, enables V2, validates final-year and annual results, downloads actual JSON/HTML/XLSX and compares all report bytes to the exact local JSON, validates V2 links, checks invalid-input export lock, responsive controls and real offline reload. Production quality and asset budgets are unchanged.
+
+External source validation, real user pilot, general project archives and the open LandGEM scientific reference discrepancy remain separate tasks.
+
+FIX1 responsive acceptance: constrain the policy grid to a zero-minimum track. The full annual numeric table remains inside its named, focusable horizontal scroll region. Test both disclosure states across the existing 24 language/theme/width combinations, including positive scroll travel on narrow screens, complete rows and control bounds. Do not hide overflow on the document or omit numeric cells.
