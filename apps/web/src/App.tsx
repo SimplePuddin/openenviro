@@ -17,6 +17,7 @@ import { useState , lazy, Suspense } from "react"
 import CityProvider from "./components/CityProvider"
 import DashboardProvider from "./components/DashboardProvider"
 import CityDashboard from "./components/CityDashboard"
+import PolicyComparisonEntry from "./components/PolicyComparisonEntry"
 import CityLabGate, { CityEditor } from "./components/CityLabGate"
 import { WorkspacePage, WorkspaceViewControls } from "./components/WorkspaceView"
 import { useWorkspaceView } from "./useWorkspaceView"
@@ -109,6 +110,7 @@ function AppContent() {
         </svg>
       </section>
       <OfflineStatus />
+      <WorkspacePage page="overview" hidden={view.hidden("overview")}><PolicyComparisonEntry /></WorkspacePage>
       <QuickStart hidden={view.hidden("overview")}/>
 
       <a className="oe-academy-link" data-oe-page="overview" hidden={view.hidden("overview")} href="#engineering-academy">{oeText("Explore Engineering Academy →")}</a>

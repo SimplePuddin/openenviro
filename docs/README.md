@@ -12,6 +12,8 @@ Start with the [project overview](../README.md), [release history](../CHANGELOG.
 
 - [Reproducible landfill records](architecture/landfill-record-replay.md) — source identity, strict input/replay boundary, static Excel, local links and acceptance criteria.
 
+- [Paired waste-policy screening](architecture/policy-comparison.md) — constant-basis A/B mass, capacity, decision thresholds and local replay.
+
 ## Academic evidence
 
 - [Scientific model register](models/README.md) — equations, units, implementation map and validation limits.

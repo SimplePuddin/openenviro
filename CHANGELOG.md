@@ -18,6 +18,8 @@ Public releases and their immutable source tags are the publication record. SDK 
 
 - PR02B: add source-set fingerprint to current landfill records, read-only bounded JSON and local fragment replay, exact decision checks, static current/replayed Excel snapshots, and real browser/online-offline transfer acceptance. Preserve PR01 JSON compatibility, fixed-basis reports, solver source and performance limits. No automatic application, new release tag or registry publication.
 
+- PR03: add a lazy overview A/B policy comparison based on original classroom cases, shared geometry and density thresholds, strict local JSON and paired share replay, and offline browser acceptance. No solver changes, SDK publication or stable scientific claim.
+
 ## v0.5.0-alpha.2 — Masterpiece Product Baseline (2026-12-07)
 
 - Added a localized global tool launcher, keyboard focus management and a quick-start guide.

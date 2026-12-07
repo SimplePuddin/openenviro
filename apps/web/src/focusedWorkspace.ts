@@ -2,7 +2,7 @@
 export type PageId='overview'|'scenario'|'population'|'waste'|'composition'|'fleet'|'compost'|'landfill'|'gas'|'academy'
 export const PAGE_IDS:readonly PageId[]=['overview','scenario','population','waste','composition','fleet','compost','landfill','gas','academy']
 const fragments:Record<string,PageId>={
- 'oe-workspace-top':'overview','oe-workspace-title':'overview','city-dashboard':'overview','oe-engineering-labs':'overview','oe-material-flow':'overview',
+ 'oe-workspace-top':'overview','oe-policy-comparison':'overview','oe-workspace-title':'overview','city-dashboard':'overview','oe-engineering-labs':'overview','oe-material-flow':'overview',
  'city-scenario':'scenario','scenario-manager':'scenario','scenario-comparison':'scenario','data-export':'scenario','oe-report-title':'scenario',
  'population-lab':'population','city-population-lab':'population','waste-lab':'waste','city-waste-lab':'waste',
  'waste-characterization':'composition','fleet-lab':'fleet','fleet-comparison':'fleet','compost-lab':'compost','landfill-lab':'landfill','oe-live-landfill-report':'landfill','gas-lab':'gas',
@@ -12,6 +12,7 @@ export function fragmentId(hash:string):string|null {
  // Share fragments carry a local input snapshot; the receiving panel validates all bytes.
  if(hash.startsWith('#oe-share-v1.'))return 'scenario-manager'
  if(hash.startsWith('#oe-landfill-v1.'))return 'oe-live-landfill-report'
+ if(hash.startsWith('#oe-policy-v1.'))return 'oe-policy-comparison'
  if(!hash.startsWith('#')||hash.length>512)return null
  try {
    const id=decodeURIComponent(hash.slice(1))
