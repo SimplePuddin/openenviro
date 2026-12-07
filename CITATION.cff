@@ -1,0 +1,17 @@
+cff-version: 1.2.0
+message: "If you use OpenEnviro, cite the released software version and specify the model assumptions and input data. This alpha is not independently certified."
+title: "OpenEnviro: Environmental Engineering Simulation and Education Platform"
+authors:
+  - name: "OpenEnviro contributors"
+version: "0.5.0-alpha.2"
+date-released: 2026-12-07
+license: MIT
+repository-code: "https://github.com/SimplePuddin/openenviro"
+url: "https://github.com/SimplePuddin/openenviro/releases/tag/v0.5.0-alpha.2"
+type: software
+keywords:
+  - environmental engineering
+  - municipal solid waste
+  - landfill gas
+  - research software
+  - education

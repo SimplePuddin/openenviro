@@ -1,271 +1,87 @@
-
 # OpenEnviro
 
-[![CI/CD](https://github.com/SimplePuddin/openenviro/actions/workflows/ci.yml/badge.svg)](https://github.com/SimplePuddin/openenviro/actions)
-![Version](https://img.shields.io/badge/version-0.1.0-blue)
-![License](https://img.shields.io/badge/license-MIT-green)
+[![Web CI](https://github.com/SimplePuddin/openenviro/actions/workflows/ci.yml/badge.svg)](https://github.com/SimplePuddin/openenviro/actions/workflows/ci.yml)
+[![SDK CI](https://github.com/SimplePuddin/openenviro/actions/workflows/sdk-readiness.yml/badge.svg)](https://github.com/SimplePuddin/openenviro/actions/workflows/sdk-readiness.yml)
+[![Web release](https://img.shields.io/badge/web-v0.5.0--alpha.2-157347)](https://github.com/SimplePuddin/openenviro/releases/tag/v0.5.0-alpha.2)
+[![MIT](https://img.shields.io/badge/license-MIT-blue)](LICENSE)
 
-**[Live Demo](https://simplepuddin.github.io/openenviro/)**
+**[Launch the engineering workspace](https://simplepuddin.github.io/openenviro/)** · [Documentation](docs/README.md) · [Scientific model register](docs/models/README.md) · [Releases](https://github.com/SimplePuddin/openenviro/releases)
 
+OpenEnviro is an open-source environmental engineering screening and education platform. Explore municipal solid-waste systems, compare city scenarios, design conceptual infrastructure and inspect model outputs. Calculations run locally; no account or application server is required.
 
-Open-source environmental engineering simulation
-and education platform.
+## Engineering workspace
 
-OpenEnviro helps students, educators and developers
-explore environmental engineering calculations
-through interactive, browser-based simulations.
+| Area | Capabilities |
+| --- | --- |
+| Population | Two-observation arithmetic and geometric projections; validated CSV/XLSX import and templates |
+| Waste | Generation, composition, wet/dry mass, elemental balance, biodegradability, allocation and integrated reject flows |
+| Collection | HCS/SCS/transfer planning, vehicle loads, trip and fleet estimates, illustrative operating costs |
+| Compost | Mixture moisture and C/N, conditioning, theoretical aeration, active/curing windrow and pad sizing |
+| Landfill | Waste and cover airspace, reserve, rectangular mound geometry, phases and annual fill inspection |
+| Gas, energy, climate | CHON Buswell potential, LandGEM-style annual generation, methane management, CHP and separate climate indicators |
+| Data studio | Saved scenarios, comparison, JSON backups, CSV/XLSX exports, formula workbooks, HTML and print/PDF reports |
+| Learning | Six Academy missions, local practice history and progress backups |
+| Interaction | English/Turkish/German, dark/light/system themes, focused or continuous workspaces, Ctrl/Cmd+K tool launcher, accessible data tables, Sankey and projected 3D geometry |
 
-The project aims to make engineering models
-accessible, transparent and reproducible.
+The web app is installable as a PWA on supported browsers. After the first successful online preparation, published assets can be used offline. Export important scenario and Academy backups: browser storage may be cleared or evicted. User-supplied data is not put into the service-worker shell cache.
 
-## Current features
+## Released software and evidence
 
-- Arithmetic and geometric population projections
-- Custom city scenarios and interactive charts
-- Municipal solid waste generation
-- Recycling, composting and landfill allocation
-- Physical waste characterization
-- Moisture and dry matter calculations
-- Elemental composition (C, H, O, N, S, P)
-- Carbon-to-nitrogen mass ratios
-- Molar analysis and normalized elemental formulas
-- Scenario-based biodegradability analysis
+These are separate release lines, not contradictory version numbers:
 
-All calculations run locally in the browser.
-No account, database or external API is required.
+| Distribution | Verified published baseline |
+| --- | --- |
+| Web and source | [v0.5.0-alpha.2](https://github.com/SimplePuddin/openenviro/releases/tag/v0.5.0-alpha.2), 7 December 2026 |
+| TypeScript SDK | [@simplepuddin/openenviro-core 0.1.0-alpha.1](https://www.npmjs.com/package/@simplepuddin/openenviro-core/v/0.1.0-alpha.1) |
+| Python SDK | [openenviro 0.1.0](https://pypi.org/project/openenviro/0.1.0/) (alpha maturity; no prerelease suffix) |
 
-## Getting started
+Published web baseline: **1,830 TypeScript regressions, 261 Python regressions, 64 browser checks**, plus 856 cross-language cases, 1,069,052 matching scalar fields, 22 matching rejections and 4,296 independent conservation checks. These are fixed release evidence, not a live claim about the latest commit. The seven exact-commit CI jobs and five public release assets were verified; see the release acceptance evidence. The SDKs are versioned independently of web presentation changes.
 
-Requirements:
+## Use and develop
 
-- Node.js 24
-- npm
-- Git
+```bash
+npm install @simplepuddin/openenviro-core@0.1.0-alpha.1
+python -m pip install openenviro==0.1.0
+```
 
-Clone the repository:
+See [SDK usage](docs/SDK_USAGE.md) for imports and examples. Use Node.js 24, npm and Git for web development; the Python CI matrix covers 3.11, 3.12 and 3.13.
 
 ```bash
 git clone https://github.com/SimplePuddin/openenviro.git
 cd openenviro
-```
-
-Install dependencies:
-
-```bash
 npm --prefix apps/web ci
-```
-
-Start the development server:
-
-```bash
 npm --prefix apps/web run dev
 ```
 
-Open the local URL displayed in the terminal.
-
-## Testing
-
-Run the scientific calculation tests:
-
 ```bash
 node --test "packages/core/tests/*.test.ts"
-```
-
-Check code quality:
-
-```bash
 npm --prefix apps/web run lint
-```
-
-Build the production application:
-
-```bash
 npm --prefix apps/web run build
+node tools/verify_web_release.mjs
+python -m pip install -e packages/python
+python -m unittest discover -s packages/python/tests
 ```
 
-The current development milestone includes
-56 automated calculation tests.
+The production browser gate needs a supported local Chromium-based browser. See [quality gates](docs/M21_M28_SDK_QUALITY.md). The academic comparison is separately reproducible with `python tools/science/reference_report.py --out reference-report.json`; use `--strict-reference` to fail on unresolved reference deviations. This report is not a field validation.
 
-## Project structure
+## Structure
 
-```text
-openenviro/
-├── apps/
-│   └── web/
-│       └── src/
-│           └── components/
-├── packages/
-│   └── core/
-│       ├── src/
-│       └── tests/
-├── LICENSE
-└── README.md
-```
+- `apps/web`: React/Vite UI and offline build.
+- `packages/core`: TypeScript engineering functions and regression tests.
+- `packages/python`: independent Python implementation, notebooks and release checks.
+- `tools`: browser, package, scientific and release quality tools.
+- `docs`: topic-oriented documentation index and historical development records.
 
-The scientific calculation engine is separated
-from the React user interface.
+## Scientific credibility and limitations
 
-## Engineering models
-
-### Population projection
-
-Arithmetic growth:
-
-P = P0 + K * t
-
-Geometric growth:
-
-P = P0 * (1 + r)^t
-
-Growth parameters are estimated from two
-historical population observations.
-
-### Waste generation
-
-Q = P * q / 1000
-
-Where:
-
-- Q: waste generation (tonnes/day)
-- P: population (persons)
-- q: waste generation rate (kg/person/day)
-
-### Waste allocation
-
-Recycling is calculated as a fraction of total waste.
-
-Composting is calculated as a fraction of residual
-waste after recycling.
-
-The remaining waste is assigned to landfill.
-
-### Physical characterization
-
-Component mass = Total waste * Component fraction
-
-Water mass = Component mass * Moisture fraction
-
-Dry mass = Component mass - Water mass
-
-Moisture fractions use the wet-mass basis.
-
-### Elemental composition
-
-Element mass = Dry mass * Element mass fraction
-
-Element amount = Element mass * 1000 / Atomic mass
-
-Uncharacterized dry matter is retained in the
-mass balance.
-
-### Biodegradability
-
-Biodegradable dry mass =
-Dry mass * Biodegradable fraction
-
-Biodegradability fractions are user-defined
-scenario assumptions rather than kinetic rates.
-
-## Example scenario
-
-OpenEnviro includes an illustrative municipal
-solid waste engineering case study inspired
-by Sakarya, Türkiye.
-
-For 1,000 tonnes/day of raw waste, the default
-physical composition produces approximately:
-
-| Parameter | Result |
-|---|---:|
-| Water | 438 t/day |
-| Dry matter | 562 t/day |
-| Carbon | 245.25 t/day |
-| Nitrogen | 6.13 t/day |
-| C/N mass ratio | 40.01 |
-| Biodegradable dry matter | 190 t/day |
-
-The historical population inputs and default
-material properties are case-study inputs
-and have not been independently validated.
-
-The preset waste-generation population and
-the two-point geometric population projection
-are separate scenarios and may differ.
-
-## Scientific limitations
-
-- Population projections are mathematical scenarios,
-  not guaranteed demographic forecasts.
-- Waste allocation currently represents an idealized
-  distribution without process rejects or losses.
-- Raw waste characterization does not automatically
-  represent compost or landfill feedstock composition.
-- Biodegradability assumptions do not directly
-  predict methane production or compost yield.
-- Automated tests verify implemented calculations,
-  not the suitability of models for a particular site.
-
-OpenEnviro is intended for education and
-preliminary engineering exploration.
-
-It is not a substitute for laboratory measurements,
-professional engineering design or regulatory review.
+OpenEnviro is **alpha research/education and preliminary screening software**, not a certified design tool, regulatory inventory, field-calibrated forecast or carbon-credit methodology. Software tests, language parity and conservation do not establish external scientific validity. The [model register](docs/models/README.md) separates these forms of evidence. A comparison against a published EPA LandGEM 3.02 example has identified a small, unresolved age-convention difference; the [benchmark report](docs/models/landgem-reference.md) records it without changing the released model. The newer EPA 3.1 workbook is not yet independently reproduced. Example Sakarya data and course-derived parameters need provenance and permission review; do not treat them as measured data or automatically MIT-licensed third-party material.
 
 ## Roadmap
 
-- [x] Population projection
-- [x] Waste generation
-- [x] Waste allocation
-- [x] Physical characterization
-- [x] Elemental composition
-- [x] Biodegradability
-- [ ] Collection and transportation
-- [ ] Composting facility design
-- [ ] Sanitary landfill design
-- [ ] Landfill gas and methane models
-- [ ] CSV and Excel integration
-- [ ] Python calculation library
-- [ ] Interactive engineering lessons
-- [ ] Turkish language support
+The core product baseline, public SDKs, three-language workspace, reporting, Academy, offline and geometry studios are implemented. Remaining work: complete public-source model traceability and benchmark reconciliation; uncertainty and sensitivity; independent human review and data permissions; shareable scenarios and teaching workflows; parser and dependency assurance; archival DOI and actual user feedback. A stable release requires explicit acceptance of these limitations and evidence gaps, not just a high test count.
 
-## Contributing
+## Cite, contribute and report issues
 
-Contributions are welcome, including:
+[Citation metadata](CITATION.cff) identifies the verified software release; no DOI has been assigned here. [Contribution guidance](CONTRIBUTING.md), [code of conduct](CODE_OF_CONDUCT.md) and [security policy](SECURITY.md) apply. Independent equation checks, reproducible inputs, small test cases and documentation are especially welcome. Please do not include private city data or access tokens in issues or logs.
 
-- Scientific model verification
-- Engineering test cases
-- Documentation improvements
-- Bug reports
-- Accessibility improvements
-- Educational examples
-
-Please open an issue before proposing major
-architectural changes.
-
-## License
-
-MIT License. See the LICENSE file for details.
-
-<!-- OE_M19_M20_BATCH -->
-## Data Studio, accessibility and offline use
-
-- Historical population CSV/XLSX import with validation and preview.
-- Scenario CSV, JSON, static XLSX and recalculable formula workbook exports; HTML and native print/PDF reports.
-- English, Turkish and German UI, localized engineering decimal inputs and chart data tables.
-- Production builds include an installable web manifest and a content-verified, versioned offline shell. Visit the live application online once, wait until offline files are ready, then use it without a connection. Browser storage can be evicted; keep important scenario backups.
-- The web application stores scenarios locally; the service worker caches only published build assets, not user files or private data.
-- Run `node tools/verify_web_release.mjs` after a production build for the automated Chromium/Edge browser gate (requires a locally installed browser).
-
-See `docs/M19_M20_ACCESSIBILITY_OFFLINE.md` for scope and limitations. The application remains an alpha educational and screening tool, not a professional design approval.
-
-<!-- OE_SDK_QUALITY_M21_M28 -->
-## Integrated Alpha and SDK readiness
-
-The current development line includes the integrated city workspace, fleet, compost, landfill, gas/energy/climate models, Engineering Academy, scenario management, CSV/XLSX population import, formula workbooks, HTML reports and native PDF printing. The web application supports English, Turkish and German interfaces, keyboard accessibility improvements and an offline PWA after a successful initial load. These capabilities are subject to the alpha model limitations.
-
-- [SDK usage and local package candidates](docs/SDK_USAGE.md)
-- [Scientific, packaging and CI quality gate](docs/M21_M28_SDK_QUALITY.md)
-- [Data Studio verification](docs/M18_08_DATA_STUDIO_RELEASE.md)
-- [Accessibility and offline development](docs/M19_M20_ACCESSIBILITY_OFFLINE.md)
-
-Run the documented regression and package gates to obtain current test counts. Numerical parity, conservation checks, software tests and offline verification are not equivalent to independent scientific field validation, professional design certification or full accessibility compliance. npm/PyPI distribution availability must be confirmed separately.
+OpenEnviro code is distributed under the [MIT License](LICENSE). External sources and data retain their own rights and attribution requirements.

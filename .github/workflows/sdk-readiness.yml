@@ -72,6 +72,14 @@ jobs:
         run: python -m unittest discover -s tools/sdk -p 'test_*.py'
       - name: Run full scientific parity
         run: python tools/sdk/quality.py --mode parity --out "$RUNNER_TEMP/oe-parity"
+      - name: Record published scientific reference comparison
+        run: python tools/science/reference_report.py --out "$RUNNER_TEMP/oe-reference/reference-report.json"
+      - uses: actions/upload-artifact@v7
+        with:
+          name: published-reference-comparison
+          path: ${{ runner.temp }}/oe-reference/reference-report.json
+          if-no-files-found: error
+          retention-days: 14
       - uses: actions/upload-artifact@v7
         with:
           name: scientific-parity

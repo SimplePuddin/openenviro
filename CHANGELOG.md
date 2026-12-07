@@ -1,23 +1,38 @@
 # Changelog
 
-This is a milestone summary; GitHub Releases and commit history remain the record of published versions.
+Public releases and their immutable source tags are the publication record. SDK and web versions evolve independently.
 
-## Unreleased — SDK readiness and quality
+## Unreleased — Academic evidence foundation
 
-- Expanded independent engineering regressions and verified build tooling.
-- Candidate ESM SDK, wheel/source archive verification and cross-language parity evidence.
-- Accessibility and offline PWA improvements developed after the Data Studio tag.
+- Updated the public documentation, citation metadata and model traceability register.
+- Recorded the LandGEM 3.02 published-example discrepancy and added a reproducible comparison with a strict scientific mode. Existing solver and SDK behavior are unchanged.
+- Added reference checks for published diesel CO2 and corrected biogenic methane GWP constants.
 
-## v0.3.0-alpha.1 — Data & Reporting Studio tag
+## v0.5.0-alpha.2 — Masterpiece Product Baseline (2026-12-07)
 
-- Historical population CSV/XLSX input, templates, multilingual previews.
-- Static and recalculable XLSX, isolated HTML reports and native A4 PDF printing.
-- Integrated cross-format regression and release gate.
+- Added a localized global tool launcher, keyboard focus management and a quick-start guide.
+- Made semantic accessibility and production asset budgets persistent quality checks.
+- Verified the exact CI-produced web release with 64 browser checks and five public downloads; see [release evidence](https://github.com/SimplePuddin/openenviro/releases/tag/v0.5.0-alpha.2).
+
+## v0.5.0-alpha.1 — Masterpiece Engineering Workspace
+
+- Introduced the workspace navigation, focused pages, three theme modes, interactive chart inspection and scenario/report studio.
+- Enhanced Academy practice and mobile data tables, Sankey mass flows and model-linked landfill/compost geometry inspection.
+- Published the verified web prerelease while retaining the independently versioned SDKs.
+
+## v0.4.0-alpha.1 — Verified SDK & Offline Alpha
+
+- Added multilingual numeric controls, accessible tables and offline installation and verification.
+- Added SDK packaging, installed Python tests across 3.11–3.13, cross-language comparison, CI and distribution evidence.
+- Public npm and PyPI distribution of the SDK baseline was subsequently verified.
+
+## v0.3.0-alpha.1 — Data & Reporting Studio
+
+- Added historical population CSV/XLSX input, templates, multilingual previews, static and recalculable XLSX, isolated HTML reports and print/PDF.
 
 ## v0.2.0-alpha.1 — Integrated Engineering Alpha
 
-- Integrated city engineering workflow, Academy, scenarios and three-language foundation.
-- Verified Python SDK distribution candidates and TypeScript/Python numerical parity.
+- Integrated city workflow, Academy, scenarios, three-language foundation and Python candidate/parity checks.
 
 ## v0.1.0 — Public Preview
 

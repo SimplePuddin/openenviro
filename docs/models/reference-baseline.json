@@ -1,0 +1,84 @@
+{
+  "schema_version": 1,
+  "status": "OPEN_REFERENCE_DISCREPANCY",
+  "evidence_type": "published numerical comparison, not field validation",
+  "engine_origin": "compiled CI package and extracted wheel",
+  "source": "EPA-600/R-05/047, Example 2 p.14, Tables 2-3",
+  "parameters": {
+    "k": 0.05,
+    "L0": 170,
+    "year": 2021,
+    "assumption": "CAA defaults and annual m3 interpreted; not explicitly restated in example"
+  },
+  "rows": [
+    {
+      "id": "run1",
+      "start": 1940,
+      "end": 2019,
+      "published": 25860000,
+      "rounding": 5000,
+      "typescript": 25727244.122950286,
+      "python": 25727244.122950286,
+      "signed_relative_percent": -0.5133637936957203,
+      "published_rounding_match": false,
+      "alternative_age_diagnostic": 25856202.4707715,
+      "diagnostic_rounding_match": true
+    },
+    {
+      "id": "run2",
+      "start": 2020,
+      "end": 2020,
+      "published": 1662000,
+      "rounding": 500,
+      "typescript": 1654057.5226392762,
+      "python": 1654057.5226392762,
+      "signed_relative_percent": -0.47788672447194314,
+      "published_rounding_match": false,
+      "alternative_age_diagnostic": 1662348.5204741547,
+      "diagnostic_rounding_match": true
+    },
+    {
+      "id": "combined",
+      "start": 1940,
+      "end": 2020,
+      "published": 27520000,
+      "rounding": 5000,
+      "typescript": 27381301.64558956,
+      "python": 27381301.64558956,
+      "signed_relative_percent": -0.5039911134100294,
+      "published_rounding_match": false,
+      "alternative_age_diagnostic": 27518550.991245653,
+      "diagnostic_rounding_match": true
+    }
+  ],
+  "published_constants": [
+    {
+      "id": "EPA-DIESEL25",
+      "expected": 10.21,
+      "typescript": 10.21,
+      "match": true
+    },
+    {
+      "id": "IPCC-AR6-ERR-years20",
+      "expected": 74.7,
+      "typescript": 74.7,
+      "python": 74.7,
+      "match": true
+    },
+    {
+      "id": "IPCC-AR6-ERR-years100",
+      "expected": 25.3,
+      "typescript": 25.3,
+      "python": 25.3,
+      "match": true
+    }
+  ],
+  "field_validation": "NOT_ESTABLISHED",
+  "workbook_execution": "NOT_PERFORMED",
+  "source_commit": "4ce9a24d5d1abb1cf66c279c66fc3cca6c5428c5c8bd6e964cd887b24a9044bb",
+  "ci_run_id": 47724588130,
+  "ci_artifacts": {
+    "sdk": "c917e54970ccf624d54e8e7c055944f8b8a8d0e14fcb8fdc2341e24cab750aca",
+    "py313": "6d5b1c19f0b4a9af6e9a70ef1c8605ca99104bea4e0693d77d30ec7de36d0e15"
+  }
+}
