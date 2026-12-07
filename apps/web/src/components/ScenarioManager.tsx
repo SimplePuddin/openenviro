@@ -8,6 +8,7 @@ import { SCENARIO_LIBRARY_KEY, MAX_SAVED_SCENARIOS, MAX_SCENARIO_JSON_LENGTH, re
 import "./scenarioManager.css"
 import ScenarioComparison from "./ScenarioComparison"
 import DataExportPanel from "./DataExportPanel"
+import ScenarioSharePanel from "./ScenarioSharePanel"
 
 type Props = { scenario: CityScenario; dirty: boolean; onLoad: (scenario: CityScenario) => boolean }
 type LibraryView = { snapshot: LibrarySnapshot | null; error: string }
@@ -68,6 +69,7 @@ export default function ScenarioManager({scenario,dirty,onLoad}:Props){
     }
   }
   const save=()=>{try{const id=newId();mutate(l=>saveCityScenario(l,scenario,id,effectiveLabel,new Date().toISOString()),"Committed city scenario saved.",id)}catch(e){fail(e)}}
+  const saveShared=(incoming:CityScenario)=>{if(!snapshot||locked||full)return false;try{const id=newId();return mutate(l=>saveCityScenario(l,incoming,id,incoming.name,new Date().toISOString()),"Shared city scenario saved as a new copy.",id)}catch(e){fail(e);return false}}
   const duplicate=()=>{if(!selected)return;try{const id=newId();mutate(l=>duplicateSavedCityScenario(l,selected.id,id,`${selected.label.slice(0,110)} (copy)`,new Date().toISOString()),"Saved scenario duplicated.",id)}catch(e){fail(e)}}
   const replace=()=>{if(!selected||!window.confirm(`Replace saved record "${selected.label}" with the currently applied city scenario?`))return;mutate(l=>replaceSavedCityScenario(l,selected.id,scenario,label.trim()||selected.label,new Date().toISOString()),"Saved record replaced.")}
   const remove=()=>{if(!selected||!window.confirm(`Delete saved record "${selected.label}"? The active city scenario will not change.`))return;mutate(l=>removeSavedCityScenario(l,selected.id),"Saved record deleted.")}
@@ -94,6 +96,7 @@ export default function ScenarioManager({scenario,dirty,onLoad}:Props){
     <div className="oe-library-heading"><div><p className="eyebrow">{oeText("LOCAL SCENARIO LIBRARY / V1")}</p><h3 id="oe-scenario-manager-title">{oeText("My Scenarios")}</h3></div><small>{snapshot?`${records.length} / ${MAX_SAVED_SCENARIOS} saved`:oeText("Storage unavailable")}</small></div>
     <p>{oeText("Save and restore applied city inputs. Engineering-specific lab parameters, computed outputs and independent drafts are not included. Saving never applies unapplied edits.")}</p>
     <div className="oe-library-active"><small>{oeText("Current applied scenario")}</small><strong>{scenario.name}</strong><span>{scenario.city.name} · {scenario.designYear} · {scenario.projection.startYear}–{scenario.projection.endYear}</span>{dirty&&<p className="oe-library-warning">{oeText("Unapplied edits are not saved or exported. Apply them first if you want to keep them.")}</p>}</div>
+    <ScenarioSharePanel scenario={scenario} selected={locked?null:selected?.scenario??null} dirty={dirty} locked={!snapshot||locked||full} onSave={saveShared}/>
     <div className="oe-library-actions"><button type="button" onClick={exportCurrent}>{oeText("Export applied JSON")}</button><button type="button" data-oe-library-action="refresh" disabled={busy} onClick={refresh}>{oeText("Refresh library")}</button></div>
     {view.error&&<div role="alert" className="oe-library-warning"><p>{oeText("Library unavailable: ")}{view.error}{oeText(". Existing storage will not be overwritten.")}</p><button type="button" onClick={exportRaw}>{oeText("Export raw recovery data")}</button></div>}
     {stale&&<p className="oe-library-warning" role="status" data-oe-library-stale>{t.stale}</p>}

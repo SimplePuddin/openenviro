@@ -9,6 +9,8 @@ const fragments:Record<string,PageId>={
  'engineering-academy':'academy','oe-ac-catalog':'academy','oe-ac-mission':'academy','oe-ac-profile':'academy',
 }
 export function fragmentId(hash:string):string|null {
+ // Share fragments carry a local input snapshot; the receiving panel validates all bytes.
+ if(hash.startsWith('#oe-share-v1.'))return 'scenario-manager'
  if(!hash.startsWith('#')||hash.length>512)return null
  try {
    const id=decodeURIComponent(hash.slice(1))

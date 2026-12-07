@@ -1,0 +1,9 @@
+.oe-scenario-manager .oe-share-panel{margin:1rem 0;border:1px solid var(--oe-c-45614f,#45614f);border-radius:12px;padding:.6rem .8rem;min-width:0;max-width:100%;overflow-wrap:anywhere}
+/* ID-scoped sizing wins over the shared .oe-workspace calculator/lab summary rule (36px). */
+#oe-share-panel>summary{min-height:44px;min-width:44px;min-block-size:44px;min-inline-size:44px;display:list-item;align-content:center;cursor:pointer;font-weight:700;padding:.45rem;box-sizing:border-box}
+.oe-share-content{display:grid;gap:.75rem;padding:.5rem 0;min-width:0}
+.oe-share-actions{display:flex;flex-wrap:wrap;gap:.5rem;min-width:0}
+.oe-scenario-manager .oe-share-panel button{min-width:44px;min-height:44px;max-width:100%;white-space:normal;overflow-wrap:anywhere}
+.oe-scenario-manager .oe-share-panel textarea{display:block;width:100%;max-width:100%;min-height:88px;min-width:44px;box-sizing:border-box;border-radius:8px;border:1px solid var(--oe-c-45614f,#45614f);padding:.7rem;background:var(--oe-c-101914,#101914);color:var(--oe-c-e7eee9,#e7eee9);font:inherit;overflow-wrap:anywhere;resize:vertical}
+.oe-share-preview{display:grid;gap:.5rem;min-width:0;max-width:100%;border-top:1px solid var(--oe-c-45614f,#45614f);padding-top:.8rem}
+.oe-share-preview pre{box-sizing:border-box;max-width:100%;min-width:0;max-height:22rem;overflow:auto;white-space:pre-wrap;overflow-wrap:anywhere;font-size:.85rem;padding:.75rem;background:var(--oe-c-101914,#101914);border-radius:8px}

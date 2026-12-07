@@ -8,6 +8,9 @@ Start with the [project overview](../README.md), [release history](../CHANGELOG.
 - [References and provenance](models/references.md) — public sources, course-data gaps and review requirements.
 - [LandGEM external example](models/landgem-reference.md) — fixed published outputs, observed gap and reproduction.
 - [Gas sensitivity and reproducibility](models/gas-sensitivity.md) — deterministic perturbations, bounded replay and scientific limits.
+- [Local scenario sharing and classroom pack](models/scenario-sharing.md) — privacy limits, explicit local copies and synthetic exercises.
+- [Citation and archival preflight](models/archive-preflight.md) — outstanding attribution and archival decisions.
+- [XLSX browser-level XML checks](models/xlsx-xml-validation.md) — literal workbook acceptance and adversarial fixtures.
 - [Scientific review and archival checklist](models/review-and-archive.md) — independent review, data permissions and DOI.
 
 ## Engineering engines and SDK

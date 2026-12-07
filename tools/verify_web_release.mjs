@@ -10,6 +10,8 @@ import {auditProduct} from './product_audit.mjs'
 import {verifyProductAssets} from './product_assets.mjs'
 import {verifyLauncher,verifyLauncherOffline} from './launcher_browser_checks.mjs'
 import {verifySensitivity,verifySensitivityOffline} from './sensitivity_browser_checks.mjs'
+import {verifyScenarioSharing,verifyScenarioSharingOffline} from './scenario_share_browser_checks.mjs'
+import {verifyXlsxXml,verifyXlsxOffline} from './xlsx_browser_checks.mjs'
 import {createHash} from 'node:crypto'
 import {spawn} from 'node:child_process'
 import {existsSync} from 'node:fs'
@@ -133,6 +135,8 @@ try {
   await verifyGeometry({cdp,viewport,language,setInput,until,pass,delay})
   await verifyLauncher({cdp,viewport,language,setInput,until,pass,delay})
   await verifySensitivity({cdp,viewport,language,setInput,until,pass,delay,profile})
+  await verifyScenarioSharing({cdp,viewport,language,until,pass,delay})
+  await verifyXlsxXml({cdp,shell,pass})
   const warnings=[]
   for(const width of [320,360,768,1280]){
     await viewport(width);await delay(150)
@@ -165,6 +169,8 @@ try {
   await verifyGeometryOffline({cdp,until,pass})
   await verifyLauncherOffline({cdp,until,pass})
   await verifySensitivityOffline({cdp,until,pass})
+  await verifyScenarioSharingOffline({cdp,until,pass})
+  await verifyXlsxOffline({cdp,shell,pass})
   assert.equal(exceptions.length,0,exceptions.join('\n'))
   pass('No uncaught browser runtime exception')
   console.log(`OPENENVIRO BROWSER GATE PASS: ${passed} checks; ${warnings.length} responsive audit warning(s).`)
