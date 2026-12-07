@@ -21,7 +21,7 @@ jobs:
   quality-check:
     name: Test, Lint and Build
     runs-on: ubuntu-latest
-    timeout-minutes: 10
+    timeout-minutes: 15
 
     steps:
       - name: Checkout repository
@@ -42,15 +42,18 @@ jobs:
       - name: Run scientific calculation tests
         run: node --test "packages/core/tests/*.test.ts"
 
+      - name: Run product acceptance unit tests
+        run: node --test tools/product_audit.test.mjs tools/product_assets.test.mjs
+
       - name: Check code quality
         run: npm --prefix apps/web run lint
 
       - name: Build production application
         run: npm --prefix apps/web run build
 
-      # OE_M19_M20_BATCH: production browser and offline smoke gate
+      # Permanent engineering, accessibility, startup and offline acceptance gate.
       - name: Verify production browser and offline application
-        timeout-minutes: 4
+        timeout-minutes: 6
         run: node tools/verify_web_release.mjs
 
       - name: Upload website artifact

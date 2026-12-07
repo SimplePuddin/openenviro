@@ -6,6 +6,9 @@ import {verifyStudio, verifyStudioOffline} from './studio_browser_checks.mjs'
 import {verifyAcademy, verifyAcademyOffline} from './academy_browser_checks.mjs'
 import {verifyFocusedWorkspace,prepareFocusedOffline,verifyFocusedOffline} from './focused_browser_checks.mjs'
 import {verifyGeometry,verifyGeometryOffline} from './geometry_browser_checks.mjs'
+import {auditProduct} from './product_audit.mjs'
+import {verifyProductAssets} from './product_assets.mjs'
+import {verifyLauncher,verifyLauncherOffline} from './launcher_browser_checks.mjs'
 import {createHash} from 'node:crypto'
 import {spawn} from 'node:child_process'
 import {existsSync} from 'node:fs'
@@ -108,6 +111,8 @@ try {
   await until(()=>cdp.eval(`document.querySelector('#waste-rate').value==='1,1'`),'German decimal display')
   await language('en');await until(()=>cdp.eval(`document.querySelector('#waste-rate').value==='1.1'`),'canonical English display')
   pass('EN/TR/DE locale switch, decimal calculation and ambiguous input rejection')
+  await verifyProductAssets({cdp,dist,shell,pass})
+  await auditProduct({cdp,viewport,language,until,pass,delay})
   await verifyWorkspace({cdp,viewport,language,setInput,until,pass,delay})
   await cdp.eval(`(()=>{const d=document.querySelector('.population-chart .oe-chart-data');d.open=true;return true})()`)
   await until(()=>cdp.eval(`!!document.querySelector('.population-chart .oe-chart-table tbody tr')`),'population data table')
@@ -125,6 +130,7 @@ try {
   await verifyAcademy({cdp,viewport,language,setInput,until,pass,delay,profile})
   await verifyFocusedWorkspace({cdp,viewport,language,setInput,until,pass,delay})
   await verifyGeometry({cdp,viewport,language,setInput,until,pass,delay})
+  await verifyLauncher({cdp,viewport,language,setInput,until,pass,delay})
   const warnings=[]
   for(const width of [320,360,768,1280]){
     await viewport(width);await delay(150)
@@ -155,6 +161,7 @@ try {
   await verifyAcademyOffline({cdp,until,pass})
   await verifyFocusedOffline({cdp,until,pass})
   await verifyGeometryOffline({cdp,until,pass})
+  await verifyLauncherOffline({cdp,until,pass})
   assert.equal(exceptions.length,0,exceptions.join('\n'))
   pass('No uncaught browser runtime exception')
   console.log(`OPENENVIRO BROWSER GATE PASS: ${passed} checks; ${warnings.length} responsive audit warning(s).`)

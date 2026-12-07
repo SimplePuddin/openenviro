@@ -33,6 +33,7 @@ import CompostLab from "./components/CompostLab"
 import ConnectedLandfillGas from "./components/ConnectedLandfillGas"
 /* OE_DESIGN_WORKSPACE_D01 */
 import WorkspaceNavigation from "./components/WorkspaceNavigation"
+import WorkspaceLauncher, { QuickStart } from "./components/WorkspaceLauncher"
 import { workspaceCopy } from "./workspaceNavigation"
 import "./workspace.css"
 import "./designTheme.css"
@@ -88,7 +89,7 @@ function AppContent() {
           <span className="oe-brand-symbol" aria-hidden="true"><svg viewBox="0 0 32 32" width="29" height="29" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><path d="M7 22C2 10 16 5 25 6c0 11-4 20-14 20M7 26l15-15M11 22l-1-7M15 18l7 1"/></svg></span>
           <div><div className="brand">OpenEnviro.</div><p className="oe-brand-subtitle">{t.brand}</p></div>
         </div>
-        <div className="oe-header-tools"><span className="version">{t.version}</span><LanguagePicker /><ThemePicker /></div>
+        <div className="oe-header-tools"><span className="version">{t.version}</span><WorkspaceLauncher connected={connected} onNavigate={view.navigate}/><LanguagePicker /><ThemePicker /></div>
       </header>
       <WorkspaceNavigation connected={connected} onNavigate={view.navigate}/>
       <div className="oe-workspace-main">
@@ -108,6 +109,7 @@ function AppContent() {
         </svg>
       </section>
       <OfflineStatus />
+      <QuickStart hidden={view.hidden("overview")}/>
 
       <a className="oe-academy-link" data-oe-page="overview" hidden={view.hidden("overview")} href="#engineering-academy">{oeText("Explore Engineering Academy →")}</a>
       <WorkspacePage page="overview" hidden={view.hidden("overview")}><CityDashboard /><MaterialFlowExplorer /></WorkspacePage>
