@@ -1,6 +1,7 @@
 /* OE_PRESENTATION_V1 */
 import { oeText, oeLocale, useOpenEnviroLanguage } from "../i18n/languageStore"
 import { useState } from "react"
+import { LandfillGeometryStudio } from "./GeometryStudio"
 import type { LandfillProjectionSource, WasteProjectionSnapshot } from "../../../../packages/core/src/landfillProjectionLink"
 import { landfillFillHeight } from "../../../../packages/core/src/landfillScenario"
 import type { calculateLandfillScenario } from "../../../../packages/core/src/landfillScenario"
@@ -44,6 +45,7 @@ function Mound({ result, selectedYear }: { result: Scenario; selectedYear: numbe
   const line = (fraction:number) => `M20 160 L${20+setback*fraction} ${160-132*fraction} H${580-setback*fraction} L580 160 Z`
   const scale = Math.min(560/g.baseLength,180/g.baseWidth), w=g.baseLength*scale,h=g.baseWidth*scale
   return <>
+    <LandfillGeometryStudio geometry={g} filled={filled} year={row.year} occupied={row.cumulativeOccupiedVolume}/>
     <svg viewBox="0 0 600 190" style={{width:"100%",maxWidth:760}} role="img" aria-label={`Uniform fill cross section at the end of ${row.year}: ${fmt(filled)} metres`}>
       <path d={line(1)} fill="var(--oe-c-304639,#304639)" stroke="var(--oe-c-aabdb0,#aabdb0)" strokeDasharray="5 4"/>
       <path d={line(f)} fill="var(--oe-c-92714f,#92714f)" stroke="var(--oe-c-d6a477,#d6a477)"/>

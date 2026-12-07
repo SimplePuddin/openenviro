@@ -5,6 +5,7 @@ import {verifyDesign, verifyChunkBudget} from './design_browser_checks.mjs'
 import {verifyStudio, verifyStudioOffline} from './studio_browser_checks.mjs'
 import {verifyAcademy, verifyAcademyOffline} from './academy_browser_checks.mjs'
 import {verifyFocusedWorkspace,prepareFocusedOffline,verifyFocusedOffline} from './focused_browser_checks.mjs'
+import {verifyGeometry,verifyGeometryOffline} from './geometry_browser_checks.mjs'
 import {createHash} from 'node:crypto'
 import {spawn} from 'node:child_process'
 import {existsSync} from 'node:fs'
@@ -123,6 +124,7 @@ try {
   await verifyStudio({cdp,viewport,language,setInput,until,pass,delay,profile})
   await verifyAcademy({cdp,viewport,language,setInput,until,pass,delay,profile})
   await verifyFocusedWorkspace({cdp,viewport,language,setInput,until,pass,delay})
+  await verifyGeometry({cdp,viewport,language,setInput,until,pass,delay})
   const warnings=[]
   for(const width of [320,360,768,1280]){
     await viewport(width);await delay(150)
@@ -152,6 +154,7 @@ try {
   await verifyStudioOffline({cdp,until,pass})
   await verifyAcademyOffline({cdp,until,pass})
   await verifyFocusedOffline({cdp,until,pass})
+  await verifyGeometryOffline({cdp,until,pass})
   assert.equal(exceptions.length,0,exceptions.join('\n'))
   pass('No uncaught browser runtime exception')
   console.log(`OPENENVIRO BROWSER GATE PASS: ${passed} checks; ${warnings.length} responsive audit warning(s).`)

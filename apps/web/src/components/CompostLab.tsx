@@ -5,6 +5,7 @@ import { parseCanonicalEngineeringNumber } from "../../../../packages/core/src/l
 /* OE_PRESENTATION_V1 */
 import { oeText, oeLocale, useOpenEnviroLanguage } from "../i18n/languageStore"
 import { useState } from "react"
+import { FacilityGeometryStudio } from "./GeometryStudio"
 import { useDashboardReport } from "./dashboardContext"
 import { compostDashboardReport } from "../../../../packages/core/src/cityDashboard"
 import { useCityWorkspace } from "./cityContext"
@@ -243,6 +244,7 @@ export default function CompostLab({ allocation: independentAllocation }: { allo
       {!mix && <p className="lab-description">{oeText("A feasible recipe is required to size the facility.")}</p>}
       {f && <><Stats items={[{ label: "Total facility area", value: format(f.totalAreaHa), unit: "ha" }, { label: "Total windrows", value: format(f.totalWindrows, 0), unit: `${f.active.count} active + ${f.curing.count} curing` }, { label: "Active inventory", value: format(f.active.requiredVolume), unit: "m³" }, { label: "Curing inventory", value: format(f.curing.requiredVolume), unit: "m³" }]} />
         <Breakdown items={[{ label: "Active pad (ha)", value: f.active.padAreaHa, color: "var(--oe-c-348449,#348449)" }, { label: "Curing pad (ha)", value: f.curing.padAreaHa, color: "var(--oe-c-8da253,#8da253)" }, { label: "Support / buffer (ha)", value: f.supportArea / 10000, color: "var(--oe-c-64748b,#64748b)" }]} />
+        {geo.value && <FacilityGeometryStudio facility={f} geometry={geo.value}/>}
         <h3>{oeText("Apparent solids and water balance")}</h3><Stats items={[{ label: "Gross wet product", value: format(f.product.grossWetProduct), unit: "t/day" }, { label: "Gross product / feed", value: moisture(f.product.grossProductYield) }, { label: "Apparent dry-solids loss", value: format(f.product.apparentDrySolidsLoss), unit: "t/day" }, { label: f.product.netWaterRemoval < 0 ? "Net water addition" : "Net water removal", value: format(Math.abs(f.product.netWaterRemoval)), unit: "t/day" }]} />
         <p className="lab-description">{oeText("Mass balance residual: ")}{format(f.product.massBalanceError, 8)}{oeText(" t/day. Gross product is not certified compost. Apparent dry-solids loss is not measured gas mass.")}</p></>}
     </div>
