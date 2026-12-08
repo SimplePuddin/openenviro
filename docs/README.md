@@ -16,6 +16,8 @@ Start with the [project overview](../README.md), [release history](../CHANGELOG.
 
 - [Paired annual projection and reports](architecture/policy-projection-reports.md) — opt-in common calendar, backward-compatible local replay and static HTML/XLSX.
 
+- [Sourced municipal reference](architecture/municipal-reference.md) — Defra Milton Keynes 2024/25 rounded indicators, normalized basis, explicit hypothetical screening and unresolved observed tonnes.
+
 ## Academic evidence
 
 - [Scientific model register](models/README.md) — equations, units, implementation map and validation limits.

@@ -6,6 +6,7 @@ import {examplePolicyInput,COMMON_KEYS,POLICY_KEYS,type PolicyInput,type CommonK
 import {calculateAnyPolicy,readAnyPolicyShare,readAnyPolicyRecord,anyPolicyShareURL,isPolicyFragment,defaultProjection,PROJECTION_KEYS,type ProjectionBasis,type ProjectionKey,type ProjectedPolicyInput,type AnyPolicyRecord} from '../../../../packages/core/src/policyProjection'
 import PolicyAnnual from './PolicyAnnual'
 import PolicyReportActions from './PolicyReportActions'
+import MunicipalReference from './MunicipalReference'
 import './policyComparison.css'
 
 type Draft={common:Record<CommonKey,string>;a:Record<PolicyKey,string>;b:Record<PolicyKey,string>}
@@ -70,6 +71,7 @@ export default function PolicyComparison(){
   </>}
   <div className="lab-actions"><button type="button" data-oe-policy-download disabled={!record} onClick={download}>{t('Download comparison JSON','Karşılaştırma JSON indir','Vergleichs-JSON laden')}</button><button type="button" data-oe-policy-share disabled={!record} onClick={()=>{if(record){try{setGenerated(anyPolicyShareURL(window.location.href,record));setNotice('')}catch{setNotice(t('Link unavailable','Bağlantı oluşturulamadı','Link nicht verfügbar'))}}}}>{t('Create comparison link','Karşılaştırma bağlantısı oluştur','Vergleichslink erstellen')}</button></div>
   <PolicyReportActions record={record}/>
+  <MunicipalReference/>
   <p>{t('Links contain the inputs and summary, are not encrypted, and can be read by anyone with the link. No server upload or library changes.','Bağlantılar girdileri ve özeti içerir, şifrelenmez ve bağlantıyı bilen herkes okuyabilir. Sunucuya yükleme veya kütüphane değişikliği yapılmaz.','Links enthalten Eingaben und Zusammenfassung, sind unverschlüsselt und für alle mit dem Link lesbar. Kein Serverupload oder Bibliotheksänderung.')}</p>
   {generated&&<div><label htmlFor="oe-policy-link">{t('Generated link','Oluşturulan bağlantı','Erzeugter Link')}</label><textarea id="oe-policy-link" readOnly value={generated} rows={2} onFocus={e=>e.currentTarget.select()}/><button type="button" onClick={()=>{void Promise.resolve().then(()=>navigator.clipboard.writeText(generated)).then(()=>setNotice(t('Copied','Kopyalandı','Kopiert'))).catch(()=>setNotice(t('Select and copy the link manually.','Bağlantıyı seç ve elle kopyala.','Link auswählen und manuell kopieren.')))}}>{t('Copy link','Bağlantıyı kopyala','Link kopieren')}</button></div>}
   {notice&&<p role="status">{notice}</p>}

@@ -22,6 +22,8 @@ Public releases and their immutable source tags are the publication record. SDK 
 
 - PR04: optional bounded common calendar projection with version-2 comparison records and fragments, retained version-1 semantics, exact local annual capacity view and on-demand static paired HTML/XLSX. No changes to solver equations, public SDKs or scientific acceptance.
 
+- PR05A: add an OGL-attributed municipal reference for Milton Keynes 2024/25 using two published Defra indicators, a normalized mass allocation, opt-in hypothetical landfill capacity with explicit inputs, local sourced JSON and offline/responsive acceptance. Actual annual and landfill tonnage remain unknown until the detailed source workbook is inspected; no field validation or external pilot is claimed.
+
 ## v0.5.0-alpha.2 — Masterpiece Product Baseline (2026-12-07)
 
 - Added a localized global tool launcher, keyboard focus management and a quick-start guide.

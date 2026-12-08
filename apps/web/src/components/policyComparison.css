@@ -9,3 +9,7 @@
 #oe-policy-comparison :is(#oe-policy-body,.oe-policy > *,[data-oe-policy-result] > *,.oe-policy-annual > *){min-inline-size:0;max-inline-size:100%}
 #oe-policy-comparison .oe-policy-annual :is(details,.allocation-table-wrapper){box-sizing:border-box;inline-size:100%;min-inline-size:0;max-inline-size:100%}
 #oe-policy-comparison .oe-policy-annual .allocation-table-wrapper{overflow:auto}
+#oe-policy-comparison .oe-municipal{box-sizing:border-box;min-inline-size:0;max-inline-size:100%}
+#oe-policy-comparison .oe-municipal :is(div,fieldset,p,summary,legend){min-inline-size:0;max-inline-size:100%;overflow-wrap:anywhere}
+#oe-policy-comparison .oe-municipal a{display:inline-flex;align-items:center;box-sizing:border-box;min-block-size:44px;min-inline-size:44px;max-inline-size:100%;overflow-wrap:anywhere;white-space:normal}
+#oe-policy-comparison .oe-municipal-unassigned{background:#64748b}
