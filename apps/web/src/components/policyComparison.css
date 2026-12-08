@@ -13,3 +13,13 @@
 #oe-policy-comparison .oe-municipal :is(div,fieldset,p,summary,legend){min-inline-size:0;max-inline-size:100%;overflow-wrap:anywhere}
 #oe-policy-comparison .oe-municipal a{display:inline-flex;align-items:center;box-sizing:border-box;min-block-size:44px;min-inline-size:44px;max-inline-size:100%;overflow-wrap:anywhere;white-space:normal}
 #oe-policy-comparison .oe-municipal-unassigned{background:#64748b}
+#oe-policy-comparison .oe-municipal-observed{box-sizing:border-box;min-inline-size:0;max-inline-size:100%;padding-block-end:16px;margin-block-end:16px;border-block-end:1px solid var(--oe-border,#64748b)}
+#oe-policy-comparison .oe-municipal-observed :is(details,.oe-municipal-observed-table){box-sizing:border-box;inline-size:100%;min-inline-size:0;max-inline-size:100%}
+#oe-policy-comparison .oe-municipal-observed-table{overflow:auto;margin-block:12px}
+#oe-policy-comparison .oe-municipal-observed table{inline-size:100%;table-layout:fixed;border-collapse:collapse;font-size:inherit}
+#oe-policy-comparison .oe-municipal-observed :is(th,td){padding:8px;text-align:start;border-block-end:1px solid var(--oe-border,#64748b);overflow-wrap:anywhere}
+#oe-policy-comparison .oe-municipal-observed :is(th,td):last-child{inline-size:5.5em;text-align:end;white-space:nowrap}
+#oe-policy-comparison .oe-municipal-observed caption{font-weight:700;text-align:start;padding-block:8px;overflow-wrap:anywhere}
+#oe-policy-comparison .oe-municipal-observed tfoot{font-weight:700}
+#oe-policy-comparison .oe-municipal-observed-intermediate{border-inline-start:3px solid var(--oe-border,#64748b);padding-inline-start:10px}
+#oe-policy-comparison .oe-municipal-observed :is(code,details){overflow-wrap:anywhere}

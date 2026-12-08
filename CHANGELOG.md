@@ -24,6 +24,8 @@ Public releases and their immutable source tags are the publication record. SDK 
 
 - PR05A: add an OGL-attributed municipal reference for Milton Keynes 2024/25 using two published Defra indicators, a normalized mass allocation, opt-in hypothetical landfill capacity with explicit inputs, local sourced JSON and offline/responsive acceptance. Actual annual and landfill tonnage remain unknown until the detailed source workbook is inspected; no field validation or external pilot is claimed.
 
+- PR05B: verify and retain the original Defra 2024/25 ODS with its SHA-256 and exact Milton Keynes cells. Add a separate read-only reported-tonnage record and localized offline view for household collection and all-local-authority management, preserving the 1 tonne published-total difference and showing intermediate treatment input separately. Keep household landfill unknown, preserve the PR05A normalized/hypothetical record, and add reproducible source, JSON-download and browser acceptance. No field validation, external pilot, solver change or registry publication is claimed.
+
 ## v0.5.0-alpha.2 — Masterpiece Product Baseline (2026-12-07)
 
 - Added a localized global tool launcher, keyboard focus management and a quick-start guide.

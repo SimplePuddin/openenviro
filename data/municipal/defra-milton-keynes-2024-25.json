@@ -1,0 +1,571 @@
+{
+  "allLocalAuthorityCollected": {
+    "cells": {
+      "estimatedRejects": "W3582",
+      "notRecycled": "V3582",
+      "recycled": "U3582",
+      "total": "G3582"
+    },
+    "row": 3582,
+    "scope": "ALL_LA_COLLECTED_INCLUDING_NON_HOUSEHOLD",
+    "sheet": "Table_1",
+    "tonnes": {
+      "estimatedRejects": 1419,
+      "notRecycled": 44560,
+      "recycled": 77981,
+      "total": 122540
+    }
+  },
+  "allLocalAuthorityManaged": {
+    "cells": {
+      "incinerationWithEnergyRecovery": "I1305",
+      "incinerationWithoutEnergyRecovery": "J1305",
+      "intermediateInput": "N1305",
+      "landfilled": "H1305",
+      "other": "L1305",
+      "recycledComposted": "K1305",
+      "total": "M1305"
+    },
+    "identityCells": {
+      "authority": "F1305",
+      "financialYear": "A1305",
+      "onsCode": "D1305"
+    },
+    "intermediateIsAdditionalTerminalCategory": false,
+    "row": 1305,
+    "scope": "ALL_LA_COLLECTED_INCLUDING_NON_HOUSEHOLD",
+    "sheet": "Table_2",
+    "tonnes": {
+      "incinerationWithEnergyRecovery": 42563,
+      "incinerationWithoutEnergyRecovery": 12,
+      "intermediateInput": 60941,
+      "landfilled": 488,
+      "other": 1497,
+      "recycledComposted": 77981,
+      "total": 122540
+    }
+  },
+  "checks": {
+    "allCollectedCategoriesMinusPublishedTotalTonnes": 1,
+    "allCollectedCategoriesSumTonnes": 122541,
+    "balancingAdjustmentTonnes": 0,
+    "collectionScopeTotalMinusPublishedTonnes": 0,
+    "collectionScopeTotalTonnes": 122540,
+    "householdCategoriesMinusPublishedTotalTonnes": 0,
+    "householdCategoriesSumTonnes": 116098,
+    "householdNotRecycledComponentsMinusPublishedTonnes": 0,
+    "householdNotRecycledComponentsSumTonnes": 42723,
+    "householdRecyclingComponentsMinusPublishedTonnes": 0,
+    "householdRecyclingComponentsSumTonnes": 73375,
+    "intermediateInputExcludedFromTerminalSum": true,
+    "terminalCategoriesMinusPublishedTotalTonnes": 1,
+    "terminalCategorySumTonnes": 122541
+  },
+  "household": {
+    "cells": {
+      "civicNotRecycled": "N3582",
+      "dryRecycled": "J3582",
+      "estimatedRejects": "P3582",
+      "notRecycled": "L3582",
+      "organicRecycled": "K3582",
+      "otherNotRecycled": "O3582",
+      "recycled": "I3582",
+      "regularNotRecycled": "M3582",
+      "total": "H3582"
+    },
+    "identityCells": {
+      "authority": "E3582",
+      "financialYear": "A3582",
+      "onsCode": "C3582"
+    },
+    "row": 3582,
+    "scope": "HOUSEHOLD_EX_NI192",
+    "sheet": "Table_1",
+    "tonnes": {
+      "civicNotRecycled": 6622,
+      "dryRecycled": 35515,
+      "estimatedRejects": 1419,
+      "landfilled": null,
+      "notRecycled": 42723,
+      "organicRecycled": 37860,
+      "otherNotRecycled": 6320,
+      "recycled": 73375,
+      "regularNotRecycled": 28362,
+      "total": 116098
+    }
+  },
+  "identity": {
+    "authority": "Milton Keynes Council",
+    "authorityType": "Unitary",
+    "country": "England",
+    "financialYear": "2024-25",
+    "onsCode": "E06000042",
+    "periodEnd": "2025-03-31",
+    "periodStart": "2024-04-01",
+    "region": "South East"
+  },
+  "kind": "openenviro-municipal-observed",
+  "nonHouseholdCollected": {
+    "cells": {
+      "estimatedRejects": "T3582",
+      "notRecycled": "S3582",
+      "recycled": "R3582",
+      "total": "Q3582"
+    },
+    "missing": {
+      "estimatedRejects": {
+        "display": "-",
+        "meaning": "Unavailable, not zero",
+        "storedValue": 0
+      }
+    },
+    "row": 3582,
+    "scope": "NON_HOUSEHOLD_COLLECTED",
+    "sheet": "Table_1",
+    "tonnes": {
+      "estimatedRejects": null,
+      "notRecycled": 1836,
+      "recycled": 4606,
+      "total": 6442
+    }
+  },
+  "schemaVersion": 1,
+  "source": {
+    "accessed": "2026-12-08",
+    "attribution": "Contains public sector information from Defra (WasteDataFlow), licensed under the Open Government Licence v3.0.",
+    "contentXmlSha256": "5b93082b0e67b602d36a8406afd46f78e57af32967d7351bca8cf4632fac2f42",
+    "dataset": "Local Authority Collected Waste Statistics — Local Authority data",
+    "id": "gb-milton-keynes-2024-25-defra-ods-v1",
+    "licence": "OGL-3.0",
+    "licenceExclusionsApply": true,
+    "licenceUrl": "https://www.nationalarchives.gov.uk/doc/open-government-licence/version/3/",
+    "publicationUrl": "https://www.gov.uk/government/statistics/local-authority-collected-waste-management-annual-results/local-authority-collected-waste-management-annual-results-202425",
+    "publisher": "Department for Environment, Food & Rural Affairs (Defra)",
+    "rawWorkbookVerified": true,
+    "released": "2026-03-31",
+    "workbookBytes": 2141218,
+    "workbookSha256": "81884b926434a1064f127b93aec466b9bb1017c892e5ddafb2f951dd8a36bf86",
+    "workbookUrl": "https://assets.publishing.service.gov.uk/media/69c68a6578ca1aa5a63609c3/LA_and_Regional_Spreadsheet_2024-25.ods"
+  },
+  "sourceCells": {
+    "Metadata!B1": {
+      "display": "Local Authority Collected Waste Statistics - Local Authority data",
+      "storedValue": null,
+      "valueType": "string"
+    },
+    "Metadata!B10": {
+      "display": "Updated to include Bristol City Council figures for 2023/24. ",
+      "storedValue": null,
+      "valueType": "string"
+    },
+    "Metadata!B11": {
+      "display": "National and South West Regional totals for 2023/24 have been updated to include final figures for Bristol City Council ",
+      "storedValue": null,
+      "valueType": "string"
+    },
+    "Metadata!B2": {
+      "display": "2024-25",
+      "storedValue": null,
+      "valueType": "string"
+    },
+    "Metadata!B3": {
+      "display": "England",
+      "storedValue": null,
+      "valueType": "string"
+    },
+    "Metadata!B4": {
+      "display": "Defra, WasteDataFlow",
+      "storedValue": null,
+      "valueType": "string"
+    },
+    "Metadata!B6": {
+      "display": "Copyright of data and-or information presented or attached in this document may not reside solely with this Department. Please contact us or see guidance on Copyright at: http:--www.defra.gov.uk-statistics-environment-",
+      "storedValue": null,
+      "valueType": "string"
+    },
+    "Metadata!B9": {
+      "display": "31/03/2026",
+      "storedValue": null,
+      "valueType": "string"
+    },
+    "Notes!B17": {
+      "display": "Household recycling' contains materials sent for recycling, composting or reuse by local authorities as well as those collected from household sources by 'private- voluntary' organisations. ",
+      "storedValue": null,
+      "valueType": "string"
+    },
+    "Notes!B22": {
+      "display": "Rejects figures\n\nHousehold - estimated rejects (tonnes)\n\nThis figure is an estimate of the tonnage of waste which was collected with the intention of recycling but that did not end up being sent for recycling i.e. rejects. \nThe figure relates to all household recycling sources, not just material collected by kerbside dry recycling schemes. \nMaterial can be rejected due contamination by water or dirt, chemical treatments (such as preservatives or paint), inclusion of non-target material or lack of market outlet.\nThe figure may include significant tonnages of wood collected from HWRC’s which cannot be recycled due to use of wood preservatives or paint.\nThis figure also takes into account recycling extracted from residual waste streams and this as well as other reporting factors (see below) may result in a negative figure.\n  \nThe figure for ‘household rejects’ (column P) is calculated from :\n\nTotal Household waste not sent for recycling minus Household waste collected not with the intention for recycling.  (Residual waste streams such as that from HH Kerbside , HWRC residual and other sources– these data items are not shown separately in the dataset).\n\nNon-household - estimated rejects (tonnes)  - rejects from non Household waste streams and rubble collected at HWRCs (Rubble is classed as construction and demolition waste).\n\ncontinues below.....",
+      "storedValue": null,
+      "valueType": "string"
+    },
+    "Notes!B23": {
+      "display": "Rejects notes continued....\n\nLocal authority collected - estimated rejects (tonnes) is the sum of household recycling rejects and non-household rejects.\n\nFurther detail\nIn the “WasteDataFlow” reporting system which local authorities use to enter their data there is an option for local authorities to record rejects at :\n• the point of collection, \n• the materials recovery facility (where used) or\n• the gate of the re-processor, where this latter information is available. \nThe Q100 reporting matrix for waste disposal & processing (introduced in 2015) allows a flexible structure for reporting data which reflects the more complex multi-stage processes that can be used to treat waste. \nThis does however result in a more complex data structure which means the data extractions and data compilation are more complex.  This is particularly the case for rejects which can occur at different stages and where a reject at one facility may be sent to a subsequent facility where recyclate may be further recovered i.e. not end up as a true reject.  For this reason the decision was taken at the time to estimate rejects based on derivation from other figures as described above rather than more directly.  At an England level this approach will give a good estimate. At an individual local authority level, some anomalies may result e.g. negative estimates. This is most likely where there is some differences in waste collected and sent for recycling e.g. through stock changes or lags in treatment throughput which can happen,  and also where recycling has been extracted from the residual stream.",
+      "storedValue": null,
+      "valueType": "string"
+    },
+    "Notes!B25": {
+      "display": "Landfill estimates include recycling, composting or reuse rejects.",
+      "storedValue": null,
+      "valueType": "string"
+    },
+    "Notes!B26": {
+      "display": "Incineration with EfW:  EfW is energy from waste. Also included are amounts rejected for recycling, composting or reuse where incineration with EfW is reported as the final destination of these rejects.",
+      "storedValue": null,
+      "valueType": "string"
+    },
+    "Notes!B28": {
+      "display": "Recycled-composted' includes household and non-household sources sent for recycling or for centralised composting; home composting estimates are not included in this total.  It also includes small amounts of materials sent for reuse.  Material which was collected for recycling but actually rejected at collection, by the MRF or at the gate of a recycling reprocessor is excluded.",
+      "storedValue": null,
+      "valueType": "string"
+    },
+    "Notes!B29": {
+      "display": "Other' includes waste treated-disposed through other unspecified treatment processes as well as process and moisture loss. ",
+      "storedValue": null,
+      "valueType": "string"
+    },
+    "Notes!B31": {
+      "display": "Total Local Authority collected waste managed in Table 2 may not match the total Local Authority collected waste collected as reported in Table 1 due to stockpiling of waste between reporting periods.  Totals in Table 1 are based on collected Local Authority collected waste.  Totals in Table 2 are based on Local Authority collected waste that is disposed or sent for recycling-composting.",
+      "storedValue": null,
+      "valueType": "string"
+    },
+    "Notes!B35": {
+      "display": "\":\" or \"-\" symbols mean that the data is not available.",
+      "storedValue": null,
+      "valueType": "string"
+    },
+    "Notes!B7": {
+      "display": "Tables are based on data entered by local authorities onto WasteDataFlow for each quarterly return for 2024-25.",
+      "storedValue": null,
+      "valueType": "string"
+    },
+    "Table_1!A1": {
+      "display": "Table 1: Local Authority Collected and Household Waste Statistics 2014-15 to 2024-25, England",
+      "storedValue": null,
+      "valueType": "string"
+    },
+    "Table_1!A3582": {
+      "display": "2024-25",
+      "storedValue": null,
+      "valueType": "string"
+    },
+    "Table_1!B3582": {
+      "display": "South East",
+      "storedValue": null,
+      "valueType": "string"
+    },
+    "Table_1!C3582": {
+      "display": "E06000042",
+      "storedValue": null,
+      "valueType": "string"
+    },
+    "Table_1!E3582": {
+      "display": "Milton Keynes Council",
+      "storedValue": null,
+      "valueType": "string"
+    },
+    "Table_1!F3582": {
+      "display": "Unitary",
+      "storedValue": null,
+      "valueType": "string"
+    },
+    "Table_1!G3582": {
+      "display": " 122,540 ",
+      "storedValue": "122540",
+      "valueType": "float"
+    },
+    "Table_1!G4": {
+      "display": "Total local authority collected waste (tonnes)",
+      "storedValue": null,
+      "valueType": "string"
+    },
+    "Table_1!H3582": {
+      "display": " 116,098 ",
+      "storedValue": "116098",
+      "valueType": "float"
+    },
+    "Table_1!H4": {
+      "display": "Household - total waste (tonnes)",
+      "storedValue": null,
+      "valueType": "string"
+    },
+    "Table_1!I3582": {
+      "display": " 73,375 ",
+      "storedValue": "73375",
+      "valueType": "float"
+    },
+    "Table_1!I4": {
+      "display": "Household - waste sent for recycling-composting-reuse (tonnes)",
+      "storedValue": null,
+      "valueType": "string"
+    },
+    "Table_1!J3582": {
+      "display": " 35,515 ",
+      "storedValue": "35515",
+      "valueType": "float"
+    },
+    "Table_1!J4": {
+      "display": "Household dry recycling-reuse (tonnes)",
+      "storedValue": null,
+      "valueType": "string"
+    },
+    "Table_1!K3582": {
+      "display": " 37,860 ",
+      "storedValue": "37860",
+      "valueType": "float"
+    },
+    "Table_1!K4": {
+      "display": "Household green recycling-reuse (tonnes)",
+      "storedValue": null,
+      "valueType": "string"
+    },
+    "Table_1!L3582": {
+      "display": " 42,723 ",
+      "storedValue": "42723",
+      "valueType": "float"
+    },
+    "Table_1!L4": {
+      "display": "Household - waste not sent for recycling (tonnes)",
+      "storedValue": null,
+      "valueType": "string"
+    },
+    "Table_1!M3582": {
+      "display": " 28,362 ",
+      "storedValue": "28362",
+      "valueType": "float"
+    },
+    "Table_1!M4": {
+      "display": "Household - regular collection (not recycled) (tonnes)",
+      "storedValue": null,
+      "valueType": "string"
+    },
+    "Table_1!N3582": {
+      "display": " 6,622 ",
+      "storedValue": "6622",
+      "valueType": "float"
+    },
+    "Table_1!N4": {
+      "display": "Household - civic amenity sites (not recycled) (tonnes)",
+      "storedValue": null,
+      "valueType": "string"
+    },
+    "Table_1!O3582": {
+      "display": " 6,320 ",
+      "storedValue": "6320",
+      "valueType": "float"
+    },
+    "Table_1!O4": {
+      "display": "Household - other sources (not recycled) (tonnes)",
+      "storedValue": null,
+      "valueType": "string"
+    },
+    "Table_1!P3582": {
+      "display": " 1,419 ",
+      "storedValue": "1419",
+      "valueType": "float"
+    },
+    "Table_1!P4": {
+      "display": "Household - estimated rejects (tonnes) - See \"Notes\" sheet for detail on rejects calculation.",
+      "storedValue": null,
+      "valueType": "string"
+    },
+    "Table_1!Q3582": {
+      "display": " 6,442 ",
+      "storedValue": "6442",
+      "valueType": "float"
+    },
+    "Table_1!Q4": {
+      "display": "Non-household - total waste (tonnes)",
+      "storedValue": null,
+      "valueType": "string"
+    },
+    "Table_1!R3582": {
+      "display": " 4,606 ",
+      "storedValue": "4606",
+      "valueType": "float"
+    },
+    "Table_1!R4": {
+      "display": "Non-household - waste sent for recycling-composting-reuse (tonnes)",
+      "storedValue": null,
+      "valueType": "string"
+    },
+    "Table_1!S3582": {
+      "display": " 1,836 ",
+      "storedValue": "1836",
+      "valueType": "float"
+    },
+    "Table_1!S4": {
+      "display": "Non-household - waste not sent for recycling (tonnes) ",
+      "storedValue": null,
+      "valueType": "string"
+    },
+    "Table_1!T3582": {
+      "display": " - ",
+      "storedValue": "0",
+      "valueType": "float"
+    },
+    "Table_1!T4": {
+      "display": "Non-household - estimated rejects (tonnes)",
+      "storedValue": null,
+      "valueType": "string"
+    },
+    "Table_1!U3582": {
+      "display": " 77,981 ",
+      "storedValue": "77981",
+      "valueType": "float"
+    },
+    "Table_1!U4": {
+      "display": "Local authority collected waste - sent for recycling-composting-reuse (tonnes)",
+      "storedValue": null,
+      "valueType": "string"
+    },
+    "Table_1!V3582": {
+      "display": " 44,560 ",
+      "storedValue": "44560",
+      "valueType": "float"
+    },
+    "Table_1!V4": {
+      "display": "Local authority collected waste - not sent for recycling (tonnes)",
+      "storedValue": null,
+      "valueType": "string"
+    },
+    "Table_1!W3582": {
+      "display": " 1,419 ",
+      "storedValue": "1419",
+      "valueType": "float"
+    },
+    "Table_1!W4": {
+      "display": "Local authority collected - estimated rejects (tonnes)",
+      "storedValue": null,
+      "valueType": "string"
+    },
+    "Table_2!A1": {
+      "display": "Table 2: Management of Local Authority Collected Waste, England, 2014-15 to 2024-25",
+      "storedValue": null,
+      "valueType": "string"
+    },
+    "Table_2!A1305": {
+      "display": "2024-25",
+      "storedValue": null,
+      "valueType": "string"
+    },
+    "Table_2!A1371": {
+      "display": "1   Other includes waste treated/disposed through other unspecified treatment processes as well as process and moisture loss. ",
+      "storedValue": null,
+      "valueType": "string"
+    },
+    "Table_2!A1372": {
+      "display": "2   Total Local Authority collected waste managed may not match total Local Authority collected waste collected as reported in Table 1 due to stockpiling of waste between reporting periods.",
+      "storedValue": null,
+      "valueType": "string"
+    },
+    "Table_2!A1373": {
+      "display": "3   Refers to input to MBT, Residual MRFs, RDF and other plants prior to treatment and disposal.",
+      "storedValue": null,
+      "valueType": "string"
+    },
+    "Table_2!A1374": {
+      "display": "4   As far as possible checks have been made to validate data reported by local authorities for waste being sent for incineration without energy recovery.",
+      "storedValue": null,
+      "valueType": "string"
+    },
+    "Table_2!B1305": {
+      "display": "South East",
+      "storedValue": null,
+      "valueType": "string"
+    },
+    "Table_2!D1305": {
+      "display": "E06000042",
+      "storedValue": null,
+      "valueType": "string"
+    },
+    "Table_2!F1305": {
+      "display": "Milton Keynes Council",
+      "storedValue": null,
+      "valueType": "string"
+    },
+    "Table_2!G1305": {
+      "display": "Unitary",
+      "storedValue": null,
+      "valueType": "string"
+    },
+    "Table_2!H1305": {
+      "display": "488",
+      "storedValue": "488",
+      "valueType": "float"
+    },
+    "Table_2!H4": {
+      "display": "Landfilled ",
+      "storedValue": null,
+      "valueType": "string"
+    },
+    "Table_2!I1305": {
+      "display": "42,563",
+      "storedValue": "42563",
+      "valueType": "float"
+    },
+    "Table_2!I4": {
+      "display": "Incineration with EfW",
+      "storedValue": null,
+      "valueType": "string"
+    },
+    "Table_2!J1305": {
+      "display": "12",
+      "storedValue": "12",
+      "valueType": "float"
+    },
+    "Table_2!J4": {
+      "display": "Incineration without EfW 4",
+      "storedValue": null,
+      "valueType": "string"
+    },
+    "Table_2!K1305": {
+      "display": "77,981",
+      "storedValue": "77981",
+      "valueType": "float"
+    },
+    "Table_2!K4": {
+      "display": "Recycled- Composted",
+      "storedValue": null,
+      "valueType": "string"
+    },
+    "Table_2!L1305": {
+      "display": "1,497",
+      "storedValue": "1497",
+      "valueType": "float"
+    },
+    "Table_2!L4": {
+      "display": "Other1 ",
+      "storedValue": null,
+      "valueType": "string"
+    },
+    "Table_2!M1305": {
+      "display": "122,540",
+      "storedValue": "122540",
+      "valueType": "float"
+    },
+    "Table_2!M4": {
+      "display": "Total2",
+      "storedValue": null,
+      "valueType": "string"
+    },
+    "Table_2!N1305": {
+      "display": "60,941",
+      "storedValue": "60941",
+      "valueType": "float"
+    },
+    "Table_2!N4": {
+      "display": "Input to intermediate plants3",
+      "storedValue": null,
+      "valueType": "string"
+    }
+  },
+  "status": "PUBLISHED_STATISTICS_WORKBOOK_VERIFIED",
+  "unit": "metric tonnes",
+  "unitEvidence": {
+    "methodologyUrl": "https://www.gov.uk/government/statistics/local-authority-collected-waste-management-annual-results/local-authority-collected-waste-management-in-england-methodological-summary-202425",
+    "publicationUrl": "https://www.gov.uk/government/statistics/local-authority-collected-waste-management-annual-results/local-authority-collected-waste-management-annual-results-202425",
+    "qualification": "Published reported amounts include estimated or apportioned downstream treatment; this is not independent field measurement.",
+    "table1": "Table_1!G4:W4 explicitly label their masses as tonnes.",
+    "table2": "Table_2 headers do not print a unit. Tonnes are corroborated by the identical authority/year total and recycled masses in Table_1 and the national/regional magnitude and treatment definitions in the official publication, sections 5 and 6. Do not describe the unit as a literal Table_2 label."
+  }
+}

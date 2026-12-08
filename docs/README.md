@@ -16,7 +16,9 @@ Start with the [project overview](../README.md), [release history](../CHANGELOG.
 
 - [Paired annual projection and reports](architecture/policy-projection-reports.md) — opt-in common calendar, backward-compatible local replay and static HTML/XLSX.
 
-- [Sourced municipal reference](architecture/municipal-reference.md) — Defra Milton Keynes 2024/25 rounded indicators, normalized basis, explicit hypothetical screening and unresolved observed tonnes.
+- [Sourced municipal reference](architecture/municipal-reference.md) — preserved Defra Table 6 rounded-indicator record, normalized basis and explicit hypothetical screening.
+
+- [Verified municipal workbook case](architecture/municipal-observed.md) — original Defra ODS, exact cells and source digest, separate household and all-local-authority scopes, reported annual tonnes and unadjusted rounding differences.
 
 ## Academic evidence
 
