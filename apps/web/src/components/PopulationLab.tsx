@@ -5,6 +5,9 @@ import { useState } from "react"
 import { projectPopulation } from "../../../../packages/core/src/population"
 import PopulationChart from "./PopulationChart"
 import PopulationCsvImport from "./PopulationCsvImport"
+import { syntheticPopulationDraft } from "../../../../packages/core/src/syntheticExpertDefaults"
+import ExpertProvenance from "./ExpertProvenance"
+import { useExpertProvenance } from "./useExpertProvenance"
 
 type Props = {
   onUsePopulation: (population: number) => void
@@ -24,9 +27,10 @@ export default function PopulationLab({
 }: Props) {
   useOpenEnviroLanguage();
 
-  const [draft, setDraft] = useState(sakarya)
-  const [scenario, setScenario] = useState(sakarya)
-  const [targetYear, setTargetYear] = useState(2060)
+  const [draft, setDraft] = useState(syntheticPopulationDraft)
+  const [scenario, setScenario] = useState(syntheticPopulationDraft)
+  const [targetYear, setTargetYear] = useState(2050)
+  const basis=useExpertProvenance({draft,scenario,targetYear})
   const [error, setError] = useState("")
   const [csvReset, setCsvReset] = useState(0) // M18.02 CSV import
 
@@ -110,6 +114,7 @@ export default function PopulationLab({
     setDraft(sakarya)
     setScenario(sakarya)
     setTargetYear(2060)
+    basis.select('historical',{draft:sakarya,scenario:sakarya,targetYear:2060})
     setError("")
   }
 
@@ -125,6 +130,7 @@ export default function PopulationLab({
     <section className="calculator" id="population-lab">
       <p className="eyebrow">{oeText("LAB 01")}</p>
       <h2>{oeText("Population Projection")}</h2>
+      <ExpertProvenance id="population" basis={basis}/>
 
       <p className="lab-description">{oeText("Create your own city scenario and compare population growth models.")}</p>
 
@@ -177,7 +183,7 @@ export default function PopulationLab({
         <div className="lab-actions">
           <button type="submit">{oeText("Apply scenario")}</button>
 
-          <button type="button" onClick={resetScenario}>{oeText("Load Sakarya")}</button>
+          <button type="button" data-oe-expert-reference="population" onClick={resetScenario}>{oeText("Load Sakarya")}</button>
         </div>
 
         {error && (

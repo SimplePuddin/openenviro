@@ -10,14 +10,14 @@ export const WASTE_FIELDS = ['baseWasteRate','annualWasteRateGrowth','recyclingF
 export type GuidedDraft = { original:ProjectDraft; identity:Record<IdentityField,string>; raw:Record<ProjectParameter,string>; edited:Partial<Record<ProjectParameter,true>> }
 export function isPercent(key:ProjectParameter) {const u=PROJECT_PARAMETERS[key].unit;return u==='fraction'||u==='fraction/year'}
 export function guidedDisplayUnit(key:ProjectParameter) {return isPercent(key)?(PROJECT_PARAMETERS[key].unit==='fraction/year'?'%/year':'%'):PROJECT_PARAMETERS[key].unit}
-function renderValue(key:ProjectParameter,value:number|null):string {
+export function guidedRawValue(key:ProjectParameter,value:number|null):string {
  if(value===null)return ''
  // Synthetic values are short decimal constants. Untouched values are never reconstructed from this display.
  return String(isPercent(key)?Number((value*100).toPrecision(15)):value)
 }
 export function newGuidedDraft(id:string,profile?:SyntheticProfileId):GuidedDraft {
  const original=profile===undefined?blankProjectDraft(id):syntheticProjectDraft(profile,id)
- return {original,identity:{name:original.name,city:original.city,country:original.country},raw:Object.fromEntries(PROJECT_PARAMETER_KEYS.map(k=>[k,renderValue(k,original.parameters[k].value)])) as GuidedDraft['raw'],edited:{}}
+ return {original,identity:{name:original.name,city:original.city,country:original.country},raw:Object.fromEntries(PROJECT_PARAMETER_KEYS.map(k=>[k,guidedRawValue(k,original.parameters[k].value)])) as GuidedDraft['raw'],edited:{}}
 }
 export function changeGuidedIdentity(d:GuidedDraft,key:IdentityField,value:string):GuidedDraft {return {...d,identity:{...d.identity,[key]:value}}}
 export function changeGuidedNumber(d:GuidedDraft,key:ProjectParameter,raw:string):GuidedDraft {return {...d,raw:{...d.raw,[key]:raw},edited:{...d.edited,[key]:true}}}
@@ -47,8 +47,10 @@ export function guidedStepForIssue(field:string):number {
  return 4
 }
 /** Explicit synthetic demonstration at browser startup, not a blank user project. */
-export function initialDemoScenario(){
- const preview=previewProjectDraft(syntheticProjectDraft('medium','synthetic-start-medium'))
- if(preview.status!=='READY')throw new Error('Invalid bundled synthetic demonstration')
- return preview.scenario
+export {initialDemoScenario} from './initialProject.ts'
+/** Structured per-parameter origins are passed to the shared project owner. */
+export function guidedProjectDraft(d:GuidedDraft):ProjectDraft {
+ const parameters={} as ProjectDraft['parameters']
+ for(const key of PROJECT_PARAMETER_KEYS){const n=guidedNumber(d,key);if(n.code==='INVALID')throw new RangeError('Invalid guided field');parameters[key]=n.value===null?{value:null,source:'missing'}:{value:n.value,source:!d.edited[key]&&d.original.parameters[key].source==='synthetic'?'synthetic':'user'}}
+ return {...d.original,...d.identity,name:d.identity.name.trim(),city:d.identity.city.trim(),country:d.identity.country.trim(),parameters}
 }

@@ -26,6 +26,9 @@ Public releases and their immutable source tags are the publication record. SDK 
 
 - PR05B: verify and retain the original Defra 2024/25 ODS with its SHA-256 and exact Milton Keynes cells. Add a separate read-only reported-tonnage record and localized offline view for household collection and all-local-authority management, preserving the 1 tonne published-total difference and showing intermediate treatment input separately. Keep household landfill unknown, preserve the PR05A normalized/hypothetical record, and add reproducible source, JSON-download and browser acceptance. No field validation, external pilot, solver change or registry publication is claimed.
 
+- PR06: replace independent expert startup assumptions with a versioned original synthetic teaching set across population, waste composition and chemistry, biodegradability, fleet, compost, landfill and gas. Keep explicit historical reference loaders and every scientific solver unchanged; local edits and linked quantities have visible source boundaries.
+- PR06: add a shared-city project document with twelve parameter source declarations, model identity, atomic revision history, selective reuse of the actual annual calculation, explicit project copy/import and local checkpoints. Add a bounded offline `.openenviro` archive with CRC/SHA-256 checks, strict parsing and mandatory result replay; add Python inspect/validate/replay/pack tools and bidirectional archive CI. Independent laboratory settings remain explicitly outside archive scope. Public SDK versions, old formats, scientific acceptance status and performance budgets are retained.
+
 ## v0.5.0-alpha.2 — Masterpiece Product Baseline (2026-12-07)
 
 - Added a localized global tool launcher, keyboard focus management and a quick-start guide.

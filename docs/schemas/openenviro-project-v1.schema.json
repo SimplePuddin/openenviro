@@ -1,0 +1,808 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://simplepuddin.github.io/openenviro/schemas/shared-project-v1",
+  "title": "OpenEnviro shared-city project v1",
+  "description": "Structural schema. Runtime validators additionally enforce finite IEEE754 numbers, exact source references, portable source URLs, source declarations, model identity, UTF16 bounds and calendar/replay constraints. The source schema is a development artifact, not a remotely fetched runtime dependency.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "kind",
+    "schemaVersion",
+    "id",
+    "title",
+    "location",
+    "revision",
+    "model",
+    "parameters",
+    "sources"
+  ],
+  "properties": {
+    "kind": {
+      "const": "openenviro-project"
+    },
+    "schemaVersion": {
+      "const": 1
+    },
+    "id": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 80,
+      "pattern": "^[A-Za-z0-9][A-Za-z0-9_-]*$"
+    },
+    "title": {
+      "type": "string",
+      "maxLength": 120
+    },
+    "location": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "city",
+        "country"
+      ],
+      "properties": {
+        "city": {
+          "type": "string",
+          "maxLength": 120
+        },
+        "country": {
+          "type": "string",
+          "maxLength": 120
+        }
+      }
+    },
+    "revision": {
+      "type": "integer",
+      "minimum": 1,
+      "maximum": 1000000000
+    },
+    "model": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "id",
+        "fingerprint"
+      ],
+      "properties": {
+        "id": {
+          "const": "city-planning-v1"
+        },
+        "fingerprint": {
+          "const": "sha256:09ab9839ad11d16f81cefae467927c399461885d502ea4b9492d459dc5e9b5ac"
+        }
+      }
+    },
+    "parameters": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "baseYear",
+        "basePopulation",
+        "annualPopulationGrowth",
+        "startYear",
+        "endYear",
+        "designYear",
+        "baseWasteRate",
+        "annualWasteRateGrowth",
+        "recyclingFraction",
+        "compostFractionOfResidual",
+        "compostRejectFraction",
+        "daysInYear"
+      ],
+      "properties": {
+        "baseYear": {
+          "oneOf": [
+            {
+              "type": "object",
+              "additionalProperties": false,
+              "required": [
+                "value",
+                "source",
+                "sourceId"
+              ],
+              "properties": {
+                "value": {
+                  "type": "null"
+                },
+                "source": {
+                  "const": "missing"
+                },
+                "sourceId": {
+                  "type": "null"
+                }
+              }
+            },
+            {
+              "type": "object",
+              "additionalProperties": false,
+              "required": [
+                "value",
+                "source",
+                "sourceId"
+              ],
+              "properties": {
+                "value": {
+                  "type": "integer",
+                  "minimum": 1,
+                  "maximum": 9999
+                },
+                "source": {
+                  "enum": [
+                    "user",
+                    "synthetic",
+                    "legacy",
+                    "published"
+                  ]
+                },
+                "sourceId": {
+                  "type": "string",
+                  "minLength": 1,
+                  "maxLength": 80,
+                  "pattern": "^[A-Za-z0-9][A-Za-z0-9_-]*$"
+                }
+              }
+            }
+          ]
+        },
+        "basePopulation": {
+          "oneOf": [
+            {
+              "type": "object",
+              "additionalProperties": false,
+              "required": [
+                "value",
+                "source",
+                "sourceId"
+              ],
+              "properties": {
+                "value": {
+                  "type": "null"
+                },
+                "source": {
+                  "const": "missing"
+                },
+                "sourceId": {
+                  "type": "null"
+                }
+              }
+            },
+            {
+              "type": "object",
+              "additionalProperties": false,
+              "required": [
+                "value",
+                "source",
+                "sourceId"
+              ],
+              "properties": {
+                "value": {
+                  "type": "number",
+                  "minimum": 0,
+                  "maximum": 1.7976931348623157e+308
+                },
+                "source": {
+                  "enum": [
+                    "user",
+                    "synthetic",
+                    "legacy",
+                    "published"
+                  ]
+                },
+                "sourceId": {
+                  "type": "string",
+                  "minLength": 1,
+                  "maxLength": 80,
+                  "pattern": "^[A-Za-z0-9][A-Za-z0-9_-]*$"
+                }
+              }
+            }
+          ]
+        },
+        "annualPopulationGrowth": {
+          "oneOf": [
+            {
+              "type": "object",
+              "additionalProperties": false,
+              "required": [
+                "value",
+                "source",
+                "sourceId"
+              ],
+              "properties": {
+                "value": {
+                  "type": "null"
+                },
+                "source": {
+                  "const": "missing"
+                },
+                "sourceId": {
+                  "type": "null"
+                }
+              }
+            },
+            {
+              "type": "object",
+              "additionalProperties": false,
+              "required": [
+                "value",
+                "source",
+                "sourceId"
+              ],
+              "properties": {
+                "value": {
+                  "type": "number",
+                  "minimum": -1,
+                  "maximum": 1.7976931348623157e+308
+                },
+                "source": {
+                  "enum": [
+                    "user",
+                    "synthetic",
+                    "legacy",
+                    "published"
+                  ]
+                },
+                "sourceId": {
+                  "type": "string",
+                  "minLength": 1,
+                  "maxLength": 80,
+                  "pattern": "^[A-Za-z0-9][A-Za-z0-9_-]*$"
+                }
+              }
+            }
+          ]
+        },
+        "startYear": {
+          "oneOf": [
+            {
+              "type": "object",
+              "additionalProperties": false,
+              "required": [
+                "value",
+                "source",
+                "sourceId"
+              ],
+              "properties": {
+                "value": {
+                  "type": "null"
+                },
+                "source": {
+                  "const": "missing"
+                },
+                "sourceId": {
+                  "type": "null"
+                }
+              }
+            },
+            {
+              "type": "object",
+              "additionalProperties": false,
+              "required": [
+                "value",
+                "source",
+                "sourceId"
+              ],
+              "properties": {
+                "value": {
+                  "type": "integer",
+                  "minimum": 1,
+                  "maximum": 9999
+                },
+                "source": {
+                  "enum": [
+                    "user",
+                    "synthetic",
+                    "legacy",
+                    "published"
+                  ]
+                },
+                "sourceId": {
+                  "type": "string",
+                  "minLength": 1,
+                  "maxLength": 80,
+                  "pattern": "^[A-Za-z0-9][A-Za-z0-9_-]*$"
+                }
+              }
+            }
+          ]
+        },
+        "endYear": {
+          "oneOf": [
+            {
+              "type": "object",
+              "additionalProperties": false,
+              "required": [
+                "value",
+                "source",
+                "sourceId"
+              ],
+              "properties": {
+                "value": {
+                  "type": "null"
+                },
+                "source": {
+                  "const": "missing"
+                },
+                "sourceId": {
+                  "type": "null"
+                }
+              }
+            },
+            {
+              "type": "object",
+              "additionalProperties": false,
+              "required": [
+                "value",
+                "source",
+                "sourceId"
+              ],
+              "properties": {
+                "value": {
+                  "type": "integer",
+                  "minimum": 1,
+                  "maximum": 9999
+                },
+                "source": {
+                  "enum": [
+                    "user",
+                    "synthetic",
+                    "legacy",
+                    "published"
+                  ]
+                },
+                "sourceId": {
+                  "type": "string",
+                  "minLength": 1,
+                  "maxLength": 80,
+                  "pattern": "^[A-Za-z0-9][A-Za-z0-9_-]*$"
+                }
+              }
+            }
+          ]
+        },
+        "designYear": {
+          "oneOf": [
+            {
+              "type": "object",
+              "additionalProperties": false,
+              "required": [
+                "value",
+                "source",
+                "sourceId"
+              ],
+              "properties": {
+                "value": {
+                  "type": "null"
+                },
+                "source": {
+                  "const": "missing"
+                },
+                "sourceId": {
+                  "type": "null"
+                }
+              }
+            },
+            {
+              "type": "object",
+              "additionalProperties": false,
+              "required": [
+                "value",
+                "source",
+                "sourceId"
+              ],
+              "properties": {
+                "value": {
+                  "type": "integer",
+                  "minimum": 1,
+                  "maximum": 9999
+                },
+                "source": {
+                  "enum": [
+                    "user",
+                    "synthetic",
+                    "legacy",
+                    "published"
+                  ]
+                },
+                "sourceId": {
+                  "type": "string",
+                  "minLength": 1,
+                  "maxLength": 80,
+                  "pattern": "^[A-Za-z0-9][A-Za-z0-9_-]*$"
+                }
+              }
+            }
+          ]
+        },
+        "baseWasteRate": {
+          "oneOf": [
+            {
+              "type": "object",
+              "additionalProperties": false,
+              "required": [
+                "value",
+                "source",
+                "sourceId"
+              ],
+              "properties": {
+                "value": {
+                  "type": "null"
+                },
+                "source": {
+                  "const": "missing"
+                },
+                "sourceId": {
+                  "type": "null"
+                }
+              }
+            },
+            {
+              "type": "object",
+              "additionalProperties": false,
+              "required": [
+                "value",
+                "source",
+                "sourceId"
+              ],
+              "properties": {
+                "value": {
+                  "type": "number",
+                  "minimum": 0,
+                  "maximum": 1.7976931348623157e+308
+                },
+                "source": {
+                  "enum": [
+                    "user",
+                    "synthetic",
+                    "legacy",
+                    "published"
+                  ]
+                },
+                "sourceId": {
+                  "type": "string",
+                  "minLength": 1,
+                  "maxLength": 80,
+                  "pattern": "^[A-Za-z0-9][A-Za-z0-9_-]*$"
+                }
+              }
+            }
+          ]
+        },
+        "annualWasteRateGrowth": {
+          "oneOf": [
+            {
+              "type": "object",
+              "additionalProperties": false,
+              "required": [
+                "value",
+                "source",
+                "sourceId"
+              ],
+              "properties": {
+                "value": {
+                  "type": "null"
+                },
+                "source": {
+                  "const": "missing"
+                },
+                "sourceId": {
+                  "type": "null"
+                }
+              }
+            },
+            {
+              "type": "object",
+              "additionalProperties": false,
+              "required": [
+                "value",
+                "source",
+                "sourceId"
+              ],
+              "properties": {
+                "value": {
+                  "type": "number",
+                  "minimum": -1,
+                  "maximum": 1.7976931348623157e+308
+                },
+                "source": {
+                  "enum": [
+                    "user",
+                    "synthetic",
+                    "legacy",
+                    "published"
+                  ]
+                },
+                "sourceId": {
+                  "type": "string",
+                  "minLength": 1,
+                  "maxLength": 80,
+                  "pattern": "^[A-Za-z0-9][A-Za-z0-9_-]*$"
+                }
+              }
+            }
+          ]
+        },
+        "recyclingFraction": {
+          "oneOf": [
+            {
+              "type": "object",
+              "additionalProperties": false,
+              "required": [
+                "value",
+                "source",
+                "sourceId"
+              ],
+              "properties": {
+                "value": {
+                  "type": "null"
+                },
+                "source": {
+                  "const": "missing"
+                },
+                "sourceId": {
+                  "type": "null"
+                }
+              }
+            },
+            {
+              "type": "object",
+              "additionalProperties": false,
+              "required": [
+                "value",
+                "source",
+                "sourceId"
+              ],
+              "properties": {
+                "value": {
+                  "type": "number",
+                  "minimum": 0,
+                  "maximum": 1
+                },
+                "source": {
+                  "enum": [
+                    "user",
+                    "synthetic",
+                    "legacy",
+                    "published"
+                  ]
+                },
+                "sourceId": {
+                  "type": "string",
+                  "minLength": 1,
+                  "maxLength": 80,
+                  "pattern": "^[A-Za-z0-9][A-Za-z0-9_-]*$"
+                }
+              }
+            }
+          ]
+        },
+        "compostFractionOfResidual": {
+          "oneOf": [
+            {
+              "type": "object",
+              "additionalProperties": false,
+              "required": [
+                "value",
+                "source",
+                "sourceId"
+              ],
+              "properties": {
+                "value": {
+                  "type": "null"
+                },
+                "source": {
+                  "const": "missing"
+                },
+                "sourceId": {
+                  "type": "null"
+                }
+              }
+            },
+            {
+              "type": "object",
+              "additionalProperties": false,
+              "required": [
+                "value",
+                "source",
+                "sourceId"
+              ],
+              "properties": {
+                "value": {
+                  "type": "number",
+                  "minimum": 0,
+                  "maximum": 1
+                },
+                "source": {
+                  "enum": [
+                    "user",
+                    "synthetic",
+                    "legacy",
+                    "published"
+                  ]
+                },
+                "sourceId": {
+                  "type": "string",
+                  "minLength": 1,
+                  "maxLength": 80,
+                  "pattern": "^[A-Za-z0-9][A-Za-z0-9_-]*$"
+                }
+              }
+            }
+          ]
+        },
+        "compostRejectFraction": {
+          "oneOf": [
+            {
+              "type": "object",
+              "additionalProperties": false,
+              "required": [
+                "value",
+                "source",
+                "sourceId"
+              ],
+              "properties": {
+                "value": {
+                  "type": "null"
+                },
+                "source": {
+                  "const": "missing"
+                },
+                "sourceId": {
+                  "type": "null"
+                }
+              }
+            },
+            {
+              "type": "object",
+              "additionalProperties": false,
+              "required": [
+                "value",
+                "source",
+                "sourceId"
+              ],
+              "properties": {
+                "value": {
+                  "type": "number",
+                  "minimum": 0,
+                  "maximum": 1
+                },
+                "source": {
+                  "enum": [
+                    "user",
+                    "synthetic",
+                    "legacy",
+                    "published"
+                  ]
+                },
+                "sourceId": {
+                  "type": "string",
+                  "minLength": 1,
+                  "maxLength": 80,
+                  "pattern": "^[A-Za-z0-9][A-Za-z0-9_-]*$"
+                }
+              }
+            }
+          ]
+        },
+        "daysInYear": {
+          "oneOf": [
+            {
+              "type": "object",
+              "additionalProperties": false,
+              "required": [
+                "value",
+                "source",
+                "sourceId"
+              ],
+              "properties": {
+                "value": {
+                  "type": "null"
+                },
+                "source": {
+                  "const": "missing"
+                },
+                "sourceId": {
+                  "type": "null"
+                }
+              }
+            },
+            {
+              "type": "object",
+              "additionalProperties": false,
+              "required": [
+                "value",
+                "source",
+                "sourceId"
+              ],
+              "properties": {
+                "value": {
+                  "type": "integer",
+                  "minimum": 1,
+                  "maximum": 366
+                },
+                "source": {
+                  "enum": [
+                    "user",
+                    "synthetic",
+                    "legacy",
+                    "published"
+                  ]
+                },
+                "sourceId": {
+                  "type": "string",
+                  "minLength": 1,
+                  "maxLength": 80,
+                  "pattern": "^[A-Za-z0-9][A-Za-z0-9_-]*$"
+                }
+              }
+            }
+          ]
+        }
+      }
+    },
+    "sources": {
+      "type": "array",
+      "maxItems": 32,
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "id",
+          "kind",
+          "title",
+          "publisher",
+          "url",
+          "licence",
+          "period",
+          "geography",
+          "note"
+        ],
+        "properties": {
+          "id": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 80,
+            "pattern": "^[A-Za-z0-9][A-Za-z0-9_-]*$"
+          },
+          "kind": {
+            "enum": [
+              "user",
+              "synthetic",
+              "legacy",
+              "published"
+            ]
+          },
+          "title": {
+            "type": "string",
+            "maxLength": 240,
+            "minLength": 1
+          },
+          "publisher": {
+            "type": "string",
+            "maxLength": 240
+          },
+          "url": {
+            "type": "string",
+            "maxLength": 2048
+          },
+          "licence": {
+            "type": "string",
+            "maxLength": 240
+          },
+          "period": {
+            "type": "string",
+            "maxLength": 120
+          },
+          "geography": {
+            "type": "string",
+            "maxLength": 240
+          },
+          "note": {
+            "type": "string",
+            "maxLength": 2000
+          }
+        }
+      }
+    }
+  }
+}

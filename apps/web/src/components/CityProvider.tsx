@@ -1,16 +1,17 @@
-import { useState, type ReactNode } from "react"
-import { applyCityScenario, createCityWorkspace, setCityWorkspaceMode, type WorkspaceMode } from "../../../../packages/core/src/cityWorkspace"
+import { useRef, useState, type ReactNode } from "react"
+import { type WorkspaceMode } from "../../../../packages/core/src/cityWorkspace"
 import type { CityScenario } from "../../../../packages/core/src/cityScenario"
+import {createProjectSession,setProjectMode,applyProjectScenario,navigateProjectHistory,type ProjectApplyOptions,type ProjectSession} from '../../../../packages/core/src/projectTransactions'
+import {projectDocumentFromDraft} from '../../../../packages/core/src/projectSchema'
 import { CityContext } from "./cityContext"
-import { initialDemoScenario } from "../guidedProject"
+import { initialDemoDraft,initialDemoScenario } from "../initialProject"
 export default function CityProvider({children}:{children:ReactNode}) {
-  const [state,setState]=useState(()=>createCityWorkspace(initialDemoScenario()))
-  const setMode=(mode:WorkspaceMode)=>setState(old=>setCityWorkspaceMode(old,mode))
-  const apply=(scenario:CityScenario)=>{
-    // Validate synchronously so the form can report a failed transaction.
-    const next=applyCityScenario(state,scenario)
-    setState(old=>({...next,mode:old.mode}))
-    return next.result.scenario
-  }
-  return <CityContext.Provider value={{state,setMode,apply}}>{children}</CityContext.Provider>
+  const [session,setSession]=useState(()=>createProjectSession(initialDemoScenario(),projectDocumentFromDraft(initialDemoDraft())))
+  const active=useRef(session)
+  const commit=(next:ProjectSession)=>{active.current=next;setSession(next);return next.workspace.result.scenario}
+  const setMode=(mode:WorkspaceMode)=>{commit(setProjectMode(active.current,mode))}
+  const apply=(scenario:CityScenario,options?:ProjectApplyOptions)=>commit(applyProjectScenario(active.current,scenario,options))
+  const navigate=(direction:'undo'|'redo',expected?:number)=>commit(navigateProjectHistory(active.current,direction,expected))
+  const capture=()=>({document:active.current.document,revision:active.current.revision})
+  return <CityContext.Provider value={{state:session.workspace,document:session.document,revision:session.revision,canUndo:session.past.length>0,canRedo:session.future.length>0,capture,setMode,apply,navigate}}>{children}</CityContext.Provider>
 }

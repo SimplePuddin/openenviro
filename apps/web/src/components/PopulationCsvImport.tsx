@@ -24,7 +24,7 @@ export default function PopulationCsvImport({ endYear, onCopy }: Props) {
   const [numberFormat, setNumberFormat] = useState<PopulationCsvOptions['numberFormat']>('plain');
   const [copied, setCopied] = useState(false);
   const [showAll, setShowAll] = useState(false);
-  const [example, setExample] = useState<PopulationExampleId>('sakarya');
+  const [example, setExample] = useState<PopulationExampleId>('growth');
   const [templateFormat, setTemplateFormat] = useState<PopulationTemplateFormat>('plain');
   const [downloadError, setDownloadError] = useState(false);
   const template = createPopulationTemplate(example, templateFormat);

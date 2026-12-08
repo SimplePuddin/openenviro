@@ -19,6 +19,9 @@ import type { MaterialProperties, RecipeChoice } from "../../../../packages/core
 import { calculateWindrowGeometry, calculateWindrowCapacity, sakaryaWindrowGeometry } from "../../../../packages/core/src/windrowGeometry"
 import type { WindrowGeometryInput } from "../../../../packages/core/src/windrowGeometry"
 import { calculateCompostFacility, sakaryaFacilityDefaults } from "../../../../packages/core/src/compostFacility"
+import { syntheticCompostDefaults } from "../../../../packages/core/src/syntheticExpertDefaults"
+import ExpertProvenance from "./ExpertProvenance"
+import { useExpertProvenance } from "./useExpertProvenance"
 
 type Properties = Record<keyof MaterialProperties, string>
 type FeedDraft = { id: number; share: string; properties: Properties }
@@ -39,8 +42,9 @@ function draft(p: MaterialProperties): Properties {
     hydrogenFraction: String(p.hydrogenFraction * 100), oxygenFraction: String(p.oxygenFraction * 100),
     oxidationFraction: String(p.oxidationFraction * 100) }
 }
-function defaultFeed(): FeedDraft[] {
-  return [food, paper, ash].map((m, id) => ({ id, share: String(m.wetMass / 70 * 100), properties: draft(m) }))
+function defaultFeed(historical=false): FeedDraft[] {
+  return historical?[food, paper, ash].map((m, id) => ({ id, share: String(m.wetMass / 70 * 100), properties: draft(m) }))
+    :syntheticCompostDefaults().feed.map((m,id)=>({id,share:String(m.share*100),properties:draft(m.material)}))
 }
 function number(value: string, label: string) {
   const parsed = parseCanonicalEngineeringNumber(value)
@@ -99,8 +103,8 @@ function Breakdown({ items }: { items: { label: string; value: number; color: st
   </div><div className="allocation-table-wrapper"><table className="allocation-table"><thead><tr><th scope="col">{oeText("Stream")}</th><th scope="col">{oeText("Value")}</th></tr></thead><tbody>{items.map(x => <tr key={x.label}><th scope="row">{x.label}</th><td>{format(x.value)}</td></tr>)}</tbody></table></div></>
 }
 const geometryFields: [keyof WindrowGeometryInput, string][] = [["baseWidth", "Base width (m)"], ["topWidth", "Top width (m)"], ["height", "Height (m)"], ["length", "Length (m)"], ["aisleWidth", "Aisle width (m)"], ["endClearance", "Clearance at each end (m)"]]
-const defaultGeometry = () => Object.fromEntries(geometryFields.map(([k]) => [k, String(sakaryaWindrowGeometry[k])])) as Record<keyof WindrowGeometryInput, string>
-const defaultProcess = () => ({ density: String(sakaryaFacilityDefaults.bulkDensity), active: String(sakaryaFacilityDefaults.activeDays), curing: String(sakaryaFacilityDefaults.curingDays), reduction: "40", support: "30", loss: "40", productMoisture: "40" })
+const defaultGeometry = (historical=false) => Object.fromEntries(geometryFields.map(([k]) => [k, String((historical?sakaryaWindrowGeometry:syntheticCompostDefaults().geometry)[k])])) as Record<keyof WindrowGeometryInput, string>
+const defaultProcess = (historical=false) => historical?({ density: String(sakaryaFacilityDefaults.bulkDensity), active: String(sakaryaFacilityDefaults.activeDays), curing: String(sakaryaFacilityDefaults.curingDays), reduction: "40", support: "30", loss: "40", productMoisture: "40" }):syntheticCompostDefaults().process
 const defaultAir = () => ({ oxygen: String(defaultAerationSettings.oxygenMassFraction * 100), density: String(defaultAerationSettings.airDensity), factor: String(defaultAerationSettings.airFactor), hours: String(defaultAerationSettings.deliveryHours) })
 const modes: [RecipeChoice["mode"], string][] = [["manual", "Manual recipe"], ["moisture", "Target moisture"], ["cn", "Target C/N"], ["joint", "Both targets"]]
 function WindrowSketch({ g }: { g: WindrowGeometryInput }) {
@@ -118,29 +122,31 @@ function WindrowSketch({ g }: { g: WindrowGeometryInput }) {
 }
 
 export default function CompostLab({ allocation: independentAllocation }: { allocation: CompostLoadSnapshot | null }) {
-  useOpenEnviroLanguage();
+  const language=useOpenEnviroLanguage();
 
   const {state}=useCityWorkspace()
   const connected=state.mode==="connected"
   const [localSource, setSource] = useState<CompostFeedSource>("manual")
   const source:CompostFeedSource=connected?"allocated":localSource
   const allocation=connected?cityConnections(state)!.compost:independentAllocation
-  const [feedMass, setFeedMass] = useState(String(referenceFeed.final))
-  const [feed, setFeed] = useState(defaultFeed)
-  const [amendment, setAmendment] = useState(() => draft(wood))
+  const [feedMass, setFeedMass] = useState(String(syntheticCompostDefaults().feedMass))
+  const [feed, setFeed] = useState(()=>defaultFeed())
+  const [amendment, setAmendment] = useState(() => draft(syntheticCompostDefaults().amendment))
   const [mode, setMode] = useState<RecipeChoice["mode"]>("moisture")
   const [targetMoisture, setTargetMoisture] = useState("55")
   const [targetCN, setTargetCN] = useState("30")
   const [manualAmendment, setManualAmendment] = useState("0")
   const [manualWater, setManualWater] = useState("0")
   const [air, setAir] = useState(defaultAir)
-  const [geometry, setGeometry] = useState(defaultGeometry)
-  const [process, setProcess] = useState(defaultProcess)
+  const [geometry, setGeometry] = useState(()=>defaultGeometry())
+  const [process, setProcess] = useState(()=>defaultProcess())
+  const basis=useExpertProvenance({feedMass,feed,amendment,mode,targetMoisture,targetCN,manualAmendment,manualWater,air,geometry,process})
   function reset(mass: number) {
     setSource("manual")
-    setFeedMass(String(mass)); setFeed(defaultFeed()); setAmendment(draft(wood)); setMode("moisture")
+    setFeedMass(String(mass)); setFeed(defaultFeed(true)); setAmendment(draft(wood)); setMode("moisture")
     setTargetMoisture("55"); setTargetCN("30"); setManualAmendment("0"); setManualWater("0")
-    setAir(defaultAir()); setGeometry(defaultGeometry()); setProcess(defaultProcess())
+    setAir(defaultAir()); setGeometry(defaultGeometry(true)); setProcess(defaultProcess(true))
+    basis.select('historical',{feedMass:String(mass),feed:defaultFeed(true),amendment:draft(wood),mode:'moisture',targetMoisture:'55',targetCN:'30',manualAmendment:'0',manualWater:'0',air:defaultAir(),geometry:defaultGeometry(true),process:defaultProcess(true)})
   }
   function updateFeed(id: number, change: (r: FeedDraft) => FeedDraft) { setFeed(old => old.map(r => r.id === id ? change(r) : r)) }
   const input = attempt(() => scaleCompostFeed(resolveCompostFeedLoad(source, source === "manual" && feedMass.trim() ? String(parseCanonicalEngineeringNumber(feedMass)) : feedMass, allocation), feed.map(r => ({ share: percent(r.share, "Feed share"), material: properties(r.properties) }))))
@@ -173,9 +179,10 @@ export default function CompostLab({ allocation: independentAllocation }: { allo
   const a = aeration.value
   return <section className="calculator" id="compost-lab">
     <p className="eyebrow">{oeText("LAB 04")}</p><h2>{oeText("Compost Lab")}</h2>
+    <ExpertProvenance id="compost" basis={basis} linked={source!=='manual'}/>
     <p className="lab-description">{oeText("Design a conceptual composting process from feedstock to conditioned mixture, theoretical air demand, windrow dimensions and facility area. All stages use the same recipe.")}</p>
-    <div className="lab-actions"><button type="button" disabled={connected} onClick={() => reset(referenceFeed.early)}>{oeText("Load Sakarya 2031")}</button><button type="button" disabled={connected} onClick={() => reset(referenceFeed.final)}>{oeText("Load Sakarya 2060 / reset")}</button></div>
-    <p className="lab-description">{oeText("ENVE307 illustrative residual-stream assumptions, not measured feed chemistry. Source-separated organics and screening are preferred; this example is not a recommendation to compost ash or mixed waste.")}</p>
+    <div className="lab-actions"><button type="button" disabled={connected} onClick={() => reset(referenceFeed.early)}>{oeText("Load Sakarya 2031")}</button><button type="button" data-oe-expert-reference="compost" disabled={connected} onClick={() => reset(referenceFeed.final)}>{oeText("Load Sakarya 2060 / reset")}</button></div>
+    {basis.origin==='historical'&&<p className="lab-description">{oeText("ENVE307 illustrative residual-stream assumptions, not measured feed chemistry. Source-separated organics and screening are preferred; this example is not a recommendation to compost ash or mixed waste.")}</p>}
     <div className="allocation-panel">
       <p className="eyebrow">{oeText("01 / FEEDSTOCK")}</p><h3>{oeText("Feedstock composition")}</h3>
       <LocalizedNumberHint />
@@ -248,6 +255,6 @@ export default function CompostLab({ allocation: independentAllocation }: { allo
         <h3>{oeText("Apparent solids and water balance")}</h3><Stats items={[{ label: "Gross wet product", value: format(f.product.grossWetProduct), unit: "t/day" }, { label: "Gross product / feed", value: moisture(f.product.grossProductYield) }, { label: "Apparent dry-solids loss", value: format(f.product.apparentDrySolidsLoss), unit: "t/day" }, { label: f.product.netWaterRemoval < 0 ? "Net water addition" : "Net water removal", value: format(Math.abs(f.product.netWaterRemoval)), unit: "t/day" }]} />
         <p className="lab-description">{oeText("Mass balance residual: ")}{format(f.product.massBalanceError, 8)}{oeText(" t/day. Gross product is not certified compost. Apparent dry-solids loss is not measured gas mass.")}</p></>}
     </div>
-    <div className="formula-note"><h3>{oeText("Model limitations")}</h3><p>{oeText("Conceptual steady-state sizing using illustrative ENVE307 Sakarya Sections 5.2–5.6 assumptions. No screening rejects, measured process kinetics, blower sizing, equipment clearance verification, site survey or compliance assessment. Independent engineering verification is required before real design or operation.")}</p><p>The optional Waste Lab connection transfers only allocated wet compost feed mass. It does not infer sorting quality or material composition from the recycling percentage. Manual recipe additions remain explicit, even with zero incoming waste.</p></div>
+    <div className="formula-note"><h3>{oeText("Model limitations")}</h3><p>{basis.origin==='historical'?oeText("Conceptual steady-state sizing using illustrative ENVE307 Sakarya Sections 5.2–5.6 assumptions. No screening rejects, measured process kinetics, blower sizing, equipment clearance verification, site survey or compliance assessment. Independent engineering verification is required before real design or operation."):language==='tr'?'Kavramsal kararlı durum boyutlandırması. Ölçülmüş proses kinetiği, eleme artıkları, fan boyutlandırması, saha etüdü veya mevzuat değerlendirmesi içermez. Gerçek tasarım ve işletme için bağımsız mühendislik doğrulaması gerekir.':language==='de'?'Konzeptionelle stationäre Dimensionierung. Keine gemessene Prozesskinetik, Siebreste, Gebläseauslegung, Standortuntersuchung oder Konformitätsprüfung. Reale Planung und Betrieb erfordern unabhängige technische Prüfung.':'Conceptual steady-state sizing. No measured process kinetics, screening rejects, blower sizing, site survey or compliance assessment. Independent engineering verification is required before real design or operation.'}</p><p>The optional Waste Lab connection transfers only allocated wet compost feed mass. It does not infer sorting quality or material composition from the recycling percentage. Manual recipe additions remain explicit, even with zero incoming waste.</p></div>
   </section>
 }

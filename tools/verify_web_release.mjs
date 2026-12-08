@@ -19,6 +19,8 @@ import {verifyPolicyComparison,verifyPolicyComparisonOffline} from './policy_com
 import {verifyPolicyReports,verifyPolicyReportsOffline} from './policy_reports_browser_checks.mjs'
 import {verifyMunicipalReference,verifyMunicipalReferenceOffline} from './municipal_reference_browser_checks.mjs'
 import {verifyMunicipalObserved,verifyMunicipalObservedOffline} from './municipal_observed_browser_checks.mjs'
+import {verifyExpertDefaults} from './expert_defaults_browser_checks.mjs'
+import {verifyProjectWorkspace,verifyProjectWorkspaceOffline,PR06_BROWSER_CHECK_COUNT} from './project_workspace_browser_checks.mjs'
 import {createHash} from 'node:crypto'
 import {spawn} from 'node:child_process'
 import {existsSync} from 'node:fs'
@@ -113,6 +115,7 @@ try {
     await until(()=>cdp.eval(`document.documentElement.lang===${JSON.stringify(value)}`),'language '+value)
   }
   const setInput=async(id,value)=>cdp.eval(`(()=>{const e=document.getElementById(${JSON.stringify(id)});Object.getOwnPropertyDescriptor(HTMLInputElement.prototype,'value').set.call(e,${JSON.stringify(value)});e.dispatchEvent(new Event('input',{bubbles:true}));return true})()`)
+  await verifyExpertDefaults({cdp,language,setInput,until,pass})
   await language('tr');await setInput('waste-rate','1,25')
   await until(()=>cdp.eval(`(()=>{const e=document.getElementById('waste-rate'),p=Number(document.getElementById('population').value),r=document.querySelector('#oe-waste-result h2');const expected=(p*1.25/1000).toLocaleString('tr-TR',{minimumFractionDigits:2,maximumFractionDigits:2});return e.value==='1,25'&&e.getAttribute('aria-invalid')==='false'&&r.textContent.includes(expected)})()`),'Turkish decimal calculation')
   await setInput('waste-rate','1.234,5')
@@ -121,6 +124,7 @@ try {
   await until(()=>cdp.eval(`document.querySelector('#waste-rate').value==='1,1'`),'German decimal display')
   await language('en');await until(()=>cdp.eval(`document.querySelector('#waste-rate').value==='1.1'`),'canonical English display')
   pass('EN/TR/DE locale switch, decimal calculation and ambiguous input rejection')
+  await verifyProjectWorkspace({cdp,viewport,language,setInput,until,pass,delay,profile})
   await verifyGuidedProject({cdp,viewport,language,setInput,until,pass,delay})
   await verifyProductReliability({cdp,viewport,language,setInput,until,pass,profile})
   await verifyLandfillReplay({cdp,viewport,language,setInput,until,pass,delay,profile})
@@ -192,8 +196,10 @@ try {
   await verifyPolicyReportsOffline({cdp,viewport,language,until,pass,profile})
   await verifyMunicipalReferenceOffline({cdp,until,pass,profile})
   await verifyMunicipalObservedOffline({cdp,until,pass,profile})
+  await verifyProjectWorkspaceOffline({cdp,viewport,language,until,pass,profile})
   assert.equal(exceptions.length,0,exceptions.join('\n'))
   pass('No uncaught browser runtime exception')
+  assert.equal(passed,126+PR06_BROWSER_CHECK_COUNT,'All 126 existing checks and the additive PR06 contract must run')
   console.log(`OPENENVIRO BROWSER GATE PASS: ${passed} checks; ${warnings.length} responsive audit warning(s).`)
 } catch(error) {
   console.error('OPENENVIRO BROWSER GATE FAILED:',error.message)

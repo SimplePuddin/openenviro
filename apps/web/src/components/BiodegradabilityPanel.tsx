@@ -2,6 +2,9 @@
 import { oeText, oeLocale, useOpenEnviroLanguage } from "../i18n/languageStore"
 
 import { useState } from "react"
+import { syntheticBiodegradabilityDraft } from "../../../../packages/core/src/syntheticExpertDefaults"
+import ExpertProvenance from "./ExpertProvenance"
+import { useExpertProvenance } from "./useExpertProvenance"
 
 import {
   analyzeBiodegradability
@@ -33,10 +36,11 @@ function format(value: number) {
 export default function BiodegradabilityPanel({
   components
 }: Props) {
-  useOpenEnviroLanguage();
+  const language=useOpenEnviroLanguage();
 
   const [fractions, setFractions] =
-    useState(defaultFractions)
+    useState(syntheticBiodegradabilityDraft)
+  const basis=useExpertProvenance(fractions)
 
   let result:
     ReturnType<typeof analyzeBiodegradability>
@@ -89,6 +93,8 @@ export default function BiodegradabilityPanel({
       <p className="eyebrow">{oeText("BIOLOGICAL CHARACTERIZATION")}</p>
 
       <h2>{oeText("Biodegradability Analysis")}</h2>
+      <ExpertProvenance id="biodegradability" basis={basis} linked/>
+      <button type="button" data-oe-expert-reference="biodegradability" onClick={()=>{setFractions(defaultFractions);basis.select('historical',defaultFractions)}}>{language==='tr'?'Tarihsel biyobozunurluk referansını yükle':language==='de'?'Historische Abbaubarkeitsreferenz laden':'Load historical biodegradability reference'}</button>
 
       <p className="lab-description">{oeText("Estimate biodegradable dry matter using component-specific assumptions. Dry masses are received automatically from physical characterization.")}</p>
 

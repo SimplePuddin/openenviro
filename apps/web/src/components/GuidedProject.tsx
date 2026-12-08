@@ -1,19 +1,26 @@
 import { useEffect, useRef, useState } from 'react'
-import { SYNTHETIC_PROFILES, type SyntheticProfileId } from '../../../../packages/core/src/projectStarter'
+import { SYNTHETIC_PROFILES, type SyntheticProfileId,type ProjectDraft } from '../../../../packages/core/src/projectStarter'
 import type { CityScenario } from '../../../../packages/core/src/cityScenario'
 import { PROJECT_PARAMETER_KEYS, type ProjectParameter } from '../../../../packages/core/src/projectContracts'
-import { IDENTITY_FIELDS, SCHEDULE_FIELDS, WASTE_FIELDS, newGuidedDraft, changeGuidedIdentity, changeGuidedNumber, guidedNumber, guidedPreview, guidedStepForIssue, guidedDisplayUnit } from '../guidedProject'
+import { IDENTITY_FIELDS, SCHEDULE_FIELDS, WASTE_FIELDS, newGuidedDraft, changeGuidedIdentity, changeGuidedNumber, guidedNumber, guidedPreview, guidedStepForIssue, guidedDisplayUnit,guidedProjectDraft } from '../guidedProject'
 import { guidedCopy, guidedUnitLabel } from '../guidedProjectCopy'
 import { useOpenEnviroLanguage, oeLocale } from '../i18n/languageStore'
 import LocalizedNumberInput, { LocalizedNumberHint } from './LocalizedNumberInput'
 import './guidedProject.css'
+import {parseGuidedCheckpoint,type GuidedCheckpoint} from '../guidedCheckpoint'
+import {readCheckpoint,writeCheckpoint,GUIDED_CHECKPOINT_KEY,type Checkpoint} from '../localProjectCheckpoint'
+import {projectWorkspaceCopy} from '../projectWorkspaceCopy'
 
-type Props={onApply:(scenario:CityScenario)=>boolean}
-/** Native dialog isolates draft and focus. No storage or automatic apply. */
-export default function GuidedProject({onApply}:Props){
+type Props={onApply:(scenario:CityScenario,draft:ProjectDraft)=>boolean;openRequest:number;onClose:()=>void}
+/** Native dialog isolates draft and focus; checkpoints never apply automatically. */
+export default function GuidedProject({onApply,openRequest,onClose}:Props){
  const language=useOpenEnviroLanguage(), t=guidedCopy(language)
+ const c=projectWorkspaceCopy(language)
  const [step,setStep]=useState(0),[draft,setDraft]=useState(()=>newGuidedDraft('guided-project')),[failure,setFailure]=useState(false)
- const dialog=useRef<HTMLDialogElement>(null),trigger=useRef<HTMLButtonElement>(null),heading=useRef<HTMLHeadingElement>(null)
+ const [storageMessage,setStorageMessage]=useState('')
+ const checkpoint=useRef<Checkpoint<GuidedCheckpoint>|null>(null)
+ const dialog=useRef<HTMLDialogElement>(null),heading=useRef<HTMLHeadingElement>(null)
+ useEffect(()=>{if(openRequest&&dialog.current&&!dialog.current.open&&!document.querySelector('dialog[open]'))dialog.current.showModal()},[openRequest])
  useEffect(()=>{if(dialog.current?.open)heading.current?.focus({preventScroll:true})},[step])
  const preview=step===4?guidedPreview(draft):null
  const assumptions=PROJECT_PARAMETER_KEYS.filter(key=>!draft.edited[key]&&draft.original.parameters[key].source==='synthetic').length
@@ -22,16 +29,17 @@ export default function GuidedProject({onApply}:Props){
  const restart=()=>{if(window.confirm(t.restartConfirm)){setDraft(newGuidedDraft('guided-project'));setFailure(false);setStep(0)}}
  const apply=()=>{
   const p=guidedPreview(draft);if(p.status!=='READY')return
-  try{if(!onApply(p.scenario))return;setDraft(newGuidedDraft('guided-project'));setFailure(false);setStep(0);close()}catch{setFailure(true)}
+  try{if(!onApply(p.scenario,guidedProjectDraft(draft)))return;setDraft(newGuidedDraft('guided-project'));setFailure(false);setStep(0);close()}catch{setFailure(true)}
  }
+ const saveDraft=()=>{try{if(!checkpoint.current)checkpoint.current=readCheckpoint(localStorage,GUIDED_CHECKPOINT_KEY,parseGuidedCheckpoint);checkpoint.current=writeCheckpoint(localStorage,GUIDED_CHECKPOINT_KEY,checkpoint.current,{kind:'openenviro-guided-draft',schemaVersion:1,step,draft},parseGuidedCheckpoint);setStorageMessage(c.draftSaved)}catch{setStorageMessage(c.failure)}}
+ const resumeDraft=()=>{try{const saved=readCheckpoint(localStorage,GUIDED_CHECKPOINT_KEY,parseGuidedCheckpoint);checkpoint.current=saved;if(!saved.value){setStorageMessage(c.empty);return}setDraft(saved.value.draft);setStep(saved.value.step);setFailure(false);setStorageMessage(c.resumed)}catch{setStorageMessage(c.failure)}}
  const format=(n:number)=>n.toLocaleString(oeLocale(),{maximumFractionDigits:2})
  const numeric=(key:ProjectParameter)=>{
   const id='oe-guide-'+key,n=guidedNumber(draft,key),source=n.code==='MISSING'?t.missing:n.code==='INVALID'?t.invalid:!draft.edited[key]&&draft.original.parameters[key].source==='synthetic'?t.assumption:t.user
   return <div className="oe-guide-field" key={key}><label htmlFor={id}>{t.fields[key][0]} ({guidedUnitLabel(language,guidedDisplayUnit(key))})</label><LocalizedNumberInput id={id} value={draft.raw[key]} onValueChange={value=>{setDraft(old=>changeGuidedNumber(old,key,value));setFailure(false)}} aria-invalid={n.code!==null} aria-describedby={id+'-help'}/><p id={id+'-help'}>{t.fields[key][1]} <strong>{source}</strong></p></div>
  }
  return <>
-  <div className="oe-guide-entry"><div><h3>{t.title}</h3><p>{t.intro}</p></div><button type="button" ref={trigger} data-oe-guided-open onClick={()=>{if(dialog.current&&!document.querySelector('dialog[open]'))dialog.current.showModal()}} aria-haspopup="dialog">{step===0?t.open:t.resume}</button></div>
-  <dialog id="oe-guided-project" ref={dialog} className="oe-guide-dialog" aria-labelledby="oe-guide-title" onClose={()=>trigger.current?.focus({preventScroll:true})}>
+  <dialog id="oe-guided-project" ref={dialog} className="oe-guide-dialog" aria-labelledby="oe-guide-title" onClose={onClose}>
    <div className="oe-guide-header"><div><p>OPENENVIRO / {step+1} / 5</p><h3 ref={heading} id="oe-guide-title" tabIndex={-1}>{t.steps[step]}</h3></div><button type="button" data-oe-guided-close onClick={close}>{t.close}</button></div>
    <div className="oe-guide-progress" aria-hidden="true">{t.steps.map((name,i)=><span key={name} data-active={i<=step}/>)}</div>
    {step===0?<div className="oe-guide-body"><p>{t.intro}</p><button type="button" data-oe-guided-blank onClick={()=>start()}>{t.blank}</button><h4>{t.synthetic}</h4><div className="oe-guide-profiles">{SYNTHETIC_PROFILES.map((profile,i)=><button key={profile.id} type="button" data-oe-guided-profile={profile.id} onClick={()=>start(profile.id)}><strong>{t.profileNames[i]}</strong><span>{profile.population.toLocaleString(oeLocale())}</span></button>)}</div></div>:<>
@@ -47,7 +55,9 @@ export default function GuidedProject({onApply}:Props){
    </div>
    <div className="oe-guide-actions"><button type="button" data-oe-guided-restart onClick={restart}>{t.restart}</button>{step>1&&<button type="button" data-oe-guided-back onClick={()=>setStep(s=>s-1)}>{t.previous}</button>}{step<4?<button type="button" data-oe-guided-next onClick={()=>setStep(s=>s+1)}>{t.next}</button>:<button type="button" data-oe-guided-apply disabled={preview?.status!=='READY'} onClick={apply}>{t.apply}</button>}</div>
    </>}
-   <p className="oe-guide-foot">{t.local}</p>
+   <div className="oe-guide-actions"><button type="button" data-oe-guided-save onClick={saveDraft}>{c.draftSave}</button><button type="button" data-oe-guided-resume-saved onClick={resumeDraft}>{c.draftResume}</button></div>
+   {storageMessage&&<p role="status">{storageMessage}</p>}
+   <p className="oe-guide-foot">{c.draftLocal}</p>
   </dialog>
  </>
 }

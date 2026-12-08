@@ -2,6 +2,7 @@
 import assert from 'node:assert/strict'
 import {mkdir,readFile,writeFile} from 'node:fs/promises'
 import {join} from 'node:path'
+import {restoreExpertReferences} from './expert_defaults_browser_checks.mjs'
 const lit=JSON.stringify
 const prefix='#oe-landfill-v1.'
 const click=(cdp,s)=>cdp.eval(`(()=>{const e=document.querySelector(${lit(s)});if(!e||e.disabled)throw Error('Unavailable PR02B control: '+${lit(s)});e.click();return true})()`)
@@ -79,6 +80,9 @@ export async function verifyLandfillReplayOffline({cdp,viewport,language,until,p
  assert.equal(await cdp.eval('navigator.onLine'),false);const old=await storage(cdp),hash=await readFile(join(profile,'oe-pr02b-online','share-fragment.txt'),'utf8'),record=JSON.parse(await readFile(join(profile,'oe-pr02b-online','openenviro-current-landfill.json'),'utf8'))
  await route(cdp,hash);await cdp.eval(`window.__oePr02ReplayReload=1;true`);await cdp.send('Page.reload',{ignoreCache:false})
  await until(()=>cdp.eval(`window.__oePr02ReplayReload===undefined&&navigator.onLine===false`),'real offline document reload');await waitIncoming(cdp,until,record,'direct incoming design after real offline reload')
- await language('en');await viewport(1280);const d=await live(cdp);assert.equal(d.density,'0.8');assert.equal(d.adequate,'true');assert.equal(await storage(cdp),old);pass('PR02B direct share opens and recomputes on a real offline reload; active inputs and library unchanged')
+ // A fresh PR06 document starts with synthetic expert inputs. This historical
+ // assertion explicitly opts into the same reference used before the reload.
+ assert.equal((await live(cdp)).density,'0.72','Incoming read-only replay must preserve the fresh synthetic expert input')
+ await language('en');await viewport(1280);await restoreExpertReferences({cdp,until},['landfill']);const d=await live(cdp);assert.equal(d.density,'0.8');assert.equal(d.adequate,'true');assert.equal(await storage(cdp),old);pass('PR02B direct share opens and recomputes on a real offline reload; active inputs and library unchanged')
  const dir=join(profile,'oe-pr02b-offline');await downloads(cdp,dir);await click(cdp,'[data-oe-replay-download="xlsx"]');const bytes=await workbookFile(until,join(dir,'openenviro-replayed-landfill.xlsx'));await until(()=>cdp.eval(`!document.querySelector('[data-oe-replay-download="json"]').disabled`),'offline JSON ready');await click(cdp,'[data-oe-replay-download="json"]');const offlineRecord=await jsonFile(until,join(dir,'openenviro-replayed-landfill.json'));checkReplayRecord(offlineRecord,record);assert.ok(matchesSnapshot(await preview(cdp),offlineRecord),'Offline replay screen must equal its exported JSON');checkWorkbookRecord(bytes,offlineRecord);await until(()=>cdp.eval(`!document.querySelector('[data-oe-replay-download="html"]').disabled`),'offline HTML ready');await click(cdp,'[data-oe-replay-download="html"]');const html=await until(async()=>{const s=await readFile(join(dir,'openenviro-replayed-landfill.html'),'utf8');return s.endsWith('</html>')?s:false},'replayed offline HTML');assert.ok(html.includes(String(offlineRecord.summary.occupiedVolume))&&html.includes('Geometric capacity adequate</th><td>No')&&html.includes(offlineRecord.engineFingerprint));pass('PR02B actual offline replay workbook and HTML agree with original current design')
 }

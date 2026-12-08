@@ -11,6 +11,9 @@ import { calculateSCS } from "../../../../packages/core/src/scs"
 import { calculateTransfer } from "../../../../packages/core/src/transfer"
 import FleetComparisonPanel from "./FleetComparisonPanel"
 import type { FleetLoadSnapshot } from "../../../../packages/core/src/fleetServiceLoad"
+import { syntheticFleetDraft } from "../../../../packages/core/src/syntheticExpertDefaults"
+import ExpertProvenance from "./ExpertProvenance"
+import { useExpertProvenance } from "./useExpertProvenance"
 
 type Mode = "hcs" | "scs" | "transfer"
 
@@ -62,6 +65,10 @@ const presets: Record<Mode, Draft> = {
     nominalPayload: "20",
     haulOneWayKm: "36"
   }
+}
+function syntheticPresets():Record<Mode,Draft> {
+  const d=syntheticFleetDraft()
+  return {hcs:{...d},scs:{...d},transfer:{...d,nominalPayload:'22',haulOneWayKm:'30',pickupMinutes:'8',unloadingMinutes:'6'}}
 }
 
 const modes: { id: Mode; label: string }[] = [
@@ -291,7 +298,11 @@ export default function FleetManager({ allocation }: {
 
   const [mode, setMode] = useState<Mode>("hcs")
 
-  const [drafts, setDrafts] = useState(presets)
+  const [drafts, setDrafts] = useState(syntheticPresets)
+  const hcsBasis=useExpertProvenance(drafts.hcs)
+  const scsBasis=useExpertProvenance(drafts.scs)
+  const transferBasis=useExpertProvenance(drafts.transfer)
+  const basis={hcs:hcsBasis,scs:scsBasis,transfer:transferBasis}[mode]
 
   const draft = drafts[mode]
 
@@ -306,12 +317,11 @@ export default function FleetManager({ allocation }: {
   }
 
   function loadPreset(distance: number) {
+    const next={...presets[mode],haulOneWayKm:String(distance)}
+    basis.select('historical',next)
     setDrafts(previous => ({
       ...previous,
-      [mode]: {
-        ...presets[mode],
-        haulOneWayKm: String(distance)
-      }
+      [mode]: next
     }))
   }
 
@@ -360,6 +370,8 @@ export default function FleetManager({ allocation }: {
     <section className="calculator" id="fleet-lab">
       <p className="eyebrow">{oeText("LAB 03")}</p>
       <h2>{oeText("Fleet Manager")}</h2>
+      <ExpertProvenance id="fleet" basis={basis}/>
+      <button type="button" data-oe-expert-reference="fleet" onClick={()=>{setDrafts(presets);hcsBasis.select('historical',presets.hcs);scsBasis.select('historical',presets.scs);transferBasis.select('historical',presets.transfer)}}>{oeText("Load Sakarya 2025")}</button>
 
       <p className="lab-description">
         Explore municipal waste collection

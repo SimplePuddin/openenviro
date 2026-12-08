@@ -8,6 +8,8 @@ Start with the [project overview](../README.md), [release history](../CHANGELOG.
 
 - [Guided project creation](architecture/guided-project.md) — neutral browser startup, blank or synthetic drafts, explicit commit and offline acceptance.
 
+- [Shared project workspace](architecture/project-workspace.md) — one central record, per-parameter source declarations, selective annual replay, explicit apply/history and local draft checkpoints.
+
 - [Product reliability and live landfill records](architecture/product-reliability.md) — common input contract, bounded import horizon, scientific export status and exact current baseline record.
 
 - [Reproducible landfill records](architecture/landfill-record-replay.md) — source identity, strict input/replay boundary, static Excel, local links and acceptance criteria.
@@ -35,6 +37,8 @@ Start with the [project overview](../README.md), [release history](../CHANGELOG.
 
 ## Engineering engines and SDK
 
+- [Expert startup provenance](architecture/expert-provenance.md) — original synthetic local assumptions and explicit historical reference loaders.
+- [Portable shared-city project archives](architecture/project-archive.md) — bounded `.openenviro` format, independent replay, Python CLI and interoperability evidence.
 - [Integrated system validation](M12_SYSTEM_VALIDATION.md)
 - [Python SDK architecture](M14_PYTHON_SDK.md)
 - [Population and waste](M14_02_POPULATION_WASTE.md)

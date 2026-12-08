@@ -7,15 +7,17 @@ import type { LandfillProjectionSource, WasteProjectionSnapshot } from "../../..
 import { captureLiveLandfill, type LiveLandfillRecord } from "../../../../packages/core/src/liveLandfillRecord"
 import { calculateLandfillScenario, sakaryaLandfillScenario } from "../../../../packages/core/src/landfillScenario"
 import type { LandfillScenarioInput } from "../../../../packages/core/src/landfillScenario"
+import { syntheticLandfillScenario } from "../../../../packages/core/src/syntheticExpertDefaults"
+import { useExpertProvenance } from "./useExpertProvenance"
 
 export type Mode = LandfillScenarioInput["sizingMode"]
-export function defaultDraft() {
-  const i = sakaryaLandfillScenario()
+export function defaultDraft(historical=false) {
+  const i = historical?sakaryaLandfillScenario():syntheticLandfillScenario()
   const p = i.projection, g = i.geometry, s = i.stress
   return {
     baseYear: String(p.baseYear), population: String(p.basePopulation), growth: String(p.annualPopulationGrowth*100),
-    startYear: String(p.startYear), endYear: String(p.endYear), wasteRate: String(p.baseWasteRate), wasteGrowth: "0",
-    recycling: String(p.recyclingFraction*100), compost: String(p.compostFractionOfResidual*100), rejects: "0", days: "365",
+    startYear: String(p.startYear), endYear: String(p.endYear), wasteRate: String(p.baseWasteRate), wasteGrowth: String((p.annualWasteRateGrowth??0)*100),
+    recycling: String(p.recyclingFraction*100), compost: String(p.compostFractionOfResidual*100), rejects: String((p.compostRejectFraction??0)*100), days: String(p.daysInYear??365),
     density: String(i.compactedDensity), cover: String(i.coverFraction*100), reserve: String(i.reserveFraction*100),
     length: String(g.baseLength), width: String(g.baseWidth), height: String(g.height), slope: String(g.sideSlope),
     support: String((g.supportAreaFraction??0)*100), ratio: String(i.aspectRatio), increment: String(i.dimensionIncrement),
@@ -54,8 +56,9 @@ export function useLandfillDesign(wasteSnapshot: WasteProjectionSnapshot | null)
   const sharedProjection=cityConnections(state)?.landfill??null
   const [source,setSource] = useState<LandfillProjectionSource>("manual")
   const [referenceYear,setReferenceYear] = useState("")
-  const [draft,setDraft] = useState(defaultDraft)
+  const [draft,setDraft] = useState(()=>defaultDraft())
   const [mode,setMode] = useState<Mode>("manual")
+  const basis=useExpertProvenance({draft,mode,referenceYear})
   let result:ReturnType<typeof calculateLandfillScenario>|null=null, record:LiveLandfillRecord|null=null, error=""
   try {
     const input=inputFromDraft(draft,mode,source,wasteSnapshot,referenceYear,sharedProjection)
@@ -63,5 +66,5 @@ export function useLandfillDesign(wasteSnapshot: WasteProjectionSnapshot | null)
     const captured=captureLiveLandfill(input,computed,sharedProjection!==null?"connected-city":source)
     result=computed;record=captured
   } catch(e){error=e instanceof Error?e.message:"Invalid landfill scenario."}
-  return {source,setSource,referenceYear,setReferenceYear,draft,setDraft,mode,setMode,result,record,error,sharedProjection}
+  return {source,setSource,referenceYear,setReferenceYear,draft,setDraft,mode,setMode,result,record,error,sharedProjection,basis}
 }

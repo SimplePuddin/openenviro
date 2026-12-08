@@ -5,6 +5,9 @@ import { useState } from "react"
 import { characterizeWaste } from "../../../../packages/core/src/wasteCharacterization"
 import ElementalCompositionPanel from "./ElementalCompositionPanel"
 import BiodegradabilityPanel from "./BiodegradabilityPanel"
+import { syntheticCompositionDraft } from "../../../../packages/core/src/syntheticExpertDefaults"
+import ExpertProvenance from "./ExpertProvenance"
+import { useExpertProvenance } from "./useExpertProvenance"
 
 type Props = {
   totalWaste: number | null
@@ -49,7 +52,8 @@ export default function WasteCharacterizationPanel({
   useOpenEnviroLanguage();
 
   const [components, setComponents] =
-    useState(sakaryaComposition)
+    useState(syntheticCompositionDraft)
+  const basis=useExpertProvenance(components)
 
   function updateComponent(
     index: number,
@@ -119,6 +123,7 @@ export default function WasteCharacterizationPanel({
       <p className="eyebrow">{oeText("PHYSICAL CHARACTERIZATION")}</p>
 
       <h2>{oeText("Waste Characterization")}</h2>
+      <ExpertProvenance id="composition" basis={basis} linked/>
 
       <p className="lab-description">{oeText("Define the composition and moisture content of raw municipal solid waste.")}</p>
 
@@ -304,7 +309,8 @@ export default function WasteCharacterizationPanel({
 
       <button
         type="button"
-        onClick={() => setComponents(sakaryaComposition)}
+        data-oe-expert-reference="composition"
+        onClick={() => {setComponents(sakaryaComposition);basis.select('historical',sakaryaComposition)}}
       >
         Load Sakarya composition
       </button>

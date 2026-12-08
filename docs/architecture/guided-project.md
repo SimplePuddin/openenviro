@@ -2,6 +2,14 @@
 
 Status: first guided population / waste workflow. Not a new scientific model, field validation, complete global-data migration or stable release.
 
+**PR06 continuation:** [Shared project workspace](project-workspace.md) adds
+structured per-parameter provenance on Apply and explicit local checkpoints for
+unfinished guided drafts, including invalid raw text. Close alone still keeps
+only the current page draft; Save and Resume are explicit. The original F01B
+scope and acceptance below describe that release. The newer project record and
+expert-startup changes supersede its statements that no new persistence exists
+and that later city edits are outside per-field provenance.
+
 ## Start here
 
 The browser's committed city starts as the independently constructed Medium City synthetic teaching example. It is not an observed city, local estimate or design recommendation. The existing Getting Started city card links to City Scenario. Select **New guided project**, then **Blank project** or one of five explicitly synthetic scales. A blank project has no default identity or numeric values. Complete the identity, population and operating years, waste and allocation, and review steps. Percent fields display percentages but the engine receives fractions. Each field explains its denominator, meaning and provenance. Missing and invalid values never become zero or retain a previous result in the review.

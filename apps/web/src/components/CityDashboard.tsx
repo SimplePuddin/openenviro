@@ -8,7 +8,7 @@ import { cityDashboardSummary, dashboardReport, type DashboardReport } from "../
 import { useCityWorkspace } from "./cityContext"
 import { useDashboardReports } from "./dashboardContext"
 import "./cityDashboard.css"
-import { guidedCopy } from "../guidedProjectCopy"
+import { projectEntryCopy } from "../projectEntryCopy"
 
 const fmt=(n:number|null,digits=2)=>n===null?"—":n.toLocaleString(oeLocale(),{maximumFractionDigits:digits})
 const colors=["var(--oe-c-60a5fa,#60a5fa)","var(--oe-c-83dba0,#83dba0)","var(--oe-c-d6a477,#d6a477)"]
@@ -35,15 +35,15 @@ function WasteTrend({summary}:{summary:ReturnType<typeof cityDashboardSummary>})
   </svg><ChartInspector caption={chartCopy(language,"annual")} years={rows.map(r=>r.year)} selectedYear={summary.designYear} seriesDigits={[0,2,2,2]} series={[{label:oeText("Population")+" ("+chartCopy(language,"persons")+")",values:rows.map(r=>r.population)},{label:oeText("Generated t/day"),values:rows.map(r=>r.dailyGenerated)},{label:oeText("Landfill t/year"),values:rows.map(r=>r.annualLandfill)},{label:oeText("Cumulative t"),values:rows.map(r=>r.cumulativeLandfill)}]}/><details><summary>{chartCopy(language,"annual")}</summary><div className="oe-dash-table" role="region" tabIndex={0} aria-label={chartCopy(language,"annual")}><table><caption>{chartCopy(language,"annual")}</caption><thead><tr><th scope="col">{oeText("Year")}</th><th scope="col">{oeText("Population")}</th><th scope="col">{oeText("Generated t/day")}</th><th scope="col">{oeText("Landfill t/year")}</th><th scope="col">{oeText("Cumulative t")}</th></tr></thead><tbody>{rows.map(r=><tr key={r.year}><th scope="row">{r.year}</th><td>{fmt(r.population,0)}</td><td>{fmt(r.dailyGenerated)}</td><td>{fmt(r.annualLandfill)}</td><td>{fmt(r.cumulativeLandfill)}</td></tr>)}</tbody></table></div></details></>
 }
 export default function CityDashboard(){
-  const guide=guidedCopy(useOpenEnviroLanguage());
+  const guide=projectEntryCopy(useOpenEnviroLanguage());
 
-  const {state,setMode}=useCityWorkspace(),reports=useDashboardReports(),s=cityDashboardSummary(state)
+  const {state,setMode,document}=useCityWorkspace(),reports=useDashboardReports(),s=cityDashboardSummary(state)
   const fleet=dashboardReport(reports,state,"fleet"),compost=dashboardReport(reports,state,"compost"),landfill=dashboardReport(reports,state,"landfill"),gas=dashboardReport(reports,state,"gas")
   const f=fleet?.status==="ready"?fleet.metrics:null,c=compost?.status==="ready"?compost.metrics:null,l=landfill?.status==="ready"?landfill.metrics:null,g=gas?.status==="ready"?gas.metrics:null
   const ready=[f,c,l,g].filter(Boolean).length
   return <section className="calculator oe-dashboard" id="city-dashboard" aria-labelledby="oe-dashboard-title">
     <div className="oe-dash-heading"><div><p className="eyebrow">{oeText("CITY ENGINEERING DASHBOARD")}</p><h2 id="oe-dashboard-title">{s.city.name} · {s.designYear}</h2><p>{s.city.country} · {s.name} · {s.startYear}–{s.endYear}</p></div><div className="oe-dash-actions"><a href="#city-scenario">{oeText("Edit city scenario →")}</a><a href="#scenario-manager">My scenarios →</a>{state.mode==="independent"&&<button type="button" onClick={()=>setMode("connected")}>{oeText("Activate Connected City")}</button>}</div></div>
-    {state.result.scenario.provenance.origin==="reference"?<p className="oe-dash-warning">{guide.legacy}</p>:state.result.scenario.provenance.note.startsWith("At creation, synthetic teaching assumptions")?<p className="oe-dash-note">{guide.demo}</p>:null}
+    {state.result.scenario.provenance.origin==="reference"?<p className="oe-dash-warning">{guide.legacy}</p>:Object.values(document.parameters).some(p=>p.source==='synthetic')?<p className="oe-dash-note">{guide.demo}</p>:null}
     <details><summary>{guide.source}</summary><p className="oe-dash-muted">{state.result.scenario.provenance.note||"—"}</p></details>
     {state.mode==="independent"?<p className="oe-dash-note" role="status">{oeText("Independent Labs mode. The overview below shows the committed city scenario only, not the independent lab inputs. Activate Connected City to display live engineering results.")}</p>:<p className="oe-dash-note" role="status">{oeText("Connected City · ")}{ready}{oeText("/4 engineering result panels available. Daily loads refer to design year ")}{s.designYear}{oeText("; landfill and gas totals refer to their stated periods.")}</p>}
     <div className="oe-dash-grid oe-dash-kpis"><Stat label={oeText("Projected population")} value={fmt(s.population,0)} unit={`people · ${s.designYear}`}/><Stat label={oeText("Municipal waste")} value={fmt(s.dailyGenerated)} unit={oeText("t/day")}/><Stat label={oeText("Compost feed")} value={fmt(s.dailyCompostFeed)} unit={oeText("t/day, before rejects")}/><Stat label={oeText("Planned landfill mass")} value={fmt(s.totalLandfillMass/1e6,3)} unit={`million tonnes · ${s.startYear}–${s.endYear}`}/></div>

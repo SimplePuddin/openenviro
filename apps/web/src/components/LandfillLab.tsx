@@ -7,6 +7,7 @@ import type { LandfillProjectionSource, WasteProjectionSnapshot } from "../../..
 import { landfillFillHeight } from "../../../../packages/core/src/landfillScenario"
 import type { calculateLandfillScenario } from "../../../../packages/core/src/landfillScenario"
 import { defaultDraft, type Draft, type Mode, type useLandfillDesign } from "./useLandfillDesign"
+import ExpertProvenance from "./ExpertProvenance"
 
 type Field = [keyof Draft, string]
 const fmt = (value: number | null, digits=2) => value === null || !Number.isFinite(value) ? "—" : value.toLocaleString(oeLocale(), {maximumFractionDigits:digits})
@@ -67,15 +68,16 @@ function Mound({ result, selectedYear }: { result: Scenario; selectedYear: numbe
 export default function LandfillLab({ wasteSnapshot, design }: { wasteSnapshot: WasteProjectionSnapshot | null; design: ReturnType<typeof useLandfillDesign> }) {
   useOpenEnviroLanguage();
 
-  const {source,setSource,referenceYear,setReferenceYear,draft,setDraft,mode,setMode,result,error,sharedProjection}=design
-  const [year,setYear] = useState(2060)
+  const {source,setSource,referenceYear,setReferenceYear,draft,setDraft,mode,setMode,result,error,sharedProjection,basis}=design
+  const [year,setYear] = useState(2050)
   function update(key:keyof Draft,value:string){setDraft(old=>({...old,[key]:value}))}
   function fields(items:Field[]){return <div className="lab-grid">{items.map(([key,label])=><div key={key}><label htmlFor={`landfill-${key}`}>{oeText(label)}</label><input id={`landfill-${key}`} type="number" step="any" value={draft[key]} onChange={e=>update(key,e.target.value)}/></div>)}</div>}
   const r=result
   const selected=r?Math.min(r.waste.endYear,Math.max(r.waste.startYear,year)):year
   return <section className="calculator" id="landfill-lab">
     <p className="eyebrow">{oeText("LAB 05")}</p><h2>{oeText("Landfill Builder")}</h2><p className="lab-description">{oeText("Project landfill intake, size an above-grade mound and test staged capacity.")}</p>
-    <div className="lab-actions"><button type="button" disabled={sharedProjection!==null} onClick={()=>{setSource("manual");setReferenceYear("");setDraft(defaultDraft());setMode("manual");setYear(2060)}}>{oeText("Load Sakarya 2031–2060")}</button><button type="button" disabled={sharedProjection!==null} onClick={()=>{setSource("manual");setReferenceYear("");setDraft(defaultDraft());setMode("automatic");setYear(2060)}}>{oeText("Load automatic alternative")}</button></div>
+    <ExpertProvenance id="landfill" basis={basis} linked={sharedProjection!==null||source!=='manual'}/>
+    <div className="lab-actions"><button type="button" data-oe-expert-reference="landfill" disabled={sharedProjection!==null} onClick={()=>{setSource("manual");setReferenceYear("");setDraft(defaultDraft(true));setMode("manual");setYear(2060);basis.select('historical',{draft:defaultDraft(true),mode:'manual',referenceYear:''})}}>{oeText("Load Sakarya 2031–2060")}</button><button type="button" disabled={sharedProjection!==null} onClick={()=>{setSource("manual");setReferenceYear("");setDraft(defaultDraft(true));setMode("automatic");setYear(2060);basis.select('historical',{draft:defaultDraft(true),mode:'automatic',referenceYear:''})}}>{oeText("Load automatic alternative")}</button></div>
     <p className="lab-description">The baseline annual waste schedule can be selected live in <a href="#gas-lab">{oeText("Gas Simulator")}</a>. Stress-test loads are not transferred.</p>
     <h3>{oeText("01 — Waste Projection")}</h3>
     {sharedProjection!==null?<div className="formula-note"><h3>Connected City — shared annual projection</h3><Stats items={[{label:"Reference year",value:String(sharedProjection.baseYear)},{label:"Reference population",value:fmt(sharedProjection.basePopulation,0)},{label:"Operating period",value:`${sharedProjection.startYear}–${sharedProjection.endYear}`},{label:"Recycling",value:percent(sharedProjection.recyclingFraction)},{label:"Composting",value:percent(sharedProjection.compostFractionOfResidual)}]}/><p>Projection fields are controlled centrally. Capacity, geometry and stress settings remain local. <a href="#city-scenario">Edit central city scenario</a>.</p></div>:<>

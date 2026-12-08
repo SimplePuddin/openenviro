@@ -8,6 +8,9 @@ import { cityConnections } from "../../../../packages/core/src/cityWorkspace"
 import FleetEconomicsPanel from "./FleetEconomicsPanel"
 import { resolveFleetServiceLoad } from "../../../../packages/core/src/fleetServiceLoad"
 import type { FleetLoadSnapshot, FleetLoadSource } from "../../../../packages/core/src/fleetServiceLoad"
+import { syntheticFleetNetwork } from "../../../../packages/core/src/syntheticExpertDefaults"
+import ExpertProvenance from "./ExpertProvenance"
+import { useExpertProvenance } from "./useExpertProvenance"
 import {
   compareFleetNetwork,
   SAKARYA_FLEET_ZONES,
@@ -23,8 +26,8 @@ type ZoneDraft = {
   transferKm: string
 }
 
-function initialZones(): ZoneDraft[] {
-  return SAKARYA_FLEET_ZONES.map((zone, index) => ({
+function initialZones(historical=false): ZoneDraft[] {
+  return (historical?SAKARYA_FLEET_ZONES:syntheticFleetNetwork().zones).map((zone, index) => ({
     id: index + 1,
     name: zone.name,
     share: String(zone.share * 100),
@@ -76,15 +79,17 @@ export default function FleetComparisonPanel({ allocation: independentAllocation
   const [localSource, setSource] = useState<FleetLoadSource>("manual")
   const source:FleetLoadSource=connected?"generated":localSource
   const allocation=connected?cityConnections(state)!.fleet:independentAllocation
-  const [load, setLoad] = useState(String(SAKARYA_SERVICE_LOAD))
-  const [zones, setZones] = useState(initialZones)
-  const [operating, setOperating] = useState(operatingDefaults)
+  const [load, setLoad] = useState(String(syntheticFleetNetwork().dailyWaste))
+  const [zones, setZones] = useState(()=>initialZones())
+  const [operating, setOperating] = useState(()=>syntheticFleetNetwork().operating)
+  const basis=useExpertProvenance({load,zones,operating})
 
   function reset() {
     setSource("manual")
     setLoad(String(SAKARYA_SERVICE_LOAD))
-    setZones(initialZones())
+    setZones(initialZones(true))
     setOperating(operatingDefaults)
+    basis.select('historical',{load:String(SAKARYA_SERVICE_LOAD),zones:initialZones(true),operating:operatingDefaults})
   }
 
   function updateZone(id: number, field: Exclude<keyof ZoneDraft, "id">, value: string) {
@@ -108,10 +113,11 @@ export default function FleetComparisonPanel({ allocation: independentAllocation
   try {
     const n = (key: OperatingKey) => numberInput(operating[key], key)
     const shift = { shiftHours: n("shift"), offRouteFraction: n("offRoute") / 100 }
+    const defaults=basis.origin==='historical'?SAKARYA_FLEET_ASSUMPTIONS:syntheticFleetNetwork().assumptions
     const assumptions = {
-      hcs: { ...SAKARYA_FLEET_ASSUMPTIONS.hcs, ...shift, nominalPayload: n("hcsPayload") },
-      scs: { ...SAKARYA_FLEET_ASSUMPTIONS.scs, ...shift, vehicleVolume: n("scsVolume"), maxPayload: n("scsPayload") },
-      transfer: { ...SAKARYA_FLEET_ASSUMPTIONS.transfer, ...shift, nominalPayload: n("transferPayload") }
+      hcs: { ...defaults.hcs, ...shift, nominalPayload: n("hcsPayload") },
+      scs: { ...defaults.scs, ...shift, vehicleVolume: n("scsVolume"), maxPayload: n("scsPayload") },
+      transfer: { ...defaults.transfer, ...shift, nominalPayload: n("transferPayload") }
     }
     result = compareFleetNetwork(
       resolveFleetServiceLoad(source, load, allocation),
@@ -145,6 +151,7 @@ export default function FleetComparisonPanel({ allocation: independentAllocation
     <div className="allocation-panel" id="fleet-comparison">
       <p className="eyebrow">{oeText("NETWORK ANALYSIS")}</p>
       <h2>{oeText("Fleet Comparison Dashboard")}</h2>
+      <ExpertProvenance id="fleet-network" basis={basis} linked={source!=='manual'}/>
       <p className="lab-description">{oeText("Compare HCS and SCS for the same collection and transfer network. Enter the waste load that actually requires this service, not necessarily all generated waste.")}</p>
       {connected&&<p className="formula-note">Connected City: total generated waste in {state.result.design.year}. Local zone and vehicle assumptions remain editable.</p>}
       <label htmlFor="network-source">Waste load source</label>
@@ -204,7 +211,7 @@ export default function FleetComparisonPanel({ allocation: independentAllocation
       <div className="lab-actions">
         <button type="button" disabled={zones.length >= 30} onClick={addZone}>{oeText("Add zone")}</button>
         <button type="button" onClick={() => setZones(old => old.map(z => ({ ...z, share: String(100 / old.length) })))}>{oeText("Equal shares")}</button>
-        <button type="button" disabled={connected} onClick={reset}>{oeText("Load Sakarya 2025")}</button>
+        <button type="button" data-oe-expert-reference="fleet-network" disabled={connected} onClick={reset}>{oeText("Load Sakarya 2025")}</button>
       </div>
 
       <details className="formula-note">
@@ -218,7 +225,7 @@ export default function FleetComparisonPanel({ allocation: independentAllocation
             </div>
           ))}
         </div>
-        <p>{oeText("Other coefficients use the illustrative Sakarya case defaults. These settings are independent of the single-route simulator.")}</p>
+        <p>{basis.origin==='historical'?oeText("Other coefficients use the illustrative Sakarya case defaults. These settings are independent of the single-route simulator."):oeText("These coefficients describe assumed travel-time relationships and should be calibrated with local route data.")}</p>
       </details>
 
       {error && <p className="error-message" role="alert">{error}</p>}

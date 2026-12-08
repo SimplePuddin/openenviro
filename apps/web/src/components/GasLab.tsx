@@ -17,11 +17,14 @@ import { calculateGasScenario, sakaryaGasDefaults, type GasScenarioInput } from 
 import { projectLandfillSchedule } from "../../../../packages/core/src/landfillWaste"
 import { sakaryaLandfillMaterials, type BuswellMaterial } from "../../../../packages/core/src/buswell"
 import { BIOGENIC_METHANE_GWP } from "../../../../packages/core/src/climateImpact"
+import { syntheticGasDefaults, syntheticGasMaterials } from "../../../../packages/core/src/syntheticExpertDefaults"
+import ExpertProvenance from "./ExpertProvenance"
+import { useExpertProvenance } from "./useExpertProvenance"
 
-function defaultDraft() {
-  const d=sakaryaGasDefaults(), p=d.projection, m=d.management, e=d.energy, c=d.climate
+function defaultDraft(historical=false) {
+  const d=historical?sakaryaGasDefaults():syntheticGasDefaults(), p=d.projection, m=d.management, e=d.energy, c=d.climate
   return {
-    baseYear:String(p.baseYear),population:String(p.basePopulation),growth:String(p.annualPopulationGrowth*100),start:String(p.startYear),end:String(p.endYear),rate:String(p.baseWasteRate),rateGrowth:"0",recycle:"30",compost:"50",reject:"0",days:"365",
+    baseYear:String(p.baseYear),population:String(p.basePopulation),growth:String(p.annualPopulationGrowth*100),start:String(p.startYear),end:String(p.endYear),rate:String(p.baseWasteRate),rateGrowth:String((p.annualWasteRateGrowth??0)*100),recycle:String(p.recyclingFraction*100),compost:String(p.compostFractionOfResidual*100),reject:String((p.compostRejectFraction??0)*100),days:String(p.daysInYear??365),
     k:String(d.decayRate),l0:String(d.methanePotential),fraction:String(d.methaneFraction*100),post:String(d.postClosureYears),
     collect:String(m.collectionFraction*100),oxidize:String(m.coverOxidationFraction*100),energyShare:String(m.energyFractionOfCollected*100),flare:String(m.flareDestructionFraction*100),collectionStart:String(d.collectionStartYear),collectionEnd:String(d.collectionEndYear),
     lhv:String(e.methaneLhvMJPerM3),capacity:String((e.installedCapacityKW??4000)/1000),availability:String(e.availabilityFraction*100),electrical:String(e.electricalEfficiency*100),thermal:String(e.thermalRecoveryEfficiency*100),heatUse:String(e.usefulHeatFraction*100),aux:String(e.parasiticFraction*100),destruction:String(e.methaneDestructionFraction*100),
@@ -93,10 +96,11 @@ export default function GasLab({landfillSnapshot}:{landfillSnapshot:GasWasteSnap
   const connected=state.mode==="connected"
   const [localSource,setSource]=useState<GasWasteSource>("manual")
   const source:GasWasteSource=connected?"landfill-builder":localSource
-  const [draft,setDraft]=useState(defaultDraft)
-  const [materials,setMaterials]=useState(()=>sakaryaLandfillMaterials(1).map(materialDraft))
+  const [draft,setDraft]=useState(()=>defaultDraft())
+  const [materials,setMaterials]=useState(()=>syntheticGasMaterials().map(materialDraft))
   const [mode,setMode]=useState<GasScenarioInput["potentialMode"]>("manual")
-  const [year,setYear]=useState(2061)
+  const [year,setYear]=useState(2051)
+  const basis=useExpertProvenance({draft,materials,mode})
   let r:Scenario|null=null,error=""
   let sensitivityInput:GasScenarioInput|null=null
   try{sensitivityInput=inputFromDraft(draft,materials,mode,source,landfillSnapshot);r=calculateGasScenario(sensitivityInput)}catch(e){error=e instanceof Error?e.message:"Invalid gas scenario."}
@@ -104,12 +108,13 @@ export default function GasLab({landfillSnapshot}:{landfillSnapshot:GasWasteSnap
   const selected=r?Math.max(r.gas.startYear,Math.min(year,r.gas.endYear)):year
   const row=r?.rows[selected-(r?.gas.startYear??0)]
   const fields=(items:Field[]) => <div className="lab-grid">{items.map(([key,label])=><div key={key}><label htmlFor={`gas-${key}`}>{oeText(label)}</label><LocalizedNumberInput id={`gas-${key}`} value={draft[key]} onValueChange={value=>setDraft(old=>({...old,[key]:value}))}/></div>)}</div>
-  const reset=()=>{setSource("manual");setDraft(defaultDraft());setMaterials(sakaryaLandfillMaterials(1).map(materialDraft));setMode("manual");setYear(2061)}
+  const reset=()=>{setSource("manual");setDraft(defaultDraft(true));setMaterials(sakaryaLandfillMaterials(1).map(materialDraft));setMode("manual");setYear(2061);basis.select('historical',{draft:defaultDraft(true),materials:sakaryaLandfillMaterials(1).map(materialDraft),mode:'manual'})}
   return <section className="lab" id="gas-lab">
     <p className="eyebrow">{oeText("LAB 06")}</p><h2>{oeText("Gas Simulator")}</h2>
+    <ExpertProvenance id="gas" basis={basis} linked={source!=='manual'}/>
     <div className="formula-note" data-oe-gas-reference-status="OPEN_REFERENCE_DISCREPANCY"><p>{LANDGEM_REFERENCE_WARNING}</p><p>{GAS_POLICY_SCOPE_WARNING}</p></div>
     <LocalizedNumberHint /><p className="lab-description">{oeText("Connect waste chemistry, annual gas generation, methane management, combined heat and power, and climate screening.")}</p>
-    <div className="lab-actions"><button type="button" disabled={connected} onClick={reset}>{oeText("Load Sakarya 2031–2060")}</button><button type="button" onClick={()=>setDraft(old=>({...old,collect:"0"}))}>{oeText("No collection")}</button><button type="button" onClick={()=>setDraft(old=>({...old,capacity:"0"}))}>{oeText("Flare only")}</button></div>
+    <div className="lab-actions"><button type="button" data-oe-expert-reference="gas" disabled={connected} onClick={reset}>{oeText("Load Sakarya 2031–2060")}</button><button type="button" onClick={()=>setDraft(old=>({...old,collect:"0"}))}>{oeText("No collection")}</button><button type="button" onClick={()=>setDraft(old=>({...old,capacity:"0"}))}>{oeText("Flare only")}</button></div>
     {connected&&<p className="formula-note">Connected City: annual planned wet waste from the shared Landfill Builder result. Gas parameters remain editable. Review collection dates for a changed operating period.</p>}
     <label htmlFor="gas-waste-source">Waste schedule source</label>
     <select id="gas-waste-source" value={source} disabled={connected} onChange={e=>setSource(e.target.value as GasWasteSource)} style={{background:"var(--oe-c-101914,#101914)",color:"var(--oe-c-e7eee9,#e7eee9)",border:"1px solid var(--oe-c-45614f,#45614f)",borderRadius:6,padding:10,maxWidth:"100%",font:"inherit"}}>

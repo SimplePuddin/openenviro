@@ -25,6 +25,9 @@ import MaterialFlowExplorer from "./components/MaterialFlowExplorer"
 import { useCityWorkspace } from "./components/cityContext"
 import { dailyWaste } from "../../../packages/core/src/waste"
 import { allocateWaste } from "../../../packages/core/src/wasteAllocation"
+import { syntheticWasteDraft } from "../../../packages/core/src/syntheticExpertDefaults"
+import ExpertProvenance from "./components/ExpertProvenance"
+import { useExpertProvenance } from "./components/useExpertProvenance"
 
 import PopulationLab from "./components/PopulationLab"
 import WasteAllocationPanel from "./components/WasteAllocationPanel"
@@ -59,10 +62,11 @@ function AppContent() {
   const {state}=useCityWorkspace()
   const connected=state.mode==="connected"
   const view=useWorkspaceView(connected)
-  const [population, setPopulation] = useState("1990578")
-  const [wasteRate, setWasteRate] = useState("1.1")
-  const [recycling, setRecycling] = useState(30)
-  const [composting, setComposting] = useState(50)
+  const [population, setPopulation] = useState(syntheticWasteDraft().population)
+  const [wasteRate, setWasteRate] = useState(syntheticWasteDraft().wasteRate)
+  const [recycling, setRecycling] = useState(syntheticWasteDraft().recycling)
+  const [composting, setComposting] = useState(syntheticWasteDraft().composting)
+  const wasteBasis=useExpertProvenance({population,wasteRate,recycling,composting})
 
   const p = Number(population)
   const r = parseCanonicalEngineeringNumber(wasteRate)
@@ -202,10 +206,14 @@ function AppContent() {
           <p>{oeText("Q = Population × Waste Rate / 1000")}</p>
         </div>
 
-        <button
+        <ExpertProvenance id="waste" basis={wasteBasis}/>
+        <button data-oe-expert-reference="waste"
           onClick={() => {
             setPopulation("1990578")
             setWasteRate("1.1")
+            setRecycling(30)
+            setComposting(50)
+            wasteBasis.select('historical',{population:'1990578',wasteRate:'1.1',recycling:30,composting:50})
           }}
         >{oeText("Load Sakarya 2060")}</button>
 

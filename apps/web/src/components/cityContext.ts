@@ -1,6 +1,8 @@
 import { createContext, useContext } from "react"
 import type { CityWorkspaceState, WorkspaceMode } from "../../../../packages/core/src/cityWorkspace"
 import type { CityScenario } from "../../../../packages/core/src/cityScenario"
-export type CityContextValue={state:CityWorkspaceState;setMode:(mode:WorkspaceMode)=>void;apply:(scenario:CityScenario)=>CityScenario}
+import type {ProjectDocument} from '../../../../packages/core/src/projectDocument'
+import type {ProjectApplyOptions} from '../../../../packages/core/src/projectTransactions'
+export type CityContextValue={state:CityWorkspaceState;document:ProjectDocument;revision:number;canUndo:boolean;canRedo:boolean;capture:()=>{document:ProjectDocument;revision:number};setMode:(mode:WorkspaceMode)=>void;apply:(scenario:CityScenario,options?:ProjectApplyOptions)=>CityScenario;navigate:(direction:'undo'|'redo',expected?:number)=>CityScenario}
 export const CityContext=createContext<CityContextValue|null>(null)
 export function useCityWorkspace(){const value=useContext(CityContext);if(!value)throw new Error("CityProvider is missing.");return value}

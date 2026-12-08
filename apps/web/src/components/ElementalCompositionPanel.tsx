@@ -2,6 +2,9 @@
 import { oeText, oeLocale, useOpenEnviroLanguage } from "../i18n/languageStore"
 
 import { useState } from "react"
+import { syntheticChemistryDraft } from "../../../../packages/core/src/syntheticExpertDefaults"
+import ExpertProvenance from "./ExpertProvenance"
+import { useExpertProvenance } from "./useExpertProvenance"
 
 import {
   analyzeElementalComposition,
@@ -67,10 +70,11 @@ export default function ElementalCompositionPanel({
   useOpenEnviroLanguage();
 
   const [draft, setDraft] =
-    useState(sakaryaChemistry)
+    useState<Record<string,ElementDraft>>(syntheticChemistryDraft)
 
   const [reference, setReference] =
     useState<Element>("P")
+  const basis=useExpertProvenance({draft,reference})
 
   const format = (value: number, decimals = 2) =>
     value.toLocaleString(oeLocale(), {
@@ -432,8 +436,7 @@ export default function ElementalCompositionPanel({
         </p>
 
         <p>
-          The default elemental values belong to
-          an illustrative Sakarya case study.
+          The selected elemental values are assumptions.
           Zero entries represent no assigned
           elemental content in this model.
           They do not prove that a material
@@ -443,13 +446,16 @@ export default function ElementalCompositionPanel({
 
       <button
         type="button"
+        data-oe-expert-reference="chemistry"
         onClick={() => {
           setDraft(sakaryaChemistry)
           setReference("P")
+          basis.select('historical',{draft:sakaryaChemistry,reference:'P'})
         }}
       >
         Load Sakarya chemistry
       </button>
+      <ExpertProvenance id="chemistry" basis={basis} linked/>
     </div>
   )
 }
