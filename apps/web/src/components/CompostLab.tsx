@@ -4,7 +4,7 @@ import LocalizedNumberInput, { LocalizedNumberHint } from "./LocalizedNumberInpu
 import { parseCanonicalEngineeringNumber } from "../../../../packages/core/src/localizedNumber"
 /* OE_PRESENTATION_V1 */
 import { oeText, oeLocale, useOpenEnviroLanguage } from "../i18n/languageStore"
-import { useState } from "react"
+import { useLayoutEffect, useState } from "react"
 import { FacilityGeometryStudio } from "./GeometryStudio"
 import { useDashboardReport } from "./dashboardContext"
 import { compostDashboardReport } from "../../../../packages/core/src/cityDashboard"
@@ -22,6 +22,7 @@ import { calculateCompostFacility, sakaryaFacilityDefaults } from "../../../../p
 import { syntheticCompostDefaults } from "../../../../packages/core/src/syntheticExpertDefaults"
 import ExpertProvenance from "./ExpertProvenance"
 import { useExpertProvenance } from "./useExpertProvenance"
+import {compostSettingsDraft,compostSettingsFromDraft,type CompostRaw} from '../operationsLabAdapters'
 
 type Properties = Record<keyof MaterialProperties, string>
 type FeedDraft = { id: number; share: string; properties: Properties }
@@ -124,7 +125,7 @@ function WindrowSketch({ g }: { g: WindrowGeometryInput }) {
 export default function CompostLab({ allocation: independentAllocation }: { allocation: CompostLoadSnapshot | null }) {
   const language=useOpenEnviroLanguage();
 
-  const {state}=useCityWorkspace()
+  const {state,operations}=useCityWorkspace()
   const connected=state.mode==="connected"
   const [localSource, setSource] = useState<CompostFeedSource>("manual")
   const source:CompostFeedSource=connected?"allocated":localSource
@@ -174,6 +175,16 @@ export default function CompostLab({ allocation: independentAllocation }: { allo
     supportAreaFraction: number(process.support, "Support area") / 100, drySolidsLossFraction: percent(process.loss, "Dry-solids loss"),
     productMoistureFraction: percent(process.productMoisture, "Product moisture")
   }) : null)
+  const operatingDraft:CompostRaw={feedMass,feed,amendment,mode,targetMoisture,targetCN,manualAmendment,manualWater,air,geometry,process}
+  const captured=attempt(()=>compostSettingsFromDraft(operatingDraft))
+  useLayoutEffect(()=>operations.registerCompost({
+    read:()=>({input:input.error||recipe.error||aeration.error||geo.error||pile.error||capacity.error||facility.error?null:captured.value,status:basis.status,token:JSON.stringify({draft:operatingDraft,source:localSource,provenance:basis.snapshot})}),
+    prepare:value=>{
+      const next=compostSettingsDraft(operatingDraft,value),before=structuredClone(operatingDraft),provenance={...basis.snapshot}
+      const write=(d:CompostRaw)=>{setFeed(d.feed);setAmendment(d.amendment);setMode(d.mode);setTargetMoisture(d.targetMoisture);setTargetCN(d.targetCN);setManualAmendment(d.manualAmendment);setManualWater(d.manualWater);setAir(d.air);setGeometry(d.geometry);setProcess(d.process)}
+      return {nextToken:JSON.stringify({draft:next,source:localSource,provenance:{...provenance,baseline:''}}),apply:()=>{write(next);basis.markEdited()},restore:()=>{write(before);basis.restore(provenance)}}
+    }
+  }))
   useDashboardReport(compostDashboardReport(facility.value, facility.error || geo.error || pile.error || recipe.error || initial.error || input.error || (recipe.value && !recipe.value.feasible ? recipe.value.reason : "")))
   const f = facility.value
   const a = aeration.value

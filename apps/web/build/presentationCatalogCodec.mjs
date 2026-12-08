@@ -1,9 +1,10 @@
 /** Build-only, deterministic compression for the fixed authored presentation catalog.
  * The emitted decoder uses only standard synchronous browser primitives.
  */
+import {deflatePresentation} from './presentationDeflate.mjs';
 const MAX_BYTES = 262144;
 
-/** Decode a bounded literal/back-reference stream. Kept self-contained for emission. */
+/** Decode a bounded raw DEFLATE stream. Kept self-contained for emission. */
 export function decodeCatalogPayload(encoded) {
   if (typeof encoded !== 'string' || encoded.length < 5 || encoded.length > 333000 || (encoded.length - 5) % 5 !== 0) throw new Error('Invalid presentation catalog encoding');
   const alphabet = '!#$%&()*+,-./0123456789:;<=>?@ABCDEFGHIJKLMNOPQRSTUVWXYZ[]^_abcdefghijklmnopqrstuvwxy';
@@ -32,75 +33,76 @@ export function decodeCatalogPayload(encoded) {
   const length = new DataView(source.buffer).getUint32(0);
   if (length > 262144) throw new Error('Presentation catalog exceeds its byte limit');
   const output = new Uint8Array(length);
-  let input = 4, written = 0;
-  while (input < source.length) {
-    const tag = source[input++];
-    if (tag < 128) {
-      const size = tag + 1;
-      if (input + size > source.length || written + size > length) throw new Error('Invalid presentation catalog literal');
-      output.set(source.subarray(input, input + size), written);
-      input += size; written += size;
-    } else {
-      const size = (tag & 63) + 3;
-      if (input + (tag < 192 ? 1 : 2) > source.length || written + size > length) throw new Error('Invalid presentation catalog match');
-      const distance = tag < 192 ? source[input++] + 1 : source[input++] * 256 + source[input++];
-      if (distance === 0 || distance > written) throw new Error('Invalid presentation catalog distance');
-      for (let offset = 0; offset < size; offset++) {
-        output[written] = output[written - distance]; written++;
+  let input=4,written=0,buffer=0,available=0,last=0;
+  const bits=count=>{while(available<count){if(input>=source.length)throw new Error('Truncated presentation catalog bits');buffer|=source[input++]<<available;available+=8;}const value=buffer&((1<<count)-1);buffer>>>=count;available-=count;return value;};
+  const tree=(lengths,kind)=>{
+    const counts=new Uint16Array(16),next=new Uint16Array(16),nodes=[-1,-1];let used=0,maximum=0,slots=1,code=0;
+    for(const n of lengths){if(n>15)throw new Error('Invalid presentation catalog code length');if(n){counts[n]++;used++;maximum=Math.max(maximum,n);}}
+    if(!used&&kind!=='distance')throw new Error('Missing presentation catalog codes');
+    for(let n=1;n<=15;n++){slots=slots*2-counts[n];if(slots<0)throw new Error('Oversubscribed presentation catalog tree');code=(code+counts[n-1])*2;next[n]=code;}
+    if(used&&slots>0&&!(kind!=='codes'&&used===1&&counts[1]===1))throw new Error('Incomplete presentation catalog tree');
+    for(let symbol=0;symbol<lengths.length;symbol++)if(lengths[symbol]){
+      const code=next[lengths[symbol]]++;let node=0;
+      for(let depth=lengths[symbol]-1;depth>=0;depth--){
+        const edge=node*2+(code>>>depth&1);
+        if(depth===0)nodes[edge]=-symbol-2;
+        else{if(nodes[edge]===-1){nodes[edge]=nodes.length/2;nodes.push(-1,-1);}node=nodes[edge];}
       }
     }
+    return {nodes,maximum};
+  };
+  const symbol=table=>{let node=0;for(let n=0;n<table.maximum;n++){node=table.nodes[node*2+bits(1)];if(node===-1)break;if(node<0)return -node-2;}throw new Error('Invalid presentation catalog code');};
+  while(!last){
+    last=bits(1);const type=bits(2);let literals,distances;
+    if(type===0){
+      buffer=0;available=0;const size=bits(16),inverse=bits(16);
+      if((size^65535)!==inverse||input+size>source.length||written+size>length)throw new Error('Invalid presentation catalog stored block');
+      output.set(source.subarray(input,input+size),written);input+=size;written+=size;continue;
+    }
+    if(type===1){literals=tree(Array.from({length:288},(_,i)=>i<144?8:i<256?9:i<280?7:8),'literal');distances=tree(new Uint8Array(32).fill(5),'distance');}
+    else if(type===2){
+      const litCount=bits(5)+257,distCount=bits(5)+1,codeCount=bits(4)+4;
+      if(litCount>286)throw new Error('Invalid presentation catalog literal count');
+      const order=[16,17,18,0,8,7,9,6,10,5,11,4,12,3,13,2,14,1,15],codeLengths=new Uint8Array(19);
+      for(let n=0;n<codeCount;n++)codeLengths[order[n]]=bits(3);
+      const codes=tree(codeLengths,'codes'),lengths=[];
+      while(lengths.length<litCount+distCount){
+        const value=symbol(codes);
+        if(value<16)lengths.push(value);
+        else{
+          if(value===16&&!lengths.length)throw new Error('Missing presentation catalog repeated length');
+          const count=value===16?bits(2)+3:value===17?bits(3)+3:bits(7)+11,fill=value===16?lengths[lengths.length-1]:0;
+          if(lengths.length+count>litCount+distCount)throw new Error('Invalid presentation catalog length repeat');
+          for(let n=0;n<count;n++)lengths.push(fill);
+        }
+      }
+      if(!lengths[256])throw new Error('Missing presentation catalog end code');
+      literals=tree(lengths.slice(0,litCount),'literal');distances=tree(lengths.slice(litCount),'distance');
+    }else throw new Error('Invalid presentation catalog block type');
+    for(;;){
+      const code=symbol(literals);
+      if(code===256)break;
+      if(code<256){if(written>=length)throw new Error('Invalid presentation catalog literal');output[written++]=code;continue;}
+      if(code>285)throw new Error('Invalid presentation catalog length code');
+      const extra=code<=264||code===285?0:(code-261)>>2,size=code===285?258:code<=264?code-254:((4+((code-265)&3))<<extra)+3+bits(extra);
+      const d=symbol(distances);if(d>29)throw new Error('Invalid presentation catalog distance code');
+      const distExtra=d<4?0:(d>>1)-1,distance=d<4?d+1:((2+(d&1))<<distExtra)+1+bits(distExtra);
+      if(distance>written||written+size>length)throw new Error('Invalid presentation catalog match');
+      for(let n=0;n<size;n++){output[written]=output[written-distance];written++;}
+    }
   }
-  if (written !== length) throw new Error('Incomplete presentation catalog');
+  if(written!==length||input!==source.length||buffer!==0)throw new Error('Incomplete or trailing presentation catalog data');
   return new TextDecoder('utf-8', {fatal: true, ignoreBOM: true}).decode(output);
 }
 
-/** A bounded greedy encoder; bytes and traversal order are independent of locale/OS. */
+/** Pure JavaScript compression keeps bytes independent of native zlib versions. */
 export function encodeCatalogPayload(text) {
   if (typeof text !== 'string') throw new TypeError('Catalog text must be a string');
   const data = new TextEncoder().encode(text);
   if (data.length > MAX_BYTES) throw new RangeError('Catalog text exceeds its byte limit');
   if (new TextDecoder('utf-8', {fatal: true, ignoreBOM: true}).decode(data) !== text) throw new TypeError('Catalog text contains an unpaired surrogate');
-  const result = [data.length >>> 24, data.length >>> 16 & 255, data.length >>> 8 & 255, data.length & 255];
-  const heads = new Int32Array(65536).fill(-1);
-  const previous = new Int32Array(data.length).fill(-1);
-  const hash = position => ((data[position] * 251 + data[position + 1]) * 251 + data[position + 2]) & 65535;
-  const insert = position => {
-    if (position + 2 >= data.length) return;
-    const key = hash(position); previous[position] = heads[key]; heads[key] = position;
-  };
-  let position = 0, literalStart = 0, literals = 0;
-  const flush = () => {
-    if (!literals) return;
-    result.push(literals - 1);
-    for (let offset = 0; offset < literals; offset++) result.push(data[literalStart + offset]);
-    literals = 0;
-  };
-  while (position < data.length) {
-    let bestLength = 0, bestDistance = 0;
-    if (position + 2 < data.length) {
-      const maximum = Math.min(66, data.length - position);
-      let candidate = heads[hash(position)], probes = 0;
-      while (candidate >= 0 && position - candidate <= 65535 && probes++ < 128) {
-        let size = 0;
-        while (size < maximum && data[candidate + size] === data[position + size]) size++;
-        if (size > bestLength && size >= 3) { bestLength = size; bestDistance = position - candidate; }
-        if (size === maximum) break;
-        candidate = previous[candidate];
-      }
-    }
-    if (bestLength >= 4 || bestLength >= 3 && bestDistance <= 256) {
-      flush();
-      if (bestDistance <= 256) result.push(bestLength + 125, bestDistance - 1);
-      else result.push(bestLength + 189, bestDistance >>> 8, bestDistance & 255);
-      for (let offset = 0; offset < bestLength; offset++) insert(position + offset);
-      position += bestLength;
-    } else {
-      if (!literals) literalStart = position;
-      literals++; insert(position++);
-      if (literals === 128) flush();
-    }
-  }
-  flush();
+  const compressed=deflatePresentation(data),result=new Uint8Array(4+compressed.length);
+  new DataView(result.buffer).setUint32(0,data.length);result.set(compressed,4);
   const alphabet = '!#$%&()*+,-./0123456789:;<=>?@ABCDEFGHIJKLMNOPQRSTUVWXYZ[]^_abcdefghijklmnopqrstuvwxy';
   const words = [];
   const append = value => {

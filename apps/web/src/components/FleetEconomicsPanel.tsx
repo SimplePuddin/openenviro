@@ -1,8 +1,11 @@
 /* OE_PRESENTATION_V1 */
 import { oeText, oeLocale, useOpenEnviroLanguage } from "../i18n/languageStore"
-import { useState } from "react"
+import { useLayoutEffect, useState } from "react"
 import { compareFleetEconomics, EXAMPLE_FLEET_ECONOMICS } from "../../../../packages/core/src/fleetEconomics"
 import type { FleetNetworkResult, VehicleEconomics, FleetEconomicsInput } from "../../../../packages/core/src/fleetEconomics"
+import {useCityWorkspace} from './cityContext'
+import {useExpertProvenance} from './useExpertProvenance'
+import {economicsSettingsDraft} from '../operationsLabAdapters'
 
 type VehicleKey = "hcs" | "scs" | "transfer"
 type VehicleDraft = Record<keyof VehicleEconomics, string>
@@ -36,19 +39,22 @@ function parseVehicle(draft: VehicleDraft): VehicleEconomics {
 }
 
 export default function FleetEconomicsPanel({ network }: { network: FleetNetworkResult | null }) {
-  useOpenEnviroLanguage();
+  const language=useOpenEnviroLanguage(),{operations}=useCityWorkspace()
 
   const [days, setDays] = useState(String(EXAMPLE_FLEET_ECONOMICS.operatingDays))
   const [fuelPrice, setFuelPrice] = useState(String(EXAMPLE_FLEET_ECONOMICS.fuelPricePerLitre))
   const [factor, setFactor] = useState(String(EXAMPLE_FLEET_ECONOMICS.co2KgPerLitre))
   const [drafts, setDrafts] = useState(defaults)
+  const basis=useExpertProvenance({days,fuelPrice,factor,drafts})
   function reset() {
     setDays(String(EXAMPLE_FLEET_ECONOMICS.operatingDays))
     setFuelPrice(String(EXAMPLE_FLEET_ECONOMICS.fuelPricePerLitre))
     setFactor(String(EXAMPLE_FLEET_ECONOMICS.co2KgPerLitre))
     setDrafts(defaults())
+    basis.select('synthetic',{days:String(EXAMPLE_FLEET_ECONOMICS.operatingDays),fuelPrice:String(EXAMPLE_FLEET_ECONOMICS.fuelPricePerLitre),factor:String(EXAMPLE_FLEET_ECONOMICS.co2KgPerLitre),drafts:defaults()})
   }
   let result: ReturnType<typeof compareFleetEconomics> | null = null
+  let captured:FleetEconomicsInput|null=null
   let error = ""
   try {
     if (network === null) throw new RangeError("Correct the fleet network inputs first.")
@@ -56,9 +62,18 @@ export default function FleetEconomicsPanel({ network }: { network: FleetNetwork
       co2KgPerLitre: n(factor), hcs: parseVehicle(drafts.hcs), scs: parseVehicle(drafts.scs),
       transfer: parseVehicle(drafts.transfer) }
     result = compareFleetEconomics(network, input)
+    captured=input
   } catch (err) {
     error = err instanceof Error ? err.message : "Invalid economics inputs."
   }
+  useLayoutEffect(()=>operations.registerEconomics({
+    read:()=>({input:captured,status:basis.status,token:JSON.stringify({days,fuelPrice,factor,drafts,provenance:basis.snapshot})}),
+    prepare:value=>{
+      const next=economicsSettingsDraft(value),before={days,fuelPrice,factor,drafts:structuredClone(drafts)},provenance={...basis.snapshot}
+      const write=(d:typeof next)=>{setDays(d.days);setFuelPrice(d.fuelPrice);setFactor(d.factor);setDrafts(d.drafts)}
+      return {nextToken:JSON.stringify({...next,provenance:{...provenance,baseline:''}}),apply:()=>{write(next);basis.markEdited()},restore:()=>{write(before);basis.restore(provenance)}}
+    }
+  }))
   const metrics = result ? [
     { label: "Fuel (L/day)", h: result.hcs?.dailyFuel ?? null, s: result.scs?.dailyFuel ?? null },
     { label: "Fuel (L/year)", h: result.hcs?.annualFuel ?? null, s: result.scs?.annualFuel ?? null },
@@ -80,6 +95,7 @@ export default function FleetEconomicsPanel({ network }: { network: FleetNetwork
     <div className="allocation-panel" id="fleet-economics">
       <p className="eyebrow">{oeText("ECONOMICS & ENVIRONMENT")}</p>
       <h2>{oeText("Fleet Economics and Environmental Impact")}</h2>
+      <p data-oe-economics-source={basis.status}>{language==='tr'?(basis.status==='SYNTHETIC'?'Sentetik ekonomik varsayımlar.':'Düzenlenmiş, doğrulanmamış ekonomik varsayımlar.'):language==='de'?(basis.status==='SYNTHETIC'?'Synthetische wirtschaftliche Annahmen.':'Bearbeitete, ungeprüfte wirtschaftliche Annahmen.'):(basis.status==='SYNTHETIC'?'Synthetic economic assumptions.':'Edited, unverified economic assumptions.')}</p>
       <p className="lab-description">{oeText("Uses the current multi-zone fleet results above, including transfer vehicles. All monetary inputs use the same user-selected currency unit (CU). Default costs and consumption rates are illustrative, not market prices or measured fleet data.")}</p>
       <div className="lab-grid">
         {([

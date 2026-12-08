@@ -1,6 +1,6 @@
 /* OE_PRESENTATION_V1 */
 import { oeText, oeLocale, useOpenEnviroLanguage } from "../i18n/languageStore"
-import { useState } from "react"
+import { useLayoutEffect, useState } from "react"
 import { useDashboardReport } from "./dashboardContext"
 import { fleetDashboardReport } from "../../../../packages/core/src/cityDashboard"
 import { useCityWorkspace } from "./cityContext"
@@ -11,6 +11,8 @@ import type { FleetLoadSnapshot, FleetLoadSource } from "../../../../packages/co
 import { syntheticFleetNetwork } from "../../../../packages/core/src/syntheticExpertDefaults"
 import ExpertProvenance from "./ExpertProvenance"
 import { useExpertProvenance } from "./useExpertProvenance"
+import {fleetSettingsDraft} from '../operationsLabAdapters'
+import type {OperationsFleetSettings} from '../../../../packages/core/src/operationsProject'
 import {
   compareFleetNetwork,
   SAKARYA_FLEET_ZONES,
@@ -74,7 +76,7 @@ export default function FleetComparisonPanel({ allocation: independentAllocation
 }) {
   useOpenEnviroLanguage();
 
-  const {state}=useCityWorkspace()
+  const {state,operations}=useCityWorkspace()
   const connected=state.mode==="connected"
   const [localSource, setSource] = useState<FleetLoadSource>("manual")
   const source:FleetLoadSource=connected?"generated":localSource
@@ -107,6 +109,7 @@ export default function FleetComparisonPanel({ allocation: independentAllocation
   }
 
   let result: ReturnType<typeof compareFleetNetwork> | null = null
+  let captured:OperationsFleetSettings|null=null
   let error = ""
   const shareTotal = zones.reduce((sum, z) => sum + Number(z.share), 0)
 
@@ -119,19 +122,30 @@ export default function FleetComparisonPanel({ allocation: independentAllocation
       scs: { ...defaults.scs, ...shift, vehicleVolume: n("scsVolume"), maxPayload: n("scsPayload") },
       transfer: { ...defaults.transfer, ...shift, nominalPayload: n("transferPayload") }
     }
+    const currentZones=zones.map(z => ({
+      name:z.name,share:numberInput(z.share,"zone share")/100,
+      collectionKm:numberInput(z.collectionKm,"collection distance"),
+      transferKm:z.transferKm.trim()?numberInput(z.transferKm,"transfer distance"):null
+    }))
     result = compareFleetNetwork(
       resolveFleetServiceLoad(source, load, allocation),
-      zones.map(z => ({
-        name: z.name,
-        share: numberInput(z.share, "zone share") / 100,
-        collectionKm: numberInput(z.collectionKm, "collection distance"),
-        transferKm: z.transferKm.trim() ? numberInput(z.transferKm, "transfer distance") : null
-      })),
+      currentZones,
       assumptions
     )
+    captured={basis:basis.origin,zones:currentZones,assumptions:{hcs:{depotMinutes:0,...assumptions.hcs},scs:{depotMinutes:0,...assumptions.scs},transfer:{depotMinutes:0,...assumptions.transfer}}}
   } catch (err) {
     error = err instanceof Error ? err.message : "Invalid network inputs."
   }
+
+  useLayoutEffect(()=>operations.registerFleet({
+    read:()=>({input:captured,status:basis.status,token:JSON.stringify({load,zones,operating,source:localSource,provenance:basis.snapshot})}),
+    prepare:value=>{
+      const next=fleetSettingsDraft(value),before={zones:structuredClone(zones),operating:{...operating},provenance:{...basis.snapshot}},provenance={origin:next.origin,baseline:''}
+      return {nextToken:JSON.stringify({load,zones:next.zones,operating:next.operating,source:localSource,provenance}),
+        apply:()=>{setZones(next.zones);setOperating(next.operating);basis.restore(provenance)},
+        restore:()=>{setZones(before.zones);setOperating(before.operating);basis.restore(before.provenance)}}
+    }
+  }))
 
   useDashboardReport(fleetDashboardReport(result,error))
 

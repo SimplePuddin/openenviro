@@ -6,14 +6,16 @@ import {projectDocumentFromDraft} from '../../../../packages/core/src/projectSch
 import { CityContext } from "./cityContext"
 import { initialDemoDraft,initialDemoScenario } from "../initialProject"
 import {createEngineeringBridge} from '../engineeringBridge'
+import {createOperationsBridge} from '../operationsBridge'
 export default function CityProvider({children}:{children:ReactNode}) {
   const [session,setSession]=useState(()=>createProjectSession(initialDemoScenario(),projectDocumentFromDraft(initialDemoDraft())))
   const [engineering]=useState(createEngineeringBridge)
+  const [operations]=useState(()=>createOperationsBridge(engineering))
   const active=useRef(session)
   const commit=(next:ProjectSession)=>{active.current=next;setSession(next);return next.workspace.result.scenario}
   const setMode=(mode:WorkspaceMode)=>{commit(setProjectMode(active.current,mode))}
   const apply=(scenario:CityScenario,options?:ProjectApplyOptions)=>commit(applyProjectScenario(active.current,scenario,options))
   const navigate=(direction:'undo'|'redo',expected?:number)=>commit(navigateProjectHistory(active.current,direction,expected))
   const capture=()=>({document:active.current.document,revision:active.current.revision})
-  return <CityContext.Provider value={{state:session.workspace,document:session.document,revision:session.revision,canUndo:session.past.length>0,canRedo:session.future.length>0,capture,setMode,apply,navigate,engineering}}>{children}</CityContext.Provider>
+  return <CityContext.Provider value={{state:session.workspace,document:session.document,revision:session.revision,canUndo:session.past.length>0,canRedo:session.future.length>0,capture,setMode,apply,navigate,engineering,operations}}>{children}</CityContext.Provider>
 }

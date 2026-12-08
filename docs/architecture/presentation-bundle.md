@@ -1,75 +1,132 @@
-# Lossless presentation catalog packing
+# Lossless presentation packing
 
-PR07 changes the **production representation** of the existing authored language
-catalogs. The source catalogs, translations, exports and public SDK remain
-unchanged. This recovers space inside the existing initial JavaScript and full
-offline budgets without removing languages or delaying language availability.
+PR07 introduced production packing of the authored language catalogs. PR08 uses
+bounded DEFLATE and two explicit presentation transforms to recover more space
+inside the existing startup and full offline budgets. Authored source files,
+translations, language behavior and public SDK contracts remain unchanged. All
+three languages remain available synchronously.
 
 ## Scope and build process
 
-`compactPresentationCatalog` is a production-only Vite transform. Its two exact
-targets are `packages/core/src/presentationLabels.ts` and
-`packages/core/src/i18nMessages.ts`. Development continues to use their normal
-source modules. No calculation, source declaration, user label or persisted
-project is transformed.
+`compactPresentationCatalog` is a production-only Vite transform. Development
+uses the normal source modules. The transform has three explicit scopes:
 
-The transform accepts only the current static literal grammar and rejects extra
-statements, invalid entries, missing catalogs or unsupported structure. It reads
-JSON literals without executing source text. It serializes the records in their
-existing insertion order, packs their UTF-8 bytes and independently decodes the
-result before emitting JavaScript. Any mismatch stops the build. A single
-virtual decoder module serves both catalogs, and the emitted records retain the
-same `Object.freeze` boundary as their authored versions.
+1. The two existing core catalogs, `presentationLabels.ts` and `i18nMessages.ts`.
+   Their strict static grammar, JSON-only reading, export names, insertion order
+   and outer `Object.freeze` boundaries are retained.
+2. Named top-level constant copy tables in ten web modules:
+   `engineeringWorkspaceCopy`, `operationsWorkspaceCopy`, `guidedProjectCopy`,
+   `projectWorkspaceCopy`, `projectEntryCopy`, `academyStudio`, `scenarioStudio`,
+   `workspaceNavigation`, `chartInspector` and `themePreference`.
+   `PRESENTATION_COPY_TABLES` records the exact file and binding allowlist.
+3. Literal arguments to the imported `oeText` function in the seventeen existing
+   components named by `PRESENTATION_LABEL_COMPONENTS`.
 
-The encoder is build tooling. It is not shipped to the browser. Neither the
-plugin nor the decoder fetches data, reads browser storage or selects a language.
-There is no added dependency, service endpoint or asynchronous loading step.
+No calculation, source declaration, user label, archive, project data or schema
+is packed by these transforms. The original presentation sources are not edited.
+The encoder and TypeScript AST reader run only during the build and add no
+runtime dependency. A single shared decoder serves the packed modules; a single
+frozen key array is derived from the existing `DISPLAY_LABELS` record.
 
-## Small fixed stream format
+### Text table transform
 
-The catalog payload is an internal build representation, not an interchange or
-user-import format. It contains a four-byte big-endian expanded UTF-8 length,
-followed by literal and backward-copy tokens:
+The build uses the existing TypeScript compiler dependency to inspect only
+allowlisted top-level `const` initializers. Eligible values are strings, arrays
+of eligible values, or plain objects with literal keys and eligible values.
+Parentheses, `as` and `satisfies` wrappers do not change the literal value.
+Functions, getters, calls, identifiers, array holes, computed keys, numeric and
+boolean values, and other unsupported expressions are never evaluated.
 
-| Token | Contents |
-| --- | --- |
-| `0..127` | Copy `tag + 1` following literal bytes |
-| `128..191` | Copy `(tag & 63) + 3` bytes from distance `nextByte + 1` |
-| `192..255` | Copy `(tag & 63) + 3` bytes from the following two-byte big-endian distance |
+When an object mixes literal copy with an existing call or spread, only
+contiguous runs of eligible properties are packed. Each run becomes a spread at
+its original location, so the ordering of calls, getters, property overrides and
+key insertion is preserved. Duplicate keys split runs. `__proto__` remains
+untouched so object-literal prototype semantics cannot change. Pure text tables
+smaller than 256 JSON bytes are left alone. A module's eligible tables share one
+payload; their exact JSON is decoded and checked during the build before code is
+emitted. Unsupported structures are left unchanged, and invalid TypeScript
+syntax fails the build.
 
-Backward copies may overlap, which represents repeated text without a second
-copy in the payload. The encoder uses a deterministic hash-chain traversal,
-searches at most 128 candidates and limits matches to 66 bytes. References never
-reach farther than 65,535 bytes. Expanded data is bounded to 262,144 bytes.
+### Existing label index transform
 
-A fixed 85-character printable ASCII alphabet carries the bytes without quote
-or backslash escaping. Each five-character word stores four bytes; a leading
-word records the exact packed byte count. The decoder checks input length,
-alphabet, word overflow, declared byte count and zero padding before expansion.
-It then checks output size, literal bounds, token completion, backward distance
-and exact final length. UTF-8 decoding is fatal and preserves a leading BOM.
+Repeated English arguments such as `oeText("Open lab →")` are replaced with an
+index into `Object.freeze(Object.keys(DISPLAY_LABELS))`. The original function is
+still called with exactly the original string. The key order comes from the
+validated authored catalog, with no sorting or duplicate dictionary copy.
 
-The decoder allocates at most one bounded output buffer and one bounded packed
-buffer. It is synchronous and uses only standard strings, integer arithmetic,
-typed arrays, `DataView` and `TextDecoder`. This is a lossless byte-size tradeoff;
-the production asset gate continues to measure gzip separately and still applies
-its original 270,000-byte startup ceiling.
+The transform requires exactly one trusted, named, runtime `oeText` import from
+`../i18n/languageStore` (with optional `.ts`). It accepts only a single string
+literal argument that is already an exact catalog key. Unknown, dynamic,
+multiple-argument, type-only, untrusted, duplicate or shadowed bindings remain
+unchanged. Generated binding names avoid collisions. The virtual key array and
+decoder share the existing synchronous `locale-data` chunk.
 
-## Verification
+## Bounded stream format
+
+The payload is an internal build representation, not an interchange or
+user-import format. A four-byte big-endian expanded UTF-8 length is followed by
+raw [RFC 1951 DEFLATE](https://www.rfc-editor.org/rfc/rfc1951) data. PR08 replaces
+PR07's custom literal/backward-copy stream; no user-facing file format changes.
+
+The pure JavaScript encoder is deterministic independently of native zlib
+versions. It uses a 32,768-byte history window, matches of at most 258 bytes,
+a maximum of 256 candidates per search, bounded lazy lookahead and canonical
+Huffman codes with deterministic tie ordering. It emits one dynamic block or
+falls back to stored blocks when those are smaller. Tree lengths are bounded to
+the RFC limits, with a complete balanced fallback for highly skewed frequencies.
+Expanded input is limited to 262,144 bytes.
+
+The decoder accepts stored, fixed and dynamic blocks and checks every bit read,
+block type, stored length/complement, Huffman tree, repeat count, end code,
+backward distance and expanded length. Reserved codes, missing or oversubscribed
+trees, invalid incomplete trees, truncated streams, trailing bytes and nonzero
+final padding are rejected. Overlapping backward copies are supported. Empty
+distance trees are accepted only when the block never uses a distance. UTF-8
+conversion is fatal and preserves a leading BOM.
+
+The existing printable 85-character ASCII transport avoids quote and backslash
+escaping. Each five-character word carries four bytes; a leading word records
+the exact packed byte count. The decoder checks the transport length, alphabet,
+word overflow, declared byte count and zero padding before expansion. Encoded
+input is capped at 333,000 characters, packed bytes at 266,240 and expanded UTF-8
+at 262,144. Its buffers and Huffman structures are bounded. It uses standard
+synchronous strings, integer arithmetic, typed arrays, `DataView` and
+`TextDecoder`, without network, browser storage or asynchronous decompression.
+
+## Verification and measured effect
 
 Permanent baseline hashes bind all **907** English-keyed Turkish/German label
-pairs and all **67** messages in each of the three foundation catalogs. Tests
-import the emitted modules and compare every key, translation, insertion order,
-runtime export and outer freeze against the original source exports. The core
-source files remain unchanged, so these hashes also detect accidental content
-edits during a future packaging refactor.
+pairs and all **67** messages in each foundation language. Tests import emitted
+modules and compare every key, translation, insertion order, runtime export and
+outer freeze against the authored source exports. The core source files remain
+unchanged.
 
-Additional checks cover hand-authored literal/copy fixtures, overlapping copies,
-ASCII-armoring boundaries, BOM and astral Unicode, deterministic varied strings,
-LF/CRLF reproducibility, the maximum expansion, malformed framing, bad UTF-8 and
-rejection of executable or unsupported catalog statements. Existing localization
-tests remain required. The full production browser gate verifies that language
-switching, offline use and every prior interface continue to work.
+Independent native Node zlib checks the pure JavaScript writer, and native
+stored/fixed/dynamic streams check the browser decoder. Hand-authored RFC bit
+fixtures independently exercise malformed trees, repeats, reserved codes,
+overlap, declared limits and every truncation of a dynamic stream. Additional
+coverage includes maximum-size binary and text inputs, UTF-8 and BOM handling,
+all match lengths, window boundaries and deterministic LF/CRLF emission.
 
-The existing product budgets and dependency manifests are unchanged. Exact byte
-totals are recorded by the normal production asset gate for each final build.
+The AST tests execute each original and emitted allowlisted module, checking all
+nested text, array/key order, exports and all three language lookups. They also
+check spread/getter order, duplicate keys, prototypes, unsupported nodes and
+identifier collisions. Every indexed call in the existing seventeen components
+resolves to its original literal, and actual EN/TR/DE lookup results agree for
+all 907 catalog keys. Existing localization and final browser/offline gates
+remain required.
+
+An isolated build of deployed PR07 with only the PR08 presentation patch gave:
+
+| Production measure | PR07 | Same source with PR08 packing | Change |
+| --- | ---: | ---: | ---: |
+| Initial JavaScript, bytes | 758,133 | 726,567 | −31,566 |
+| Initial JavaScript gzip estimate, bytes | 267,356 | 254,009 | −13,347 |
+| Largest JavaScript asset, bytes | 416,190 | 396,081 | −20,109 |
+| Full offline inventory, bytes | 1,198,532 | 1,148,934 | −49,598 |
+
+This isolates representation savings before adding the PR08 operations feature;
+it is not the final PR08 product size. The normal production gate records the
+final combined inventory. The original limits remain 800,000 initial JavaScript
+bytes, 270,000 initial gzip bytes, 500,000 bytes per JavaScript asset and
+1,200,000 full offline bytes. Package and lockfile dependencies are unchanged.

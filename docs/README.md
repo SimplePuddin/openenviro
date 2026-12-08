@@ -42,6 +42,9 @@ Start with the [project overview](../README.md), [release history](../CHANGELOG.
 - [Connected engineering projects](architecture/engineering-project.md) — actual city, landfill and gas inputs, source identity and complete bounded numerical replay.
 - [Engineering workspace](architecture/engineering-workspace.md) — capture and apply both live laboratories, guard revisions and preserve dormant settings.
 - [Engineering archive and CLI](architecture/engineering-archive.md) — version-2 files, independent Python calculation, explicit scope and interoperability cases.
+- [Connected operations projects](architecture/operations-project.md) — actual network, fleet economics and compost process inputs composed with the existing city, landfill and gas project.
+- [Operations workspace](architecture/operations-workspace.md) — review and apply five live input groups together, preserve dormant controls and guard one-time reversal.
+- [Operations archive and CLI](architecture/operations-archive.md) — version-3 files, separate service/process flow bases, bounded replay and independent Python interoperability.
 - [Lossless presentation bundle](architecture/presentation-bundle.md) — preserve authored translations while reducing production bytes without new runtime dependencies.
 - [Integrated system validation](M12_SYSTEM_VALIDATION.md)
 - [Python SDK architecture](M14_PYTHON_SDK.md)

@@ -1,0 +1,130 @@
+{
+  "model": {
+    "id": "connected-operations-v1",
+    "fingerprint": "sha256:6c53b6b1eb2909ac062a07525e75c8998f1ad67662e09ea61db2bbb10b18b1ea"
+  },
+  "fleetBases": {
+    "synthetic": {
+      "hcs": {
+        "utilization": 0.85,
+        "haulA": 0.01,
+        "haulB": 0.016,
+        "shiftHours": 7.5,
+        "offRouteFraction": 0.12,
+        "depotMinutes": 10,
+        "nominalPayload": 5,
+        "pickupMinutes": 6,
+        "unloadingMinutes": 4,
+        "siteMinutes": 18,
+        "localDistanceKm": 0.8,
+        "localA": 0.04,
+        "localB": 0.035
+      },
+      "scs": {
+        "utilization": 0.85,
+        "haulA": 0.01,
+        "haulB": 0.016,
+        "shiftHours": 7.5,
+        "offRouteFraction": 0.12,
+        "depotMinutes": 10,
+        "containerVolume": 1.1,
+        "looseDensity": 0.22,
+        "vehicleVolume": 18,
+        "compactionFactor": 2.5,
+        "maxPayload": 9,
+        "serviceMinutes": 2.5,
+        "betweenMinutes": 1.5,
+        "betweenDistanceKm": 0.6,
+        "siteMinutes": 18
+      },
+      "transfer": {
+        "utilization": 0.85,
+        "haulA": 0.01,
+        "haulB": 0.016,
+        "shiftHours": 7.5,
+        "offRouteFraction": 0.12,
+        "depotMinutes": 10,
+        "nominalPayload": 22,
+        "loadingMinutes": 8,
+        "unloadingMinutes": 6,
+        "siteMinutes": 18
+      }
+    },
+    "historical": {
+      "hcs": {
+        "utilization": 0.9,
+        "haulA": 0.0022,
+        "haulB": 0.014,
+        "shiftHours": 8,
+        "offRouteFraction": 0.15,
+        "nominalPayload": 4,
+        "pickupMinutes": 5,
+        "unloadingMinutes": 5,
+        "siteMinutes": 25,
+        "localDistanceKm": 1,
+        "localA": 0.06,
+        "localB": 0.042,
+        "depotMinutes": 0
+      },
+      "scs": {
+        "utilization": 0.9,
+        "haulA": 0.0022,
+        "haulB": 0.014,
+        "shiftHours": 8,
+        "offRouteFraction": 0.15,
+        "containerVolume": 0.8,
+        "looseDensity": 0.25,
+        "vehicleVolume": 20,
+        "compactionFactor": 2,
+        "maxPayload": 10,
+        "serviceMinutes": 3,
+        "betweenMinutes": 3,
+        "betweenDistanceKm": 1,
+        "siteMinutes": 15,
+        "depotMinutes": 0
+      },
+      "transfer": {
+        "utilization": 0.9,
+        "haulA": 0.0022,
+        "haulB": 0.014,
+        "shiftHours": 8,
+        "offRouteFraction": 0.15,
+        "nominalPayload": 20,
+        "loadingMinutes": 5,
+        "unloadingMinutes": 5,
+        "siteMinutes": 25,
+        "depotMinutes": 0
+      }
+    }
+  },
+  "flowBasis": {
+    "fleet": "generated-msw",
+    "compost": "allocated-msw-before-bookkeeping-rejects",
+    "landfill": "direct-msw-plus-bookkeeping-rejects",
+    "externalAdditions": "not-routed-to-landfill"
+  },
+  "flowUnits": {
+    "representedDays": "day/year",
+    "generated": "t/day",
+    "recycled": "t/day",
+    "residual": "t/day",
+    "compostAllocated": "t/day",
+    "compostReject": "t/day",
+    "compostRetained": "t/day",
+    "directLandfill": "t/day",
+    "landfill": "t/day",
+    "fleetServiceLoad": "t/day",
+    "fleetDirectDelivery": "t/day",
+    "fleetTransferLoad": "t/day",
+    "municipalMassBalanceError": "t/day",
+    "fleetMassBalanceError": "t/day",
+    "externalAmendment": "t/day",
+    "conditioningWater": "t/day",
+    "conditionedFeed": "t/day",
+    "processWaterAddition": "t/day",
+    "grossCompostProduct": "t/day",
+    "apparentDrySolidsLoss": "t/day",
+    "apparentWaterRemoval": "t/day",
+    "processMassBalanceError": "t/day"
+  }
+}
