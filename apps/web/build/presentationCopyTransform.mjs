@@ -37,10 +37,10 @@ const literal=node=>{
   return unsupported;
 };
 
-export function compilePresentationCopies(source,id){
-  const path=id.split('?')[0].replace(/\\/g,'/'),entry=Object.entries(PRESENTATION_COPY_TABLES).find(([name])=>path===name||path.endsWith('/'+name));
+export function compilePresentationCopies(source,id,allowlist=PRESENTATION_COPY_TABLES){
+  const path=id.split('?')[0].replace(/\\/g,'/'),entry=Object.entries(allowlist).find(([name])=>path===name||path.endsWith('/'+name));
   if(!entry)return null;
-  const file=ts.createSourceFile(path,source,ts.ScriptTarget.Latest,true,ts.ScriptKind.TS);
+  const file=ts.createSourceFile(path,source,ts.ScriptTarget.Latest,true,path.endsWith('.tsx')?ts.ScriptKind.TSX:ts.ScriptKind.TS);
   if(file.parseDiagnostics.length)throw new Error('Invalid authored presentation source');
   const tables=[],edits=[],names=new Set(entry[1]);
   let binding='__oePresentationCopies';while(source.includes(binding))binding+='_';

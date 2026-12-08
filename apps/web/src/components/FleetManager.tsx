@@ -1,14 +1,15 @@
 /* OE_LOCALIZED_NUMBER_M1903 */
 import LocalizedNumberInput, { LocalizedNumberHint } from "./LocalizedNumberInput"
-import { parseCanonicalEngineeringNumber } from "../../../../packages/core/src/localizedNumber"
 /* OE_PRESENTATION_V1 */
 import { oeText, oeLocale, useOpenEnviroLanguage } from "../i18n/languageStore"
 
-import { useState } from "react"
+import { useLayoutEffect, useState } from "react"
 
-import { calculateHCS } from "../../../../packages/core/src/hcs"
-import { calculateSCS } from "../../../../packages/core/src/scs"
-import { calculateTransfer } from "../../../../packages/core/src/transfer"
+import {evaluateTransportRoute,type TransportRoutes} from "../../../../packages/core/src/transportRoutes"
+import {TRANSPORT_LOAD_STREAMS,resolveTransportLoad,type TransportLoadSources} from "../../../../packages/core/src/transportLoad"
+import {initialTransportLoads,routeSettingsFromDraft,transportRoutesFromDraft,transportSettingsDraft,type TransportLoadDraft,type TransportRaw} from "../transportLabAdapters"
+import {transportControlCopy} from "../transportWorkspaceCopy"
+import {useCityWorkspace} from "./cityContext"
 import FleetComparisonPanel from "./FleetComparisonPanel"
 import type { FleetLoadSnapshot } from "../../../../packages/core/src/fleetServiceLoad"
 import { syntheticFleetDraft } from "../../../../packages/core/src/syntheticExpertDefaults"
@@ -154,46 +155,9 @@ function format(
   })
 }
 
-function evaluate(mode: Mode, draft: Draft): Summary {
-  function n(key: keyof Draft) {
-    const raw = draft[key]
-    const value = parseCanonicalEngineeringNumber(raw)
-
-    if (!raw.trim() || !Number.isFinite(value)) {
-      throw new RangeError(
-        "Complete all required numeric inputs."
-      )
-    }
-
-    return value
-  }
-
-  const common = {
-    dailyWaste: n("dailyWaste"),
-    utilization: n("utilizationPercent") / 100,
-    siteMinutes: n("siteMinutes"),
-    haulOneWayKm: n("haulOneWayKm"),
-    haulA: n("haulA"),
-    haulB: n("haulB"),
-    shiftHours: n("shiftHours"),
-    offRouteFraction: n("offRoutePercent") / 100,
-    depotMinutes: n("depotMinutes")
-  }
-
+function evaluate(mode: Mode, draft: Draft, selection:TransportLoadDraft, sources:TransportLoadSources): Summary {
   if (mode === "scs") {
-    const r = calculateSCS({
-      ...common,
-
-      containerVolume: n("containerVolume"),
-      looseDensity: n("looseDensity"),
-      vehicleVolume: n("vehicleVolume"),
-      compactionFactor: n("compactionFactor"),
-      maxPayload: n("maxPayload"),
-
-      serviceMinutes: n("serviceMinutes"),
-      betweenMinutes: n("betweenMinutes"),
-      betweenDistanceKm: n("betweenDistanceKm")
-    })
+    const {result:r}=evaluateTransportRoute('scs',routeSettingsFromDraft('scs',draft,selection),sources)
 
     return {
       feasible: r.feasible,
@@ -238,27 +202,7 @@ function evaluate(mode: Mode, draft: Draft): Summary {
     }
   }
 
-  const nominalPayload = n("nominalPayload")
-
-  const r = mode === "hcs"
-    ? calculateHCS({
-        ...common,
-        nominalPayload,
-
-        pickupMinutes: n("pickupMinutes"),
-        unloadingMinutes: n("unloadingMinutes"),
-
-        localDistanceKm: n("localDistanceKm"),
-        localA: n("localA"),
-        localB: n("localB")
-      })
-    : calculateTransfer({
-        ...common,
-        nominalPayload,
-
-        loadingMinutes: n("pickupMinutes"),
-        unloadingMinutes: n("unloadingMinutes")
-      })
+  const {result:r}=mode==='hcs'?evaluateTransportRoute('hcs',routeSettingsFromDraft('hcs',draft,selection),sources):evaluateTransportRoute('transfer',routeSettingsFromDraft('transfer',draft,selection),sources)
 
   return {
     feasible: r.feasible,
@@ -294,17 +238,32 @@ function evaluate(mode: Mode, draft: Draft): Summary {
 export default function FleetManager({ allocation }: {
   allocation: FleetLoadSnapshot | null
 }) {
-  useOpenEnviroLanguage();
+  const language=useOpenEnviroLanguage(),copy=transportControlCopy(language),active=useCityWorkspace()
+  const [transferLoad,setTransferLoad]=useState<number|null>(null)
+  const [loads,setLoads]=useState(initialTransportLoads)
 
   const [mode, setMode] = useState<Mode>("hcs")
 
   const [drafts, setDrafts] = useState(syntheticPresets)
-  const hcsBasis=useExpertProvenance(drafts.hcs)
-  const scsBasis=useExpertProvenance(drafts.scs)
-  const transferBasis=useExpertProvenance(drafts.transfer)
+  const hcsBasis=useExpertProvenance({draft:drafts.hcs,load:loads.hcs})
+  const scsBasis=useExpertProvenance({draft:drafts.scs,load:loads.scs})
+  const transferBasis=useExpertProvenance({draft:drafts.transfer,load:loads.transfer})
   const basis={hcs:hcsBasis,scs:scsBasis,transfer:transferBasis}[mode]
 
   const draft = drafts[mode]
+  const connected=active.state.mode==='connected',city=active.state.result.design
+  const sources:TransportLoadSources=connected?{'municipal.generated':city.dailyGenerated,'municipal.residual':city.dailyResidual,'municipal.compostAllocated':city.dailyCompostFeed,'municipal.directLandfill':city.dailyDirectLandfill,'municipal.landfill':city.dailyLandfill,'fleet.transferLoad':transferLoad}:{}
+  const raw:TransportRaw={drafts,loads,mode},provenance={hcs:hcsBasis.snapshot,scs:scsBasis.snapshot,transfer:transferBasis.snapshot}
+  let captured:TransportRoutes|null=null
+  try{const candidate=transportRoutesFromDraft(raw);for(const key of ['hcs','scs','transfer'] as const)evaluateTransportRoute(key,candidate[key],sources);captured=candidate}catch{/* Every mode must be valid before capture. */}
+  useLayoutEffect(()=>active.transport.registerRoutes({
+    read:()=>({input:captured,statuses:{hcs:hcsBasis.status,scs:scsBasis.status,transfer:transferBasis.status},token:JSON.stringify({raw,provenance})}),
+    prepare:routes=>{
+      const before=structuredClone({raw,provenance}),next=transportSettingsDraft(raw,routes),after={raw:next,provenance:{hcs:{origin:hcsBasis.origin,baseline:''},scs:{origin:scsBasis.origin,baseline:''},transfer:{origin:transferBasis.origin,baseline:''}}}
+      const write=(snapshot:typeof before)=>{setDrafts(snapshot.raw.drafts);setLoads(snapshot.raw.loads);setMode(snapshot.raw.mode);hcsBasis.restore(snapshot.provenance.hcs);scsBasis.restore(snapshot.provenance.scs);transferBasis.restore(snapshot.provenance.transfer)}
+      return {nextToken:JSON.stringify(after),apply:()=>write(after),restore:()=>write(before)}
+    }
+  }))
 
   function update(key: keyof Draft, value: string) {
     setDrafts(previous => ({
@@ -318,7 +277,7 @@ export default function FleetManager({ allocation }: {
 
   function loadPreset(distance: number) {
     const next={...presets[mode],haulOneWayKm:String(distance)}
-    basis.select('historical',next)
+    const load={...loads[mode],source:'manual' as const};basis.select('historical',{draft:next,load});setLoads(previous=>({...previous,[mode]:load}))
     setDrafts(previous => ({
       ...previous,
       [mode]: next
@@ -347,12 +306,15 @@ export default function FleetManager({ allocation }: {
   let error = ""
 
   try {
-    result = evaluate(mode, draft)
+    result = evaluate(mode, draft,loads[mode],sources)
   } catch (err) {
-    error = err instanceof Error
+    error = err instanceof Error&&!err.message.startsWith('Transport project:')&&err.message!=='Complete all required route inputs.'
       ? err.message
-      : "Invalid fleet inputs."
+      : copy.invalid
   }
+
+  let effectiveLoad:number|null=null
+  try{const settings=routeSettingsFromDraft(mode,draft,loads[mode]);effectiveLoad=resolveTransportLoad(settings.load,settings.input.dailyWaste,sources)}catch{/* Unknown source remains unavailable. */}
 
   const advancedFields: Field[] = [
     ["haulA", "Haul constant a (h)"],
@@ -371,7 +333,7 @@ export default function FleetManager({ allocation }: {
       <p className="eyebrow">{oeText("LAB 03")}</p>
       <h2>{oeText("Fleet Manager")}</h2>
       <ExpertProvenance id="fleet" basis={basis}/>
-      <button type="button" data-oe-expert-reference="fleet" onClick={()=>{setDrafts(presets);hcsBasis.select('historical',presets.hcs);scsBasis.select('historical',presets.scs);transferBasis.select('historical',presets.transfer)}}>{oeText("Load Sakarya 2025")}</button>
+      <button type="button" data-oe-expert-reference="fleet" onClick={()=>{const next=initialTransportLoads();setDrafts(presets);setLoads(next);hcsBasis.select('historical',{draft:presets.hcs,load:next.hcs});scsBasis.select('historical',{draft:presets.scs,load:next.scs});transferBasis.select('historical',{draft:presets.transfer,load:next.transfer})}}>{oeText("Load Sakarya 2025")}</button>
 
       <p className="lab-description">
         Explore municipal waste collection
@@ -382,6 +344,7 @@ export default function FleetManager({ allocation }: {
         {modes.map(item => (
           <button
             key={item.id}
+            data-oe-transport-mode={item.id}
             type="button"
             aria-pressed={mode === item.id}
             onClick={() => setMode(item.id)}
@@ -439,9 +402,17 @@ export default function FleetManager({ allocation }: {
 
       <h3>{oeText("Operational Parameters")}</h3>
       <LocalizedNumberHint />
+      <div className="formula-note" data-oe-transport-binding={mode}>
+        <label htmlFor="transport-load-source">{copy.source}</label>
+        <select id="transport-load-source" value={loads[mode].source} onChange={e=>{const source=e.target.value as TransportLoadDraft['source'];setLoads(previous=>({...previous,[mode]:{...previous[mode],source}}))}} style={{maxWidth:'100%',minHeight:44,padding:'10px'}}><option value="manual">{copy.manual}</option>{TRANSPORT_LOAD_STREAMS.map(key=><option key={key} value={key}>{copy[key]}</option>)}</select>
+        {loads[mode].source!=='manual'&&<><label htmlFor="transport-load-share">{copy.share}</label><LocalizedNumberInput id="transport-load-share" value={loads[mode].share} onValueChange={share=>setLoads(previous=>({...previous,[mode]:{...previous[mode],share}}))}/><p>{copy.linked}</p></>}
+        <p data-oe-transport-live-load={mode} data-value={effectiveLoad===null?'null':effectiveLoad}>{copy.effective}: {format(effectiveLoad)} t/day</p>
+        {loads[mode].source!=='manual'&&effectiveLoad===null&&<p role="alert">{copy.unavailable}</p>}
+        <p>{copy.separate}</p>
+      </div>
 
       <div className="lab-grid">
-        {sharedFields.map(renderField)}
+        {sharedFields.filter(([key])=>key!=='dailyWaste'||loads[mode].source==='manual').map(renderField)}
         {modeFields[mode].map(renderField)}
       </div>
 
@@ -479,7 +450,7 @@ export default function FleetManager({ allocation }: {
             <p>
               {!result.feasible
                 ? oeText("Check payload capacity and available shift time.")
-                : Number(draft.dailyWaste) === 0
+                : effectiveLoad === 0
                   ? oeText("No waste requires transportation.")
                   : oeText("Dedicated active vehicles; reserve fleet excluded.")}
             </p>
@@ -640,7 +611,7 @@ export default function FleetManager({ allocation }: {
       >
         Reset current scenario
       </button>
-      <FleetComparisonPanel allocation={allocation} />
+      <FleetComparisonPanel allocation={allocation} onTransferLoad={setTransferLoad} />
     </section>
   )
 }

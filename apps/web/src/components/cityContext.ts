@@ -5,6 +5,7 @@ import type {ProjectDocument} from '../../../../packages/core/src/projectDocumen
 import type {ProjectApplyOptions} from '../../../../packages/core/src/projectTransactions'
 import type {EngineeringBridge} from '../engineeringBridge'
 import type {OperationsBridge} from '../operationsBridge'
-export type CityContextValue={state:CityWorkspaceState;document:ProjectDocument;revision:number;canUndo:boolean;canRedo:boolean;capture:()=>{document:ProjectDocument;revision:number};setMode:(mode:WorkspaceMode)=>void;apply:(scenario:CityScenario,options?:ProjectApplyOptions)=>CityScenario;navigate:(direction:'undo'|'redo',expected?:number)=>CityScenario;engineering:EngineeringBridge;operations:OperationsBridge}
+import type {TransportBridge} from '../transportBridge'
+export type CityContextValue={state:CityWorkspaceState;document:ProjectDocument;revision:number;canUndo:boolean;canRedo:boolean;capture:()=>{document:ProjectDocument;revision:number};setMode:(mode:WorkspaceMode)=>void;apply:(scenario:CityScenario,options?:ProjectApplyOptions)=>CityScenario;navigate:(direction:'undo'|'redo',expected?:number)=>CityScenario;engineering:EngineeringBridge;operations:OperationsBridge;transport:TransportBridge}
 export const CityContext=createContext<CityContextValue|null>(null)
 export function useCityWorkspace(){const value=useContext(CityContext);if(!value)throw new Error("CityProvider is missing.");return value}

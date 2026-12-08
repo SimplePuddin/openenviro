@@ -135,7 +135,10 @@ export function compilePresentationCatalog(source, sharedDecoder = false) {
   if (labels === null || typeof labels !== 'object' || Array.isArray(labels)) throw new Error('Presentation catalog must be an object');
   const entries = Object.entries(labels);
   if (!entries.length || entries.some(([key, pair]) => !key.trim() || key === '__proto__' || !Array.isArray(pair) || pair.length !== 2 || pair.some(value => typeof value !== 'string' || !value.trim()))) throw new Error('Invalid authored presentation catalog entry');
-  return `${imports(sharedDecoder)}export const DISPLAY_LABELS=Object.freeze(${expression(labels,sharedDecoder)});\n`;
+  // Adjacent values in one language share more DEFLATE history. Reconstruct the
+  // original ordinary object, key order and pair arrays before exposing it.
+  const columns=[entries.map(([key])=>key),entries.map(([,pair])=>pair[0]),entries.map(([,pair])=>pair[1])];
+  return `${imports(sharedDecoder)}const columns=${expression(columns,sharedDecoder)};\nexport const DISPLAY_LABELS=Object.freeze(Object.fromEntries(columns[0].map((key,index)=>[key,[columns[1][index],columns[2][index]]])));\n`;
 }
 
 /** The three small foundation objects use the same fixed source grammar. */

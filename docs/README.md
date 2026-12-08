@@ -45,6 +45,8 @@ Start with the [project overview](../README.md), [release history](../CHANGELOG.
 - [Connected operations projects](architecture/operations-project.md) — actual network, fleet economics and compost process inputs composed with the existing city, landfill and gas project.
 - [Operations workspace](architecture/operations-workspace.md) — review and apply five live input groups together, preserve dormant controls and guard one-time reversal.
 - [Operations archive and CLI](architecture/operations-archive.md) — version-3 files, separate service/process flow bases, bounded replay and independent Python interoperability.
+- [Independent transport projects](architecture/transport-project.md) — actual HCS, SCS and Transfer settings, explicit load sources and design-year flow boundaries around the unchanged operations project.
+- [Transport archive and CLI](architecture/transport-archive.md) — version-4 files, independent Python replay, bounded canonical inputs and preservation of earlier archive versions.
 - [Lossless presentation bundle](architecture/presentation-bundle.md) — preserve authored translations while reducing production bytes without new runtime dependencies.
 - [Integrated system validation](M12_SYSTEM_VALIDATION.md)
 - [Python SDK architecture](M14_PYTHON_SDK.md)

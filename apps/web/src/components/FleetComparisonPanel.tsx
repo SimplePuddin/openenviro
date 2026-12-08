@@ -12,6 +12,7 @@ import { syntheticFleetNetwork } from "../../../../packages/core/src/syntheticEx
 import ExpertProvenance from "./ExpertProvenance"
 import { useExpertProvenance } from "./useExpertProvenance"
 import {fleetSettingsDraft} from '../operationsLabAdapters'
+import {validatedFleetNetworkResult} from '../transportLabAdapters'
 import type {OperationsFleetSettings} from '../../../../packages/core/src/operationsProject'
 import {
   compareFleetNetwork,
@@ -71,8 +72,9 @@ function format(value: number | null, digits = 2) {
   })
 }
 
-export default function FleetComparisonPanel({ allocation: independentAllocation }: {
+export default function FleetComparisonPanel({ allocation: independentAllocation,onTransferLoad }: {
   allocation: FleetLoadSnapshot | null
+  onTransferLoad?:(load:number|null)=>void
 }) {
   useOpenEnviroLanguage();
 
@@ -127,15 +129,18 @@ export default function FleetComparisonPanel({ allocation: independentAllocation
       collectionKm:numberInput(z.collectionKm,"collection distance"),
       transferKm:z.transferKm.trim()?numberInput(z.transferKm,"transfer distance"):null
     }))
-    result = compareFleetNetwork(
+    result = validatedFleetNetworkResult(compareFleetNetwork(
       resolveFleetServiceLoad(source, load, allocation),
       currentZones,
       assumptions
-    )
+    ))
     captured={basis:basis.origin,zones:currentZones,assumptions:{hcs:{depotMinutes:0,...assumptions.hcs},scs:{depotMinutes:0,...assumptions.scs},transfer:{depotMinutes:0,...assumptions.transfer}}}
   } catch (err) {
     error = err instanceof Error ? err.message : "Invalid network inputs."
   }
+
+  const transferLoad=connected&&result?result.transferredWaste:null
+  useLayoutEffect(()=>{onTransferLoad?.(transferLoad)},[onTransferLoad,transferLoad])
 
   useLayoutEffect(()=>operations.registerFleet({
     read:()=>({input:captured,status:basis.status,token:JSON.stringify({load,zones,operating,source:localSource,provenance:basis.snapshot})}),

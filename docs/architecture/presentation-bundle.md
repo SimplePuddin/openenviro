@@ -9,7 +9,7 @@ three languages remain available synchronously.
 ## Scope and build process
 
 `compactPresentationCatalog` is a production-only Vite transform. Development
-uses the normal source modules. The transform has three explicit scopes:
+uses the normal source modules. PR07 and PR08 established three explicit scopes:
 
 1. The two existing core catalogs, `presentationLabels.ts` and `i18nMessages.ts`.
    Their strict static grammar, JSON-only reading, export names, insertion order
@@ -130,3 +130,58 @@ it is not the final PR08 product size. The normal production gate records the
 final combined inventory. The original limits remain 800,000 initial JavaScript
 bytes, 270,000 initial gzip bytes, 500,000 bytes per JavaScript asset and
 1,200,000 full offline bytes. Package and lockfile dependencies are unchanged.
+
+## PR09 grouped copy and column layout
+
+PR09 keeps the same bounded, deterministic JavaScript DEFLATE encoder and shared
+decoder. It improves the representation in three additional ways:
+
+- The 907-label catalog is packed as three ordered language columns. It is
+  reconstructed into the original ordinary object and pair arrays before its
+  existing outer freeze and export. Key order, every translation and the public
+  catalog shape remain identical.
+- `PRESENTATION_EXTRA_COPY_TABLES` adds fixed pure-text declarations, including
+  component copy and the new transport controls. The original ten-module
+  allowlist remains explicit. TSX parsing handles component declarations without
+  evaluating their JSX, hooks, functions or unsupported expressions.
+- `INLINE_TRANSLATION_COMPONENTS` lists eight exact component paths. Only
+  three fully literal arguments at a direct `t(...)` call are packed. The
+  original function is still called, with the same three strings and in the
+  same order. Dynamic arguments, interpolated templates, property calls and
+  other files remain unchanged. This covers 237 existing translation triples.
+
+`PRESENTATION_COPY_GROUPS` shares payload history across three explicit cohorts:
+startup, lazy engineering, and lazy policy. They currently cover 29 named data
+declarations as well as the applicable inline triples. The transport copy stays
+in startup because the real FleetManager also imports its route controls.
+Existing engineering and policy texts remain in their separate lazy cohorts;
+Academy, guided-project and project-workspace loading boundaries are retained.
+The ungrouped landfill-transfer component uses its own inline payload.
+
+Group generation consumes only the fixed JSON wrappers produced by the two
+trusted AST compilers. A changed wrapper, missing group data, or source change
+during the build fails explicitly. No source code is evaluated. Each group
+imports only the existing decoder, and its expanded size obeys the same bound.
+Unsupported expressions and partial table references retain their original
+evaluation positions, including references between transport-copy declarations.
+
+Additional tests evaluate original and emitted constant values and every packed
+translation argument; compare nested strings, arrays, field order and prototypes;
+exercise function-call order, identifier collisions and excluded syntax; and
+verify identical group payloads for LF/CRLF sources and Windows path spellings.
+The PR08 FIX1 Windows import tests are preserved. Full production, browser and
+offline acceptance remains required after combining this change with features.
+
+An isolated PR08 FIX1 build, without the new PR09 transport feature, measured:
+
+| Production measure | PR08 FIX1 | Same source with PR09 packing | Change |
+| --- | ---: | ---: | ---: |
+| Initial JavaScript, bytes | 734,345 | 705,019 | −29,326 |
+| Initial JavaScript gzip estimate, bytes | 256,374 | 250,405 | −5,969 |
+| Largest JavaScript asset, bytes | 403,859 | 377,282 | −26,577 |
+| Full offline inventory, bytes | 1,195,214 | 1,152,384 | −42,830 |
+
+These are isolated representation measurements, not the final PR09 product
+inventory. The combined production gate measures all new feature assets too.
+All content, translations, dependency versions and existing budget limits are
+retained; no numerical source or user interchange format is changed by packing.

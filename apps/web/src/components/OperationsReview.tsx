@@ -9,9 +9,9 @@ function useReviewText(){
  const value=(row:OperationsReviewRow)=>row.value===null?t.unknown:typeof row.value==='boolean'?row.value?t.yes:t.no:typeof row.value==='number'?row.value.toLocaleString(oeLocale(),{maximumSignificantDigits:12}):row.unit==='category'?label(row.value):row.value
  return {t,o,label,value}
 }
-export function OperationsInputReview({document}:{document:OperationsProject}){
+export function OperationsInputReview({document,canonicalNote}:{document:OperationsProject;canonicalNote?:string}){
  const {t,o,label,value}=useReviewText()
- return <><p>{o.canonical}</p>{(['fleet','economics','compost'] as const).map(section=><section key={section} data-oe-operations-input-group={section}><h4>{label(section)}</h4><p data-oe-operations-source={section} data-status={document.provenance[section].status}>{t.status}: {t[document.provenance[section].status]}</p><p>{document.provenance[section].note}</p><dl className="oe-project-import-values">{operationsInputRows(document,section).map(row=><div key={row.path} data-oe-operations-setting={row.path} data-value={row.value===null?'null':String(row.value)} data-unit={row.unit}><dt>{row.labels.map(label).join(' · ')}</dt><dd>{value(row)} <span>({row.unit})</span></dd></div>)}</dl></section>)}</>
+ return <><p>{canonicalNote??o.canonical}</p>{(['fleet','economics','compost'] as const).map(section=><section key={section} data-oe-operations-input-group={section}><h4>{label(section)}</h4><p data-oe-operations-source={section} data-status={document.provenance[section].status}>{t.status}: {t[document.provenance[section].status]}</p><p>{document.provenance[section].note}</p><dl className="oe-project-import-values">{operationsInputRows(document,section).map(row=><div key={row.path} data-oe-operations-setting={row.path} data-value={row.value===null?'null':String(row.value)} data-unit={row.unit}><dt>{row.labels.map(label).join(' · ')}</dt><dd>{value(row)} <span>({row.unit})</span></dd></div>)}</dl></section>)}</>
 }
 export function OperationsResultReview({result}:{result:OperationsResult}){
  const {t,o,label,value}=useReviewText(),[stage,setStage]=useState<OperationsResultSection>('flows'),rows=operationsResultRows(result,stage)
