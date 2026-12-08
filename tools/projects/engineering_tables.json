@@ -1,0 +1,166 @@
+{
+  "waste": {
+    "columns": [
+      "year",
+      "population",
+      "wasteRate",
+      "daysInYear",
+      "dailyGenerated",
+      "annualGenerated",
+      "annualRecycled",
+      "annualCompostFeed",
+      "annualDirectLandfill",
+      "annualCompostReject",
+      "annualCompostRetained",
+      "annualLandfill",
+      "annualMassBalanceError",
+      "cumulativeLandfill"
+    ],
+    "units": [
+      "year",
+      "person",
+      "kg/person/day",
+      "day/year",
+      "t/day",
+      "t/year",
+      "t/year",
+      "t/year",
+      "t/year",
+      "t/year",
+      "t/year",
+      "t/year",
+      "t/year",
+      "t"
+    ]
+  },
+  "landfill": {
+    "columns": [
+      "year",
+      "annualLandfill",
+      "wasteVolume",
+      "coverVolume",
+      "occupiedVolume",
+      "cumulativeOccupiedVolume"
+    ],
+    "units": [
+      "year",
+      "t/year",
+      "m3/year",
+      "m3/year",
+      "m3/year",
+      "m3"
+    ]
+  },
+  "phases": {
+    "columns": [
+      "phase",
+      "startYear",
+      "endYear",
+      "years",
+      "startX",
+      "endX",
+      "baseLength",
+      "baseArea",
+      "requiredVolume",
+      "designVolume",
+      "cumulativeDesignVolume",
+      "targetVolume",
+      "margin",
+      "reserveFraction",
+      "capacityAdequate",
+      "targetAdequate"
+    ],
+    "units": [
+      "index",
+      "year",
+      "year",
+      "year",
+      "m",
+      "m",
+      "m",
+      "m2",
+      "m3",
+      "m3",
+      "m3",
+      "m3",
+      "m3",
+      "ratio",
+      "boolean",
+      "boolean"
+    ]
+  },
+  "stress": {
+    "columns": [
+      "phase",
+      "startYear",
+      "endYear",
+      "requiredVolume",
+      "designVolume",
+      "margin",
+      "reserveFraction",
+      "capacityAdequate",
+      "targetAdequate",
+      "firstShortfallYear"
+    ],
+    "units": [
+      "index",
+      "year",
+      "year",
+      "m3",
+      "m3",
+      "m3",
+      "ratio",
+      "boolean",
+      "boolean",
+      "year"
+    ]
+  },
+  "gas": {
+    "columns": [
+      "year",
+      "acceptedMass",
+      "methaneVolume",
+      "carbonDioxideVolume",
+      "totalGasVolume",
+      "cumulativeMethaneVolume",
+      "collectedMethane",
+      "emittedMethane",
+      "destroyedMethane",
+      "oxidizedMethane",
+      "methaneReroutedToFlare",
+      "grossElectricityMWh",
+      "parasiticElectricityMWh",
+      "netElectricityMWh",
+      "usefulHeatMWh",
+      "operatingMargin",
+      "emittedMethaneTonnes",
+      "baselineEmissionsTCO2e",
+      "projectEmissionsTCO2e",
+      "avoidedEnergyTCO2e",
+      "netClimateBenefitTCO2e"
+    ],
+    "units": [
+      "year",
+      "t/year",
+      "m3/year",
+      "m3/year",
+      "m3/year",
+      "m3",
+      "m3/year",
+      "m3/year",
+      "m3/year",
+      "m3/year",
+      "m3/year",
+      "MWh/year",
+      "MWh/year",
+      "MWh/year",
+      "MWh/year",
+      "CU/year",
+      "t/year",
+      "tCO2e/year",
+      "tCO2e/year",
+      "tCO2e/year",
+      "tCO2e/year"
+    ]
+  }
+}

@@ -10,6 +10,7 @@ import { useCityWorkspace } from "./cityContext"
 import ScenarioManager from "./ScenarioManager"
 import GuidedProjectEntry from "./GuidedProjectEntry"
 import ProjectWorkspaceEntry from './ProjectWorkspaceEntry'
+import EngineeringWorkspaceEntry from './EngineeringWorkspaceEntry'
 import { projectEntryCopy } from "../projectEntryCopy"
 const fmt=(n:number,digits=2)=>n.toLocaleString(oeLocale(),{maximumFractionDigits:digits})
 const textFields: [keyof CityDraft,string][]=[["name","Scenario name"],["city","City"],["country","Country"]]
@@ -35,6 +36,7 @@ export function CityEditor(){
     <p role="status">{oeText("Active mode: ")}<strong>{state.mode==="connected"?oeText("Connected City"):oeText("Independent Labs")}</strong>{oeText(" · committed scenario: ")}{state.result.scenario.name} ({state.result.scenario.designYear})</p>
     <GuidedProjectEntry onApply={(scenario,guidedDraft)=>{if(dirty&&!window.confirm(guide.confirm))return false;setDraft(cityScenarioDraft(apply(scenario,{guidedDraft})));setError("");setNotice(guide.applied);return true}}/>
     <ProjectWorkspaceEntry onApply={(scenario,document,expectedRevision)=>{if(dirty&&!window.confirm(guide.confirm))return false;setDraft(cityScenarioDraft(apply(scenario,{document,expectedRevision})));setError('');setNotice('');return true}} onNavigate={(direction,expectedRevision)=>{if(dirty&&!window.confirm(guide.confirm))return false;setDraft(cityScenarioDraft(navigate(direction,expectedRevision)));setError('');setNotice('');return true}}/>
+    <EngineeringWorkspaceEntry onApply={(scenario,document,expectedRevision,commitModels)=>{if(dirty&&!window.confirm(guide.confirm))return false;commitModels(()=>setDraft(cityScenarioDraft(apply(scenario,{document,expectedRevision}))));setError('');setNotice('');return true}}/>
     <p className="lab-description">{guide.expert}</p>
     <form onSubmit={e=>{e.preventDefault();commit()}}>
       <LocalizedNumberHint />

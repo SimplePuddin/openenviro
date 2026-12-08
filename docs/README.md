@@ -39,6 +39,10 @@ Start with the [project overview](../README.md), [release history](../CHANGELOG.
 
 - [Expert startup provenance](architecture/expert-provenance.md) — original synthetic local assumptions and explicit historical reference loaders.
 - [Portable shared-city project archives](architecture/project-archive.md) — bounded `.openenviro` format, independent replay, Python CLI and interoperability evidence.
+- [Connected engineering projects](architecture/engineering-project.md) — actual city, landfill and gas inputs, source identity and complete bounded numerical replay.
+- [Engineering workspace](architecture/engineering-workspace.md) — capture and apply both live laboratories, guard revisions and preserve dormant settings.
+- [Engineering archive and CLI](architecture/engineering-archive.md) — version-2 files, independent Python calculation, explicit scope and interoperability cases.
+- [Lossless presentation bundle](architecture/presentation-bundle.md) — preserve authored translations while reducing production bytes without new runtime dependencies.
 - [Integrated system validation](M12_SYSTEM_VALIDATION.md)
 - [Python SDK architecture](M14_PYTHON_SDK.md)
 - [Population and waste](M14_02_POPULATION_WASTE.md)

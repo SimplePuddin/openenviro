@@ -78,11 +78,15 @@ jobs:
         run: node apps/web/node_modules/typescript/bin/tsc --noEmit --strict --target es2023 --module esnext --moduleResolution bundler --allowImportingTsExtensions packages/core/src/projectContracts.ts packages/core/src/projectStarter.ts
       - name: Verify portable project archives in TypeScript and Python
         run: python tools/projects/verify_project_archive.py --out "$RUNNER_TEMP/oe-projects/project-archive.json"
+      - name: Verify connected engineering archives in TypeScript and Python
+        run: python tools/projects/verify_engineering_archive.py --out "$RUNNER_TEMP/oe-projects/engineering-archive.json"
       - name: Preserve project archive interoperability evidence
         uses: actions/upload-artifact@v7
         with:
           name: project-archive-interoperability
-          path: ${{ runner.temp }}/oe-projects/project-archive.json
+          path: |
+            ${{ runner.temp }}/oe-projects/project-archive.json
+            ${{ runner.temp }}/oe-projects/engineering-archive.json
           if-no-files-found: error
           retention-days: 14
       - name: Run full scientific parity

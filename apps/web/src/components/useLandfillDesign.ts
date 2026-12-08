@@ -1,4 +1,4 @@
-import { useState } from "react"
+import { useLayoutEffect, useState } from "react"
 import { useCityWorkspace } from "./cityContext"
 import { cityConnections, resolveWorkspaceProjection } from "../../../../packages/core/src/cityWorkspace"
 import type { LandfillProjectionInput } from "../../../../packages/core/src/landfillWaste"
@@ -9,6 +9,7 @@ import { calculateLandfillScenario, sakaryaLandfillScenario } from "../../../../
 import type { LandfillScenarioInput } from "../../../../packages/core/src/landfillScenario"
 import { syntheticLandfillScenario } from "../../../../packages/core/src/syntheticExpertDefaults"
 import { useExpertProvenance } from "./useExpertProvenance"
+import {landfillSettingsDraft,type LandfillSettings} from '../engineeringLabAdapters'
 
 export type Mode = LandfillScenarioInput["sizingMode"]
 export function defaultDraft(historical=false) {
@@ -52,7 +53,7 @@ function inputFromDraft(d: Draft, mode: Mode, source: LandfillProjectionSource, 
   }
 }
 export function useLandfillDesign(wasteSnapshot: WasteProjectionSnapshot | null) {
-  const {state}=useCityWorkspace()
+  const {state,engineering}=useCityWorkspace()
   const sharedProjection=cityConnections(state)?.landfill??null
   const [source,setSource] = useState<LandfillProjectionSource>("manual")
   const [referenceYear,setReferenceYear] = useState("")
@@ -66,5 +67,18 @@ export function useLandfillDesign(wasteSnapshot: WasteProjectionSnapshot | null)
     const captured=captureLiveLandfill(input,computed,sharedProjection!==null?"connected-city":source)
     result=computed;record=captured
   } catch(e){error=e instanceof Error?e.message:"Invalid landfill scenario."}
+  useLayoutEffect(()=>engineering.registerLandfill({
+    read:()=>{
+      const i=record?.input
+      const input:LandfillSettings|null=i?{compactedDensity:i.compactedDensity,coverFraction:i.coverFraction,reserveFraction:i.reserveFraction,geometry:{...i.geometry,supportAreaFraction:i.geometry.supportAreaFraction!},sizingMode:i.sizingMode,aspectRatio:i.aspectRatio,dimensionIncrement:i.dimensionIncrement,maxSiteArea:i.maxSiteArea!,liftHeight:i.liftHeight,yearsPerPhase:i.yearsPerPhase,stress:i.stress}:null
+      return {input,status:basis.status,token:JSON.stringify({draft,mode,source,referenceYear,provenance:basis.snapshot})}
+    },
+    prepare:value=>{
+      const next=landfillSettingsDraft(draft,value),original={...draft},provenance={...basis.snapshot}
+      return {nextToken:JSON.stringify({draft:next.draft,mode:next.mode,source,referenceYear,provenance:{...provenance,baseline:''}}),
+        apply:()=>{setDraft(next.draft);setMode(next.mode);basis.markEdited()},
+        restore:()=>{setDraft(original);setMode(mode);basis.restore(provenance)}}
+    }
+  }))
   return {source,setSource,referenceYear,setReferenceYear,draft,setDraft,mode,setMode,result,record,error,sharedProjection,basis}
 }

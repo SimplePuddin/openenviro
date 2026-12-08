@@ -21,6 +21,7 @@ import {verifyMunicipalReference,verifyMunicipalReferenceOffline} from './munici
 import {verifyMunicipalObserved,verifyMunicipalObservedOffline} from './municipal_observed_browser_checks.mjs'
 import {verifyExpertDefaults} from './expert_defaults_browser_checks.mjs'
 import {verifyProjectWorkspace,verifyProjectWorkspaceOffline,PR06_BROWSER_CHECK_COUNT} from './project_workspace_browser_checks.mjs'
+import {verifyEngineeringWorkspace,verifyEngineeringWorkspaceOffline,PR07_BROWSER_CHECK_COUNT} from './engineering_workspace_browser_checks.mjs'
 import {createHash} from 'node:crypto'
 import {spawn} from 'node:child_process'
 import {existsSync} from 'node:fs'
@@ -125,6 +126,7 @@ try {
   await language('en');await until(()=>cdp.eval(`document.querySelector('#waste-rate').value==='1.1'`),'canonical English display')
   pass('EN/TR/DE locale switch, decimal calculation and ambiguous input rejection')
   await verifyProjectWorkspace({cdp,viewport,language,setInput,until,pass,delay,profile})
+  await verifyEngineeringWorkspace({cdp,viewport,language,setInput,until,pass,delay,profile})
   await verifyGuidedProject({cdp,viewport,language,setInput,until,pass,delay})
   await verifyProductReliability({cdp,viewport,language,setInput,until,pass,profile})
   await verifyLandfillReplay({cdp,viewport,language,setInput,until,pass,delay,profile})
@@ -197,9 +199,10 @@ try {
   await verifyMunicipalReferenceOffline({cdp,until,pass,profile})
   await verifyMunicipalObservedOffline({cdp,until,pass,profile})
   await verifyProjectWorkspaceOffline({cdp,viewport,language,until,pass,profile})
+  await verifyEngineeringWorkspaceOffline({cdp,viewport,language,until,pass,profile})
   assert.equal(exceptions.length,0,exceptions.join('\n'))
   pass('No uncaught browser runtime exception')
-  assert.equal(passed,126+PR06_BROWSER_CHECK_COUNT,'All 126 existing checks and the additive PR06 contract must run')
+  assert.equal(passed,126+PR06_BROWSER_CHECK_COUNT+PR07_BROWSER_CHECK_COUNT,'All 138 existing checks and the additive PR07 contract must run')
   console.log(`OPENENVIRO BROWSER GATE PASS: ${passed} checks; ${warnings.length} responsive audit warning(s).`)
 } catch(error) {
   console.error('OPENENVIRO BROWSER GATE FAILED:',error.message)

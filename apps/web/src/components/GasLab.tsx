@@ -7,7 +7,7 @@ import LocalizedNumberInput, { LocalizedNumberHint } from "./LocalizedNumberInpu
 import { parseCanonicalEngineeringNumber } from "../../../../packages/core/src/localizedNumber"
 /* OE_PRESENTATION_V1 */
 import { oeText, oeLocale, useOpenEnviroLanguage, oeEngineeringMessage } from "../i18n/languageStore"
-import { useState } from "react"
+import { useLayoutEffect, useState } from "react"
 import { useDashboardReport } from "./dashboardContext"
 import { gasDashboardReport } from "../../../../packages/core/src/cityDashboard"
 import { useCityWorkspace } from "./cityContext"
@@ -20,6 +20,7 @@ import { BIOGENIC_METHANE_GWP } from "../../../../packages/core/src/climateImpac
 import { syntheticGasDefaults, syntheticGasMaterials } from "../../../../packages/core/src/syntheticExpertDefaults"
 import ExpertProvenance from "./ExpertProvenance"
 import { useExpertProvenance } from "./useExpertProvenance"
+import {gasSettingsDraft,type GasSettings} from '../engineeringLabAdapters'
 
 function defaultDraft(historical=false) {
   const d=historical?sakaryaGasDefaults():syntheticGasDefaults(), p=d.projection, m=d.management, e=d.energy, c=d.climate
@@ -32,9 +33,10 @@ function defaultDraft(historical=false) {
     density:String(c.methaneDensityKgPerM3),gwp:String(c.methaneGwp),grid:String(c.electricityDisplacementTCO2ePerMWh),heatFactor:String(c.heatDisplacementTCO2ePerMWh),extra:"0",baselineExtra:"0"
   }
 }
-type Draft=ReturnType<typeof defaultDraft>
+export type GasDraft=ReturnType<typeof defaultDraft>
+type Draft=GasDraft
 type Field=[keyof Draft,string]
-type MaterialDraft={name:string;wetMass:string;moistureFraction:string;carbonFraction:string;hydrogenFraction:string;oxygenFraction:string;nitrogenFraction:string;biodegradationFraction:string}
+export type MaterialDraft={name:string;wetMass:string;moistureFraction:string;carbonFraction:string;hydrogenFraction:string;oxygenFraction:string;nitrogenFraction:string;biodegradationFraction:string}
 const materialFields: [Exclude<keyof MaterialDraft,"name">,string][]=[["wetMass","Wet sample mass (t)"],["moistureFraction","Moisture (% wet)"],["carbonFraction","C (% dry)"],["hydrogenFraction","H (% dry)"],["oxygenFraction","O (% dry)"],["nitrogenFraction","N (% dry)"],["biodegradationFraction","Effective conversion (%)"]]
 function materialDraft(m:BuswellMaterial):MaterialDraft {return {name:m.name,wetMass:String(m.wetMass),moistureFraction:String(m.moistureFraction*100),carbonFraction:String(m.carbonFraction*100),hydrogenFraction:String(m.hydrogenFraction*100),oxygenFraction:String(m.oxygenFraction*100),nitrogenFraction:String(m.nitrogenFraction*100),biodegradationFraction:String(m.biodegradationFraction*100)}}
 function number(raw:string,label:string) {const v=parseCanonicalEngineeringNumber(raw);if(!Number.isFinite(v))throw new RangeError(`Enter a finite value for ${label}.`);return v}
@@ -92,7 +94,7 @@ function Flow({row}:{row:Scenario["rows"][number]}){
 export default function GasLab({landfillSnapshot}:{landfillSnapshot:GasWasteSnapshot|null}){
   useOpenEnviroLanguage();
 
-  const {state}=useCityWorkspace()
+  const {state,engineering}=useCityWorkspace()
   const connected=state.mode==="connected"
   const [localSource,setSource]=useState<GasWasteSource>("manual")
   const source:GasWasteSource=connected?"landfill-builder":localSource
@@ -104,6 +106,19 @@ export default function GasLab({landfillSnapshot}:{landfillSnapshot:GasWasteSnap
   let r:Scenario|null=null,error=""
   let sensitivityInput:GasScenarioInput|null=null
   try{sensitivityInput=inputFromDraft(draft,materials,mode,source,landfillSnapshot);r=calculateGasScenario(sensitivityInput)}catch(e){error=e instanceof Error?e.message:"Invalid gas scenario."}
+  useLayoutEffect(()=>engineering.registerGas({
+    read:()=>{
+      const i=r?sensitivityInput:null
+      const input:GasSettings|null=i?{materials:i.materials,potentialMode:i.potentialMode,methanePotential:i.methanePotential,methaneFraction:i.methaneFraction,decayRate:i.decayRate,postClosureYears:i.postClosureYears,management:i.management,collectionStartYear:i.collectionStartYear,collectionEndYear:i.collectionEndYear,energy:{...i.energy,installedCapacityKW:i.energy.installedCapacityKW!,electricityPricePerMWh:i.energy.electricityPricePerMWh!,usefulHeatPricePerMWh:i.energy.usefulHeatPricePerMWh!,variableCostPerGrossMWh:i.energy.variableCostPerGrossMWh!,fixedAnnualCost:i.energy.fixedAnnualCost!},climate:i.climate,additionalProjectTCO2ePerYear:i.additionalProjectTCO2ePerYear,additionalBaselineTCO2ePerYear:i.additionalBaselineTCO2ePerYear}:null
+      return {input,status:basis.status,token:JSON.stringify({draft,materials,mode,localSource,provenance:basis.snapshot})}
+    },
+    prepare:value=>{
+      const next=gasSettingsDraft(draft,value),original={draft:{...draft},materials:materials.map(m=>({...m})),provenance:{...basis.snapshot}}
+      return {nextToken:JSON.stringify({draft:next.draft,materials:next.materials,mode:next.mode,localSource,provenance:{...original.provenance,baseline:''}}),
+        apply:()=>{setDraft(next.draft);setMaterials(next.materials);setMode(next.mode);basis.markEdited()},
+        restore:()=>{setDraft(original.draft);setMaterials(original.materials);setMode(mode);basis.restore(original.provenance)}}
+    }
+  }))
   useDashboardReport(gasDashboardReport(r,landfillSnapshot?.capacityAdequate===true,error))
   const selected=r?Math.max(r.gas.startYear,Math.min(year,r.gas.endYear)):year
   const row=r?.rows[selected-(r?.gas.startYear??0)]
