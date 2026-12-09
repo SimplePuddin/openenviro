@@ -24,6 +24,7 @@ import {verifyProjectWorkspace,verifyProjectWorkspaceOffline,PR06_BROWSER_CHECK_
 import {verifyEngineeringWorkspace,verifyEngineeringWorkspaceOffline,PR07_BROWSER_CHECK_COUNT} from './engineering_workspace_browser_checks.mjs'
 import {verifyOperationsWorkspace,verifyOperationsWorkspaceOffline,PR08_BROWSER_CHECK_COUNT} from './operations_workspace_browser_checks.mjs'
 import {verifyTransportWorkspace,verifyTransportWorkspaceOffline,PR09_BROWSER_CHECK_COUNT} from './transport_workspace_browser_checks.mjs'
+import {verifyMaterialWorkspace,verifyMaterialWorkspaceOffline,PR10_BROWSER_CHECK_COUNT} from './material_workspace_browser_checks.mjs'
 import {createHash} from 'node:crypto'
 import {spawn} from 'node:child_process'
 import {existsSync} from 'node:fs'
@@ -131,6 +132,7 @@ try {
   await verifyEngineeringWorkspace({cdp,viewport,language,setInput,until,pass,delay,profile})
   await verifyOperationsWorkspace({cdp,viewport,language,setInput,until,pass,delay,profile})
   await verifyTransportWorkspace({cdp,viewport,language,setInput,until,pass,delay,profile})
+  await verifyMaterialWorkspace({cdp,viewport,language,setInput,until,pass,delay,profile})
   await verifyGuidedProject({cdp,viewport,language,setInput,until,pass,delay})
   await verifyProductReliability({cdp,viewport,language,setInput,until,pass,profile})
   await verifyLandfillReplay({cdp,viewport,language,setInput,until,pass,delay,profile})
@@ -206,9 +208,10 @@ try {
   await verifyEngineeringWorkspaceOffline({cdp,viewport,language,until,pass,profile})
   await verifyOperationsWorkspaceOffline({cdp,viewport,language,until,pass,profile})
   await verifyTransportWorkspaceOffline({cdp,viewport,language,until,pass,profile})
+  await verifyMaterialWorkspaceOffline({cdp,viewport,language,until,pass,profile})
   assert.equal(exceptions.length,0,exceptions.join('\n'))
   pass('No uncaught browser runtime exception')
-  assert.equal(passed,126+PR06_BROWSER_CHECK_COUNT+PR07_BROWSER_CHECK_COUNT+PR08_BROWSER_CHECK_COUNT+PR09_BROWSER_CHECK_COUNT,'All 154 existing checks and the additive PR09 contract must run')
+  assert.equal(passed,126+PR06_BROWSER_CHECK_COUNT+PR07_BROWSER_CHECK_COUNT+PR08_BROWSER_CHECK_COUNT+PR09_BROWSER_CHECK_COUNT+PR10_BROWSER_CHECK_COUNT,'All 162 existing checks and the additive PR10 contract must run')
   console.log(`OPENENVIRO BROWSER GATE PASS: ${passed} checks; ${warnings.length} responsive audit warning(s).`)
 } catch(error) {
   console.error('OPENENVIRO BROWSER GATE FAILED:',error.message)

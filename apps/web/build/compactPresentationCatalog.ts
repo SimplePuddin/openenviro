@@ -4,6 +4,7 @@ import {compilePresentationCopies} from './presentationCopyTransform.mjs'
 import {PRESENTATION_KEYS_MODULE,presentationKeysModule,compilePresentationLabelCalls} from './presentationLabelTransform.mjs'
 import {compileInlineTranslations} from './inlineTranslationTransform.mjs'
 import {createGroupedPresentationCopies} from './groupedPresentationCopyTransform.mjs'
+import {compilePresentationLabelValues,compilePresentationProse} from './presentationLiteralTransform.mjs'
 
 /** Lossless production-only representation; authored catalogs and SDK stay unchanged. */
 export function compactPresentationCatalog():Plugin {
@@ -19,7 +20,8 @@ export function compactPresentationCatalog():Plugin {
       const path=id.split('?')[0].replace(/\\/g,'/')
       if(path.endsWith('/packages/core/src/presentationLabels.ts'))return {code:compilePresentationCatalog(source,true),map:null}
       if(path.endsWith('/packages/core/src/i18nMessages.ts'))return {code:compileFoundationCatalogs(source,true),map:null}
-      return groups().transform(source,path)??compilePresentationCopies(source,path)??compilePresentationLabelCalls(source,path)??compileInlineTranslations(source,path)
+      const compiled=groups().transform(source,path)??compilePresentationCopies(source,path)??compilePresentationLabelCalls(source,path)??compileInlineTranslations(source,path)??compilePresentationProse(source,path)
+      return compilePresentationLabelValues(compiled?.code??source,path)??compiled
     },
   }
 }

@@ -185,3 +185,57 @@ These are isolated representation measurements, not the final PR09 product
 inventory. The combined production gate measures all new feature assets too.
 All content, translations, dependency versions and existing budget limits are
 retained; no numerical source or user interchange format is changed by packing.
+
+## PR10 remaining literal values and Academy prose
+
+`presentationLiteralTransform.mjs` adds two explicitly bounded source lists.
+Seventeen presentation files can reuse the existing immutable English-key
+catalog for complete string values in runtime expressions. The integrated PR10
+sources contain 319 additional eligible values after the earlier transforms.
+Property names, type literals, directives, JSX text/attributes, templates and
+dynamic-import specifiers are excluded. Original calls, containers, branching
+and evaluation positions remain intact; strings are still the exact authored
+primitive values. The generated binding is collision-safe.
+
+The two Academy catalog/feedback modules can pack complete prose strings of at
+least twenty characters. Their 122 expression sites retain the original
+control flow, decision constants, model calls and scoring. Their literal-only
+payloads join `academyStudio.ts` in a fourth, lazy Academy cohort. Returned
+mission objects remain newly allocated and independently mutable. The build
+never evaluates source code, uses runtime `eval`, or introduces a new loader.
+
+The pure-copy transform also recognizes the literal argument of the existing
+`messages = new Map(...)` declaration in `engineeringLocalization.ts`. It
+retains the original Map constructor call, insertion order and behavior; only
+the nested string-array argument is packed. Other constructors, call syntax,
+declarations and nonliteral entries are outside this extension.
+
+The four cohorts now contain 36 named declarations. `materialsLabCopy.ts` joins
+startup, while `materialsWorkspaceCopy.ts`, `materialsReview.ts` and the
+transport-review unit table join lazy engineering. This keeps material review
+translations out of startup. Engineering messages are already eager. CSS
+delivery, DOM class names, paint order, offline caching and all existing lazy
+entry points retain their established behavior.
+
+Nine additional tests compare original and emitted values, constructor calls,
+all engineering message wrappers/languages, all six Academy mission definitions
+and representative numerical/feedback results, material translation exports,
+Unicode/escape cases, mutable returned objects, excluded syntax and deterministic
+LF/CRLF/Windows output. The previous Windows FIX1 tests are unchanged.
+
+An isolated accepted PR09 build with only the initial PR10 literal/Map/Academy
+packing measured the following; new material features and their copy cohorts
+are absent from this comparison:
+
+| Production measure | Accepted PR09 | Same source with PR10 packing | Change |
+| --- | ---: | ---: | ---: |
+| Initial JavaScript, bytes | 719,237 | 711,005 | −8,232 |
+| Initial JavaScript gzip estimate, bytes | 257,049 | 254,477 | −2,572 |
+| Largest JavaScript asset, bytes | 391,500 | 353,876 | −37,624 |
+| Full offline inventory, bytes | 1,180,808 | 1,167,512 | −13,296 |
+
+The largest-chunk reduction also reflects the existing shared locale boundary;
+the full initial and offline totals show actual byte savings. The final combined
+PR10 production gate measures the new material code and translations separately.
+The deterministic codec, authored scientific sources, dependency set, numerical
+identities, decoder bounds and all four production budget limits are unchanged.

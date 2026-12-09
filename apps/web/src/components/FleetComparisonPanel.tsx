@@ -78,7 +78,7 @@ export default function FleetComparisonPanel({ allocation: independentAllocation
 }) {
   useOpenEnviroLanguage();
 
-  const {state,operations}=useCityWorkspace()
+  const {state,operations,materials}=useCityWorkspace()
   const connected=state.mode==="connected"
   const [localSource, setSource] = useState<FleetLoadSource>("manual")
   const source:FleetLoadSource=connected?"generated":localSource
@@ -140,7 +140,7 @@ export default function FleetComparisonPanel({ allocation: independentAllocation
   }
 
   const transferLoad=connected&&result?result.transferredWaste:null
-  useLayoutEffect(()=>{onTransferLoad?.(transferLoad)},[onTransferLoad,transferLoad])
+  useLayoutEffect(()=>{onTransferLoad?.(transferLoad);materials.publishTransferLoad(transferLoad)},[onTransferLoad,transferLoad,materials])
 
   useLayoutEffect(()=>operations.registerFleet({
     read:()=>({input:captured,status:basis.status,token:JSON.stringify({load,zones,operating,source:localSource,provenance:basis.snapshot})}),

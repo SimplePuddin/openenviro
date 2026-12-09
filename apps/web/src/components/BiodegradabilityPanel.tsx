@@ -1,7 +1,11 @@
 /* OE_PRESENTATION_V1 */
 import { oeText, oeLocale, useOpenEnviroLanguage } from "../i18n/languageStore"
 
-import { useState } from "react"
+import { useLayoutEffect, useState } from "react"
+import {useCityWorkspace} from "./cityContext"
+import {materialsLabCopy,materialComponentLabel} from "../materialsLabCopy"
+import {materialBiodegradabilityFromDraft,materialBiodegradabilityDraft,finiteMaterialResult,ownMaterialValue} from "../materialsLabAdapters"
+import type {MaterialBiodegradabilitySettings} from "../../../../packages/core/src/materialCharacterization"
 import { syntheticBiodegradabilityDraft } from "../../../../packages/core/src/syntheticExpertDefaults"
 import ExpertProvenance from "./ExpertProvenance"
 import { useExpertProvenance } from "./useExpertProvenance"
@@ -11,6 +15,8 @@ import {
 } from "../../../../packages/core/src/biodegradability"
 
 type Props = {
+  literalNames:boolean
+  names:string[]
   components: {
     name: string
     dryMass: number
@@ -34,49 +40,31 @@ function format(value: number) {
 }
 
 export default function BiodegradabilityPanel({
-  components
+  components,names,literalNames
 }: Props) {
-  const language=useOpenEnviroLanguage();
+  const language=useOpenEnviroLanguage(),copy=materialsLabCopy(language),{materials}=useCityWorkspace()
 
   const [fractions, setFractions] =
     useState(syntheticBiodegradabilityDraft)
   const basis=useExpertProvenance(fractions)
 
-  let result:
-    ReturnType<typeof analyzeBiodegradability>
-    | null = null
-
-  let error = ""
-
-  try {
-    if (components === null) {
-      throw new Error(
-        "Correct the physical characterization inputs first."
-      )
+  let result:ReturnType<typeof analyzeBiodegradability>|null=null
+  let captured:MaterialBiodegradabilitySettings|null=null
+  let error=""
+  try{
+    if(components===null)throw new Error('Correct the physical characterization inputs first.')
+    const settings=materialBiodegradabilityFromDraft(names,fractions)
+    result=finiteMaterialResult(analyzeBiodegradability(settings.components.map((row,i)=>({...row,dryMass:components[i].dryMass}))))
+    captured=settings
+  }catch(err){error=err instanceof Error&&!/^(Material|Complete)/.test(err.message)?err.message:copy.invalid}
+  useLayoutEffect(()=>materials.registerBiodegradability({
+    read:()=>({input:captured,status:basis.status,token:JSON.stringify({fractions,provenance:basis.snapshot})}),
+    prepare:value=>{
+      const next=materialBiodegradabilityDraft(fractions,value),before=structuredClone({fractions,provenance:basis.snapshot}),after={fractions:next,provenance:{origin:basis.origin,baseline:''}}
+      const write=(snapshot:typeof before)=>{setFractions(snapshot.fractions);basis.restore(snapshot.provenance)}
+      return {nextToken:JSON.stringify(after),apply:()=>write(after),restore:()=>write(before)}
     }
-
-    result = analyzeBiodegradability(
-      components.map(component => {
-        const value = fractions[component.name]
-
-        if (value === undefined || !value.trim()) {
-          throw new Error(
-            `Enter a biodegradable fraction for ${component.name}.`
-          )
-        }
-
-        return {
-          name: component.name,
-          dryMass: component.dryMass,
-          biodegradableFraction: Number(value) / 100
-        }
-      })
-    )
-  } catch (err) {
-    error = err instanceof Error
-      ? err.message
-      : "Invalid biodegradability inputs."
-  }
+  }))
 
   const bioPercent =
     result?.biodegradableFraction != null
@@ -89,7 +77,7 @@ export default function BiodegradabilityPanel({
       : null
 
   return (
-    <div className="allocation-panel">
+    <div className="allocation-panel" data-oe-material-biodegradability>
       <p className="eyebrow">{oeText("BIOLOGICAL CHARACTERIZATION")}</p>
 
       <h2>{oeText("Biodegradability Analysis")}</h2>
@@ -111,14 +99,15 @@ export default function BiodegradabilityPanel({
           </thead>
 
           <tbody>
-            {(components ?? []).map((component, index) => {
+            {names.map((name, index) => {
+              const component=components?.[index]
               const row = result?.components[index]
 
               return (
-                <tr key={component.name}>
-                  <td>{component.name}</td>
+                <tr key={name} data-oe-material-name={name}>
+                  <td data-oe-material-label="biodegradability" data-name={name} data-literal={String(literalNames)}>{materialComponentLabel(name,literalNames,oeText)}</td>
 
-                  <td>{format(component.dryMass)}</td>
+                  <td>{component?format(component.dryMass):'—'}</td>
 
                   <td>
                     <input
@@ -126,16 +115,17 @@ export default function BiodegradabilityPanel({
                       min="0"
                       max="100"
                       step="any"
-                      aria-label={`${component.name} biodegradable percentage`}
+                      id={`material-biodegradability-${index}`}
+                      aria-label={`${name} biodegradable percentage`}
                       style={{
                         minWidth: "90px",
                         maxWidth: "120px"
                       }}
-                      value={fractions[component.name] ?? ""}
+                      value={ownMaterialValue(fractions,name) ?? ""}
                       onChange={event =>
                         setFractions(previous => ({
                           ...previous,
-                          [component.name]: event.target.value
+                          [name]: event.target.value
                         }))
                       }
                     />

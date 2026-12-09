@@ -1,7 +1,11 @@
 /* OE_PRESENTATION_V1 */
 import { oeText, oeLocale, useOpenEnviroLanguage } from "../i18n/languageStore"
 
-import { useState } from "react"
+import { useLayoutEffect, useState } from "react"
+import {useCityWorkspace} from "./cityContext"
+import {materialsLabCopy,materialComponentLabel} from "../materialsLabCopy"
+import {materialElementalFromDraft,materialElementalDraft,finiteMaterialResult,ownMaterialValue} from "../materialsLabAdapters"
+import type {MaterialElementalSettings} from "../../../../packages/core/src/materialCharacterization"
 import { syntheticChemistryDraft } from "../../../../packages/core/src/syntheticExpertDefaults"
 import ExpertProvenance from "./ExpertProvenance"
 import { useExpertProvenance } from "./useExpertProvenance"
@@ -13,11 +17,12 @@ import {
 } from "../../../../packages/core/src/elementalComposition"
 
 import type {
-  Element,
-  ElementFractions
+  Element
 } from "../../../../packages/core/src/elementalComposition"
 
 type Props = {
+  literalNames:boolean
+  names:string[]
   components: {
     name: string
     dryMass: number
@@ -65,9 +70,9 @@ const sakaryaChemistry: Record<string, ElementDraft> = {
 }
 
 export default function ElementalCompositionPanel({
-  components
+  components,names,literalNames
 }: Props) {
-  useOpenEnviroLanguage();
+  const language=useOpenEnviroLanguage(),copy=materialsLabCopy(language),{materials}=useCityWorkspace()
 
   const [draft, setDraft] =
     useState<Record<string,ElementDraft>>(syntheticChemistryDraft)
@@ -90,73 +95,40 @@ export default function ElementalCompositionPanel({
     setDraft(previous => ({
       ...previous,
       [name]: {
-        ...previous[name],
+        ...(ownMaterialValue(previous,name)??Object.fromEntries(ELEMENTS.map(e=>[e,''])) as ElementDraft),
         [element]: value
       }
     }))
   }
 
-  let result:
-    ReturnType<typeof analyzeElementalComposition>
-    | null = null
-
-  let error = ""
-
-  try {
-    if (components === null) {
-      throw new Error(
-        "Correct the physical characterization inputs first."
-      )
+  let result:ReturnType<typeof analyzeElementalComposition>|null=null
+  let captured:MaterialElementalSettings|null=null
+  let error=""
+  try{
+    if(components===null)throw new Error('Correct the physical characterization inputs first.')
+    const settings=materialElementalFromDraft(names,{draft,reference})
+    result=finiteMaterialResult(analyzeElementalComposition(settings.components.map((row,i)=>({...row,dryMass:components[i].dryMass})),settings.reference))
+    captured=settings
+  }catch(err){error=err instanceof Error&&!/^(Material|Complete)/.test(err.message)?err.message:copy.invalid}
+  useLayoutEffect(()=>materials.registerElemental({
+    read:()=>({input:captured,status:basis.status,token:JSON.stringify({raw:{draft,reference},provenance:basis.snapshot})}),
+    prepare:value=>{
+      const next=materialElementalDraft({draft,reference},value),before=structuredClone({raw:{draft,reference},provenance:basis.snapshot}),after={raw:{draft:next.draft,reference:next.reference},provenance:{origin:basis.origin,baseline:''}}
+      const write=(snapshot:typeof before)=>{setDraft(snapshot.raw.draft);setReference(snapshot.raw.reference);basis.restore(snapshot.provenance)}
+      return {nextToken:JSON.stringify(after),apply:()=>write(after),restore:()=>write(before)}
     }
-
-    const chemicalComponents = components.map(component => {
-      const row = draft[component.name]
-
-      if (!row) {
-        throw new Error(
-          `Missing chemical data for ${component.name}`
-        )
-      }
-
-      if (ELEMENTS.some(element => !row[element].trim())) {
-        throw new Error(
-          "Complete all elemental composition fields."
-        )
-      }
-
-      const fractions = Object.fromEntries(
-        ELEMENTS.map(element => [
-          element,
-          Number(row[element]) / 100
-        ])
-      ) as ElementFractions
-
-      return {
-        name: component.name,
-        dryMass: component.dryMass,
-        fractions
-      }
-    })
-
-    result = analyzeElementalComposition(
-      chemicalComponents,
-      reference
-    )
-  } catch (err) {
-    error = err instanceof Error
-      ? err.message
-      : "Invalid elemental composition."
-  }
+  }))
 
   const ratios = result?.moleRatios ?? null
 
   return (
-    <div className="allocation-panel">
+    <div className="allocation-panel" data-oe-material-elemental>
       <p className="eyebrow">{oeText("CHEMICAL CHARACTERIZATION")}</p>
 
       <h2>{oeText("Elemental Composition")}</h2>
 
       <p className="lab-description">{oeText("Define the elemental composition of each waste component on a dry-mass basis. Dry masses are received automatically from physical characterization.")}</p>
+      <p className="formula-note">{copy.parallel}</p>
 
       <div className="allocation-table-wrapper">
         <table className="allocation-table">
@@ -173,16 +145,17 @@ export default function ElementalCompositionPanel({
           </thead>
 
           <tbody>
-            {Object.entries(draft).map(([name, row]) => {
+            {names.map((name,index) => {
+              const row=ownMaterialValue(draft,name)
               const sum = ELEMENTS.reduce(
                 (total, element) =>
-                  total + Number(row[element]),
+                  total + Number(row?ownMaterialValue(row,element)??'':''),
                 0
               )
 
               return (
-                <tr key={name}>
-                  <td>{name}</td>
+                <tr key={name} data-oe-material-name={name}>
+                  <td data-oe-material-label="elemental" data-name={name} data-literal={String(literalNames)}>{materialComponentLabel(name,literalNames,oeText)}</td>
 
                   {ELEMENTS.map(element => (
                     <td key={element}>
@@ -191,12 +164,13 @@ export default function ElementalCompositionPanel({
                         min="0"
                         max="100"
                         step="any"
+                        id={`material-elemental-${index}-${element}`}
                         aria-label={`${name} ${element} percentage`}
                         style={{
                           minWidth: "72px",
                           maxWidth: "100px"
                         }}
-                        value={row[element]}
+                        value={row?ownMaterialValue(row,element)??'':''}
                         onChange={event =>
                           updateElement(
                             name,

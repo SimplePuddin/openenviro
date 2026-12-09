@@ -1,7 +1,13 @@
 /* OE_PRESENTATION_V1 */
 import { oeText, oeLocale, useOpenEnviroLanguage } from "../i18n/languageStore"
 
-import { useState } from "react"
+import { useLayoutEffect, useState, useSyncExternalStore } from "react"
+import {useCityWorkspace} from "./cityContext"
+import LocalizedNumberInput from "./LocalizedNumberInput"
+import {MATERIAL_LOAD_STREAMS,resolveMaterialLoad,type MaterialLoadSources} from "../../../../packages/core/src/materialLoad"
+import type {MaterialPhysicalSettings} from "../../../../packages/core/src/materialCharacterization"
+import {initialMaterialLoad,materialFractionFromDraft,materialPhysicalFromDraft,materialPhysicalDraft,finiteMaterialResult,type MaterialLoadDraft} from "../materialsLabAdapters"
+import {materialsLabCopy,materialComponentLabel} from "../materialsLabCopy"
 import { characterizeWaste } from "../../../../packages/core/src/wasteCharacterization"
 import ElementalCompositionPanel from "./ElementalCompositionPanel"
 import BiodegradabilityPanel from "./BiodegradabilityPanel"
@@ -49,11 +55,17 @@ const sakaryaComposition = [
 export default function WasteCharacterizationPanel({
   totalWaste
 }: Props) {
-  useOpenEnviroLanguage();
+  const language=useOpenEnviroLanguage(),copy=materialsLabCopy(language),active=useCityWorkspace(),connected=active.state.mode==='connected'
+  const [load,setLoad]=useState(initialMaterialLoad)
+  const [literalNames,setLiteralNames]=useState(false)
+  const transferLoad=useSyncExternalStore(active.materials.subscribeTransferLoad,active.materials.getTransferLoad,active.materials.getTransferLoad)
 
   const [components, setComponents] =
     useState(syntheticCompositionDraft)
-  const basis=useExpertProvenance(components)
+  const basis=useExpertProvenance({components,load})
+  const city=active.state.result.design,sources:MaterialLoadSources=connected?{'municipal.generated':city.dailyGenerated,'municipal.residual':city.dailyResidual,'municipal.compostAllocated':city.dailyCompostFeed,'municipal.directLandfill':city.dailyDirectLandfill,'municipal.landfill':city.dailyLandfill,'fleet.transferLoad':transferLoad}:{}
+  let effectiveLoad:number|null=null
+  try{const candidate=connected?resolveMaterialLoad({kind:'stream',stream:load.source,share:materialFractionFromDraft(load.share)},sources):totalWaste;if(candidate!==null&&Number.isFinite(candidate)&&candidate>=0)effectiveLoad=candidate}catch{/* Missing sources remain unavailable, including for a zero share. */}
 
   function updateComponent(
     index: number,
@@ -81,51 +93,39 @@ export default function WasteCharacterizationPanel({
   )
 
   let result: ReturnType<typeof characterizeWaste> | null = null
+  let captured:MaterialPhysicalSettings|null=null
   let error = ""
-
   try {
-    if (
-      totalWaste === null ||
-      !Number.isFinite(totalWaste) ||
-      totalWaste < 0
-    ) {
-      throw new Error(
-        "Enter valid waste generation inputs."
-      )
+    if(effectiveLoad===null)throw new RangeError('Material source unavailable.')
+    const settings=materialPhysicalFromDraft({components,load:connected?load:initialMaterialLoad(),literalNames})
+    result=finiteMaterialResult(characterizeWaste(effectiveLoad,settings.components))
+    if(connected)captured=settings
+  } catch(err) {error=err instanceof Error&&!/^(Material|Complete)/.test(err.message)?err.message:copy.invalid}
+  useLayoutEffect(()=>active.materials.registerPhysical({
+    read:()=>({input:captured,status:basis.status,token:JSON.stringify({raw:{components,load,literalNames},provenance:basis.snapshot})}),
+    prepare:value=>{
+      const next=materialPhysicalDraft(value),before=structuredClone({raw:{components,load,literalNames},provenance:basis.snapshot}),after={raw:{components:next.components,load:next.load,literalNames:next.literalNames},provenance:{origin:basis.origin,baseline:''}}
+      const write=(snapshot:typeof before)=>{setComponents(snapshot.raw.components);setLoad(snapshot.raw.load);setLiteralNames(snapshot.raw.literalNames);basis.restore(snapshot.provenance)}
+      return {nextToken:JSON.stringify(after),apply:()=>write(after),restore:()=>write(before)}
     }
-
-    if (
-      components.some(component =>
-        !component.share.trim() ||
-        !component.moisture.trim()
-      )
-    ) {
-      throw new Error("Complete all composition fields.")
-    }
-
-    result = characterizeWaste(
-      totalWaste,
-      components.map(component => ({
-        name: component.name,
-        fraction: Number(component.share) / 100,
-        moistureFraction:
-          Number(component.moisture) / 100
-      }))
-    )
-  } catch (err) {
-    error = err instanceof Error
-      ? err.message
-      : "Invalid composition."
-  }
+  }))
 
   return (
-    <div className="allocation-panel">
+    <div className="allocation-panel" data-oe-material-physical>
       <p className="eyebrow">{oeText("PHYSICAL CHARACTERIZATION")}</p>
 
       <h2>{oeText("Waste Characterization")}</h2>
       <ExpertProvenance id="composition" basis={basis} linked/>
 
       <p className="lab-description">{oeText("Define the composition and moisture content of raw municipal solid waste.")}</p>
+      <div className="formula-note" data-oe-material-binding>
+        <label htmlFor="material-load-source">{copy.source}</label>
+        <select id="material-load-source" disabled={!connected} value={load.source} onChange={e=>setLoad(previous=>({...previous,source:e.target.value as MaterialLoadDraft['source']}))} style={{maxWidth:'100%',minHeight:44,padding:10}}>{MATERIAL_LOAD_STREAMS.map(stream=><option key={stream} value={stream}>{copy[stream]}</option>)}</select>
+        <label htmlFor="material-load-share">{copy.share}</label><LocalizedNumberInput id="material-load-share" disabled={!connected} value={load.share} onValueChange={share=>setLoad(previous=>({...previous,share}))}/>
+        <p>{connected?copy.connected:copy.independent}</p>
+        <p data-oe-material-live-load data-value={effectiveLoad===null?'null':effectiveLoad} data-source={connected?load.source:'independent.wasteLab'}>{copy.load}: {effectiveLoad===null?'—':format(effectiveLoad)} t/day</p>
+        <p>{copy.boundary}</p>
+      </div>
 
       <div className="allocation-table-wrapper">
         <table className="allocation-table">
@@ -139,8 +139,8 @@ export default function WasteCharacterizationPanel({
 
           <tbody>
             {components.map((component, index) => (
-              <tr key={component.name}>
-                <td>{oeText(component.name)}</td>
+              <tr key={component.name} data-oe-material-name={component.name}>
+                <td data-oe-material-label="physical" data-name={component.name} data-literal={String(literalNames)}>{materialComponentLabel(component.name,literalNames,oeText)}</td>
 
                 <td>
                   <input
@@ -148,6 +148,7 @@ export default function WasteCharacterizationPanel({
                     min="0"
                     max="100"
                     step="any"
+                    id={`material-physical-${index}-fraction`}
                     aria-label={`${component.name} share`}
                     style={{ minWidth: "100px", maxWidth: "140px" }}
                     value={component.share}
@@ -167,6 +168,7 @@ export default function WasteCharacterizationPanel({
                     min="0"
                     max="100"
                     step="any"
+                    id={`material-physical-${index}-moisture`}
                     aria-label={`${component.name} moisture`}
                     style={{ minWidth: "100px", maxWidth: "140px" }}
                     value={component.moisture}
@@ -249,7 +251,7 @@ export default function WasteCharacterizationPanel({
               <tbody>
                 {result.components.map(component => (
                   <tr key={component.name}>
-                    <td>{oeText(component.name)}</td>
+                    <td>{materialComponentLabel(component.name,literalNames,oeText)}</td>
                     <td>{format(component.wetMass)}</td>
                     <td>{format(component.waterMass)}</td>
                     <td>{format(component.dryMass)}</td>
@@ -285,10 +287,14 @@ export default function WasteCharacterizationPanel({
 
 <ElementalCompositionPanel
   components={result?.components ?? null}
+  names={components.map(row=>row.name)}
+  literalNames={literalNames}
 />
 
 <BiodegradabilityPanel
   components={result?.components ?? null}
+  names={components.map(row=>row.name)}
+  literalNames={literalNames}
 />
 
       <div className="formula-note">
@@ -310,7 +316,7 @@ export default function WasteCharacterizationPanel({
       <button
         type="button"
         data-oe-expert-reference="composition"
-        onClick={() => {setComponents(sakaryaComposition);basis.select('historical',sakaryaComposition)}}
+        onClick={() => {setComponents(sakaryaComposition);setLiteralNames(false);basis.select('historical',{components:sakaryaComposition,load})}}
       >
         Load Sakarya composition
       </button>

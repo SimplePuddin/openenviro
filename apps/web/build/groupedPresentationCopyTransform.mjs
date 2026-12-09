@@ -1,5 +1,5 @@
 /** Fixed presentation groups share compression history inside existing loading
- * boundaries. Startup, engineering and policy copy never share one payload.
+ * boundaries. Startup, engineering, policy and Academy copy use separate payloads.
  * Authored sources, public exports and the numerical model sources stay intact.
  */
 import {readFileSync} from 'node:fs';
@@ -7,6 +7,7 @@ import {fileURLToPath} from 'node:url';
 import {resolve} from 'node:path';
 import {PRESENTATION_COPY_TABLES,compilePresentationCopies} from './presentationCopyTransform.mjs';
 import {compileInlineTranslations} from './inlineTranslationTransform.mjs';
+import {compilePresentationProse} from './presentationLiteralTransform.mjs';
 import {CATALOG_DECODER_MODULE,encodeCatalogPayload,decodeCatalogPayload} from './presentationCatalogCodec.mjs';
 
 export const PRESENTATION_GROUP_PREFIX='virtual:openenviro-presentation-copy-group:';
@@ -23,22 +24,29 @@ export const PRESENTATION_EXTRA_COPY_TABLES=Object.freeze({
   'apps/web/src/engineeringReview.ts':['engineeringColumnLabels'],
   'apps/web/src/workspaceNavigation.ts':['workspaceCopy','items'],
   'apps/web/src/transportWorkspaceCopy.ts':['controls','text','labels'],
+  'apps/web/src/transportReview.ts':['units'],
+  'apps/web/src/materialsLabCopy.ts':['text'],
+  'apps/web/src/materialsWorkspaceCopy.ts':['text','labels'],
+  'apps/web/src/materialsReview.ts':['units'],
   'packages/core/src/engineeringReport.ts':['copy','css'],
   'packages/core/src/engineeringReportPrint.ts':['printCss'],
   'packages/core/src/chartAccessibility.ts':['copy'],
+  'packages/core/src/engineeringLocalization.ts':['messages'],
 });
 export const PRESENTATION_COPY_GROUPS=Object.freeze({
   startup:[
     'apps/web/src/chartInspector.ts','packages/core/src/chartAccessibility.ts',
+    'packages/core/src/engineeringLocalization.ts',
     'apps/web/src/projectEntryCopy.ts','apps/web/src/scenarioStudio.ts',
     'packages/core/src/engineeringReport.ts','packages/core/src/engineeringReportPrint.ts',
     'apps/web/src/workspaceNavigation.ts','apps/web/src/themePreference.ts',
     // FleetManager also imports these route-control translations eagerly.
-    'apps/web/src/transportWorkspaceCopy.ts',
+    'apps/web/src/transportWorkspaceCopy.ts','apps/web/src/materialsLabCopy.ts',
     ...['OfflineStatus','EngineeringReportPanel','ScenarioSharePanel','WorkspaceView','MaterialFlowExplorer','ExpertProvenance','PopulationXlsxImport','PopulationCsvImport','GeometryStudio','LiveLandfillReport','GasSensitivityPanel','WorkspaceLauncher'].map(name=>'apps/web/src/components/'+name+'.tsx'),
   ],
-  engineering:['apps/web/src/engineeringWorkspaceCopy.ts','apps/web/src/operationsWorkspaceCopy.ts','apps/web/src/engineeringReview.ts','apps/web/src/operationsReview.ts'],
+  engineering:['apps/web/src/engineeringWorkspaceCopy.ts','apps/web/src/operationsWorkspaceCopy.ts','apps/web/src/engineeringReview.ts','apps/web/src/operationsReview.ts','apps/web/src/transportReview.ts','apps/web/src/materialsWorkspaceCopy.ts','apps/web/src/materialsReview.ts'],
   policy:['MunicipalObserved','MunicipalReference','PolicyComparison'].map(name=>'apps/web/src/components/'+name+'.tsx'),
+  academy:['apps/web/src/academyStudio.ts','packages/core/src/academyCatalog.ts','packages/core/src/challengeFeedback.ts'],
 });
 
 export function createGroupedPresentationCopies(options={}){
@@ -51,7 +59,7 @@ export function createGroupedPresentationCopies(options={}){
     for(const path of paths){
       if(transforms.has(path))throw new Error('Duplicate grouped presentation source');
       const source=readSource(path);
-      const compiled=compilePresentationCopies(source,path,allowlist)??compileInlineTranslations(source,path);
+      const compiled=compilePresentationCopies(source,path,allowlist)??compileInlineTranslations(source,path)??compilePresentationProse(source,path);
       if(!compiled)throw new Error('Missing grouped presentation table: '+path);
       // These two trusted compilers emit one fixed wrapper around encoded JSON.
       // A wrapper change must be reviewed; never parse/evaluate arbitrary source.

@@ -1,0 +1,2931 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://simplepuddin.github.io/openenviro/schemas/connected-material-project-v1",
+  "title": "OpenEnviro connected selected-material project v1",
+  "description": "Self-contained structure with unchanged nested TransportProject. All three component arrays have identical ordered names, enforced at runtime. Physical composition and moisture are wet fractions; six elemental fractions and biodegradability are dry fractions. Finite physically invalid inputs may be archived as INVALID, not replaced with defaults. The explicit selected source/share is design-year t/day. Component streams describe only that selected source, not inferred downstream composition. Dry elemental remainder stays uncharacterized. Biodegradability is a parallel mass allocation, not kinetic/gas/compost yield. Runtime rejects nonfinite numbers, unsafe objects/accessors/arrays and all nonfinite result fields, including mole and carbon:nitrogen ratios.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "kind",
+    "schemaVersion",
+    "model",
+    "transport",
+    "physical",
+    "elemental",
+    "biodegradability",
+    "provenance"
+  ],
+  "properties": {
+    "kind": {
+      "const": "openenviro-material-project"
+    },
+    "schemaVersion": {
+      "const": 1
+    },
+    "model": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "id",
+        "fingerprint"
+      ],
+      "properties": {
+        "id": {
+          "const": "connected-material-v1"
+        },
+        "fingerprint": {
+          "const": "sha256:9acb8c2a48c2ac8def6e80d1f686b01d60bbe1932671bddf148d2dec272b79d5"
+        }
+      }
+    },
+    "transport": {
+      "$ref": "#/$defs/transport"
+    },
+    "physical": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "load",
+        "components"
+      ],
+      "properties": {
+        "load": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "kind",
+            "stream",
+            "share"
+          ],
+          "properties": {
+            "kind": {
+              "const": "stream"
+            },
+            "stream": {
+              "enum": [
+                "municipal.generated",
+                "municipal.residual",
+                "municipal.compostAllocated",
+                "municipal.directLandfill",
+                "municipal.landfill",
+                "fleet.transferLoad"
+              ]
+            },
+            "share": {
+              "type": "number",
+              "minimum": 0,
+              "maximum": 1
+            }
+          }
+        },
+        "components": {
+          "type": "array",
+          "minItems": 1,
+          "maxItems": 30,
+          "items": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": [
+              "name",
+              "fraction",
+              "moistureFraction"
+            ],
+            "properties": {
+              "name": {
+                "type": "string",
+                "minLength": 1,
+                "maxLength": 160,
+                "description": "Runtime requires nonblank ECMAScript-trimmed text, at most160 UTF16 code units, no invalid control/surrogate or U+0085."
+              },
+              "fraction": {
+                "type": "number"
+              },
+              "moistureFraction": {
+                "type": "number"
+              }
+            }
+          }
+        }
+      }
+    },
+    "elemental": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "reference",
+        "components"
+      ],
+      "properties": {
+        "reference": {
+          "enum": [
+            "C",
+            "H",
+            "O",
+            "N",
+            "S",
+            "P"
+          ]
+        },
+        "components": {
+          "type": "array",
+          "minItems": 1,
+          "maxItems": 30,
+          "items": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": [
+              "name",
+              "fractions"
+            ],
+            "properties": {
+              "name": {
+                "type": "string",
+                "minLength": 1,
+                "maxLength": 160,
+                "description": "Runtime requires nonblank ECMAScript-trimmed text, at most160 UTF16 code units, no invalid control/surrogate or U+0085."
+              },
+              "fractions": {
+                "type": "object",
+                "additionalProperties": false,
+                "required": [
+                  "C",
+                  "H",
+                  "O",
+                  "N",
+                  "S",
+                  "P"
+                ],
+                "properties": {
+                  "C": {
+                    "type": "number"
+                  },
+                  "H": {
+                    "type": "number"
+                  },
+                  "O": {
+                    "type": "number"
+                  },
+                  "N": {
+                    "type": "number"
+                  },
+                  "S": {
+                    "type": "number"
+                  },
+                  "P": {
+                    "type": "number"
+                  }
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "biodegradability": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "components"
+      ],
+      "properties": {
+        "components": {
+          "type": "array",
+          "minItems": 1,
+          "maxItems": 30,
+          "items": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": [
+              "name",
+              "biodegradableFraction"
+            ],
+            "properties": {
+              "name": {
+                "type": "string",
+                "minLength": 1,
+                "maxLength": 160,
+                "description": "Runtime requires nonblank ECMAScript-trimmed text, at most160 UTF16 code units, no invalid control/surrogate or U+0085."
+              },
+              "biodegradableFraction": {
+                "type": "number"
+              }
+            }
+          }
+        }
+      }
+    },
+    "provenance": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "physical",
+        "elemental",
+        "biodegradability"
+      ],
+      "properties": {
+        "physical": {
+          "$ref": "#/$defs/materialProvenance"
+        },
+        "elemental": {
+          "$ref": "#/$defs/materialProvenance"
+        },
+        "biodegradability": {
+          "$ref": "#/$defs/materialProvenance"
+        }
+      }
+    }
+  },
+  "$defs": {
+    "transport": {
+      "title": "OpenEnviro connected city transport project v1",
+      "description": "Self-contained structural contract. The unchanged OperationsProject is nested intact. HCS, SCS and transfer are three independent route studies; their service quantities must not be summed with each other or the network ledger. A stream binding saves input.dailyWaste as a canonical inactive zero and supplies the actual effectiveInput load at replay. Dormant manual UI text is outside the archive. Depot minutes are always explicit. Runtime rejects nonfinite numbers, nonplain objects, accessors, symbols, invalid UTF16/control notes and unsafe SCS capacity counts on both limits. Physical invalidity is evaluated by unchanged route solvers. All six sources are design-year t/day. Share is dimensionless. Source declarations are not independent verification.",
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "kind",
+        "schemaVersion",
+        "model",
+        "operations",
+        "routes",
+        "provenance"
+      ],
+      "properties": {
+        "kind": {
+          "const": "openenviro-transport-project"
+        },
+        "schemaVersion": {
+          "const": 1
+        },
+        "model": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "id",
+            "fingerprint"
+          ],
+          "properties": {
+            "id": {
+              "const": "connected-transport-v1"
+            },
+            "fingerprint": {
+              "const": "sha256:0c48a1a07613eb8e6d880580f78978ccf3df387fd60220c710cdd0ade324c6ca"
+            }
+          }
+        },
+        "operations": {
+          "$ref": "#/$defs/transport/$defs/operations"
+        },
+        "routes": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "hcs",
+            "scs",
+            "transfer"
+          ],
+          "properties": {
+            "hcs": {
+              "type": "object",
+              "additionalProperties": false,
+              "required": [
+                "input",
+                "load"
+              ],
+              "properties": {
+                "input": {
+                  "type": "object",
+                  "additionalProperties": false,
+                  "required": [
+                    "dailyWaste",
+                    "nominalPayload",
+                    "utilization",
+                    "pickupMinutes",
+                    "unloadingMinutes",
+                    "siteMinutes",
+                    "localDistanceKm",
+                    "localA",
+                    "localB",
+                    "haulOneWayKm",
+                    "haulA",
+                    "haulB",
+                    "shiftHours",
+                    "offRouteFraction",
+                    "depotMinutes"
+                  ],
+                  "properties": {
+                    "dailyWaste": {
+                      "type": "number"
+                    },
+                    "nominalPayload": {
+                      "type": "number"
+                    },
+                    "utilization": {
+                      "type": "number"
+                    },
+                    "pickupMinutes": {
+                      "type": "number"
+                    },
+                    "unloadingMinutes": {
+                      "type": "number"
+                    },
+                    "siteMinutes": {
+                      "type": "number"
+                    },
+                    "localDistanceKm": {
+                      "type": "number"
+                    },
+                    "localA": {
+                      "type": "number"
+                    },
+                    "localB": {
+                      "type": "number"
+                    },
+                    "haulOneWayKm": {
+                      "type": "number"
+                    },
+                    "haulA": {
+                      "type": "number"
+                    },
+                    "haulB": {
+                      "type": "number"
+                    },
+                    "shiftHours": {
+                      "type": "number"
+                    },
+                    "offRouteFraction": {
+                      "type": "number"
+                    },
+                    "depotMinutes": {
+                      "type": "number"
+                    }
+                  }
+                },
+                "load": {
+                  "oneOf": [
+                    {
+                      "type": "object",
+                      "additionalProperties": false,
+                      "required": [
+                        "kind"
+                      ],
+                      "properties": {
+                        "kind": {
+                          "const": "manual"
+                        }
+                      }
+                    },
+                    {
+                      "type": "object",
+                      "additionalProperties": false,
+                      "required": [
+                        "kind",
+                        "stream",
+                        "share"
+                      ],
+                      "properties": {
+                        "kind": {
+                          "const": "stream"
+                        },
+                        "stream": {
+                          "enum": [
+                            "municipal.generated",
+                            "municipal.residual",
+                            "municipal.compostAllocated",
+                            "municipal.directLandfill",
+                            "municipal.landfill",
+                            "fleet.transferLoad"
+                          ]
+                        },
+                        "share": {
+                          "type": "number",
+                          "minimum": 0,
+                          "maximum": 1
+                        }
+                      }
+                    }
+                  ]
+                }
+              },
+              "allOf": [
+                {
+                  "if": {
+                    "properties": {
+                      "load": {
+                        "properties": {
+                          "kind": {
+                            "const": "stream"
+                          }
+                        }
+                      }
+                    }
+                  },
+                  "then": {
+                    "properties": {
+                      "input": {
+                        "properties": {
+                          "dailyWaste": {
+                            "const": 0
+                          }
+                        }
+                      }
+                    }
+                  }
+                }
+              ]
+            },
+            "scs": {
+              "type": "object",
+              "additionalProperties": false,
+              "required": [
+                "input",
+                "load"
+              ],
+              "properties": {
+                "input": {
+                  "type": "object",
+                  "additionalProperties": false,
+                  "required": [
+                    "dailyWaste",
+                    "containerVolume",
+                    "utilization",
+                    "looseDensity",
+                    "vehicleVolume",
+                    "compactionFactor",
+                    "maxPayload",
+                    "serviceMinutes",
+                    "betweenMinutes",
+                    "betweenDistanceKm",
+                    "siteMinutes",
+                    "haulOneWayKm",
+                    "haulA",
+                    "haulB",
+                    "shiftHours",
+                    "offRouteFraction",
+                    "depotMinutes"
+                  ],
+                  "properties": {
+                    "dailyWaste": {
+                      "type": "number"
+                    },
+                    "containerVolume": {
+                      "type": "number"
+                    },
+                    "utilization": {
+                      "type": "number"
+                    },
+                    "looseDensity": {
+                      "type": "number"
+                    },
+                    "vehicleVolume": {
+                      "type": "number"
+                    },
+                    "compactionFactor": {
+                      "type": "number"
+                    },
+                    "maxPayload": {
+                      "type": "number"
+                    },
+                    "serviceMinutes": {
+                      "type": "number"
+                    },
+                    "betweenMinutes": {
+                      "type": "number"
+                    },
+                    "betweenDistanceKm": {
+                      "type": "number"
+                    },
+                    "siteMinutes": {
+                      "type": "number"
+                    },
+                    "haulOneWayKm": {
+                      "type": "number"
+                    },
+                    "haulA": {
+                      "type": "number"
+                    },
+                    "haulB": {
+                      "type": "number"
+                    },
+                    "shiftHours": {
+                      "type": "number"
+                    },
+                    "offRouteFraction": {
+                      "type": "number"
+                    },
+                    "depotMinutes": {
+                      "type": "number"
+                    }
+                  }
+                },
+                "load": {
+                  "oneOf": [
+                    {
+                      "type": "object",
+                      "additionalProperties": false,
+                      "required": [
+                        "kind"
+                      ],
+                      "properties": {
+                        "kind": {
+                          "const": "manual"
+                        }
+                      }
+                    },
+                    {
+                      "type": "object",
+                      "additionalProperties": false,
+                      "required": [
+                        "kind",
+                        "stream",
+                        "share"
+                      ],
+                      "properties": {
+                        "kind": {
+                          "const": "stream"
+                        },
+                        "stream": {
+                          "enum": [
+                            "municipal.generated",
+                            "municipal.residual",
+                            "municipal.compostAllocated",
+                            "municipal.directLandfill",
+                            "municipal.landfill",
+                            "fleet.transferLoad"
+                          ]
+                        },
+                        "share": {
+                          "type": "number",
+                          "minimum": 0,
+                          "maximum": 1
+                        }
+                      }
+                    }
+                  ]
+                }
+              },
+              "allOf": [
+                {
+                  "if": {
+                    "properties": {
+                      "load": {
+                        "properties": {
+                          "kind": {
+                            "const": "stream"
+                          }
+                        }
+                      }
+                    }
+                  },
+                  "then": {
+                    "properties": {
+                      "input": {
+                        "properties": {
+                          "dailyWaste": {
+                            "const": 0
+                          }
+                        }
+                      }
+                    }
+                  }
+                }
+              ]
+            },
+            "transfer": {
+              "type": "object",
+              "additionalProperties": false,
+              "required": [
+                "input",
+                "load"
+              ],
+              "properties": {
+                "input": {
+                  "type": "object",
+                  "additionalProperties": false,
+                  "required": [
+                    "dailyWaste",
+                    "nominalPayload",
+                    "utilization",
+                    "loadingMinutes",
+                    "unloadingMinutes",
+                    "siteMinutes",
+                    "haulOneWayKm",
+                    "haulA",
+                    "haulB",
+                    "shiftHours",
+                    "offRouteFraction",
+                    "depotMinutes"
+                  ],
+                  "properties": {
+                    "dailyWaste": {
+                      "type": "number"
+                    },
+                    "nominalPayload": {
+                      "type": "number"
+                    },
+                    "utilization": {
+                      "type": "number"
+                    },
+                    "loadingMinutes": {
+                      "type": "number"
+                    },
+                    "unloadingMinutes": {
+                      "type": "number"
+                    },
+                    "siteMinutes": {
+                      "type": "number"
+                    },
+                    "haulOneWayKm": {
+                      "type": "number"
+                    },
+                    "haulA": {
+                      "type": "number"
+                    },
+                    "haulB": {
+                      "type": "number"
+                    },
+                    "shiftHours": {
+                      "type": "number"
+                    },
+                    "offRouteFraction": {
+                      "type": "number"
+                    },
+                    "depotMinutes": {
+                      "type": "number"
+                    }
+                  }
+                },
+                "load": {
+                  "oneOf": [
+                    {
+                      "type": "object",
+                      "additionalProperties": false,
+                      "required": [
+                        "kind"
+                      ],
+                      "properties": {
+                        "kind": {
+                          "const": "manual"
+                        }
+                      }
+                    },
+                    {
+                      "type": "object",
+                      "additionalProperties": false,
+                      "required": [
+                        "kind",
+                        "stream",
+                        "share"
+                      ],
+                      "properties": {
+                        "kind": {
+                          "const": "stream"
+                        },
+                        "stream": {
+                          "enum": [
+                            "municipal.generated",
+                            "municipal.residual",
+                            "municipal.compostAllocated",
+                            "municipal.directLandfill",
+                            "municipal.landfill",
+                            "fleet.transferLoad"
+                          ]
+                        },
+                        "share": {
+                          "type": "number",
+                          "minimum": 0,
+                          "maximum": 1
+                        }
+                      }
+                    }
+                  ]
+                }
+              },
+              "allOf": [
+                {
+                  "if": {
+                    "properties": {
+                      "load": {
+                        "properties": {
+                          "kind": {
+                            "const": "stream"
+                          }
+                        }
+                      }
+                    }
+                  },
+                  "then": {
+                    "properties": {
+                      "input": {
+                        "properties": {
+                          "dailyWaste": {
+                            "const": 0
+                          }
+                        }
+                      }
+                    }
+                  }
+                }
+              ]
+            }
+          }
+        },
+        "provenance": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "hcs",
+            "scs",
+            "transfer"
+          ],
+          "properties": {
+            "hcs": {
+              "$ref": "#/$defs/transport/$defs/routeProvenance"
+            },
+            "scs": {
+              "$ref": "#/$defs/transport/$defs/routeProvenance"
+            },
+            "transfer": {
+              "$ref": "#/$defs/transport/$defs/routeProvenance"
+            }
+          }
+        }
+      },
+      "$defs": {
+        "operations": {
+          "title": "OpenEnviro connected city operations project v1",
+          "description": "Self-contained structural documentation, not a runtime network dependency. Embeds the unchanged engineering v1 contract. Runtime additionally rejects nonfinite IEEE754 numbers, accessors, nonplain objects, sparse arrays, invalid UTF16/control text and unrepresentable controls. Names use at most 160 UTF16 code units, must remain nonblank after ECMAScript trim and cannot contain U+0085. Notes use at most 2000 UTF16 code units. Finite physically invalid controls are evaluated by actual stage solvers, yielding INVALID or explicit infeasibility, never implicit defaults. Provenance is an unverified declaration. Operations capture actual connected fleet, economics and compost controls only; independent laboratory sessions and dormant recipe controls are outside this document.",
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "kind",
+            "schemaVersion",
+            "model",
+            "engineering",
+            "fleet",
+            "economics",
+            "compost",
+            "provenance"
+          ],
+          "properties": {
+            "kind": {
+              "const": "openenviro-operations-project"
+            },
+            "schemaVersion": {
+              "const": 1
+            },
+            "model": {
+              "type": "object",
+              "additionalProperties": false,
+              "required": [
+                "id",
+                "fingerprint"
+              ],
+              "properties": {
+                "id": {
+                  "const": "connected-operations-v1"
+                },
+                "fingerprint": {
+                  "const": "sha256:6c53b6b1eb2909ac062a07525e75c8998f1ad67662e09ea61db2bbb10b18b1ea"
+                }
+              }
+            },
+            "engineering": {
+              "$ref": "#/$defs/transport/$defs/operations/$defs/engineering"
+            },
+            "fleet": {
+              "type": "object",
+              "additionalProperties": false,
+              "required": [
+                "basis",
+                "zones",
+                "assumptions"
+              ],
+              "properties": {
+                "basis": {
+                  "enum": [
+                    "synthetic",
+                    "historical"
+                  ]
+                },
+                "zones": {
+                  "type": "array",
+                  "minItems": 1,
+                  "maxItems": 30,
+                  "items": {
+                    "type": "object",
+                    "additionalProperties": false,
+                    "required": [
+                      "name",
+                      "share",
+                      "collectionKm",
+                      "transferKm"
+                    ],
+                    "properties": {
+                      "name": {
+                        "$ref": "#/$defs/transport/$defs/operations/$defs/name"
+                      },
+                      "share": {
+                        "type": "number"
+                      },
+                      "collectionKm": {
+                        "type": "number"
+                      },
+                      "transferKm": {
+                        "type": [
+                          "number",
+                          "null"
+                        ]
+                      }
+                    }
+                  }
+                },
+                "assumptions": {
+                  "type": "object",
+                  "additionalProperties": false,
+                  "required": [
+                    "hcs",
+                    "scs",
+                    "transfer"
+                  ],
+                  "properties": {
+                    "hcs": {
+                      "type": "object",
+                      "additionalProperties": false,
+                      "required": [
+                        "utilization",
+                        "haulA",
+                        "haulB",
+                        "shiftHours",
+                        "offRouteFraction",
+                        "depotMinutes",
+                        "nominalPayload",
+                        "pickupMinutes",
+                        "unloadingMinutes",
+                        "siteMinutes",
+                        "localDistanceKm",
+                        "localA",
+                        "localB"
+                      ],
+                      "properties": {
+                        "utilization": {
+                          "type": "number"
+                        },
+                        "haulA": {
+                          "type": "number"
+                        },
+                        "haulB": {
+                          "type": "number"
+                        },
+                        "shiftHours": {
+                          "type": "number"
+                        },
+                        "offRouteFraction": {
+                          "type": "number"
+                        },
+                        "depotMinutes": {
+                          "type": "number"
+                        },
+                        "nominalPayload": {
+                          "type": "number"
+                        },
+                        "pickupMinutes": {
+                          "type": "number"
+                        },
+                        "unloadingMinutes": {
+                          "type": "number"
+                        },
+                        "siteMinutes": {
+                          "type": "number"
+                        },
+                        "localDistanceKm": {
+                          "type": "number"
+                        },
+                        "localA": {
+                          "type": "number"
+                        },
+                        "localB": {
+                          "type": "number"
+                        }
+                      }
+                    },
+                    "scs": {
+                      "type": "object",
+                      "additionalProperties": false,
+                      "required": [
+                        "utilization",
+                        "haulA",
+                        "haulB",
+                        "shiftHours",
+                        "offRouteFraction",
+                        "depotMinutes",
+                        "containerVolume",
+                        "looseDensity",
+                        "vehicleVolume",
+                        "compactionFactor",
+                        "maxPayload",
+                        "serviceMinutes",
+                        "betweenMinutes",
+                        "betweenDistanceKm",
+                        "siteMinutes"
+                      ],
+                      "properties": {
+                        "utilization": {
+                          "type": "number"
+                        },
+                        "haulA": {
+                          "type": "number"
+                        },
+                        "haulB": {
+                          "type": "number"
+                        },
+                        "shiftHours": {
+                          "type": "number"
+                        },
+                        "offRouteFraction": {
+                          "type": "number"
+                        },
+                        "depotMinutes": {
+                          "type": "number"
+                        },
+                        "containerVolume": {
+                          "type": "number"
+                        },
+                        "looseDensity": {
+                          "type": "number"
+                        },
+                        "vehicleVolume": {
+                          "type": "number"
+                        },
+                        "compactionFactor": {
+                          "type": "number"
+                        },
+                        "maxPayload": {
+                          "type": "number"
+                        },
+                        "serviceMinutes": {
+                          "type": "number"
+                        },
+                        "betweenMinutes": {
+                          "type": "number"
+                        },
+                        "betweenDistanceKm": {
+                          "type": "number"
+                        },
+                        "siteMinutes": {
+                          "type": "number"
+                        }
+                      }
+                    },
+                    "transfer": {
+                      "type": "object",
+                      "additionalProperties": false,
+                      "required": [
+                        "utilization",
+                        "haulA",
+                        "haulB",
+                        "shiftHours",
+                        "offRouteFraction",
+                        "depotMinutes",
+                        "nominalPayload",
+                        "loadingMinutes",
+                        "unloadingMinutes",
+                        "siteMinutes"
+                      ],
+                      "properties": {
+                        "utilization": {
+                          "type": "number"
+                        },
+                        "haulA": {
+                          "type": "number"
+                        },
+                        "haulB": {
+                          "type": "number"
+                        },
+                        "shiftHours": {
+                          "type": "number"
+                        },
+                        "offRouteFraction": {
+                          "type": "number"
+                        },
+                        "depotMinutes": {
+                          "type": "number"
+                        },
+                        "nominalPayload": {
+                          "type": "number"
+                        },
+                        "loadingMinutes": {
+                          "type": "number"
+                        },
+                        "unloadingMinutes": {
+                          "type": "number"
+                        },
+                        "siteMinutes": {
+                          "type": "number"
+                        }
+                      }
+                    }
+                  }
+                }
+              },
+              "description": "Only six actual network controls vary: shared shiftHours and offRouteFraction, HCS nominalPayload, SCS vehicleVolume and maxPayload, transfer nominalPayload. Runtime additionally requires all three shared values to match. Every optional solver default, including depotMinutes, is explicit. Portable replay also requires both reported SCS volumeLimit and massLimit to be safe integers (at most 9007199254740991), including a nonbinding capacity limit; violations yield INVALID in fleet without modifying the underlying solvers.",
+              "allOf": [
+                {
+                  "if": {
+                    "properties": {
+                      "basis": {
+                        "const": "synthetic"
+                      }
+                    }
+                  },
+                  "then": {
+                    "properties": {
+                      "assumptions": {
+                        "properties": {
+                          "hcs": {
+                            "properties": {
+                              "utilization": {
+                                "const": 0.85
+                              },
+                              "haulA": {
+                                "const": 0.01
+                              },
+                              "haulB": {
+                                "const": 0.016
+                              },
+                              "depotMinutes": {
+                                "const": 10
+                              },
+                              "pickupMinutes": {
+                                "const": 6
+                              },
+                              "unloadingMinutes": {
+                                "const": 4
+                              },
+                              "siteMinutes": {
+                                "const": 18
+                              },
+                              "localDistanceKm": {
+                                "const": 0.8
+                              },
+                              "localA": {
+                                "const": 0.04
+                              },
+                              "localB": {
+                                "const": 0.035
+                              }
+                            }
+                          },
+                          "scs": {
+                            "properties": {
+                              "utilization": {
+                                "const": 0.85
+                              },
+                              "haulA": {
+                                "const": 0.01
+                              },
+                              "haulB": {
+                                "const": 0.016
+                              },
+                              "depotMinutes": {
+                                "const": 10
+                              },
+                              "containerVolume": {
+                                "const": 1.1
+                              },
+                              "looseDensity": {
+                                "const": 0.22
+                              },
+                              "compactionFactor": {
+                                "const": 2.5
+                              },
+                              "serviceMinutes": {
+                                "const": 2.5
+                              },
+                              "betweenMinutes": {
+                                "const": 1.5
+                              },
+                              "betweenDistanceKm": {
+                                "const": 0.6
+                              },
+                              "siteMinutes": {
+                                "const": 18
+                              }
+                            }
+                          },
+                          "transfer": {
+                            "properties": {
+                              "utilization": {
+                                "const": 0.85
+                              },
+                              "haulA": {
+                                "const": 0.01
+                              },
+                              "haulB": {
+                                "const": 0.016
+                              },
+                              "depotMinutes": {
+                                "const": 10
+                              },
+                              "loadingMinutes": {
+                                "const": 8
+                              },
+                              "unloadingMinutes": {
+                                "const": 6
+                              },
+                              "siteMinutes": {
+                                "const": 18
+                              }
+                            }
+                          }
+                        }
+                      }
+                    }
+                  }
+                },
+                {
+                  "if": {
+                    "properties": {
+                      "basis": {
+                        "const": "historical"
+                      }
+                    }
+                  },
+                  "then": {
+                    "properties": {
+                      "assumptions": {
+                        "properties": {
+                          "hcs": {
+                            "properties": {
+                              "utilization": {
+                                "const": 0.9
+                              },
+                              "haulA": {
+                                "const": 0.0022
+                              },
+                              "haulB": {
+                                "const": 0.014
+                              },
+                              "pickupMinutes": {
+                                "const": 5
+                              },
+                              "unloadingMinutes": {
+                                "const": 5
+                              },
+                              "siteMinutes": {
+                                "const": 25
+                              },
+                              "localDistanceKm": {
+                                "const": 1
+                              },
+                              "localA": {
+                                "const": 0.06
+                              },
+                              "localB": {
+                                "const": 0.042
+                              },
+                              "depotMinutes": {
+                                "const": 0
+                              }
+                            }
+                          },
+                          "scs": {
+                            "properties": {
+                              "utilization": {
+                                "const": 0.9
+                              },
+                              "haulA": {
+                                "const": 0.0022
+                              },
+                              "haulB": {
+                                "const": 0.014
+                              },
+                              "containerVolume": {
+                                "const": 0.8
+                              },
+                              "looseDensity": {
+                                "const": 0.25
+                              },
+                              "compactionFactor": {
+                                "const": 2
+                              },
+                              "serviceMinutes": {
+                                "const": 3
+                              },
+                              "betweenMinutes": {
+                                "const": 3
+                              },
+                              "betweenDistanceKm": {
+                                "const": 1
+                              },
+                              "siteMinutes": {
+                                "const": 15
+                              },
+                              "depotMinutes": {
+                                "const": 0
+                              }
+                            }
+                          },
+                          "transfer": {
+                            "properties": {
+                              "utilization": {
+                                "const": 0.9
+                              },
+                              "haulA": {
+                                "const": 0.0022
+                              },
+                              "haulB": {
+                                "const": 0.014
+                              },
+                              "loadingMinutes": {
+                                "const": 5
+                              },
+                              "unloadingMinutes": {
+                                "const": 5
+                              },
+                              "siteMinutes": {
+                                "const": 25
+                              },
+                              "depotMinutes": {
+                                "const": 0
+                              }
+                            }
+                          }
+                        }
+                      }
+                    }
+                  }
+                }
+              ]
+            },
+            "economics": {
+              "type": "object",
+              "additionalProperties": false,
+              "required": [
+                "operatingDays",
+                "fuelPricePerLitre",
+                "co2KgPerLitre",
+                "hcs",
+                "scs",
+                "transfer"
+              ],
+              "properties": {
+                "operatingDays": {
+                  "type": "number"
+                },
+                "fuelPricePerLitre": {
+                  "type": "number"
+                },
+                "co2KgPerLitre": {
+                  "type": "number"
+                },
+                "hcs": {
+                  "$ref": "#/$defs/transport/$defs/operations/$defs/vehicleEconomics"
+                },
+                "scs": {
+                  "$ref": "#/$defs/transport/$defs/operations/$defs/vehicleEconomics"
+                },
+                "transfer": {
+                  "$ref": "#/$defs/transport/$defs/operations/$defs/vehicleEconomics"
+                }
+              }
+            },
+            "compost": {
+              "type": "object",
+              "additionalProperties": false,
+              "required": [
+                "feed",
+                "amendment",
+                "recipe",
+                "air",
+                "geometry",
+                "process"
+              ],
+              "properties": {
+                "feed": {
+                  "type": "array",
+                  "minItems": 1,
+                  "maxItems": 12,
+                  "items": {
+                    "type": "object",
+                    "additionalProperties": false,
+                    "required": [
+                      "share",
+                      "material"
+                    ],
+                    "properties": {
+                      "share": {
+                        "type": "number"
+                      },
+                      "material": {
+                        "$ref": "#/$defs/transport/$defs/operations/$defs/material"
+                      }
+                    }
+                  }
+                },
+                "amendment": {
+                  "$ref": "#/$defs/transport/$defs/operations/$defs/material"
+                },
+                "recipe": {
+                  "oneOf": [
+                    {
+                      "type": "object",
+                      "additionalProperties": false,
+                      "required": [
+                        "mode",
+                        "amendmentMass",
+                        "waterMass"
+                      ],
+                      "properties": {
+                        "mode": {
+                          "const": "manual"
+                        },
+                        "amendmentMass": {
+                          "type": "number"
+                        },
+                        "waterMass": {
+                          "type": "number"
+                        }
+                      }
+                    },
+                    {
+                      "type": "object",
+                      "additionalProperties": false,
+                      "required": [
+                        "mode",
+                        "targetMoisture"
+                      ],
+                      "properties": {
+                        "mode": {
+                          "const": "moisture"
+                        },
+                        "targetMoisture": {
+                          "type": "number"
+                        }
+                      }
+                    },
+                    {
+                      "type": "object",
+                      "additionalProperties": false,
+                      "required": [
+                        "mode",
+                        "targetCN"
+                      ],
+                      "properties": {
+                        "mode": {
+                          "const": "cn"
+                        },
+                        "targetCN": {
+                          "type": "number"
+                        }
+                      }
+                    },
+                    {
+                      "type": "object",
+                      "additionalProperties": false,
+                      "required": [
+                        "mode",
+                        "targetMoisture",
+                        "targetCN"
+                      ],
+                      "properties": {
+                        "mode": {
+                          "const": "joint"
+                        },
+                        "targetMoisture": {
+                          "type": "number"
+                        },
+                        "targetCN": {
+                          "type": "number"
+                        }
+                      }
+                    }
+                  ]
+                },
+                "air": {
+                  "type": "object",
+                  "additionalProperties": false,
+                  "required": [
+                    "oxygenMassFraction",
+                    "airDensity",
+                    "airFactor",
+                    "deliveryHours"
+                  ],
+                  "properties": {
+                    "oxygenMassFraction": {
+                      "type": "number"
+                    },
+                    "airDensity": {
+                      "type": "number"
+                    },
+                    "airFactor": {
+                      "type": "number"
+                    },
+                    "deliveryHours": {
+                      "type": "number"
+                    }
+                  }
+                },
+                "geometry": {
+                  "type": "object",
+                  "additionalProperties": false,
+                  "required": [
+                    "baseWidth",
+                    "topWidth",
+                    "height",
+                    "length",
+                    "aisleWidth",
+                    "endClearance"
+                  ],
+                  "properties": {
+                    "baseWidth": {
+                      "type": "number"
+                    },
+                    "topWidth": {
+                      "type": "number"
+                    },
+                    "height": {
+                      "type": "number"
+                    },
+                    "length": {
+                      "type": "number"
+                    },
+                    "aisleWidth": {
+                      "type": "number"
+                    },
+                    "endClearance": {
+                      "type": "number"
+                    }
+                  }
+                },
+                "process": {
+                  "type": "object",
+                  "additionalProperties": false,
+                  "required": [
+                    "bulkDensity",
+                    "activeDays",
+                    "curingDays",
+                    "volumeReductionFraction",
+                    "supportAreaFraction",
+                    "drySolidsLossFraction",
+                    "productMoistureFraction"
+                  ],
+                  "properties": {
+                    "bulkDensity": {
+                      "type": "number"
+                    },
+                    "activeDays": {
+                      "type": "number"
+                    },
+                    "curingDays": {
+                      "type": "number"
+                    },
+                    "volumeReductionFraction": {
+                      "type": "number"
+                    },
+                    "supportAreaFraction": {
+                      "type": "number"
+                    },
+                    "drySolidsLossFraction": {
+                      "type": "number"
+                    },
+                    "productMoistureFraction": {
+                      "type": "number"
+                    }
+                  }
+                }
+              }
+            },
+            "provenance": {
+              "type": "object",
+              "additionalProperties": false,
+              "required": [
+                "fleet",
+                "economics",
+                "compost"
+              ],
+              "properties": {
+                "fleet": {
+                  "$ref": "#/$defs/transport/$defs/operations/$defs/provenance"
+                },
+                "economics": {
+                  "$ref": "#/$defs/transport/$defs/operations/$defs/provenance"
+                },
+                "compost": {
+                  "$ref": "#/$defs/transport/$defs/operations/$defs/provenance"
+                }
+              }
+            }
+          },
+          "$defs": {
+            "engineering": {
+              "title": "OpenEnviro connected city, landfill and gas project v1",
+              "description": "Structural documentation, not a runtime network dependency. Runtime additionally rejects nonfinite IEEE754 numbers, accessors, sparse arrays, invalid UTF16/control text and unrepresentable controls. Material name limits use UTF16 code units; U+0085 is forbidden. Runtime requires management.energyDestructionFraction to equal energy.methaneDestructionFraction. Shared-city validation retains all original source/URL constraints. Finite but physically invalid inputs produce INVALID replay with no results rather than implicit defaults. Provenance is an unverified declaration. No independent laboratory session restoration is implied.",
+              "type": "object",
+              "additionalProperties": false,
+              "required": [
+                "kind",
+                "schemaVersion",
+                "model",
+                "project",
+                "landfill",
+                "gas",
+                "provenance"
+              ],
+              "properties": {
+                "kind": {
+                  "const": "openenviro-engineering-project"
+                },
+                "schemaVersion": {
+                  "const": 1
+                },
+                "model": {
+                  "type": "object",
+                  "additionalProperties": false,
+                  "required": [
+                    "id",
+                    "fingerprint"
+                  ],
+                  "properties": {
+                    "id": {
+                      "const": "connected-landfill-gas-v1"
+                    },
+                    "fingerprint": {
+                      "const": "sha256:a3e31cc24d638b5d20851fbdffc7d61cdd30cb74fd798074f5ec803fe6fbe9d2"
+                    }
+                  }
+                },
+                "project": {
+                  "$ref": "#/$defs/transport/$defs/operations/$defs/engineering/$defs/sharedProject"
+                },
+                "landfill": {
+                  "type": "object",
+                  "additionalProperties": false,
+                  "required": [
+                    "compactedDensity",
+                    "coverFraction",
+                    "reserveFraction",
+                    "aspectRatio",
+                    "dimensionIncrement",
+                    "maxSiteArea",
+                    "liftHeight",
+                    "yearsPerPhase",
+                    "geometry",
+                    "stress",
+                    "sizingMode"
+                  ],
+                  "properties": {
+                    "compactedDensity": {
+                      "type": "number"
+                    },
+                    "coverFraction": {
+                      "type": "number"
+                    },
+                    "reserveFraction": {
+                      "type": "number"
+                    },
+                    "aspectRatio": {
+                      "type": "number"
+                    },
+                    "dimensionIncrement": {
+                      "type": "number"
+                    },
+                    "maxSiteArea": {
+                      "type": "number"
+                    },
+                    "liftHeight": {
+                      "type": "number"
+                    },
+                    "yearsPerPhase": {
+                      "type": "integer",
+                      "minimum": 1,
+                      "maximum": 9007199254740991
+                    },
+                    "geometry": {
+                      "type": "object",
+                      "additionalProperties": false,
+                      "required": [
+                        "baseLength",
+                        "baseWidth",
+                        "height",
+                        "sideSlope",
+                        "supportAreaFraction"
+                      ],
+                      "properties": {
+                        "baseLength": {
+                          "type": "number"
+                        },
+                        "baseWidth": {
+                          "type": "number"
+                        },
+                        "height": {
+                          "type": "number"
+                        },
+                        "sideSlope": {
+                          "type": "number"
+                        },
+                        "supportAreaFraction": {
+                          "type": "number"
+                        }
+                      }
+                    },
+                    "stress": {
+                      "type": "object",
+                      "additionalProperties": false,
+                      "required": [
+                        "compactedDensity",
+                        "coverFraction",
+                        "compostRejectFraction",
+                        "annualPopulationGrowth"
+                      ],
+                      "properties": {
+                        "compactedDensity": {
+                          "type": "number"
+                        },
+                        "coverFraction": {
+                          "type": "number"
+                        },
+                        "compostRejectFraction": {
+                          "type": "number"
+                        },
+                        "annualPopulationGrowth": {
+                          "type": "number"
+                        }
+                      }
+                    },
+                    "sizingMode": {
+                      "enum": [
+                        "manual",
+                        "automatic"
+                      ]
+                    }
+                  },
+                  "allOf": [
+                    {
+                      "if": {
+                        "properties": {
+                          "sizingMode": {
+                            "const": "automatic"
+                          }
+                        }
+                      },
+                      "then": {
+                        "properties": {
+                          "geometry": {
+                            "properties": {
+                              "baseLength": {
+                                "const": 1
+                              },
+                              "baseWidth": {
+                                "const": 1
+                              }
+                            }
+                          }
+                        }
+                      }
+                    }
+                  ]
+                },
+                "gas": {
+                  "type": "object",
+                  "additionalProperties": false,
+                  "required": [
+                    "methanePotential",
+                    "methaneFraction",
+                    "decayRate",
+                    "additionalProjectTCO2ePerYear",
+                    "additionalBaselineTCO2ePerYear",
+                    "postClosureYears",
+                    "collectionStartYear",
+                    "collectionEndYear",
+                    "potentialMode",
+                    "materials",
+                    "management",
+                    "energy",
+                    "climate"
+                  ],
+                  "properties": {
+                    "methanePotential": {
+                      "type": "number"
+                    },
+                    "methaneFraction": {
+                      "type": "number"
+                    },
+                    "decayRate": {
+                      "type": "number"
+                    },
+                    "additionalProjectTCO2ePerYear": {
+                      "type": "number"
+                    },
+                    "additionalBaselineTCO2ePerYear": {
+                      "type": "number"
+                    },
+                    "postClosureYears": {
+                      "type": "integer",
+                      "minimum": 0,
+                      "maximum": 200
+                    },
+                    "collectionStartYear": {
+                      "type": "integer",
+                      "minimum": 1,
+                      "maximum": 9999
+                    },
+                    "collectionEndYear": {
+                      "type": "integer",
+                      "minimum": 1,
+                      "maximum": 9999
+                    },
+                    "potentialMode": {
+                      "enum": [
+                        "manual",
+                        "buswell"
+                      ]
+                    },
+                    "materials": {
+                      "type": "array",
+                      "minItems": 1,
+                      "maxItems": 20,
+                      "items": {
+                        "type": "object",
+                        "additionalProperties": false,
+                        "required": [
+                          "name",
+                          "wetMass",
+                          "moistureFraction",
+                          "carbonFraction",
+                          "nitrogenFraction",
+                          "hydrogenFraction",
+                          "oxygenFraction",
+                          "biodegradationFraction"
+                        ],
+                        "properties": {
+                          "name": {
+                            "type": "string",
+                            "minLength": 1,
+                            "maxLength": 160,
+                            "pattern": "^[^\\u0085]+$"
+                          },
+                          "wetMass": {
+                            "type": "number"
+                          },
+                          "moistureFraction": {
+                            "type": "number"
+                          },
+                          "carbonFraction": {
+                            "type": "number"
+                          },
+                          "nitrogenFraction": {
+                            "type": "number"
+                          },
+                          "hydrogenFraction": {
+                            "type": "number"
+                          },
+                          "oxygenFraction": {
+                            "type": "number"
+                          },
+                          "biodegradationFraction": {
+                            "type": "number"
+                          }
+                        }
+                      }
+                    },
+                    "management": {
+                      "type": "object",
+                      "additionalProperties": false,
+                      "required": [
+                        "collectionFraction",
+                        "coverOxidationFraction",
+                        "energyFractionOfCollected",
+                        "flareDestructionFraction",
+                        "energyDestructionFraction"
+                      ],
+                      "properties": {
+                        "collectionFraction": {
+                          "type": "number"
+                        },
+                        "coverOxidationFraction": {
+                          "type": "number"
+                        },
+                        "energyFractionOfCollected": {
+                          "type": "number"
+                        },
+                        "flareDestructionFraction": {
+                          "type": "number"
+                        },
+                        "energyDestructionFraction": {
+                          "type": "number"
+                        }
+                      }
+                    },
+                    "energy": {
+                      "type": "object",
+                      "additionalProperties": false,
+                      "required": [
+                        "methaneLhvMJPerM3",
+                        "electricalEfficiency",
+                        "thermalRecoveryEfficiency",
+                        "usefulHeatFraction",
+                        "parasiticFraction",
+                        "availabilityFraction",
+                        "methaneDestructionFraction",
+                        "installedCapacityKW",
+                        "electricityPricePerMWh",
+                        "usefulHeatPricePerMWh",
+                        "variableCostPerGrossMWh",
+                        "fixedAnnualCost"
+                      ],
+                      "properties": {
+                        "methaneLhvMJPerM3": {
+                          "type": "number"
+                        },
+                        "electricalEfficiency": {
+                          "type": "number"
+                        },
+                        "thermalRecoveryEfficiency": {
+                          "type": "number"
+                        },
+                        "usefulHeatFraction": {
+                          "type": "number"
+                        },
+                        "parasiticFraction": {
+                          "type": "number"
+                        },
+                        "availabilityFraction": {
+                          "type": "number"
+                        },
+                        "methaneDestructionFraction": {
+                          "type": "number"
+                        },
+                        "installedCapacityKW": {
+                          "type": "number"
+                        },
+                        "electricityPricePerMWh": {
+                          "type": "number"
+                        },
+                        "usefulHeatPricePerMWh": {
+                          "type": "number"
+                        },
+                        "variableCostPerGrossMWh": {
+                          "type": "number"
+                        },
+                        "fixedAnnualCost": {
+                          "type": "number"
+                        }
+                      }
+                    },
+                    "climate": {
+                      "type": "object",
+                      "additionalProperties": false,
+                      "required": [
+                        "methaneDensityKgPerM3",
+                        "methaneGwp",
+                        "electricityDisplacementTCO2ePerMWh",
+                        "heatDisplacementTCO2ePerMWh"
+                      ],
+                      "properties": {
+                        "methaneDensityKgPerM3": {
+                          "type": "number"
+                        },
+                        "methaneGwp": {
+                          "type": "number"
+                        },
+                        "electricityDisplacementTCO2ePerMWh": {
+                          "type": "number"
+                        },
+                        "heatDisplacementTCO2ePerMWh": {
+                          "type": "number"
+                        }
+                      }
+                    }
+                  },
+                  "allOf": [
+                    {
+                      "if": {
+                        "properties": {
+                          "potentialMode": {
+                            "const": "buswell"
+                          }
+                        }
+                      },
+                      "then": {
+                        "properties": {
+                          "methanePotential": {
+                            "const": 0
+                          },
+                          "methaneFraction": {
+                            "const": 0.5
+                          }
+                        }
+                      }
+                    }
+                  ]
+                },
+                "provenance": {
+                  "type": "object",
+                  "additionalProperties": false,
+                  "required": [
+                    "landfill",
+                    "gas"
+                  ],
+                  "properties": {
+                    "landfill": {
+                      "type": "object",
+                      "additionalProperties": false,
+                      "required": [
+                        "status",
+                        "note"
+                      ],
+                      "properties": {
+                        "status": {
+                          "enum": [
+                            "SYNTHETIC",
+                            "HISTORICAL_REFERENCE",
+                            "EDITED_ASSUMPTIONS"
+                          ]
+                        },
+                        "note": {
+                          "type": "string",
+                          "maxLength": 2000
+                        }
+                      }
+                    },
+                    "gas": {
+                      "type": "object",
+                      "additionalProperties": false,
+                      "required": [
+                        "status",
+                        "note"
+                      ],
+                      "properties": {
+                        "status": {
+                          "enum": [
+                            "SYNTHETIC",
+                            "HISTORICAL_REFERENCE",
+                            "EDITED_ASSUMPTIONS"
+                          ]
+                        },
+                        "note": {
+                          "type": "string",
+                          "maxLength": 2000
+                        }
+                      }
+                    }
+                  }
+                }
+              },
+              "$defs": {
+                "sharedProject": {
+                  "title": "OpenEnviro shared-city project v1",
+                  "description": "Structural schema. Runtime validators additionally enforce finite IEEE754 numbers, exact source references, portable source URLs, source declarations, model identity, UTF16 bounds and calendar/replay constraints. The source schema is a development artifact, not a remotely fetched runtime dependency.",
+                  "type": "object",
+                  "additionalProperties": false,
+                  "required": [
+                    "kind",
+                    "schemaVersion",
+                    "id",
+                    "title",
+                    "location",
+                    "revision",
+                    "model",
+                    "parameters",
+                    "sources"
+                  ],
+                  "properties": {
+                    "kind": {
+                      "const": "openenviro-project"
+                    },
+                    "schemaVersion": {
+                      "const": 1
+                    },
+                    "id": {
+                      "type": "string",
+                      "minLength": 1,
+                      "maxLength": 80,
+                      "pattern": "^[A-Za-z0-9][A-Za-z0-9_-]*$"
+                    },
+                    "title": {
+                      "type": "string",
+                      "maxLength": 120
+                    },
+                    "location": {
+                      "type": "object",
+                      "additionalProperties": false,
+                      "required": [
+                        "city",
+                        "country"
+                      ],
+                      "properties": {
+                        "city": {
+                          "type": "string",
+                          "maxLength": 120
+                        },
+                        "country": {
+                          "type": "string",
+                          "maxLength": 120
+                        }
+                      }
+                    },
+                    "revision": {
+                      "type": "integer",
+                      "minimum": 1,
+                      "maximum": 1000000000
+                    },
+                    "model": {
+                      "type": "object",
+                      "additionalProperties": false,
+                      "required": [
+                        "id",
+                        "fingerprint"
+                      ],
+                      "properties": {
+                        "id": {
+                          "const": "city-planning-v1"
+                        },
+                        "fingerprint": {
+                          "const": "sha256:09ab9839ad11d16f81cefae467927c399461885d502ea4b9492d459dc5e9b5ac"
+                        }
+                      }
+                    },
+                    "parameters": {
+                      "type": "object",
+                      "additionalProperties": false,
+                      "required": [
+                        "baseYear",
+                        "basePopulation",
+                        "annualPopulationGrowth",
+                        "startYear",
+                        "endYear",
+                        "designYear",
+                        "baseWasteRate",
+                        "annualWasteRateGrowth",
+                        "recyclingFraction",
+                        "compostFractionOfResidual",
+                        "compostRejectFraction",
+                        "daysInYear"
+                      ],
+                      "properties": {
+                        "baseYear": {
+                          "oneOf": [
+                            {
+                              "type": "object",
+                              "additionalProperties": false,
+                              "required": [
+                                "value",
+                                "source",
+                                "sourceId"
+                              ],
+                              "properties": {
+                                "value": {
+                                  "type": "null"
+                                },
+                                "source": {
+                                  "const": "missing"
+                                },
+                                "sourceId": {
+                                  "type": "null"
+                                }
+                              }
+                            },
+                            {
+                              "type": "object",
+                              "additionalProperties": false,
+                              "required": [
+                                "value",
+                                "source",
+                                "sourceId"
+                              ],
+                              "properties": {
+                                "value": {
+                                  "type": "integer",
+                                  "minimum": 1,
+                                  "maximum": 9999
+                                },
+                                "source": {
+                                  "enum": [
+                                    "user",
+                                    "synthetic",
+                                    "legacy",
+                                    "published"
+                                  ]
+                                },
+                                "sourceId": {
+                                  "type": "string",
+                                  "minLength": 1,
+                                  "maxLength": 80,
+                                  "pattern": "^[A-Za-z0-9][A-Za-z0-9_-]*$"
+                                }
+                              }
+                            }
+                          ]
+                        },
+                        "basePopulation": {
+                          "oneOf": [
+                            {
+                              "type": "object",
+                              "additionalProperties": false,
+                              "required": [
+                                "value",
+                                "source",
+                                "sourceId"
+                              ],
+                              "properties": {
+                                "value": {
+                                  "type": "null"
+                                },
+                                "source": {
+                                  "const": "missing"
+                                },
+                                "sourceId": {
+                                  "type": "null"
+                                }
+                              }
+                            },
+                            {
+                              "type": "object",
+                              "additionalProperties": false,
+                              "required": [
+                                "value",
+                                "source",
+                                "sourceId"
+                              ],
+                              "properties": {
+                                "value": {
+                                  "type": "number",
+                                  "minimum": 0,
+                                  "maximum": 1.7976931348623157e+308
+                                },
+                                "source": {
+                                  "enum": [
+                                    "user",
+                                    "synthetic",
+                                    "legacy",
+                                    "published"
+                                  ]
+                                },
+                                "sourceId": {
+                                  "type": "string",
+                                  "minLength": 1,
+                                  "maxLength": 80,
+                                  "pattern": "^[A-Za-z0-9][A-Za-z0-9_-]*$"
+                                }
+                              }
+                            }
+                          ]
+                        },
+                        "annualPopulationGrowth": {
+                          "oneOf": [
+                            {
+                              "type": "object",
+                              "additionalProperties": false,
+                              "required": [
+                                "value",
+                                "source",
+                                "sourceId"
+                              ],
+                              "properties": {
+                                "value": {
+                                  "type": "null"
+                                },
+                                "source": {
+                                  "const": "missing"
+                                },
+                                "sourceId": {
+                                  "type": "null"
+                                }
+                              }
+                            },
+                            {
+                              "type": "object",
+                              "additionalProperties": false,
+                              "required": [
+                                "value",
+                                "source",
+                                "sourceId"
+                              ],
+                              "properties": {
+                                "value": {
+                                  "type": "number",
+                                  "minimum": -1,
+                                  "maximum": 1.7976931348623157e+308
+                                },
+                                "source": {
+                                  "enum": [
+                                    "user",
+                                    "synthetic",
+                                    "legacy",
+                                    "published"
+                                  ]
+                                },
+                                "sourceId": {
+                                  "type": "string",
+                                  "minLength": 1,
+                                  "maxLength": 80,
+                                  "pattern": "^[A-Za-z0-9][A-Za-z0-9_-]*$"
+                                }
+                              }
+                            }
+                          ]
+                        },
+                        "startYear": {
+                          "oneOf": [
+                            {
+                              "type": "object",
+                              "additionalProperties": false,
+                              "required": [
+                                "value",
+                                "source",
+                                "sourceId"
+                              ],
+                              "properties": {
+                                "value": {
+                                  "type": "null"
+                                },
+                                "source": {
+                                  "const": "missing"
+                                },
+                                "sourceId": {
+                                  "type": "null"
+                                }
+                              }
+                            },
+                            {
+                              "type": "object",
+                              "additionalProperties": false,
+                              "required": [
+                                "value",
+                                "source",
+                                "sourceId"
+                              ],
+                              "properties": {
+                                "value": {
+                                  "type": "integer",
+                                  "minimum": 1,
+                                  "maximum": 9999
+                                },
+                                "source": {
+                                  "enum": [
+                                    "user",
+                                    "synthetic",
+                                    "legacy",
+                                    "published"
+                                  ]
+                                },
+                                "sourceId": {
+                                  "type": "string",
+                                  "minLength": 1,
+                                  "maxLength": 80,
+                                  "pattern": "^[A-Za-z0-9][A-Za-z0-9_-]*$"
+                                }
+                              }
+                            }
+                          ]
+                        },
+                        "endYear": {
+                          "oneOf": [
+                            {
+                              "type": "object",
+                              "additionalProperties": false,
+                              "required": [
+                                "value",
+                                "source",
+                                "sourceId"
+                              ],
+                              "properties": {
+                                "value": {
+                                  "type": "null"
+                                },
+                                "source": {
+                                  "const": "missing"
+                                },
+                                "sourceId": {
+                                  "type": "null"
+                                }
+                              }
+                            },
+                            {
+                              "type": "object",
+                              "additionalProperties": false,
+                              "required": [
+                                "value",
+                                "source",
+                                "sourceId"
+                              ],
+                              "properties": {
+                                "value": {
+                                  "type": "integer",
+                                  "minimum": 1,
+                                  "maximum": 9999
+                                },
+                                "source": {
+                                  "enum": [
+                                    "user",
+                                    "synthetic",
+                                    "legacy",
+                                    "published"
+                                  ]
+                                },
+                                "sourceId": {
+                                  "type": "string",
+                                  "minLength": 1,
+                                  "maxLength": 80,
+                                  "pattern": "^[A-Za-z0-9][A-Za-z0-9_-]*$"
+                                }
+                              }
+                            }
+                          ]
+                        },
+                        "designYear": {
+                          "oneOf": [
+                            {
+                              "type": "object",
+                              "additionalProperties": false,
+                              "required": [
+                                "value",
+                                "source",
+                                "sourceId"
+                              ],
+                              "properties": {
+                                "value": {
+                                  "type": "null"
+                                },
+                                "source": {
+                                  "const": "missing"
+                                },
+                                "sourceId": {
+                                  "type": "null"
+                                }
+                              }
+                            },
+                            {
+                              "type": "object",
+                              "additionalProperties": false,
+                              "required": [
+                                "value",
+                                "source",
+                                "sourceId"
+                              ],
+                              "properties": {
+                                "value": {
+                                  "type": "integer",
+                                  "minimum": 1,
+                                  "maximum": 9999
+                                },
+                                "source": {
+                                  "enum": [
+                                    "user",
+                                    "synthetic",
+                                    "legacy",
+                                    "published"
+                                  ]
+                                },
+                                "sourceId": {
+                                  "type": "string",
+                                  "minLength": 1,
+                                  "maxLength": 80,
+                                  "pattern": "^[A-Za-z0-9][A-Za-z0-9_-]*$"
+                                }
+                              }
+                            }
+                          ]
+                        },
+                        "baseWasteRate": {
+                          "oneOf": [
+                            {
+                              "type": "object",
+                              "additionalProperties": false,
+                              "required": [
+                                "value",
+                                "source",
+                                "sourceId"
+                              ],
+                              "properties": {
+                                "value": {
+                                  "type": "null"
+                                },
+                                "source": {
+                                  "const": "missing"
+                                },
+                                "sourceId": {
+                                  "type": "null"
+                                }
+                              }
+                            },
+                            {
+                              "type": "object",
+                              "additionalProperties": false,
+                              "required": [
+                                "value",
+                                "source",
+                                "sourceId"
+                              ],
+                              "properties": {
+                                "value": {
+                                  "type": "number",
+                                  "minimum": 0,
+                                  "maximum": 1.7976931348623157e+308
+                                },
+                                "source": {
+                                  "enum": [
+                                    "user",
+                                    "synthetic",
+                                    "legacy",
+                                    "published"
+                                  ]
+                                },
+                                "sourceId": {
+                                  "type": "string",
+                                  "minLength": 1,
+                                  "maxLength": 80,
+                                  "pattern": "^[A-Za-z0-9][A-Za-z0-9_-]*$"
+                                }
+                              }
+                            }
+                          ]
+                        },
+                        "annualWasteRateGrowth": {
+                          "oneOf": [
+                            {
+                              "type": "object",
+                              "additionalProperties": false,
+                              "required": [
+                                "value",
+                                "source",
+                                "sourceId"
+                              ],
+                              "properties": {
+                                "value": {
+                                  "type": "null"
+                                },
+                                "source": {
+                                  "const": "missing"
+                                },
+                                "sourceId": {
+                                  "type": "null"
+                                }
+                              }
+                            },
+                            {
+                              "type": "object",
+                              "additionalProperties": false,
+                              "required": [
+                                "value",
+                                "source",
+                                "sourceId"
+                              ],
+                              "properties": {
+                                "value": {
+                                  "type": "number",
+                                  "minimum": -1,
+                                  "maximum": 1.7976931348623157e+308
+                                },
+                                "source": {
+                                  "enum": [
+                                    "user",
+                                    "synthetic",
+                                    "legacy",
+                                    "published"
+                                  ]
+                                },
+                                "sourceId": {
+                                  "type": "string",
+                                  "minLength": 1,
+                                  "maxLength": 80,
+                                  "pattern": "^[A-Za-z0-9][A-Za-z0-9_-]*$"
+                                }
+                              }
+                            }
+                          ]
+                        },
+                        "recyclingFraction": {
+                          "oneOf": [
+                            {
+                              "type": "object",
+                              "additionalProperties": false,
+                              "required": [
+                                "value",
+                                "source",
+                                "sourceId"
+                              ],
+                              "properties": {
+                                "value": {
+                                  "type": "null"
+                                },
+                                "source": {
+                                  "const": "missing"
+                                },
+                                "sourceId": {
+                                  "type": "null"
+                                }
+                              }
+                            },
+                            {
+                              "type": "object",
+                              "additionalProperties": false,
+                              "required": [
+                                "value",
+                                "source",
+                                "sourceId"
+                              ],
+                              "properties": {
+                                "value": {
+                                  "type": "number",
+                                  "minimum": 0,
+                                  "maximum": 1
+                                },
+                                "source": {
+                                  "enum": [
+                                    "user",
+                                    "synthetic",
+                                    "legacy",
+                                    "published"
+                                  ]
+                                },
+                                "sourceId": {
+                                  "type": "string",
+                                  "minLength": 1,
+                                  "maxLength": 80,
+                                  "pattern": "^[A-Za-z0-9][A-Za-z0-9_-]*$"
+                                }
+                              }
+                            }
+                          ]
+                        },
+                        "compostFractionOfResidual": {
+                          "oneOf": [
+                            {
+                              "type": "object",
+                              "additionalProperties": false,
+                              "required": [
+                                "value",
+                                "source",
+                                "sourceId"
+                              ],
+                              "properties": {
+                                "value": {
+                                  "type": "null"
+                                },
+                                "source": {
+                                  "const": "missing"
+                                },
+                                "sourceId": {
+                                  "type": "null"
+                                }
+                              }
+                            },
+                            {
+                              "type": "object",
+                              "additionalProperties": false,
+                              "required": [
+                                "value",
+                                "source",
+                                "sourceId"
+                              ],
+                              "properties": {
+                                "value": {
+                                  "type": "number",
+                                  "minimum": 0,
+                                  "maximum": 1
+                                },
+                                "source": {
+                                  "enum": [
+                                    "user",
+                                    "synthetic",
+                                    "legacy",
+                                    "published"
+                                  ]
+                                },
+                                "sourceId": {
+                                  "type": "string",
+                                  "minLength": 1,
+                                  "maxLength": 80,
+                                  "pattern": "^[A-Za-z0-9][A-Za-z0-9_-]*$"
+                                }
+                              }
+                            }
+                          ]
+                        },
+                        "compostRejectFraction": {
+                          "oneOf": [
+                            {
+                              "type": "object",
+                              "additionalProperties": false,
+                              "required": [
+                                "value",
+                                "source",
+                                "sourceId"
+                              ],
+                              "properties": {
+                                "value": {
+                                  "type": "null"
+                                },
+                                "source": {
+                                  "const": "missing"
+                                },
+                                "sourceId": {
+                                  "type": "null"
+                                }
+                              }
+                            },
+                            {
+                              "type": "object",
+                              "additionalProperties": false,
+                              "required": [
+                                "value",
+                                "source",
+                                "sourceId"
+                              ],
+                              "properties": {
+                                "value": {
+                                  "type": "number",
+                                  "minimum": 0,
+                                  "maximum": 1
+                                },
+                                "source": {
+                                  "enum": [
+                                    "user",
+                                    "synthetic",
+                                    "legacy",
+                                    "published"
+                                  ]
+                                },
+                                "sourceId": {
+                                  "type": "string",
+                                  "minLength": 1,
+                                  "maxLength": 80,
+                                  "pattern": "^[A-Za-z0-9][A-Za-z0-9_-]*$"
+                                }
+                              }
+                            }
+                          ]
+                        },
+                        "daysInYear": {
+                          "oneOf": [
+                            {
+                              "type": "object",
+                              "additionalProperties": false,
+                              "required": [
+                                "value",
+                                "source",
+                                "sourceId"
+                              ],
+                              "properties": {
+                                "value": {
+                                  "type": "null"
+                                },
+                                "source": {
+                                  "const": "missing"
+                                },
+                                "sourceId": {
+                                  "type": "null"
+                                }
+                              }
+                            },
+                            {
+                              "type": "object",
+                              "additionalProperties": false,
+                              "required": [
+                                "value",
+                                "source",
+                                "sourceId"
+                              ],
+                              "properties": {
+                                "value": {
+                                  "type": "integer",
+                                  "minimum": 1,
+                                  "maximum": 366
+                                },
+                                "source": {
+                                  "enum": [
+                                    "user",
+                                    "synthetic",
+                                    "legacy",
+                                    "published"
+                                  ]
+                                },
+                                "sourceId": {
+                                  "type": "string",
+                                  "minLength": 1,
+                                  "maxLength": 80,
+                                  "pattern": "^[A-Za-z0-9][A-Za-z0-9_-]*$"
+                                }
+                              }
+                            }
+                          ]
+                        }
+                      }
+                    },
+                    "sources": {
+                      "type": "array",
+                      "maxItems": 32,
+                      "items": {
+                        "type": "object",
+                        "additionalProperties": false,
+                        "required": [
+                          "id",
+                          "kind",
+                          "title",
+                          "publisher",
+                          "url",
+                          "licence",
+                          "period",
+                          "geography",
+                          "note"
+                        ],
+                        "properties": {
+                          "id": {
+                            "type": "string",
+                            "minLength": 1,
+                            "maxLength": 80,
+                            "pattern": "^[A-Za-z0-9][A-Za-z0-9_-]*$"
+                          },
+                          "kind": {
+                            "enum": [
+                              "user",
+                              "synthetic",
+                              "legacy",
+                              "published"
+                            ]
+                          },
+                          "title": {
+                            "type": "string",
+                            "maxLength": 240,
+                            "minLength": 1
+                          },
+                          "publisher": {
+                            "type": "string",
+                            "maxLength": 240
+                          },
+                          "url": {
+                            "type": "string",
+                            "maxLength": 2048
+                          },
+                          "licence": {
+                            "type": "string",
+                            "maxLength": 240
+                          },
+                          "period": {
+                            "type": "string",
+                            "maxLength": 120
+                          },
+                          "geography": {
+                            "type": "string",
+                            "maxLength": 240
+                          },
+                          "note": {
+                            "type": "string",
+                            "maxLength": 2000
+                          }
+                        }
+                      }
+                    }
+                  }
+                }
+              }
+            },
+            "name": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 160,
+              "not": {
+                "pattern": ""
+              },
+              "description": "Runtime applies UTF16 length, ECMAScript trim/nonblank, surrogate and control checks while preserving the original name."
+            },
+            "material": {
+              "type": "object",
+              "additionalProperties": false,
+              "required": [
+                "name",
+                "moistureFraction",
+                "carbonFraction",
+                "nitrogenFraction",
+                "hydrogenFraction",
+                "oxygenFraction",
+                "oxidationFraction"
+              ],
+              "properties": {
+                "name": {
+                  "$ref": "#/$defs/transport/$defs/operations/$defs/name"
+                },
+                "moistureFraction": {
+                  "type": "number"
+                },
+                "carbonFraction": {
+                  "type": "number"
+                },
+                "nitrogenFraction": {
+                  "type": "number"
+                },
+                "hydrogenFraction": {
+                  "type": "number"
+                },
+                "oxygenFraction": {
+                  "type": "number"
+                },
+                "oxidationFraction": {
+                  "type": "number"
+                }
+              }
+            },
+            "vehicleEconomics": {
+              "type": "object",
+              "additionalProperties": false,
+              "required": [
+                "fuelLitresPer100Km",
+                "extraFuelLitresPerTrip",
+                "crewCostPerVehicleDay",
+                "maintenanceCostPerKm",
+                "purchaseCostPerVehicle",
+                "usefulLifeYears"
+              ],
+              "properties": {
+                "fuelLitresPer100Km": {
+                  "type": "number"
+                },
+                "extraFuelLitresPerTrip": {
+                  "type": "number"
+                },
+                "crewCostPerVehicleDay": {
+                  "type": "number"
+                },
+                "maintenanceCostPerKm": {
+                  "type": "number"
+                },
+                "purchaseCostPerVehicle": {
+                  "type": "number"
+                },
+                "usefulLifeYears": {
+                  "type": "number"
+                }
+              }
+            },
+            "provenance": {
+              "type": "object",
+              "additionalProperties": false,
+              "required": [
+                "status",
+                "note"
+              ],
+              "properties": {
+                "status": {
+                  "enum": [
+                    "SYNTHETIC",
+                    "HISTORICAL_REFERENCE",
+                    "EDITED_ASSUMPTIONS"
+                  ]
+                },
+                "note": {
+                  "type": "string",
+                  "maxLength": 2000
+                }
+              }
+            }
+          }
+        },
+        "routeProvenance": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "status",
+            "note"
+          ],
+          "properties": {
+            "status": {
+              "enum": [
+                "SYNTHETIC",
+                "HISTORICAL_REFERENCE",
+                "EDITED_ASSUMPTIONS"
+              ]
+            },
+            "note": {
+              "type": "string",
+              "maxLength": 2000,
+              "description": "Runtime limit is 2000 UTF16 code units; no unpaired surrogate or forbidden control."
+            }
+          }
+        }
+      }
+    },
+    "materialProvenance": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "status",
+        "note"
+      ],
+      "properties": {
+        "status": {
+          "enum": [
+            "SYNTHETIC",
+            "HISTORICAL_REFERENCE",
+            "EDITED_ASSUMPTIONS"
+          ]
+        },
+        "note": {
+          "type": "string",
+          "maxLength": 2000,
+          "description": "At most2000 UTF16 code units; declaration is not independent verification."
+        }
+      }
+    }
+  }
+}

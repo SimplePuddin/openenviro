@@ -1,0 +1,31 @@
+{
+  "model": {
+    "id": "connected-material-v1",
+    "fingerprint": "sha256:9acb8c2a48c2ac8def6e80d1f686b01d60bbe1932671bddf148d2dec272b79d5"
+  },
+  "loadStreams": [
+    "municipal.generated",
+    "municipal.residual",
+    "municipal.compostAllocated",
+    "municipal.directLandfill",
+    "municipal.landfill",
+    "fleet.transferLoad"
+  ],
+  "maximumComponents": 30,
+  "elements": [
+    "C",
+    "H",
+    "O",
+    "N",
+    "S",
+    "P"
+  ],
+  "atomicMasses": {
+    "C": 12.011,
+    "H": 1.008,
+    "O": 15.999,
+    "N": 14.007,
+    "S": 32.06,
+    "P": 30.974
+  }
+}

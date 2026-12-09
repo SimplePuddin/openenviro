@@ -6,6 +6,7 @@ import ts from '../../../apps/web/node_modules/typescript/lib/typescript.js';
 import {CATALOG_DECODER_MODULE,catalogDecoderModule} from '../../../apps/web/build/presentationCatalogCodec.mjs';
 import {PRESENTATION_COPY_TABLES,compilePresentationCopies} from '../../../apps/web/build/presentationCopyTransform.mjs';
 import {INLINE_TRANSLATION_COMPONENTS,compileInlineTranslations} from '../../../apps/web/build/inlineTranslationTransform.mjs';
+import {compilePresentationProse} from '../../../apps/web/build/presentationLiteralTransform.mjs';
 import {PRESENTATION_GROUP_PREFIX,PRESENTATION_COPY_GROUPS,PRESENTATION_EXTRA_COPY_TABLES,createGroupedPresentationCopies} from '../../../apps/web/build/groupedPresentationCopyTransform.mjs';
 
 const root=new URL('../../../',import.meta.url);
@@ -90,8 +91,12 @@ test('all packed inline EN/TR/DE arguments equal the originals at every current 
 
 test('startup and lazy presentation groups are distinct and introduce only the existing decoder dependency',()=>{
   assert.equal(new Set(allPaths).size,allPaths.length);
-  assert.deepEqual(Object.keys(PRESENTATION_COPY_GROUPS),['startup','engineering','policy']);
+  assert.deepEqual(Object.keys(PRESENTATION_COPY_GROUPS),['startup','engineering','policy','academy']);
   assert.ok(PRESENTATION_COPY_GROUPS.startup.includes('apps/web/src/transportWorkspaceCopy.ts'));
+  assert.ok(PRESENTATION_COPY_GROUPS.startup.includes('apps/web/src/materialsLabCopy.ts'));
+  assert.ok(PRESENTATION_COPY_GROUPS.engineering.includes('apps/web/src/materialsWorkspaceCopy.ts'));
+  assert.ok(!PRESENTATION_COPY_GROUPS.startup.includes('apps/web/src/materialsWorkspaceCopy.ts'));
+  assert.ok(PRESENTATION_COPY_GROUPS.academy.includes('packages/core/src/academyCatalog.ts'));
   assert.ok(!PRESENTATION_COPY_GROUPS.startup.includes('apps/web/src/operationsWorkspaceCopy.ts'));
   for(const [group,paths] of Object.entries(PRESENTATION_COPY_GROUPS)){
     const id=PRESENTATION_GROUP_PREFIX+group;assert.ok(groups.has(id));
@@ -152,7 +157,7 @@ test('extra TSX copy packing changes only the explicit data declaration, preserv
 
 test('sharing fixed copy payloads reduces emitted bytes without dropping any group member',()=>{
   let independent=0,grouped=0;
-  for(const path of allPaths){const source=sources.get(path)!,compiled=compilePresentationCopies(source,path,allowlist)??compileInlineTranslations(source,path);assert.ok(compiled,path);independent+=Buffer.byteLength(compiled.code);grouped+=Buffer.byteLength(groups.transform(source,path)!.code);}
+  for(const path of allPaths){const source=sources.get(path)!,compiled=compilePresentationCopies(source,path,allowlist)??compileInlineTranslations(source,path)??compilePresentationProse(source,path);assert.ok(compiled,path);independent+=Buffer.byteLength(compiled.code);grouped+=Buffer.byteLength(groups.transform(source,path)!.code);}
   for(const group of Object.keys(PRESENTATION_COPY_GROUPS))grouped+=Buffer.byteLength(groups.load(PRESENTATION_GROUP_PREFIX+group)!);
   assert.ok(grouped+5000<independent,'Shared history yields substantial emitted-byte headroom');
 });

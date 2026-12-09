@@ -47,6 +47,8 @@ Start with the [project overview](../README.md), [release history](../CHANGELOG.
 - [Operations archive and CLI](architecture/operations-archive.md) — version-3 files, separate service/process flow bases, bounded replay and independent Python interoperability.
 - [Independent transport projects](architecture/transport-project.md) — actual HCS, SCS and Transfer settings, explicit load sources and design-year flow boundaries around the unchanged operations project.
 - [Transport archive and CLI](architecture/transport-archive.md) — version-4 files, independent Python replay, bounded canonical inputs and preservation of earlier archive versions.
+- [Material characterization projects](architecture/material-project.md) — actual physical, six-element and biodegradability settings for an explicitly selected design-year stream, with separate wet/dry and parallel dry-mass partitions.
+- [Material archive and CLI](architecture/material-archive.md) — version-5 files, independent private Python characterization models, bounded replay and preservation of the complete earlier project.
 - [Lossless presentation bundle](architecture/presentation-bundle.md) — preserve authored translations while reducing production bytes without new runtime dependencies.
 - [Integrated system validation](M12_SYSTEM_VALIDATION.md)
 - [Python SDK architecture](M14_PYTHON_SDK.md)

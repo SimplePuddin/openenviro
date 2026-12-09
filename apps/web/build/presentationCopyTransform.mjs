@@ -54,6 +54,11 @@ export function compilePresentationCopies(source,id,allowlist=PRESENTATION_COPY_
       if(!ts.isIdentifier(declaration.name)||!names.has(declaration.name.text)||!declaration.initializer)continue;
       const node=unwrap(declaration.initializer),value=literal(node);
       if(value!==unsupported){add(node.getStart(file),node.end,value);continue;}
+      if(path.endsWith('packages/core/src/engineeringLocalization.ts')&&declaration.name.text==='messages'&&ts.isNewExpression(node)&&ts.isIdentifier(node.expression)&&node.expression.text==='Map'&&node.arguments?.length===1){
+        const entries=literal(node.arguments[0]);
+        if(entries!==unsupported)add(node.arguments[0].getStart(file),node.arguments[0].end,entries);
+        continue;
+      }
       if(!ts.isObjectLiteralExpression(node))continue;
       // Preserve spread/call evaluation order; replace only contiguous pure text properties.
       let run=[];
