@@ -104,6 +104,8 @@ jobs:
         run: |
           node tools/ad/build_project_workbench.mjs . "$RUNNER_TEMP/oe-projects/OpenEnviro_AD_V8.html"
           node --experimental-vm-modules tools/ad/verify_embedded_workbench.mjs "$RUNNER_TEMP/oe-projects/OpenEnviro_AD_V8.html"
+      - name: Verify independent waste-to-energy screening and replay
+        run: python -B tools/wte/verify_wte.py --out "$RUNNER_TEMP/oe-projects/wte-parity.json"
       - name: Preserve project archive interoperability evidence
         uses: actions/upload-artifact@v7
         with:
@@ -119,6 +121,7 @@ jobs:
             ${{ runner.temp }}/oe-projects/mrf-archive.json
             ${{ runner.temp }}/oe-projects/mrf-parity.json
             ${{ runner.temp }}/oe-projects/ad-project-archive.json
+            ${{ runner.temp }}/oe-projects/wte-parity.json
             ${{ runner.temp }}/oe-projects/OpenEnviro_AD_V8.html
           if-no-files-found: error
           retention-days: 14

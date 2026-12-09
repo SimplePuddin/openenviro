@@ -28,6 +28,7 @@ PR13 adds the explicitly identified [E02 conceptual serial MRF model](mrf-materi
 | Climate | [climate](../../packages/core/src/climateImpact.ts) | Published corrected GWP constants checked; no verified inventory or carbon credit |
 | E01 water and leachate | [TypeScript](../../packages/core/src/leachate.ts), [Python](../../packages/python/src/openenviro/leachate.py), [equations and primary sources](leachate-water-balance.md) | Independent hand calculations, conservation and parity; explicit period bucket, not HELP; no inferred treatment efficiencies, field calibration or discharge approval |
 | E02 material recovery | [TypeScript](../../packages/core/src/mrf.ts), [Python](../../packages/python/src/openenviro/mrf.py), [equations and primary source](mrf-material-recovery.md) | Independent hand calculations, complete parallel material balances and parity; explicit serial routes and capacity bypass; no inferred separation performance, recirculation, market eligibility or current prices |
+| E04 waste-to-energy | [TypeScript](../../packages/core/src/wasteToEnergy.ts), [Python](../../packages/python/src/openenviro/waste_to_energy.py), [scope and equations](waste-to-energy.md) | Synthetic hand cases, parity, conservation and detached replay; no field/permit validation or plant integration |
 | Integrated city | [scenario](../../packages/core/src/cityScenario.ts), [comparison](../../packages/core/src/scenarioComparison.ts) | Composition of these models; inherits every input and model limitation |
 
 ## Calculation conventions

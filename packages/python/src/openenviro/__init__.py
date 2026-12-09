@@ -115,3 +115,7 @@ from .ad_mrf_link import calculate_ad_from_mrf
 from .ad_record import make_ad_record, replay_ad_record, parse_ad_json
 __all__ += ['calculate_anaerobic_digestion', 'calculate_ad_from_mrf',
             'make_ad_record', 'replay_ad_record', 'parse_ad_json']
+
+from .waste_to_energy import calculate_waste_to_energy
+from .wte_record import make_wte_record, replay_wte_record, parse_wte_json
+__all__ += ['calculate_waste_to_energy', 'make_wte_record', 'replay_wte_record', 'parse_wte_json']

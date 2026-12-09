@@ -1,5 +1,11 @@
 # Changelog
 
+### PR18 — Independent waste-to-energy screening candidate
+
+- Add explicit daily complete-oxidation, capacity/bypass, three heating-value bases, direct fossil/biogenic CO2, ash and conceptual dry acid-gas capture with reagent mass closure, and signed net energy.
+- Add TypeScript/Python SDK exports, bounded detached JSON calculation/replay, fixed synthetic cases, independent elemental/energy audit, CLI and CI evidence.
+- Preserve the accepted PR17 web application and Connect catalog; no city writeback, annual routing, registry publication, permit or field-validation claims.
+
 ### PR17 — Main AD workspace candidate
 
 - Add an explicit lazy, three-language AD route, editable independent inputs, read-only connected MRF snapshot review, portable V7/V8 and AD JSON import/replay/export, and one-time local draft replacement undo.

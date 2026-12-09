@@ -1,0 +1,69 @@
+{
+  "feeds": [
+    {
+      "id": "water",
+      "wetKgPerDay": 1000,
+      "moistureFraction": 1,
+      "dry": {
+        "C": 0,
+        "H": 0,
+        "O": 0,
+        "N": 0,
+        "S": 0,
+        "Cl": 0,
+        "ash": 1
+      },
+      "fossilCarbonFraction": 0,
+      "heatingValue": {
+        "basis": "AS_RECEIVED_LHV",
+        "mjPerKg": -2.442
+      },
+      "source": {
+        "kind": "SYNTHETIC",
+        "citation": "Synthetic analytical teaching case; not measured plant data"
+      }
+    }
+  ],
+  "auxiliaryFuel": {
+    "id": "aux",
+    "wetKgPerDay": 100,
+    "moistureFraction": 0,
+    "dry": {
+      "C": 0.7486597681087145,
+      "H": 0.25134023189128535,
+      "O": 0,
+      "N": 0,
+      "S": 0,
+      "Cl": 0,
+      "ash": 0
+    },
+    "fossilCarbonFraction": 1,
+    "heatingValue": {
+      "basis": "AS_RECEIVED_LHV",
+      "mjPerKg": 50
+    },
+    "source": {
+      "kind": "SYNTHETIC",
+      "citation": "Synthetic analytical teaching case; not measured plant data"
+    }
+  },
+  "capacityKgPerHour": 1000,
+  "scheduledHoursPerDay": 10,
+  "availabilityFraction": 1,
+  "minimumWasteLhvMjPerKg": 6,
+  "excessAirRatio": 1,
+  "boilerEfficiency": 0.8,
+  "electricFractionOfRecovered": 0.25,
+  "heatFractionOfRecovered": 0.5,
+  "heatUtilizationFraction": 0.5,
+  "auxElectricKwhPerDay": 10,
+  "flyAshFraction": 0.2,
+  "flyAshCaptureFraction": 0.75,
+  "calciumHydroxideKgPerDay": 0,
+  "hclCaptureFraction": 0,
+  "so2CaptureFraction": 0,
+  "source": {
+    "kind": "SYNTHETIC",
+    "citation": "Synthetic analytical teaching case; not measured plant data"
+  }
+}
