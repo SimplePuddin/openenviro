@@ -21,9 +21,9 @@ import sys
 import time
 from typing import Any
 
-ACCEPTED_BASE = "27e1ba7159e7f6e1c285e93594ccd3b7937459bd13f9700cb55569b1fefa636a"
+ACCEPTED_BASE = "605cdbf202bc4d34adc406cd7e6b15ce60fd3fb84d3277ecbdf653dbc888e310"
 PACKAGE_NAME = "@simplepuddin/openenviro-connect"
-PACKAGE_VERSION = "0.1.0-alpha.2"
+PACKAGE_VERSION = "0.1.0-alpha.3"
 PROTOCOL_VERSIONS = ["2026-07-28", "2025-11-25"]
 SOURCE_ROOTS = ("packages/connect", "tools/connect", "data/connect", "skills/openenviro")
 EXCLUDED_DIRECTORIES = {"node_modules", "dist", "build", "__pycache__"}
@@ -34,13 +34,15 @@ TOOL_NAMES = sorted([
     "generate_report", "export_project", "project_population", "calculate_waste",
     "design_landfill", "simulate_methane", "explain_parameter",
     "calculate_water_balance", "calculate_leachate_loads", "screen_leachate_treatment",
+    "calculate_mrf", "estimate_mrf_revenue",
 ])
 REQUIRED_CASE_IDS = [
-    "catalog-schema", "source-models", "source-projects-v1-v6", "source-cli",
+    "catalog-schema", "source-models", "source-projects-v1-v7", "source-cli",
     "source-mcp-modern-legacy", "offline-installed-cli", "offline-installed-mcp",
     "installed-esm", "python-model-parity", "skill-structure", "skill-engine",
     "no-implicit-inputs", "runtime-network-denied", "production-dependency-audit",
     "source-freeze", "source-water-models", "offline-installed-water-models", "water-model-python-parity",
+    "source-mrf-models", "offline-installed-mrf-models", "mrf-model-python-parity",
 ]
 
 
@@ -219,9 +221,11 @@ console.log(JSON.stringify({status:'PASS',checks:passed,fetchMarker:globalThis.f
         self.passed("source-models", **models)
         water = self.node_tests("source-water-tests", ["packages/connect/tests/waterModels.test.mjs", "packages/connect/tests/waterProjects.test.mjs"], source_env)
         self.passed("source-water-models", **water)
+        mrf = self.node_tests("source-mrf-tests", ["packages/connect/tests/mrfModels.test.mjs", "packages/connect/tests/mrfProjects.test.mjs"], source_env)
+        self.passed("source-mrf-models", **mrf)
         projects = self.node_tests("source-project-tests", ["packages/connect/tests/projects.test.mjs", "packages/connect/tests/contracts.test.mjs"], source_env)
-        self.passed("source-projects-v1-v6", **projects)
-        self.report["suites"]["unit"] = {"tests": models["tests"] + projects["tests"] + water["tests"], "passed": models["passed"] + projects["passed"] + water["passed"], "failed": 0, "skipped": 0}
+        self.passed("source-projects-v1-v7", **projects)
+        self.report["suites"]["unit"] = {"tests": models["tests"] + projects["tests"] + water["tests"] + mrf["tests"], "passed": models["passed"] + projects["passed"] + water["passed"] + mrf["passed"], "failed": 0, "skipped": 0}
         cli = self.node_tests("source-cli-tests", ["packages/connect/tests/cli.test.mjs"], source_env)
         self.report["suites"]["cli"] = {"cases": cli["tests"], "passed": cli["passed"], "failed": 0, "skipped": 0}
         self.passed("source-cli", **cli)
@@ -235,7 +239,7 @@ console.log(JSON.stringify({status:'PASS',checks:passed,fetchMarker:globalThis.f
         catalog = json.loads(result.stdout)
         require(catalog == read_json(self.root / "docs/schemas/openenviro-tool-catalog-v1.json"), "Generated catalog snapshot differs from executable source")
         names = [tool["name"] for tool in catalog["tools"]]
-        require(names == TOOL_NAMES, "Executable tool allowlist is not the required fourteen tools")
+        require(names == TOOL_NAMES, "Executable tool allowlist is not the required sixteen tools")
         output_schema = read_json(self.root / "docs/schemas/openenviro-tool-result-v1.schema.json")
         schema_code = "import{RESULT_SCHEMA}from'./packages/connect/src/facade.mjs';console.log(JSON.stringify(RESULT_SCHEMA));"
         executable_output_schema = json.loads(self.run("source-result-schema", [self.node, "--input-type=module", "--eval", schema_code], env=self.runtime_env).stdout)
@@ -250,11 +254,11 @@ console.log(JSON.stringify({status:'PASS',checks:passed,fetchMarker:globalThis.f
         self.report["toolNames"] = names
         write_json(self.output / "source-catalog.json", catalog)
         self.passed("catalog-schema", tools=len(names), schemas="exact executable catalog and common output schema match repository snapshots")
-        for tool in ("project_population", "calculate_waste", "design_landfill", "simulate_methane", "calculate_water_balance", "calculate_leachate_loads", "screen_leachate_treatment"):
+        for tool in ("project_population", "calculate_waste", "design_landfill", "simulate_methane", "calculate_water_balance", "calculate_leachate_loads", "screen_leachate_treatment", "calculate_mrf", "estimate_mrf_revenue"):
             outcome = self.run(f"missing-{tool}", [self.node, cli, "run", tool, "--input", "-"], env=self.runtime_env, input_text="{}", expected=(2,))
             value = json.loads(outcome.stdout)
             require(value["status"] == "MISSING_INPUT" and value["data"] is None and value["issues"], f"{tool} fabricated a missing input")
-        self.passed("no-implicit-inputs", models=7, expectedStatus="MISSING_INPUT", numericalResult=None)
+        self.passed("no-implicit-inputs", models=9, expectedStatus="MISSING_INPUT", numericalResult=None)
         return catalog
 
     def build_and_install(self, source_catalog: dict[str, Any]) -> Path:
@@ -315,8 +319,10 @@ console.log(JSON.stringify({status:'PASS',resolved,catalog:catalog()}));
         self.passed("installed-esm", checks=2, resolved=imported["resolved"], cliShimVersion=shim_version)
         water = self.node_tests("installed-water-tests", ["packages/connect/tests/waterModels.test.mjs", "packages/connect/tests/waterProjects.test.mjs"], env)
         self.passed("offline-installed-water-models", **water)
-        count = cli["tests"] + mcp["tests"] + water["tests"] + 2
-        self.report["suites"]["installed"] = {"cases": count, "passed": count, "failed": 0, "skipped": 0, "cliCases": cli["tests"], "mcpCases": mcp["tests"], "waterCases": water["tests"], "esmAndShimChecks": 2}
+        mrf = self.node_tests("installed-mrf-tests", ["packages/connect/tests/mrfModels.test.mjs", "packages/connect/tests/mrfProjects.test.mjs"], env)
+        self.passed("offline-installed-mrf-models", **mrf)
+        count = cli["tests"] + mcp["tests"] + water["tests"] + mrf["tests"] + 2
+        self.report["suites"]["installed"] = {"cases": count, "passed": count, "failed": 0, "skipped": 0, "cliCases": cli["tests"], "mcpCases": mcp["tests"], "waterCases": water["tests"], "mrfCases": mrf["tests"], "esmAndShimChecks": 2}
         self.write_report()
 
     def dependency_audit(self, installed: Path) -> None:
@@ -339,7 +345,7 @@ console.log(JSON.stringify({status:'PASS',resolved,catalog:catalog()}));
         fixtures = read_json(self.root / "data/connect/model-cases.json")
         require(fixtures.get("schemaVersion") == "openenviro-connect-cases-v1" and fixtures.get("source") == "synthetic-analytic", "Unexpected direct-model fixture contract")
         cases = fixtures["cases"]
-        require(15 <= len(cases) <= 64, "Expected bounded, explicit direct-model fixtures")
+        require(19 <= len(cases) <= 64, "Expected bounded, explicit direct-model fixtures")
         results = []
         for offset in range(0, len(cases), 16):
             batch = cases[offset:offset + 16]
@@ -362,6 +368,10 @@ console.log(JSON.stringify({status:'PASS',resolved,catalog:catalog()}));
         water_rows = [row for row in parity["results"] if row["tool"] in water_tools]
         require({row["tool"] for row in water_rows} == water_tools and len(water_rows) >= 6 and all(row["status"] == "PASS" for row in water_rows), "Water parity did not exercise all three genuine SDK models")
         self.passed("water-model-python-parity", cases=len(water_rows), scalars=sum(row["scalars"] for row in water_rows), tools=sorted(water_tools), report="python-parity.json")
+        mrf_tools = {"calculate_mrf", "estimate_mrf_revenue"}
+        mrf_rows = [row for row in parity["results"] if row["tool"] in mrf_tools]
+        require({row["tool"] for row in mrf_rows} == mrf_tools and len(mrf_rows) >= 4 and all(row["status"] == "PASS" for row in mrf_rows), "MRF parity did not exercise both genuine SDK models")
+        self.passed("mrf-model-python-parity", cases=len(mrf_rows), scalars=sum(row["scalars"] for row in mrf_rows), tools=sorted(mrf_tools), report="python-parity.json")
 
     def skill_structure(self) -> int:
         directory = self.root / "skills/openenviro"
@@ -448,6 +458,20 @@ console.log(JSON.stringify({status:'PASS',resolved,catalog:catalog()}));
             del water_missing_args["periods"][0]["surfaces"][0]["precipitationMm"]
             water_missing = json.loads(self.run(f"skill-{name}-water-missing", [self.node, wrapper, "run", "calculate_water_balance", "--input", "-"], env=self.runtime_env, input_text=json.dumps(water_missing_args), expected=(2,)).stdout)
             require(water_missing["status"] == "MISSING_INPUT" and water_missing["data"] is None, f"{name} Skill wrapper supplied an implicit climate assumption")
+            checks += 1
+            mrf_cases = read_json(self.root / "data/connect/model-cases.json")["cases"]
+            mrf_case = next(case for case in mrf_cases if case["id"] == "mrf-two-stage")
+            mrf = json.loads(self.run(f"skill-{name}-mrf-ready", [self.node, wrapper, "run", "calculate_mrf", "--input", "-"], env=self.runtime_env, input_text=json.dumps(mrf_case["args"])).stdout)
+            require(mrf["status"] == "READY" and abs(mrf["data"]["values"]["totals"]["products"]["wetMass"] - 77.18) < 1e-7 and mrf["data"]["units"]["values.totals.products.wetMass"] == "tonnes/period" and mrf["data"]["scientificStatus"] == "CONCEPTUAL_MRF", f"{name} Skill wrapper did not execute the real MRF model")
+            checks += 1
+            mrf_missing_args = json.loads(json.dumps(mrf_case["args"]))
+            del mrf_missing_args["stages"][0]["products"][0]["allocations"][0]["fraction"]
+            missing_mrf = json.loads(self.run(f"skill-{name}-mrf-missing", [self.node, wrapper, "run", "calculate_mrf", "--input", "-"], env=self.runtime_env, input_text=json.dumps(mrf_missing_args), expected=(2,)).stdout)
+            require(missing_mrf["status"] == "MISSING_INPUT" and missing_mrf["data"] is None, f"{name} Skill wrapper inferred a component allocation")
+            checks += 1
+            price_case = next(case for case in mrf_cases if case["id"] == "mrf-potential-revenue")
+            priced = json.loads(self.run(f"skill-{name}-mrf-revenue", [self.node, wrapper, "run", "estimate_mrf_revenue", "--input", "-"], env=self.runtime_env, input_text=json.dumps(price_case["args"])).stdout)
+            require(priced["status"] == "READY" and abs(priced["data"]["values"]["totals"]["potentialRevenue"] - 2331.8) < 1e-7 and priced["data"]["values"]["currency"] == "USD" and priced["data"]["values"]["priceDate"] == "2026-01-01", f"{name} Skill wrapper changed the explicit price basis")
             checks += 1
             for scenario, configured, expected in (("wrong-version", wrong_engine, 4), ("unavailable", self.output / "no-such-engine.mjs", 4), ("relative", Path("relative-engine.mjs"), 5)):
                 env = dict(self.runtime_env)

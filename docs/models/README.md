@@ -4,6 +4,8 @@ Scope: implementation baseline `4ce9a24d5d1abb1cf66c279c66fc3cca6c5428c5c8bd6e96
 
 PR12 adds the explicitly identified [E01 conceptual water/leachate model](leachate-water-balance.md) below. Its assumptions and evidence are separate from the original baseline; existing numerical solvers are unchanged.
 
+PR13 adds the explicitly identified [E02 conceptual serial MRF model](mrf-material-recovery.md), with declared component routing, time/capacity bounds and separate potential product value. Its evidence does not replace the assumptions or identities of existing models.
+
 ## Evidence vocabulary
 
 - **Regression:** code matches recorded software expectations.
@@ -25,6 +27,7 @@ PR12 adds the explicitly identified [E01 conceptual water/leachate model](leacha
 | Methane and energy | [management](../../packages/core/src/methaneManagement.ts), [CHP](../../packages/core/src/energyRecovery.ts) | Analytical/parity; no site measurements, equipment curves or regulatory compliance |
 | Climate | [climate](../../packages/core/src/climateImpact.ts) | Published corrected GWP constants checked; no verified inventory or carbon credit |
 | E01 water and leachate | [TypeScript](../../packages/core/src/leachate.ts), [Python](../../packages/python/src/openenviro/leachate.py), [equations and primary sources](leachate-water-balance.md) | Independent hand calculations, conservation and parity; explicit period bucket, not HELP; no inferred treatment efficiencies, field calibration or discharge approval |
+| E02 material recovery | [TypeScript](../../packages/core/src/mrf.ts), [Python](../../packages/python/src/openenviro/mrf.py), [equations and primary source](mrf-material-recovery.md) | Independent hand calculations, complete parallel material balances and parity; explicit serial routes and capacity bypass; no inferred separation performance, recirculation, market eligibility or current prices |
 | Integrated city | [scenario](../../packages/core/src/cityScenario.ts), [comparison](../../packages/core/src/scenarioComparison.ts) | Composition of these models; inherits every input and model limitation |
 
 ## Calculation conventions

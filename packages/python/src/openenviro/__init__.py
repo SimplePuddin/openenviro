@@ -106,3 +106,6 @@ from .leachate import (
 )
 __all__ += ['LEACHATE_LIMITS', 'calculate_water_balance', 'calculate_leachate_loads',
             'screen_leachate_treatment']
+
+from .mrf import MRF_LIMITS, MRF_ELEMENTS, calculate_mrf, estimate_mrf_revenue
+__all__ += ['MRF_LIMITS', 'MRF_ELEMENTS', 'calculate_mrf', 'estimate_mrf_revenue']

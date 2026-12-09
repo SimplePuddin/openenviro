@@ -4,6 +4,8 @@ import {mkdir,writeFile} from 'node:fs/promises'
 import {join,resolve} from 'node:path'
 import {inspectAX} from './product_audit.mjs'
 const lit=JSON.stringify
+const expectedTargets=['overview','scenario','library','population','waste','composition','fleet','compost','landfill','gas','mrf','water','academy']
+const targets=cdp=>cdp.eval(`[...document.querySelectorAll('[data-oe-launch-target]')].map(e=>e.dataset.oeLaunchTarget)`)
 const click=(cdp,s)=>cdp.eval(`(()=>{const e=document.querySelector(${lit(s)});if(!e)throw Error('Missing launcher test target '+${lit(s)});e.click();return true})()`)
 const select=(cdp,id,value)=>cdp.eval(`(()=>{const e=document.getElementById(${lit(id)});e.value=${lit(value)};e.dispatchEvent(new Event('change',{bubbles:true}));return true})()`)
 const key=async(cdp,key,code,n,modifiers=0)=>{for(const type of ['keyDown','keyUp'])await cdp.send('Input.dispatchKeyEvent',{type,key,code,windowsVirtualKeyCode:n,nativeVirtualKeyCode:n,modifiers})}
@@ -18,7 +20,7 @@ export async function verifyLauncher({cdp,viewport,language,setInput,until,pass,
  await language('en');await viewport(1440);await click(cdp,'[data-oe-view="all"]')
  await cdp.eval(`document.querySelector('[data-oe-launcher-open]').focus();true`)
  await key(cdp,'k','KeyK',75,2);await opened(cdp,until)
- assert.equal(await cdp.eval(`document.querySelectorAll('[data-oe-launch-target]').length`),12)
+ assert.deepEqual(await targets(cdp),expectedTargets)
  await cdp.eval(`document.getElementById('waste-rate').focus();true`)
  assert.ok(await cdp.eval(`document.getElementById('oe-launcher').contains(document.activeElement)`),'native modal failed to protect background')
  await key(cdp,'Escape','Escape',27);await closed(cdp,until)
@@ -28,12 +30,14 @@ export async function verifyLauncher({cdp,viewport,language,setInput,until,pass,
  pass('Global shortcut opens native modal, protects background, restores Escape focus and does not steal editing keys')
  await open(cdp,until);await key(cdp,'ArrowUp','ArrowUp',38);await until(()=>cdp.eval(`document.querySelector('[data-oe-launch-active=true]').dataset.oeLaunchTarget==='academy'`),'wrap last tool')
  await key(cdp,'ArrowDown','ArrowDown',40);await until(()=>cdp.eval(`document.querySelector('[data-oe-launch-active=true]').dataset.oeLaunchTarget==='overview'`),'wrap first tool')
+ await search(cdp,setInput,until,'MRF',1);assert.equal(await cdp.eval(`document.querySelector('[data-oe-launch-active=true]').dataset.oeLaunchTarget`),'mrf')
+ await key(cdp,'Enter','Enter',13);await closed(cdp,until);await route(cdp,until,'#mrf-lab');await open(cdp,until)
  await search(cdp,setInput,until,'zzzz-unmatched',0);await key(cdp,'Enter','Enter',13);assert.ok(await cdp.eval(`document.getElementById('oe-launcher').open`))
  await search(cdp,setInput,until,'methane',1);assert.equal(await cdp.eval(`document.querySelector('[data-oe-launch-active=true]').dataset.oeLaunchTarget`),'gas')
  await key(cdp,'Enter','Enter',13);await closed(cdp,until);await route(cdp,until,'#gas-lab')
  await language('tr');await open(cdp,until);await search(cdp,setInput,until,'nufus',1);assert.equal(await cdp.eval(`document.querySelector('[data-oe-launch-active=true]').dataset.oeLaunchTarget`),'population');await click(cdp,'[data-oe-launcher-close]');await closed(cdp,until)
  await language('de');await open(cdp,until);await search(cdp,setInput,until,'Bevolkerung',1);assert.equal(await cdp.eval(`document.querySelector('[data-oe-launch-active=true]').dataset.oeLaunchTarget`),'population');await click(cdp,'[data-oe-launcher-close]');await closed(cdp,until)
- pass('Eleven mode-aware tools, localized search, wraparound selection, empty state and Enter navigation')
+ pass('Thirteen mode-aware tools, explicit MRF search and navigation, localized search, wraparound selection and empty state')
  await language('en');await modelMode(cdp,'Independent Labs');await until(()=>cdp.eval(`document.querySelector('[data-oe-nav="waste"]').hash==='#waste-lab'`),'independent launcher baseline')
  const before=await cdp.eval(`({value:document.getElementById('waste-rate').value,library:localStorage.getItem('openenviro.city-scenarios.v1')})`)
  await setInput('waste-rate','1.38');await click(cdp,'[data-oe-view="focused"]');await open(cdp,until);await search(cdp,setInput,until,'population',1);await key(cdp,'Enter','Enter',13);await route(cdp,until,'#population-lab')
@@ -60,5 +64,5 @@ export async function verifyLauncher({cdp,viewport,language,setInput,until,pass,
  await language('en');await viewport(1280);pass('Quick-start guide explains model modes, local backups and screening limits; visual evidence captured')
 }
 export async function verifyLauncherOffline({cdp,until,pass}){
- assert.equal(await cdp.eval('navigator.onLine'),false);await open(cdp,until);assert.equal(await cdp.eval(`document.querySelectorAll('[data-oe-launch-target]').length`),12);await click(cdp,'[data-oe-launch-target="gas"]');await closed(cdp,until);await route(cdp,until,'#gas-lab');pass('Tool launcher and model navigation remain available after real offline reload')
+ assert.equal(await cdp.eval('navigator.onLine'),false);await open(cdp,until);assert.deepEqual(await targets(cdp),expectedTargets);await click(cdp,'[data-oe-launch-target="mrf"]');await closed(cdp,until);await route(cdp,until,'#mrf-lab');await open(cdp,until);await click(cdp,'[data-oe-launch-target="gas"]');await closed(cdp,until);await route(cdp,until,'#gas-lab');pass('Tool launcher, explicit MRF route and model navigation remain available after real offline reload')
 }

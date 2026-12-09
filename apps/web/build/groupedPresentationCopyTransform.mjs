@@ -29,6 +29,8 @@ export const PRESENTATION_EXTRA_COPY_TABLES=Object.freeze({
   'apps/web/src/materialsWorkspaceCopy.ts':['text','labels'],
   'apps/web/src/materialsReview.ts':['units'],
   'apps/web/src/waterCopy.ts':['words'],
+  'apps/web/src/mrfCopy.ts':['words'],
+  'apps/web/src/components/MrfLabEntry.tsx':['copy'],
   'packages/core/src/engineeringReport.ts':['copy','css'],
   'packages/core/src/engineeringReportPrint.ts':['printCss'],
   'packages/core/src/chartAccessibility.ts':['copy'],
@@ -41,6 +43,7 @@ export const PRESENTATION_COPY_GROUPS=Object.freeze({
     'apps/web/src/projectEntryCopy.ts','apps/web/src/scenarioStudio.ts',
     'packages/core/src/engineeringReport.ts','packages/core/src/engineeringReportPrint.ts',
     'apps/web/src/workspaceNavigation.ts','apps/web/src/themePreference.ts',
+    'apps/web/src/components/MrfLabEntry.tsx',
     // FleetManager also imports these route-control translations eagerly.
     'apps/web/src/transportWorkspaceCopy.ts','apps/web/src/materialsLabCopy.ts',
     ...['OfflineStatus','EngineeringReportPanel','ScenarioSharePanel','WorkspaceView','MaterialFlowExplorer','ExpertProvenance','PopulationXlsxImport','PopulationCsvImport','GeometryStudio','LiveLandfillReport','GasSensitivityPanel','WorkspaceLauncher'].map(name=>'apps/web/src/components/'+name+'.tsx'),
@@ -49,6 +52,7 @@ export const PRESENTATION_COPY_GROUPS=Object.freeze({
   policy:['MunicipalObserved','MunicipalReference','PolicyComparison'].map(name=>'apps/web/src/components/'+name+'.tsx'),
   academy:['apps/web/src/academyStudio.ts','packages/core/src/academyCatalog.ts','packages/core/src/challengeFeedback.ts'],
   water:['apps/web/src/waterCopy.ts'],
+  mrf:['apps/web/src/mrfCopy.ts'],
 });
 
 export function createGroupedPresentationCopies(options={}){

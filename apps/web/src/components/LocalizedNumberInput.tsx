@@ -7,6 +7,7 @@ type Props = {
   onValueChange: (value: string) => void
   disabled?: boolean
   'aria-invalid'?: boolean
+  'aria-label'?: string
   'aria-describedby'?: string
   'data-oe-project-field'?: string
 }
@@ -17,7 +18,7 @@ export default function LocalizedNumberInput(props: Props) {
   const hint = decimalInputHint(language)
   const invalid = props['aria-invalid'] || !Number.isFinite(parseCanonicalEngineeringNumber(props.value))
   return <input id={props.id} type="text" inputMode="decimal" autoComplete="off" spellCheck={false}
-    disabled={props.disabled} aria-invalid={invalid} aria-describedby={props['aria-describedby']} data-oe-project-field={props['data-oe-project-field']}
+    disabled={props.disabled} aria-label={props['aria-label']} aria-invalid={invalid} aria-describedby={props['aria-describedby']} data-oe-project-field={props['data-oe-project-field']}
     aria-description={hint} title={hint} value={displayDecimalDraft(props.value, language)}
     onChange={event => props.onValueChange(canonicalDecimalDraft(event.target.value, language))} />
 }

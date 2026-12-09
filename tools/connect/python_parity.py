@@ -19,7 +19,8 @@ from typing import Any
 ABSOLUTE_TOLERANCE = 1e-7
 RELATIVE_TOLERANCE = 1e-10
 WATER_TOOLS = ("calculate_water_balance", "calculate_leachate_loads", "screen_leachate_treatment")
-TOOLS = ("project_population", "calculate_waste", "design_landfill", "simulate_methane", *WATER_TOOLS)
+MRF_TOOLS = ("calculate_mrf", "estimate_mrf_revenue")
+TOOLS = ("project_population", "calculate_waste", "design_landfill", "simulate_methane", *WATER_TOOLS, *MRF_TOOLS)
 GEOMETRY_UNITS = {
     "baseLength": "m", "baseWidth": "m", "height": "m", "sideSlope": "m/m",
     "supportAreaFraction": "fraction", "setback": "m", "topLength": "m", "topWidth": "m",
@@ -87,6 +88,42 @@ UNITS.update({
     },
 })
 
+# Independent dimensional contract for the Python MRF SDK, not response-derived.
+MRF_MASSES = ('wetMass', 'waterMass', 'dryMass', 'uncharacterizedDryMass', 'biodegradableDryMass', 'remainingDryMass')
+MRF_ELEMENTS = ('C', 'H', 'O', 'N', 'S', 'P')
+
+
+def mrf_amount_units(prefix):
+    return {**{prefix + '.' + field: 'tonnes/period' for field in MRF_MASSES},
+            **{prefix + '.elementMasses.' + field: 'tonnes/period' for field in MRF_ELEMENTS}}
+
+
+MRF_PROCESS_UNITS = {
+    'values.periodDays': 'day', 'values.productYieldFraction': 'fraction',
+    **{'values.stages[].' + field: unit for field, unit in {
+        'capacityTonnesPerHour': 'tonnes/hour', 'operatingHours': 'hour', 'availabilityFraction': 'fraction',
+        'availableHours': 'hour', 'capacityWetMass': 'tonnes/period', 'unusedCapacityWetMass': 'tonnes/period',
+        'processedFraction': 'fraction', 'capacityUtilizationFraction': 'fraction',
+    }.items()},
+}
+for branch in ('feedTotals', 'processedTotals', 'rejectTotals', 'balanceErrors', 'feedComponents[]', 'processedComponents[]', 'rejectComponents[]', 'componentBalanceErrors[]'):
+    MRF_PROCESS_UNITS.update(mrf_amount_units('values.stages[].' + branch))
+for branch in ('values.stages[].products[]', 'values.stages[].otherOutflow', 'values.stages[].capacityBypass', 'values.terminalStreams[]'):
+    for child in ('totals', 'components[]'):
+        MRF_PROCESS_UNITS.update(mrf_amount_units(branch + '.' + child))
+for branch in ('values.stages[].products[]', 'values.terminalStreams[]'):
+    MRF_PROCESS_UNITS.update({branch + '.' + field: 'tonnes/period' for field in ('targetWetMass', 'nonTargetWetMass', 'originalTargetWetMass', 'processedTargetWetMass')})
+    MRF_PROCESS_UNITS.update({branch + '.' + field: 'fraction' for field in ('purityFraction', 'targetRecoveryFraction', 'processedRecoveryFraction')})
+MRF_PROCESS_UNITS.update(mrf_amount_units('values.componentBalanceErrors[]'))
+for branch in ('input', 'products', 'otherOutflows', 'capacityBypass', 'finalReject', 'output', 'balanceErrors'):
+    MRF_PROCESS_UNITS.update(mrf_amount_units('values.totals.' + branch))
+UNITS['calculate_mrf'] = MRF_PROCESS_UNITS
+UNITS['estimate_mrf_revenue'] = {
+    'values.periodDays': 'day', 'values.products[].marketedFraction': 'fraction', 'values.products[].pricePerTonne': 'currency/tonne',
+    **{'values.' + branch + '.' + field: 'tonnes/period' for branch in ('products[]', 'totals') for field in ('producedWetMass', 'marketedWetMass', 'unmarketedWetMass')},
+    **{'values.' + branch + '.potentialRevenue': 'currency/period' for branch in ('products[]', 'totals')},
+}
+
 
 def fail(message: str) -> None:
     raise ValueError(message)
@@ -133,10 +170,10 @@ def compare(actual: Any, expected: Any, path: str = "$") -> int:
 
 
 def invoke(tool: str, args: dict[str, Any], sdk: Any) -> Any:
-    if tool in WATER_TOOLS:
+    if tool in (*WATER_TOOLS, *MRF_TOOLS):
         def snake_keys(value):
             if isinstance(value, dict):
-                return {re.sub(r'([A-Z])', lambda m: '_' + m[1].lower(), key): snake_keys(item) for key, item in value.items() if key not in ('locale', 'sourceDeclarations')}
+                return {(key if key in MRF_ELEMENTS else re.sub(r'([A-Z])', lambda m: '_' + m[1].lower(), key)): snake_keys(item) for key, item in value.items() if key not in ('locale', 'sourceDeclarations')}
             if isinstance(value, list):
                 return [snake_keys(item) for item in value]
             return value
@@ -183,10 +220,10 @@ def main() -> int:
         fail("Parity fixture output exceeds 8 MiB")
     bundle = json.loads(input_path.read_text(encoding="utf-8"), parse_constant=lambda value: fail(f"Invalid JSON numeric constant {value}"))
     cases = bundle.get("cases")
-    if bundle.get("schemaVersion") != "openenviro-connect-parity-input-v1" or not isinstance(cases, list) or not 15 <= len(cases) <= 64:
-        fail("Expected 15..64 explicit direct-model parity cases")
+    if bundle.get("schemaVersion") != "openenviro-connect-parity-input-v1" or not isinstance(cases, list) or not 19 <= len(cases) <= 64:
+        fail("Expected 19..64 explicit direct-model parity cases")
     if set(item["tool"] for item in cases) != set(TOOLS):
-        fail("All seven direct models must be exercised")
+        fail("All nine direct models must be exercised")
     ids: set[str] = set()
     rows = []
     scalars = 0
@@ -210,6 +247,8 @@ def main() -> int:
                 fail(f"Scientific reference status was lost in {case_id}")
         if tool in WATER_TOOLS and result["data"].get("scientificStatus") != "CONCEPTUAL_NOT_HELP":
             fail(f"Conceptual water-model limitation was lost in {case_id}")
+        if tool in MRF_TOOLS and result["data"].get("scientificStatus") != "CONCEPTUAL_MRF":
+            fail(f"Conceptual MRF-model limitation was lost in {case_id}")
         scalars += compared
         rows.append({"id": case_id, "tool": tool, "status": "PASS", "scalars": compared})
     report = {

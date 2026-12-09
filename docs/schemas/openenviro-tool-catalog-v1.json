@@ -1,7 +1,7 @@
 {
   "schemaVersion": "openenviro-tool-catalog-v1",
   "package": "@simplepuddin/openenviro-connect",
-  "version": "0.1.0-alpha.2",
+  "version": "0.1.0-alpha.3",
   "tools": [
     {
       "name": "calculate_leachate_loads",
@@ -450,7 +450,2657 @@
                 "const": "@simplepuddin/openenviro-connect"
               },
               "packageVersion": {
-                "const": "0.1.0-alpha.2"
+                "const": "0.1.0-alpha.3"
+              },
+              "id": {
+                "type": "string"
+              },
+              "version": {
+                "type": [
+                  "integer",
+                  "string"
+                ]
+              },
+              "fingerprint": {
+                "type": [
+                  "string",
+                  "null"
+                ]
+              }
+            },
+            "required": [
+              "package",
+              "packageVersion",
+              "id",
+              "version",
+              "fingerprint"
+            ],
+            "additionalProperties": false
+          }
+        },
+        "required": [
+          "schemaVersion",
+          "tool",
+          "status",
+          "locale",
+          "data",
+          "issues",
+          "warnings",
+          "provenance",
+          "model"
+        ],
+        "additionalProperties": false,
+        "allOf": [
+          {
+            "if": {
+              "properties": {
+                "status": {
+                  "const": "READY"
+                }
+              },
+              "required": [
+                "status"
+              ]
+            },
+            "then": {
+              "properties": {
+                "data": {
+                  "type": "object"
+                }
+              }
+            }
+          }
+        ]
+      },
+      "annotations": {
+        "readOnlyHint": true,
+        "destructiveHint": false,
+        "idempotentHint": true,
+        "openWorldHint": false
+      }
+    },
+    {
+      "name": "calculate_mrf",
+      "description": "Calculate a fully explicit serial mechanical separation process with capacity bypass, component allocations, product purity/recovery and complete physical mass ledgers.",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "periodDays": {
+            "type": "number",
+            "exclusiveMinimum": 0,
+            "maximum": 366,
+            "description": "Explicit represented period length in days. Input and output masses are tonnes over this whole period, never implicitly daily."
+          },
+          "components": {
+            "type": "array",
+            "minItems": 1,
+            "maxItems": 30,
+            "items": {
+              "type": "object",
+              "properties": {
+                "id": {
+                  "type": "string",
+                  "minLength": 1,
+                  "maxLength": 160,
+                  "description": "Literal stable component, stage or product identifier. Unicode, case and order are preserved; labels imply no material properties."
+                },
+                "wetMass": {
+                  "type": "number",
+                  "minimum": 0,
+                  "description": "Explicit wetMass in metric tonnes over periodDays."
+                },
+                "waterMass": {
+                  "type": "number",
+                  "minimum": 0,
+                  "description": "Explicit waterMass in metric tonnes over periodDays."
+                },
+                "dryMass": {
+                  "type": "number",
+                  "minimum": 0,
+                  "description": "Explicit dryMass in metric tonnes over periodDays."
+                },
+                "uncharacterizedDryMass": {
+                  "type": "number",
+                  "minimum": 0,
+                  "description": "Explicit uncharacterizedDryMass in metric tonnes over periodDays."
+                },
+                "biodegradableDryMass": {
+                  "type": "number",
+                  "minimum": 0,
+                  "description": "Explicit biodegradableDryMass in metric tonnes over periodDays."
+                },
+                "remainingDryMass": {
+                  "type": "number",
+                  "minimum": 0,
+                  "description": "Explicit remainingDryMass in metric tonnes over periodDays."
+                },
+                "elementMasses": {
+                  "type": "object",
+                  "properties": {
+                    "C": {
+                      "type": "number",
+                      "minimum": 0,
+                      "description": "Explicit C mass in metric tonnes over periodDays."
+                    },
+                    "H": {
+                      "type": "number",
+                      "minimum": 0,
+                      "description": "Explicit H mass in metric tonnes over periodDays."
+                    },
+                    "O": {
+                      "type": "number",
+                      "minimum": 0,
+                      "description": "Explicit O mass in metric tonnes over periodDays."
+                    },
+                    "N": {
+                      "type": "number",
+                      "minimum": 0,
+                      "description": "Explicit N mass in metric tonnes over periodDays."
+                    },
+                    "S": {
+                      "type": "number",
+                      "minimum": 0,
+                      "description": "Explicit S mass in metric tonnes over periodDays."
+                    },
+                    "P": {
+                      "type": "number",
+                      "minimum": 0,
+                      "description": "Explicit P mass in metric tonnes over periodDays."
+                    }
+                  },
+                  "required": [
+                    "C",
+                    "H",
+                    "O",
+                    "N",
+                    "S",
+                    "P"
+                  ],
+                  "additionalProperties": false
+                }
+              },
+              "required": [
+                "id",
+                "wetMass",
+                "waterMass",
+                "dryMass",
+                "uncharacterizedDryMass",
+                "biodegradableDryMass",
+                "remainingDryMass",
+                "elementMasses"
+              ],
+              "additionalProperties": false
+            },
+            "description": "One through 30 complete component ledgers. Wet = water + dry, dry = six elements + uncharacterized dry = biodegradable + remaining dry."
+          },
+          "stages": {
+            "type": "array",
+            "minItems": 1,
+            "maxItems": 8,
+            "items": {
+              "type": "object",
+              "properties": {
+                "id": {
+                  "type": "string",
+                  "minLength": 1,
+                  "maxLength": 160,
+                  "description": "Literal stable component, stage or product identifier. Unicode, case and order are preserved; labels imply no material properties."
+                },
+                "capacityTonnesPerHour": {
+                  "type": "number",
+                  "minimum": 0,
+                  "description": "Explicit wet-feed nameplate capacity in tonnes per operating hour."
+                },
+                "operatingHours": {
+                  "type": "number",
+                  "minimum": 0,
+                  "description": "Total scheduled hours during periodDays, at most 24 × periodDays."
+                },
+                "availabilityFraction": {
+                  "type": "number",
+                  "minimum": 0,
+                  "description": "Explicit availability fraction applied once to operating hours.",
+                  "maximum": 1
+                },
+                "products": {
+                  "type": "array",
+                  "minItems": 1,
+                  "maxItems": 8,
+                  "items": {
+                    "type": "object",
+                    "properties": {
+                      "id": {
+                        "type": "string",
+                        "minLength": 1,
+                        "maxLength": 160,
+                        "description": "Literal stable component, stage or product identifier. Unicode, case and order are preserved; labels imply no material properties."
+                      },
+                      "targetComponentIds": {
+                        "type": "array",
+                        "minItems": 1,
+                        "maxItems": 30,
+                        "items": {
+                          "type": "string",
+                          "minLength": 1,
+                          "maxLength": 160,
+                          "description": "Literal stable component, stage or product identifier. Unicode, case and order are preserved; labels imply no material properties."
+                        },
+                        "description": "Explicit component IDs used only to calculate product purity and recovery; no target is inferred."
+                      },
+                      "allocations": {
+                        "type": "array",
+                        "minItems": 1,
+                        "maxItems": 30,
+                        "items": {
+                          "type": "object",
+                          "properties": {
+                            "componentId": {
+                              "type": "string",
+                              "minLength": 1,
+                              "maxLength": 160,
+                              "description": "Literal stable component, stage or product identifier. Unicode, case and order are preserved; labels imply no material properties."
+                            },
+                            "fraction": {
+                              "type": "number",
+                              "minimum": 0,
+                              "description": "Explicit fraction of this component in processed feed allocated to this outlet. Products plus named other outlet must sum to at most one.",
+                              "maximum": 1
+                            }
+                          },
+                          "required": [
+                            "componentId",
+                            "fraction"
+                          ],
+                          "additionalProperties": false
+                        },
+                        "description": "Exactly the full ordered component identifier list; omissions or reordered coefficients are invalid."
+                      }
+                    },
+                    "required": [
+                      "id",
+                      "targetComponentIds",
+                      "allocations"
+                    ],
+                    "additionalProperties": false
+                  },
+                  "description": "One through eight explicit products per stage; product IDs are globally unique."
+                },
+                "otherOutflow": {
+                  "type": "object",
+                  "properties": {
+                    "id": {
+                      "type": "string",
+                      "minLength": 1,
+                      "maxLength": 160,
+                      "description": "Literal stable component, stage or product identifier. Unicode, case and order are preserved; labels imply no material properties."
+                    },
+                    "allocations": {
+                      "type": "array",
+                      "minItems": 1,
+                      "maxItems": 30,
+                      "items": {
+                        "type": "object",
+                        "properties": {
+                          "componentId": {
+                            "type": "string",
+                            "minLength": 1,
+                            "maxLength": 160,
+                            "description": "Literal stable component, stage or product identifier. Unicode, case and order are preserved; labels imply no material properties."
+                          },
+                          "fraction": {
+                            "type": "number",
+                            "minimum": 0,
+                            "description": "Explicit fraction of this component in processed feed allocated to this outlet. Products plus named other outlet must sum to at most one.",
+                            "maximum": 1
+                          }
+                        },
+                        "required": [
+                          "componentId",
+                          "fraction"
+                        ],
+                        "additionalProperties": false
+                      },
+                      "description": "Exactly the full ordered component identifier list; omissions or reordered coefficients are invalid."
+                    }
+                  },
+                  "required": [
+                    "id",
+                    "allocations"
+                  ],
+                  "additionalProperties": false
+                }
+              },
+              "required": [
+                "id",
+                "capacityTonnesPerHour",
+                "operatingHours",
+                "availabilityFraction",
+                "products",
+                "otherOutflow"
+              ],
+              "additionalProperties": false
+            },
+            "description": "One through eight serial stages. Only processed reject feeds the next stage; capacity bypass is terminal. Closed recirculation is unsupported."
+          },
+          "locale": {
+            "enum": [
+              "en",
+              "tr",
+              "de"
+            ],
+            "description": "Presentation language only; omitted means English."
+          },
+          "sourceDeclarations": {
+            "type": "array",
+            "maxItems": 64,
+            "items": {
+              "type": "object",
+              "properties": {
+                "field": {
+                  "type": "string",
+                  "minLength": 1,
+                  "maxLength": 120
+                },
+                "kind": {
+                  "enum": [
+                    "measured",
+                    "published",
+                    "assumed",
+                    "user-provided",
+                    "unknown"
+                  ]
+                },
+                "citation": {
+                  "type": "string",
+                  "maxLength": 2000
+                }
+              },
+              "required": [
+                "field",
+                "kind",
+                "citation"
+              ],
+              "additionalProperties": false
+            }
+          }
+        },
+        "required": [
+          "periodDays",
+          "components",
+          "stages"
+        ],
+        "additionalProperties": false,
+        "$schema": "https://json-schema.org/draft/2020-12/schema"
+      },
+      "outputSchema": {
+        "$schema": "https://json-schema.org/draft/2020-12/schema",
+        "type": "object",
+        "properties": {
+          "schemaVersion": {
+            "const": "openenviro-tool-result-v1"
+          },
+          "tool": {
+            "const": "calculate_mrf"
+          },
+          "status": {
+            "enum": [
+              "READY",
+              "MISSING_INPUT",
+              "INVALID",
+              "UNSUPPORTED",
+              "ERROR"
+            ]
+          },
+          "locale": {
+            "enum": [
+              "en",
+              "tr",
+              "de"
+            ]
+          },
+          "data": {
+            "anyOf": [
+              {
+                "type": "object",
+                "properties": {
+                  "values": {
+                    "type": "object",
+                    "properties": {
+                      "unit": {
+                        "const": "tonnes/period"
+                      },
+                      "periodDays": {
+                        "type": "number"
+                      },
+                      "stages": {
+                        "type": "array",
+                        "items": {
+                          "type": "object",
+                          "properties": {
+                            "id": {
+                              "type": "string"
+                            },
+                            "capacityTonnesPerHour": {
+                              "type": "number"
+                            },
+                            "operatingHours": {
+                              "type": "number"
+                            },
+                            "availabilityFraction": {
+                              "type": "number"
+                            },
+                            "availableHours": {
+                              "type": "number"
+                            },
+                            "capacityWetMass": {
+                              "type": "number"
+                            },
+                            "unusedCapacityWetMass": {
+                              "type": "number"
+                            },
+                            "processedFraction": {
+                              "anyOf": [
+                                {
+                                  "type": "number"
+                                },
+                                {
+                                  "type": "null"
+                                }
+                              ]
+                            },
+                            "capacityUtilizationFraction": {
+                              "anyOf": [
+                                {
+                                  "type": "number"
+                                },
+                                {
+                                  "type": "null"
+                                }
+                              ]
+                            },
+                            "feedComponents": {
+                              "type": "array",
+                              "items": {
+                                "type": "object",
+                                "properties": {
+                                  "id": {
+                                    "type": "string"
+                                  },
+                                  "wetMass": {
+                                    "type": "number"
+                                  },
+                                  "waterMass": {
+                                    "type": "number"
+                                  },
+                                  "dryMass": {
+                                    "type": "number"
+                                  },
+                                  "uncharacterizedDryMass": {
+                                    "type": "number"
+                                  },
+                                  "biodegradableDryMass": {
+                                    "type": "number"
+                                  },
+                                  "remainingDryMass": {
+                                    "type": "number"
+                                  },
+                                  "elementMasses": {
+                                    "type": "object",
+                                    "properties": {
+                                      "C": {
+                                        "type": "number"
+                                      },
+                                      "H": {
+                                        "type": "number"
+                                      },
+                                      "O": {
+                                        "type": "number"
+                                      },
+                                      "N": {
+                                        "type": "number"
+                                      },
+                                      "S": {
+                                        "type": "number"
+                                      },
+                                      "P": {
+                                        "type": "number"
+                                      }
+                                    },
+                                    "required": [
+                                      "C",
+                                      "H",
+                                      "O",
+                                      "N",
+                                      "S",
+                                      "P"
+                                    ],
+                                    "additionalProperties": false
+                                  }
+                                },
+                                "required": [
+                                  "id",
+                                  "wetMass",
+                                  "waterMass",
+                                  "dryMass",
+                                  "uncharacterizedDryMass",
+                                  "biodegradableDryMass",
+                                  "remainingDryMass",
+                                  "elementMasses"
+                                ],
+                                "additionalProperties": false
+                              }
+                            },
+                            "feedTotals": {
+                              "type": "object",
+                              "properties": {
+                                "wetMass": {
+                                  "type": "number"
+                                },
+                                "waterMass": {
+                                  "type": "number"
+                                },
+                                "dryMass": {
+                                  "type": "number"
+                                },
+                                "uncharacterizedDryMass": {
+                                  "type": "number"
+                                },
+                                "biodegradableDryMass": {
+                                  "type": "number"
+                                },
+                                "remainingDryMass": {
+                                  "type": "number"
+                                },
+                                "elementMasses": {
+                                  "type": "object",
+                                  "properties": {
+                                    "C": {
+                                      "type": "number"
+                                    },
+                                    "H": {
+                                      "type": "number"
+                                    },
+                                    "O": {
+                                      "type": "number"
+                                    },
+                                    "N": {
+                                      "type": "number"
+                                    },
+                                    "S": {
+                                      "type": "number"
+                                    },
+                                    "P": {
+                                      "type": "number"
+                                    }
+                                  },
+                                  "required": [
+                                    "C",
+                                    "H",
+                                    "O",
+                                    "N",
+                                    "S",
+                                    "P"
+                                  ],
+                                  "additionalProperties": false
+                                }
+                              },
+                              "required": [
+                                "wetMass",
+                                "waterMass",
+                                "dryMass",
+                                "uncharacterizedDryMass",
+                                "biodegradableDryMass",
+                                "remainingDryMass",
+                                "elementMasses"
+                              ],
+                              "additionalProperties": false
+                            },
+                            "processedComponents": {
+                              "type": "array",
+                              "items": {
+                                "type": "object",
+                                "properties": {
+                                  "id": {
+                                    "type": "string"
+                                  },
+                                  "wetMass": {
+                                    "type": "number"
+                                  },
+                                  "waterMass": {
+                                    "type": "number"
+                                  },
+                                  "dryMass": {
+                                    "type": "number"
+                                  },
+                                  "uncharacterizedDryMass": {
+                                    "type": "number"
+                                  },
+                                  "biodegradableDryMass": {
+                                    "type": "number"
+                                  },
+                                  "remainingDryMass": {
+                                    "type": "number"
+                                  },
+                                  "elementMasses": {
+                                    "type": "object",
+                                    "properties": {
+                                      "C": {
+                                        "type": "number"
+                                      },
+                                      "H": {
+                                        "type": "number"
+                                      },
+                                      "O": {
+                                        "type": "number"
+                                      },
+                                      "N": {
+                                        "type": "number"
+                                      },
+                                      "S": {
+                                        "type": "number"
+                                      },
+                                      "P": {
+                                        "type": "number"
+                                      }
+                                    },
+                                    "required": [
+                                      "C",
+                                      "H",
+                                      "O",
+                                      "N",
+                                      "S",
+                                      "P"
+                                    ],
+                                    "additionalProperties": false
+                                  }
+                                },
+                                "required": [
+                                  "id",
+                                  "wetMass",
+                                  "waterMass",
+                                  "dryMass",
+                                  "uncharacterizedDryMass",
+                                  "biodegradableDryMass",
+                                  "remainingDryMass",
+                                  "elementMasses"
+                                ],
+                                "additionalProperties": false
+                              }
+                            },
+                            "processedTotals": {
+                              "type": "object",
+                              "properties": {
+                                "wetMass": {
+                                  "type": "number"
+                                },
+                                "waterMass": {
+                                  "type": "number"
+                                },
+                                "dryMass": {
+                                  "type": "number"
+                                },
+                                "uncharacterizedDryMass": {
+                                  "type": "number"
+                                },
+                                "biodegradableDryMass": {
+                                  "type": "number"
+                                },
+                                "remainingDryMass": {
+                                  "type": "number"
+                                },
+                                "elementMasses": {
+                                  "type": "object",
+                                  "properties": {
+                                    "C": {
+                                      "type": "number"
+                                    },
+                                    "H": {
+                                      "type": "number"
+                                    },
+                                    "O": {
+                                      "type": "number"
+                                    },
+                                    "N": {
+                                      "type": "number"
+                                    },
+                                    "S": {
+                                      "type": "number"
+                                    },
+                                    "P": {
+                                      "type": "number"
+                                    }
+                                  },
+                                  "required": [
+                                    "C",
+                                    "H",
+                                    "O",
+                                    "N",
+                                    "S",
+                                    "P"
+                                  ],
+                                  "additionalProperties": false
+                                }
+                              },
+                              "required": [
+                                "wetMass",
+                                "waterMass",
+                                "dryMass",
+                                "uncharacterizedDryMass",
+                                "biodegradableDryMass",
+                                "remainingDryMass",
+                                "elementMasses"
+                              ],
+                              "additionalProperties": false
+                            },
+                            "products": {
+                              "type": "array",
+                              "items": {
+                                "type": "object",
+                                "properties": {
+                                  "key": {
+                                    "type": "string"
+                                  },
+                                  "kind": {
+                                    "const": "product"
+                                  },
+                                  "stageId": {
+                                    "type": "string"
+                                  },
+                                  "id": {
+                                    "type": "string"
+                                  },
+                                  "components": {
+                                    "type": "array",
+                                    "items": {
+                                      "type": "object",
+                                      "properties": {
+                                        "id": {
+                                          "type": "string"
+                                        },
+                                        "wetMass": {
+                                          "type": "number"
+                                        },
+                                        "waterMass": {
+                                          "type": "number"
+                                        },
+                                        "dryMass": {
+                                          "type": "number"
+                                        },
+                                        "uncharacterizedDryMass": {
+                                          "type": "number"
+                                        },
+                                        "biodegradableDryMass": {
+                                          "type": "number"
+                                        },
+                                        "remainingDryMass": {
+                                          "type": "number"
+                                        },
+                                        "elementMasses": {
+                                          "type": "object",
+                                          "properties": {
+                                            "C": {
+                                              "type": "number"
+                                            },
+                                            "H": {
+                                              "type": "number"
+                                            },
+                                            "O": {
+                                              "type": "number"
+                                            },
+                                            "N": {
+                                              "type": "number"
+                                            },
+                                            "S": {
+                                              "type": "number"
+                                            },
+                                            "P": {
+                                              "type": "number"
+                                            }
+                                          },
+                                          "required": [
+                                            "C",
+                                            "H",
+                                            "O",
+                                            "N",
+                                            "S",
+                                            "P"
+                                          ],
+                                          "additionalProperties": false
+                                        }
+                                      },
+                                      "required": [
+                                        "id",
+                                        "wetMass",
+                                        "waterMass",
+                                        "dryMass",
+                                        "uncharacterizedDryMass",
+                                        "biodegradableDryMass",
+                                        "remainingDryMass",
+                                        "elementMasses"
+                                      ],
+                                      "additionalProperties": false
+                                    }
+                                  },
+                                  "totals": {
+                                    "type": "object",
+                                    "properties": {
+                                      "wetMass": {
+                                        "type": "number"
+                                      },
+                                      "waterMass": {
+                                        "type": "number"
+                                      },
+                                      "dryMass": {
+                                        "type": "number"
+                                      },
+                                      "uncharacterizedDryMass": {
+                                        "type": "number"
+                                      },
+                                      "biodegradableDryMass": {
+                                        "type": "number"
+                                      },
+                                      "remainingDryMass": {
+                                        "type": "number"
+                                      },
+                                      "elementMasses": {
+                                        "type": "object",
+                                        "properties": {
+                                          "C": {
+                                            "type": "number"
+                                          },
+                                          "H": {
+                                            "type": "number"
+                                          },
+                                          "O": {
+                                            "type": "number"
+                                          },
+                                          "N": {
+                                            "type": "number"
+                                          },
+                                          "S": {
+                                            "type": "number"
+                                          },
+                                          "P": {
+                                            "type": "number"
+                                          }
+                                        },
+                                        "required": [
+                                          "C",
+                                          "H",
+                                          "O",
+                                          "N",
+                                          "S",
+                                          "P"
+                                        ],
+                                        "additionalProperties": false
+                                      }
+                                    },
+                                    "required": [
+                                      "wetMass",
+                                      "waterMass",
+                                      "dryMass",
+                                      "uncharacterizedDryMass",
+                                      "biodegradableDryMass",
+                                      "remainingDryMass",
+                                      "elementMasses"
+                                    ],
+                                    "additionalProperties": false
+                                  },
+                                  "targetComponentIds": {
+                                    "type": "array",
+                                    "items": {
+                                      "type": "string"
+                                    }
+                                  },
+                                  "targetWetMass": {
+                                    "type": "number"
+                                  },
+                                  "nonTargetWetMass": {
+                                    "type": "number"
+                                  },
+                                  "originalTargetWetMass": {
+                                    "type": "number"
+                                  },
+                                  "processedTargetWetMass": {
+                                    "type": "number"
+                                  },
+                                  "purityFraction": {
+                                    "anyOf": [
+                                      {
+                                        "type": "number"
+                                      },
+                                      {
+                                        "type": "null"
+                                      }
+                                    ]
+                                  },
+                                  "targetRecoveryFraction": {
+                                    "anyOf": [
+                                      {
+                                        "type": "number"
+                                      },
+                                      {
+                                        "type": "null"
+                                      }
+                                    ]
+                                  },
+                                  "processedRecoveryFraction": {
+                                    "anyOf": [
+                                      {
+                                        "type": "number"
+                                      },
+                                      {
+                                        "type": "null"
+                                      }
+                                    ]
+                                  }
+                                },
+                                "required": [
+                                  "key",
+                                  "kind",
+                                  "stageId",
+                                  "id",
+                                  "components",
+                                  "totals",
+                                  "targetComponentIds",
+                                  "targetWetMass",
+                                  "nonTargetWetMass",
+                                  "originalTargetWetMass",
+                                  "processedTargetWetMass",
+                                  "purityFraction",
+                                  "targetRecoveryFraction",
+                                  "processedRecoveryFraction"
+                                ],
+                                "additionalProperties": false
+                              }
+                            },
+                            "otherOutflow": {
+                              "type": "object",
+                              "properties": {
+                                "key": {
+                                  "type": "string"
+                                },
+                                "kind": {
+                                  "const": "other"
+                                },
+                                "stageId": {
+                                  "type": "string"
+                                },
+                                "id": {
+                                  "type": "string"
+                                },
+                                "components": {
+                                  "type": "array",
+                                  "items": {
+                                    "type": "object",
+                                    "properties": {
+                                      "id": {
+                                        "type": "string"
+                                      },
+                                      "wetMass": {
+                                        "type": "number"
+                                      },
+                                      "waterMass": {
+                                        "type": "number"
+                                      },
+                                      "dryMass": {
+                                        "type": "number"
+                                      },
+                                      "uncharacterizedDryMass": {
+                                        "type": "number"
+                                      },
+                                      "biodegradableDryMass": {
+                                        "type": "number"
+                                      },
+                                      "remainingDryMass": {
+                                        "type": "number"
+                                      },
+                                      "elementMasses": {
+                                        "type": "object",
+                                        "properties": {
+                                          "C": {
+                                            "type": "number"
+                                          },
+                                          "H": {
+                                            "type": "number"
+                                          },
+                                          "O": {
+                                            "type": "number"
+                                          },
+                                          "N": {
+                                            "type": "number"
+                                          },
+                                          "S": {
+                                            "type": "number"
+                                          },
+                                          "P": {
+                                            "type": "number"
+                                          }
+                                        },
+                                        "required": [
+                                          "C",
+                                          "H",
+                                          "O",
+                                          "N",
+                                          "S",
+                                          "P"
+                                        ],
+                                        "additionalProperties": false
+                                      }
+                                    },
+                                    "required": [
+                                      "id",
+                                      "wetMass",
+                                      "waterMass",
+                                      "dryMass",
+                                      "uncharacterizedDryMass",
+                                      "biodegradableDryMass",
+                                      "remainingDryMass",
+                                      "elementMasses"
+                                    ],
+                                    "additionalProperties": false
+                                  }
+                                },
+                                "totals": {
+                                  "type": "object",
+                                  "properties": {
+                                    "wetMass": {
+                                      "type": "number"
+                                    },
+                                    "waterMass": {
+                                      "type": "number"
+                                    },
+                                    "dryMass": {
+                                      "type": "number"
+                                    },
+                                    "uncharacterizedDryMass": {
+                                      "type": "number"
+                                    },
+                                    "biodegradableDryMass": {
+                                      "type": "number"
+                                    },
+                                    "remainingDryMass": {
+                                      "type": "number"
+                                    },
+                                    "elementMasses": {
+                                      "type": "object",
+                                      "properties": {
+                                        "C": {
+                                          "type": "number"
+                                        },
+                                        "H": {
+                                          "type": "number"
+                                        },
+                                        "O": {
+                                          "type": "number"
+                                        },
+                                        "N": {
+                                          "type": "number"
+                                        },
+                                        "S": {
+                                          "type": "number"
+                                        },
+                                        "P": {
+                                          "type": "number"
+                                        }
+                                      },
+                                      "required": [
+                                        "C",
+                                        "H",
+                                        "O",
+                                        "N",
+                                        "S",
+                                        "P"
+                                      ],
+                                      "additionalProperties": false
+                                    }
+                                  },
+                                  "required": [
+                                    "wetMass",
+                                    "waterMass",
+                                    "dryMass",
+                                    "uncharacterizedDryMass",
+                                    "biodegradableDryMass",
+                                    "remainingDryMass",
+                                    "elementMasses"
+                                  ],
+                                  "additionalProperties": false
+                                }
+                              },
+                              "required": [
+                                "key",
+                                "kind",
+                                "stageId",
+                                "id",
+                                "components",
+                                "totals"
+                              ],
+                              "additionalProperties": false
+                            },
+                            "capacityBypass": {
+                              "type": "object",
+                              "properties": {
+                                "key": {
+                                  "type": "string"
+                                },
+                                "kind": {
+                                  "const": "capacity-bypass"
+                                },
+                                "stageId": {
+                                  "type": "string"
+                                },
+                                "id": {
+                                  "type": "string"
+                                },
+                                "components": {
+                                  "type": "array",
+                                  "items": {
+                                    "type": "object",
+                                    "properties": {
+                                      "id": {
+                                        "type": "string"
+                                      },
+                                      "wetMass": {
+                                        "type": "number"
+                                      },
+                                      "waterMass": {
+                                        "type": "number"
+                                      },
+                                      "dryMass": {
+                                        "type": "number"
+                                      },
+                                      "uncharacterizedDryMass": {
+                                        "type": "number"
+                                      },
+                                      "biodegradableDryMass": {
+                                        "type": "number"
+                                      },
+                                      "remainingDryMass": {
+                                        "type": "number"
+                                      },
+                                      "elementMasses": {
+                                        "type": "object",
+                                        "properties": {
+                                          "C": {
+                                            "type": "number"
+                                          },
+                                          "H": {
+                                            "type": "number"
+                                          },
+                                          "O": {
+                                            "type": "number"
+                                          },
+                                          "N": {
+                                            "type": "number"
+                                          },
+                                          "S": {
+                                            "type": "number"
+                                          },
+                                          "P": {
+                                            "type": "number"
+                                          }
+                                        },
+                                        "required": [
+                                          "C",
+                                          "H",
+                                          "O",
+                                          "N",
+                                          "S",
+                                          "P"
+                                        ],
+                                        "additionalProperties": false
+                                      }
+                                    },
+                                    "required": [
+                                      "id",
+                                      "wetMass",
+                                      "waterMass",
+                                      "dryMass",
+                                      "uncharacterizedDryMass",
+                                      "biodegradableDryMass",
+                                      "remainingDryMass",
+                                      "elementMasses"
+                                    ],
+                                    "additionalProperties": false
+                                  }
+                                },
+                                "totals": {
+                                  "type": "object",
+                                  "properties": {
+                                    "wetMass": {
+                                      "type": "number"
+                                    },
+                                    "waterMass": {
+                                      "type": "number"
+                                    },
+                                    "dryMass": {
+                                      "type": "number"
+                                    },
+                                    "uncharacterizedDryMass": {
+                                      "type": "number"
+                                    },
+                                    "biodegradableDryMass": {
+                                      "type": "number"
+                                    },
+                                    "remainingDryMass": {
+                                      "type": "number"
+                                    },
+                                    "elementMasses": {
+                                      "type": "object",
+                                      "properties": {
+                                        "C": {
+                                          "type": "number"
+                                        },
+                                        "H": {
+                                          "type": "number"
+                                        },
+                                        "O": {
+                                          "type": "number"
+                                        },
+                                        "N": {
+                                          "type": "number"
+                                        },
+                                        "S": {
+                                          "type": "number"
+                                        },
+                                        "P": {
+                                          "type": "number"
+                                        }
+                                      },
+                                      "required": [
+                                        "C",
+                                        "H",
+                                        "O",
+                                        "N",
+                                        "S",
+                                        "P"
+                                      ],
+                                      "additionalProperties": false
+                                    }
+                                  },
+                                  "required": [
+                                    "wetMass",
+                                    "waterMass",
+                                    "dryMass",
+                                    "uncharacterizedDryMass",
+                                    "biodegradableDryMass",
+                                    "remainingDryMass",
+                                    "elementMasses"
+                                  ],
+                                  "additionalProperties": false
+                                }
+                              },
+                              "required": [
+                                "key",
+                                "kind",
+                                "stageId",
+                                "id",
+                                "components",
+                                "totals"
+                              ],
+                              "additionalProperties": false
+                            },
+                            "rejectComponents": {
+                              "type": "array",
+                              "items": {
+                                "type": "object",
+                                "properties": {
+                                  "id": {
+                                    "type": "string"
+                                  },
+                                  "wetMass": {
+                                    "type": "number"
+                                  },
+                                  "waterMass": {
+                                    "type": "number"
+                                  },
+                                  "dryMass": {
+                                    "type": "number"
+                                  },
+                                  "uncharacterizedDryMass": {
+                                    "type": "number"
+                                  },
+                                  "biodegradableDryMass": {
+                                    "type": "number"
+                                  },
+                                  "remainingDryMass": {
+                                    "type": "number"
+                                  },
+                                  "elementMasses": {
+                                    "type": "object",
+                                    "properties": {
+                                      "C": {
+                                        "type": "number"
+                                      },
+                                      "H": {
+                                        "type": "number"
+                                      },
+                                      "O": {
+                                        "type": "number"
+                                      },
+                                      "N": {
+                                        "type": "number"
+                                      },
+                                      "S": {
+                                        "type": "number"
+                                      },
+                                      "P": {
+                                        "type": "number"
+                                      }
+                                    },
+                                    "required": [
+                                      "C",
+                                      "H",
+                                      "O",
+                                      "N",
+                                      "S",
+                                      "P"
+                                    ],
+                                    "additionalProperties": false
+                                  }
+                                },
+                                "required": [
+                                  "id",
+                                  "wetMass",
+                                  "waterMass",
+                                  "dryMass",
+                                  "uncharacterizedDryMass",
+                                  "biodegradableDryMass",
+                                  "remainingDryMass",
+                                  "elementMasses"
+                                ],
+                                "additionalProperties": false
+                              }
+                            },
+                            "rejectTotals": {
+                              "type": "object",
+                              "properties": {
+                                "wetMass": {
+                                  "type": "number"
+                                },
+                                "waterMass": {
+                                  "type": "number"
+                                },
+                                "dryMass": {
+                                  "type": "number"
+                                },
+                                "uncharacterizedDryMass": {
+                                  "type": "number"
+                                },
+                                "biodegradableDryMass": {
+                                  "type": "number"
+                                },
+                                "remainingDryMass": {
+                                  "type": "number"
+                                },
+                                "elementMasses": {
+                                  "type": "object",
+                                  "properties": {
+                                    "C": {
+                                      "type": "number"
+                                    },
+                                    "H": {
+                                      "type": "number"
+                                    },
+                                    "O": {
+                                      "type": "number"
+                                    },
+                                    "N": {
+                                      "type": "number"
+                                    },
+                                    "S": {
+                                      "type": "number"
+                                    },
+                                    "P": {
+                                      "type": "number"
+                                    }
+                                  },
+                                  "required": [
+                                    "C",
+                                    "H",
+                                    "O",
+                                    "N",
+                                    "S",
+                                    "P"
+                                  ],
+                                  "additionalProperties": false
+                                }
+                              },
+                              "required": [
+                                "wetMass",
+                                "waterMass",
+                                "dryMass",
+                                "uncharacterizedDryMass",
+                                "biodegradableDryMass",
+                                "remainingDryMass",
+                                "elementMasses"
+                              ],
+                              "additionalProperties": false
+                            },
+                            "balanceErrors": {
+                              "type": "object",
+                              "properties": {
+                                "wetMass": {
+                                  "type": "number"
+                                },
+                                "waterMass": {
+                                  "type": "number"
+                                },
+                                "dryMass": {
+                                  "type": "number"
+                                },
+                                "uncharacterizedDryMass": {
+                                  "type": "number"
+                                },
+                                "biodegradableDryMass": {
+                                  "type": "number"
+                                },
+                                "remainingDryMass": {
+                                  "type": "number"
+                                },
+                                "elementMasses": {
+                                  "type": "object",
+                                  "properties": {
+                                    "C": {
+                                      "type": "number"
+                                    },
+                                    "H": {
+                                      "type": "number"
+                                    },
+                                    "O": {
+                                      "type": "number"
+                                    },
+                                    "N": {
+                                      "type": "number"
+                                    },
+                                    "S": {
+                                      "type": "number"
+                                    },
+                                    "P": {
+                                      "type": "number"
+                                    }
+                                  },
+                                  "required": [
+                                    "C",
+                                    "H",
+                                    "O",
+                                    "N",
+                                    "S",
+                                    "P"
+                                  ],
+                                  "additionalProperties": false
+                                }
+                              },
+                              "required": [
+                                "wetMass",
+                                "waterMass",
+                                "dryMass",
+                                "uncharacterizedDryMass",
+                                "biodegradableDryMass",
+                                "remainingDryMass",
+                                "elementMasses"
+                              ],
+                              "additionalProperties": false
+                            },
+                            "componentBalanceErrors": {
+                              "type": "array",
+                              "items": {
+                                "type": "object",
+                                "properties": {
+                                  "id": {
+                                    "type": "string"
+                                  },
+                                  "wetMass": {
+                                    "type": "number"
+                                  },
+                                  "waterMass": {
+                                    "type": "number"
+                                  },
+                                  "dryMass": {
+                                    "type": "number"
+                                  },
+                                  "uncharacterizedDryMass": {
+                                    "type": "number"
+                                  },
+                                  "biodegradableDryMass": {
+                                    "type": "number"
+                                  },
+                                  "remainingDryMass": {
+                                    "type": "number"
+                                  },
+                                  "elementMasses": {
+                                    "type": "object",
+                                    "properties": {
+                                      "C": {
+                                        "type": "number"
+                                      },
+                                      "H": {
+                                        "type": "number"
+                                      },
+                                      "O": {
+                                        "type": "number"
+                                      },
+                                      "N": {
+                                        "type": "number"
+                                      },
+                                      "S": {
+                                        "type": "number"
+                                      },
+                                      "P": {
+                                        "type": "number"
+                                      }
+                                    },
+                                    "required": [
+                                      "C",
+                                      "H",
+                                      "O",
+                                      "N",
+                                      "S",
+                                      "P"
+                                    ],
+                                    "additionalProperties": false
+                                  }
+                                },
+                                "required": [
+                                  "id",
+                                  "wetMass",
+                                  "waterMass",
+                                  "dryMass",
+                                  "uncharacterizedDryMass",
+                                  "biodegradableDryMass",
+                                  "remainingDryMass",
+                                  "elementMasses"
+                                ],
+                                "additionalProperties": false
+                              }
+                            }
+                          },
+                          "required": [
+                            "id",
+                            "capacityTonnesPerHour",
+                            "operatingHours",
+                            "availabilityFraction",
+                            "availableHours",
+                            "capacityWetMass",
+                            "unusedCapacityWetMass",
+                            "processedFraction",
+                            "capacityUtilizationFraction",
+                            "feedComponents",
+                            "feedTotals",
+                            "processedComponents",
+                            "processedTotals",
+                            "products",
+                            "otherOutflow",
+                            "capacityBypass",
+                            "rejectComponents",
+                            "rejectTotals",
+                            "balanceErrors",
+                            "componentBalanceErrors"
+                          ],
+                          "additionalProperties": false
+                        }
+                      },
+                      "terminalStreams": {
+                        "type": "array",
+                        "items": {
+                          "oneOf": [
+                            {
+                              "type": "object",
+                              "properties": {
+                                "key": {
+                                  "type": "string"
+                                },
+                                "kind": {
+                                  "const": "product"
+                                },
+                                "stageId": {
+                                  "type": "string"
+                                },
+                                "id": {
+                                  "type": "string"
+                                },
+                                "components": {
+                                  "type": "array",
+                                  "items": {
+                                    "type": "object",
+                                    "properties": {
+                                      "id": {
+                                        "type": "string"
+                                      },
+                                      "wetMass": {
+                                        "type": "number"
+                                      },
+                                      "waterMass": {
+                                        "type": "number"
+                                      },
+                                      "dryMass": {
+                                        "type": "number"
+                                      },
+                                      "uncharacterizedDryMass": {
+                                        "type": "number"
+                                      },
+                                      "biodegradableDryMass": {
+                                        "type": "number"
+                                      },
+                                      "remainingDryMass": {
+                                        "type": "number"
+                                      },
+                                      "elementMasses": {
+                                        "type": "object",
+                                        "properties": {
+                                          "C": {
+                                            "type": "number"
+                                          },
+                                          "H": {
+                                            "type": "number"
+                                          },
+                                          "O": {
+                                            "type": "number"
+                                          },
+                                          "N": {
+                                            "type": "number"
+                                          },
+                                          "S": {
+                                            "type": "number"
+                                          },
+                                          "P": {
+                                            "type": "number"
+                                          }
+                                        },
+                                        "required": [
+                                          "C",
+                                          "H",
+                                          "O",
+                                          "N",
+                                          "S",
+                                          "P"
+                                        ],
+                                        "additionalProperties": false
+                                      }
+                                    },
+                                    "required": [
+                                      "id",
+                                      "wetMass",
+                                      "waterMass",
+                                      "dryMass",
+                                      "uncharacterizedDryMass",
+                                      "biodegradableDryMass",
+                                      "remainingDryMass",
+                                      "elementMasses"
+                                    ],
+                                    "additionalProperties": false
+                                  }
+                                },
+                                "totals": {
+                                  "type": "object",
+                                  "properties": {
+                                    "wetMass": {
+                                      "type": "number"
+                                    },
+                                    "waterMass": {
+                                      "type": "number"
+                                    },
+                                    "dryMass": {
+                                      "type": "number"
+                                    },
+                                    "uncharacterizedDryMass": {
+                                      "type": "number"
+                                    },
+                                    "biodegradableDryMass": {
+                                      "type": "number"
+                                    },
+                                    "remainingDryMass": {
+                                      "type": "number"
+                                    },
+                                    "elementMasses": {
+                                      "type": "object",
+                                      "properties": {
+                                        "C": {
+                                          "type": "number"
+                                        },
+                                        "H": {
+                                          "type": "number"
+                                        },
+                                        "O": {
+                                          "type": "number"
+                                        },
+                                        "N": {
+                                          "type": "number"
+                                        },
+                                        "S": {
+                                          "type": "number"
+                                        },
+                                        "P": {
+                                          "type": "number"
+                                        }
+                                      },
+                                      "required": [
+                                        "C",
+                                        "H",
+                                        "O",
+                                        "N",
+                                        "S",
+                                        "P"
+                                      ],
+                                      "additionalProperties": false
+                                    }
+                                  },
+                                  "required": [
+                                    "wetMass",
+                                    "waterMass",
+                                    "dryMass",
+                                    "uncharacterizedDryMass",
+                                    "biodegradableDryMass",
+                                    "remainingDryMass",
+                                    "elementMasses"
+                                  ],
+                                  "additionalProperties": false
+                                },
+                                "targetComponentIds": {
+                                  "type": "array",
+                                  "items": {
+                                    "type": "string"
+                                  }
+                                },
+                                "targetWetMass": {
+                                  "type": "number"
+                                },
+                                "nonTargetWetMass": {
+                                  "type": "number"
+                                },
+                                "originalTargetWetMass": {
+                                  "type": "number"
+                                },
+                                "processedTargetWetMass": {
+                                  "type": "number"
+                                },
+                                "purityFraction": {
+                                  "anyOf": [
+                                    {
+                                      "type": "number"
+                                    },
+                                    {
+                                      "type": "null"
+                                    }
+                                  ]
+                                },
+                                "targetRecoveryFraction": {
+                                  "anyOf": [
+                                    {
+                                      "type": "number"
+                                    },
+                                    {
+                                      "type": "null"
+                                    }
+                                  ]
+                                },
+                                "processedRecoveryFraction": {
+                                  "anyOf": [
+                                    {
+                                      "type": "number"
+                                    },
+                                    {
+                                      "type": "null"
+                                    }
+                                  ]
+                                }
+                              },
+                              "required": [
+                                "key",
+                                "kind",
+                                "stageId",
+                                "id",
+                                "components",
+                                "totals",
+                                "targetComponentIds",
+                                "targetWetMass",
+                                "nonTargetWetMass",
+                                "originalTargetWetMass",
+                                "processedTargetWetMass",
+                                "purityFraction",
+                                "targetRecoveryFraction",
+                                "processedRecoveryFraction"
+                              ],
+                              "additionalProperties": false
+                            },
+                            {
+                              "type": "object",
+                              "properties": {
+                                "key": {
+                                  "type": "string"
+                                },
+                                "kind": {
+                                  "enum": [
+                                    "other",
+                                    "capacity-bypass",
+                                    "final-reject"
+                                  ]
+                                },
+                                "stageId": {
+                                  "type": "string"
+                                },
+                                "id": {
+                                  "type": "string"
+                                },
+                                "components": {
+                                  "type": "array",
+                                  "items": {
+                                    "type": "object",
+                                    "properties": {
+                                      "id": {
+                                        "type": "string"
+                                      },
+                                      "wetMass": {
+                                        "type": "number"
+                                      },
+                                      "waterMass": {
+                                        "type": "number"
+                                      },
+                                      "dryMass": {
+                                        "type": "number"
+                                      },
+                                      "uncharacterizedDryMass": {
+                                        "type": "number"
+                                      },
+                                      "biodegradableDryMass": {
+                                        "type": "number"
+                                      },
+                                      "remainingDryMass": {
+                                        "type": "number"
+                                      },
+                                      "elementMasses": {
+                                        "type": "object",
+                                        "properties": {
+                                          "C": {
+                                            "type": "number"
+                                          },
+                                          "H": {
+                                            "type": "number"
+                                          },
+                                          "O": {
+                                            "type": "number"
+                                          },
+                                          "N": {
+                                            "type": "number"
+                                          },
+                                          "S": {
+                                            "type": "number"
+                                          },
+                                          "P": {
+                                            "type": "number"
+                                          }
+                                        },
+                                        "required": [
+                                          "C",
+                                          "H",
+                                          "O",
+                                          "N",
+                                          "S",
+                                          "P"
+                                        ],
+                                        "additionalProperties": false
+                                      }
+                                    },
+                                    "required": [
+                                      "id",
+                                      "wetMass",
+                                      "waterMass",
+                                      "dryMass",
+                                      "uncharacterizedDryMass",
+                                      "biodegradableDryMass",
+                                      "remainingDryMass",
+                                      "elementMasses"
+                                    ],
+                                    "additionalProperties": false
+                                  }
+                                },
+                                "totals": {
+                                  "type": "object",
+                                  "properties": {
+                                    "wetMass": {
+                                      "type": "number"
+                                    },
+                                    "waterMass": {
+                                      "type": "number"
+                                    },
+                                    "dryMass": {
+                                      "type": "number"
+                                    },
+                                    "uncharacterizedDryMass": {
+                                      "type": "number"
+                                    },
+                                    "biodegradableDryMass": {
+                                      "type": "number"
+                                    },
+                                    "remainingDryMass": {
+                                      "type": "number"
+                                    },
+                                    "elementMasses": {
+                                      "type": "object",
+                                      "properties": {
+                                        "C": {
+                                          "type": "number"
+                                        },
+                                        "H": {
+                                          "type": "number"
+                                        },
+                                        "O": {
+                                          "type": "number"
+                                        },
+                                        "N": {
+                                          "type": "number"
+                                        },
+                                        "S": {
+                                          "type": "number"
+                                        },
+                                        "P": {
+                                          "type": "number"
+                                        }
+                                      },
+                                      "required": [
+                                        "C",
+                                        "H",
+                                        "O",
+                                        "N",
+                                        "S",
+                                        "P"
+                                      ],
+                                      "additionalProperties": false
+                                    }
+                                  },
+                                  "required": [
+                                    "wetMass",
+                                    "waterMass",
+                                    "dryMass",
+                                    "uncharacterizedDryMass",
+                                    "biodegradableDryMass",
+                                    "remainingDryMass",
+                                    "elementMasses"
+                                  ],
+                                  "additionalProperties": false
+                                }
+                              },
+                              "required": [
+                                "key",
+                                "kind",
+                                "stageId",
+                                "id",
+                                "components",
+                                "totals"
+                              ],
+                              "additionalProperties": false
+                            }
+                          ]
+                        }
+                      },
+                      "totals": {
+                        "type": "object",
+                        "properties": {
+                          "input": {
+                            "type": "object",
+                            "properties": {
+                              "wetMass": {
+                                "type": "number"
+                              },
+                              "waterMass": {
+                                "type": "number"
+                              },
+                              "dryMass": {
+                                "type": "number"
+                              },
+                              "uncharacterizedDryMass": {
+                                "type": "number"
+                              },
+                              "biodegradableDryMass": {
+                                "type": "number"
+                              },
+                              "remainingDryMass": {
+                                "type": "number"
+                              },
+                              "elementMasses": {
+                                "type": "object",
+                                "properties": {
+                                  "C": {
+                                    "type": "number"
+                                  },
+                                  "H": {
+                                    "type": "number"
+                                  },
+                                  "O": {
+                                    "type": "number"
+                                  },
+                                  "N": {
+                                    "type": "number"
+                                  },
+                                  "S": {
+                                    "type": "number"
+                                  },
+                                  "P": {
+                                    "type": "number"
+                                  }
+                                },
+                                "required": [
+                                  "C",
+                                  "H",
+                                  "O",
+                                  "N",
+                                  "S",
+                                  "P"
+                                ],
+                                "additionalProperties": false
+                              }
+                            },
+                            "required": [
+                              "wetMass",
+                              "waterMass",
+                              "dryMass",
+                              "uncharacterizedDryMass",
+                              "biodegradableDryMass",
+                              "remainingDryMass",
+                              "elementMasses"
+                            ],
+                            "additionalProperties": false
+                          },
+                          "products": {
+                            "type": "object",
+                            "properties": {
+                              "wetMass": {
+                                "type": "number"
+                              },
+                              "waterMass": {
+                                "type": "number"
+                              },
+                              "dryMass": {
+                                "type": "number"
+                              },
+                              "uncharacterizedDryMass": {
+                                "type": "number"
+                              },
+                              "biodegradableDryMass": {
+                                "type": "number"
+                              },
+                              "remainingDryMass": {
+                                "type": "number"
+                              },
+                              "elementMasses": {
+                                "type": "object",
+                                "properties": {
+                                  "C": {
+                                    "type": "number"
+                                  },
+                                  "H": {
+                                    "type": "number"
+                                  },
+                                  "O": {
+                                    "type": "number"
+                                  },
+                                  "N": {
+                                    "type": "number"
+                                  },
+                                  "S": {
+                                    "type": "number"
+                                  },
+                                  "P": {
+                                    "type": "number"
+                                  }
+                                },
+                                "required": [
+                                  "C",
+                                  "H",
+                                  "O",
+                                  "N",
+                                  "S",
+                                  "P"
+                                ],
+                                "additionalProperties": false
+                              }
+                            },
+                            "required": [
+                              "wetMass",
+                              "waterMass",
+                              "dryMass",
+                              "uncharacterizedDryMass",
+                              "biodegradableDryMass",
+                              "remainingDryMass",
+                              "elementMasses"
+                            ],
+                            "additionalProperties": false
+                          },
+                          "otherOutflows": {
+                            "type": "object",
+                            "properties": {
+                              "wetMass": {
+                                "type": "number"
+                              },
+                              "waterMass": {
+                                "type": "number"
+                              },
+                              "dryMass": {
+                                "type": "number"
+                              },
+                              "uncharacterizedDryMass": {
+                                "type": "number"
+                              },
+                              "biodegradableDryMass": {
+                                "type": "number"
+                              },
+                              "remainingDryMass": {
+                                "type": "number"
+                              },
+                              "elementMasses": {
+                                "type": "object",
+                                "properties": {
+                                  "C": {
+                                    "type": "number"
+                                  },
+                                  "H": {
+                                    "type": "number"
+                                  },
+                                  "O": {
+                                    "type": "number"
+                                  },
+                                  "N": {
+                                    "type": "number"
+                                  },
+                                  "S": {
+                                    "type": "number"
+                                  },
+                                  "P": {
+                                    "type": "number"
+                                  }
+                                },
+                                "required": [
+                                  "C",
+                                  "H",
+                                  "O",
+                                  "N",
+                                  "S",
+                                  "P"
+                                ],
+                                "additionalProperties": false
+                              }
+                            },
+                            "required": [
+                              "wetMass",
+                              "waterMass",
+                              "dryMass",
+                              "uncharacterizedDryMass",
+                              "biodegradableDryMass",
+                              "remainingDryMass",
+                              "elementMasses"
+                            ],
+                            "additionalProperties": false
+                          },
+                          "capacityBypass": {
+                            "type": "object",
+                            "properties": {
+                              "wetMass": {
+                                "type": "number"
+                              },
+                              "waterMass": {
+                                "type": "number"
+                              },
+                              "dryMass": {
+                                "type": "number"
+                              },
+                              "uncharacterizedDryMass": {
+                                "type": "number"
+                              },
+                              "biodegradableDryMass": {
+                                "type": "number"
+                              },
+                              "remainingDryMass": {
+                                "type": "number"
+                              },
+                              "elementMasses": {
+                                "type": "object",
+                                "properties": {
+                                  "C": {
+                                    "type": "number"
+                                  },
+                                  "H": {
+                                    "type": "number"
+                                  },
+                                  "O": {
+                                    "type": "number"
+                                  },
+                                  "N": {
+                                    "type": "number"
+                                  },
+                                  "S": {
+                                    "type": "number"
+                                  },
+                                  "P": {
+                                    "type": "number"
+                                  }
+                                },
+                                "required": [
+                                  "C",
+                                  "H",
+                                  "O",
+                                  "N",
+                                  "S",
+                                  "P"
+                                ],
+                                "additionalProperties": false
+                              }
+                            },
+                            "required": [
+                              "wetMass",
+                              "waterMass",
+                              "dryMass",
+                              "uncharacterizedDryMass",
+                              "biodegradableDryMass",
+                              "remainingDryMass",
+                              "elementMasses"
+                            ],
+                            "additionalProperties": false
+                          },
+                          "finalReject": {
+                            "type": "object",
+                            "properties": {
+                              "wetMass": {
+                                "type": "number"
+                              },
+                              "waterMass": {
+                                "type": "number"
+                              },
+                              "dryMass": {
+                                "type": "number"
+                              },
+                              "uncharacterizedDryMass": {
+                                "type": "number"
+                              },
+                              "biodegradableDryMass": {
+                                "type": "number"
+                              },
+                              "remainingDryMass": {
+                                "type": "number"
+                              },
+                              "elementMasses": {
+                                "type": "object",
+                                "properties": {
+                                  "C": {
+                                    "type": "number"
+                                  },
+                                  "H": {
+                                    "type": "number"
+                                  },
+                                  "O": {
+                                    "type": "number"
+                                  },
+                                  "N": {
+                                    "type": "number"
+                                  },
+                                  "S": {
+                                    "type": "number"
+                                  },
+                                  "P": {
+                                    "type": "number"
+                                  }
+                                },
+                                "required": [
+                                  "C",
+                                  "H",
+                                  "O",
+                                  "N",
+                                  "S",
+                                  "P"
+                                ],
+                                "additionalProperties": false
+                              }
+                            },
+                            "required": [
+                              "wetMass",
+                              "waterMass",
+                              "dryMass",
+                              "uncharacterizedDryMass",
+                              "biodegradableDryMass",
+                              "remainingDryMass",
+                              "elementMasses"
+                            ],
+                            "additionalProperties": false
+                          },
+                          "output": {
+                            "type": "object",
+                            "properties": {
+                              "wetMass": {
+                                "type": "number"
+                              },
+                              "waterMass": {
+                                "type": "number"
+                              },
+                              "dryMass": {
+                                "type": "number"
+                              },
+                              "uncharacterizedDryMass": {
+                                "type": "number"
+                              },
+                              "biodegradableDryMass": {
+                                "type": "number"
+                              },
+                              "remainingDryMass": {
+                                "type": "number"
+                              },
+                              "elementMasses": {
+                                "type": "object",
+                                "properties": {
+                                  "C": {
+                                    "type": "number"
+                                  },
+                                  "H": {
+                                    "type": "number"
+                                  },
+                                  "O": {
+                                    "type": "number"
+                                  },
+                                  "N": {
+                                    "type": "number"
+                                  },
+                                  "S": {
+                                    "type": "number"
+                                  },
+                                  "P": {
+                                    "type": "number"
+                                  }
+                                },
+                                "required": [
+                                  "C",
+                                  "H",
+                                  "O",
+                                  "N",
+                                  "S",
+                                  "P"
+                                ],
+                                "additionalProperties": false
+                              }
+                            },
+                            "required": [
+                              "wetMass",
+                              "waterMass",
+                              "dryMass",
+                              "uncharacterizedDryMass",
+                              "biodegradableDryMass",
+                              "remainingDryMass",
+                              "elementMasses"
+                            ],
+                            "additionalProperties": false
+                          },
+                          "balanceErrors": {
+                            "type": "object",
+                            "properties": {
+                              "wetMass": {
+                                "type": "number"
+                              },
+                              "waterMass": {
+                                "type": "number"
+                              },
+                              "dryMass": {
+                                "type": "number"
+                              },
+                              "uncharacterizedDryMass": {
+                                "type": "number"
+                              },
+                              "biodegradableDryMass": {
+                                "type": "number"
+                              },
+                              "remainingDryMass": {
+                                "type": "number"
+                              },
+                              "elementMasses": {
+                                "type": "object",
+                                "properties": {
+                                  "C": {
+                                    "type": "number"
+                                  },
+                                  "H": {
+                                    "type": "number"
+                                  },
+                                  "O": {
+                                    "type": "number"
+                                  },
+                                  "N": {
+                                    "type": "number"
+                                  },
+                                  "S": {
+                                    "type": "number"
+                                  },
+                                  "P": {
+                                    "type": "number"
+                                  }
+                                },
+                                "required": [
+                                  "C",
+                                  "H",
+                                  "O",
+                                  "N",
+                                  "S",
+                                  "P"
+                                ],
+                                "additionalProperties": false
+                              }
+                            },
+                            "required": [
+                              "wetMass",
+                              "waterMass",
+                              "dryMass",
+                              "uncharacterizedDryMass",
+                              "biodegradableDryMass",
+                              "remainingDryMass",
+                              "elementMasses"
+                            ],
+                            "additionalProperties": false
+                          }
+                        },
+                        "required": [
+                          "input",
+                          "products",
+                          "otherOutflows",
+                          "capacityBypass",
+                          "finalReject",
+                          "output",
+                          "balanceErrors"
+                        ],
+                        "additionalProperties": false
+                      },
+                      "componentBalanceErrors": {
+                        "type": "array",
+                        "items": {
+                          "type": "object",
+                          "properties": {
+                            "id": {
+                              "type": "string"
+                            },
+                            "wetMass": {
+                              "type": "number"
+                            },
+                            "waterMass": {
+                              "type": "number"
+                            },
+                            "dryMass": {
+                              "type": "number"
+                            },
+                            "uncharacterizedDryMass": {
+                              "type": "number"
+                            },
+                            "biodegradableDryMass": {
+                              "type": "number"
+                            },
+                            "remainingDryMass": {
+                              "type": "number"
+                            },
+                            "elementMasses": {
+                              "type": "object",
+                              "properties": {
+                                "C": {
+                                  "type": "number"
+                                },
+                                "H": {
+                                  "type": "number"
+                                },
+                                "O": {
+                                  "type": "number"
+                                },
+                                "N": {
+                                  "type": "number"
+                                },
+                                "S": {
+                                  "type": "number"
+                                },
+                                "P": {
+                                  "type": "number"
+                                }
+                              },
+                              "required": [
+                                "C",
+                                "H",
+                                "O",
+                                "N",
+                                "S",
+                                "P"
+                              ],
+                              "additionalProperties": false
+                            }
+                          },
+                          "required": [
+                            "id",
+                            "wetMass",
+                            "waterMass",
+                            "dryMass",
+                            "uncharacterizedDryMass",
+                            "biodegradableDryMass",
+                            "remainingDryMass",
+                            "elementMasses"
+                          ],
+                          "additionalProperties": false
+                        }
+                      },
+                      "productYieldFraction": {
+                        "anyOf": [
+                          {
+                            "type": "number"
+                          },
+                          {
+                            "type": "null"
+                          }
+                        ]
+                      },
+                      "warnings": {
+                        "type": "array",
+                        "items": {
+                          "type": "string"
+                        }
+                      }
+                    },
+                    "required": [
+                      "unit",
+                      "periodDays",
+                      "stages",
+                      "terminalStreams",
+                      "totals",
+                      "componentBalanceErrors",
+                      "productYieldFraction",
+                      "warnings"
+                    ],
+                    "additionalProperties": false
+                  },
+                  "units": {
+                    "type": "object",
+                    "additionalProperties": {
+                      "type": "string"
+                    }
+                  },
+                  "scientificStatus": {
+                    "const": "CONCEPTUAL_MRF"
+                  },
+                  "limitations": {
+                    "type": "array",
+                    "items": {
+                      "type": "string"
+                    }
+                  }
+                },
+                "required": [
+                  "values",
+                  "units",
+                  "scientificStatus",
+                  "limitations"
+                ],
+                "additionalProperties": false
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "issues": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "path": {
+                  "type": "string"
+                },
+                "code": {
+                  "type": "string"
+                },
+                "message": {
+                  "type": "string"
+                }
+              },
+              "required": [
+                "path",
+                "code",
+                "message"
+              ],
+              "additionalProperties": false
+            }
+          },
+          "warnings": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          },
+          "provenance": {
+            "type": "object",
+            "properties": {
+              "inputSha256": {
+                "type": [
+                  "string",
+                  "null"
+                ]
+              },
+              "verification": {
+                "const": "USER_SUPPLIED_UNVERIFIED"
+              },
+              "declarations": {
+                "type": "array"
+              },
+              "project": {
+                "type": [
+                  "object",
+                  "array",
+                  "null"
+                ]
+              }
+            },
+            "required": [
+              "inputSha256",
+              "verification",
+              "declarations",
+              "project"
+            ],
+            "additionalProperties": false
+          },
+          "model": {
+            "type": "object",
+            "properties": {
+              "package": {
+                "const": "@simplepuddin/openenviro-connect"
+              },
+              "packageVersion": {
+                "const": "0.1.0-alpha.3"
               },
               "id": {
                 "type": "string"
@@ -717,7 +3367,7 @@
                 "const": "@simplepuddin/openenviro-connect"
               },
               "packageVersion": {
-                "const": "0.1.0-alpha.2"
+                "const": "0.1.0-alpha.3"
               },
               "id": {
                 "type": "string"
@@ -1513,7 +4163,7 @@
                 "const": "@simplepuddin/openenviro-connect"
               },
               "packageVersion": {
-                "const": "0.1.0-alpha.2"
+                "const": "0.1.0-alpha.3"
               },
               "id": {
                 "type": "string"
@@ -1601,7 +4251,7 @@
               "additionalProperties": false,
               "properties": {
                 "project": {
-                  "description": "An explicit canonical V1–V6 project document. Nested model-specific sections and exact model fingerprints are validated by the original core parser; no example inputs are filled in.",
+                  "description": "An explicit canonical V1–V7 project document. Nested model-specific sections and exact model fingerprints are validated by the original core parser; no example inputs are filled in.",
                   "oneOf": [
                     {
                       "type": "object",
@@ -2432,6 +5082,60 @@
                           "type": "object"
                         }
                       }
+                    },
+                    {
+                      "type": "object",
+                      "additionalProperties": false,
+                      "required": [
+                        "kind",
+                        "schemaVersion",
+                        "model",
+                        "material",
+                        "water",
+                        "mrf",
+                        "provenance"
+                      ],
+                      "properties": {
+                        "kind": {
+                          "const": "openenviro-mrf-project"
+                        },
+                        "schemaVersion": {
+                          "const": 1
+                        },
+                        "model": {
+                          "type": "object",
+                          "additionalProperties": false,
+                          "required": [
+                            "id",
+                            "fingerprint"
+                          ],
+                          "properties": {
+                            "id": {
+                              "type": "string",
+                              "maxLength": 160
+                            },
+                            "fingerprint": {
+                              "type": "string",
+                              "maxLength": 160
+                            }
+                          }
+                        },
+                        "material": {
+                          "type": "object"
+                        },
+                        "water": {
+                          "type": [
+                            "object",
+                            "null"
+                          ]
+                        },
+                        "mrf": {
+                          "type": "object"
+                        },
+                        "provenance": {
+                          "type": "object"
+                        }
+                      }
                     }
                   ]
                 },
@@ -2668,7 +5372,7 @@
                 "const": "@simplepuddin/openenviro-connect"
               },
               "packageVersion": {
-                "const": "0.1.0-alpha.2"
+                "const": "0.1.0-alpha.3"
               },
               "id": {
                 "type": "string"
@@ -3019,7 +5723,726 @@
                 "const": "@simplepuddin/openenviro-connect"
               },
               "packageVersion": {
-                "const": "0.1.0-alpha.2"
+                "const": "0.1.0-alpha.3"
+              },
+              "id": {
+                "type": "string"
+              },
+              "version": {
+                "type": [
+                  "integer",
+                  "string"
+                ]
+              },
+              "fingerprint": {
+                "type": [
+                  "string",
+                  "null"
+                ]
+              }
+            },
+            "required": [
+              "package",
+              "packageVersion",
+              "id",
+              "version",
+              "fingerprint"
+            ],
+            "additionalProperties": false
+          }
+        },
+        "required": [
+          "schemaVersion",
+          "tool",
+          "status",
+          "locale",
+          "data",
+          "issues",
+          "warnings",
+          "provenance",
+          "model"
+        ],
+        "additionalProperties": false,
+        "allOf": [
+          {
+            "if": {
+              "properties": {
+                "status": {
+                  "const": "READY"
+                }
+              },
+              "required": [
+                "status"
+              ]
+            },
+            "then": {
+              "properties": {
+                "data": {
+                  "type": "object"
+                }
+              }
+            }
+          }
+        ]
+      },
+      "annotations": {
+        "readOnlyHint": true,
+        "destructiveHint": false,
+        "idempotentHint": true,
+        "openWorldHint": false
+      }
+    },
+    {
+      "name": "estimate_mrf_revenue",
+      "description": "Recompute the explicit MRF process and estimate potential product revenue from supplied currency, price date, source, marketed fractions and wet-tonne prices. No costs, exchange rates or DCF.",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "process": {
+            "type": "object",
+            "properties": {
+              "periodDays": {
+                "type": "number",
+                "exclusiveMinimum": 0,
+                "maximum": 366,
+                "description": "Explicit represented period length in days. Input and output masses are tonnes over this whole period, never implicitly daily."
+              },
+              "components": {
+                "type": "array",
+                "minItems": 1,
+                "maxItems": 30,
+                "items": {
+                  "type": "object",
+                  "properties": {
+                    "id": {
+                      "type": "string",
+                      "minLength": 1,
+                      "maxLength": 160,
+                      "description": "Literal stable component, stage or product identifier. Unicode, case and order are preserved; labels imply no material properties."
+                    },
+                    "wetMass": {
+                      "type": "number",
+                      "minimum": 0,
+                      "description": "Explicit wetMass in metric tonnes over periodDays."
+                    },
+                    "waterMass": {
+                      "type": "number",
+                      "minimum": 0,
+                      "description": "Explicit waterMass in metric tonnes over periodDays."
+                    },
+                    "dryMass": {
+                      "type": "number",
+                      "minimum": 0,
+                      "description": "Explicit dryMass in metric tonnes over periodDays."
+                    },
+                    "uncharacterizedDryMass": {
+                      "type": "number",
+                      "minimum": 0,
+                      "description": "Explicit uncharacterizedDryMass in metric tonnes over periodDays."
+                    },
+                    "biodegradableDryMass": {
+                      "type": "number",
+                      "minimum": 0,
+                      "description": "Explicit biodegradableDryMass in metric tonnes over periodDays."
+                    },
+                    "remainingDryMass": {
+                      "type": "number",
+                      "minimum": 0,
+                      "description": "Explicit remainingDryMass in metric tonnes over periodDays."
+                    },
+                    "elementMasses": {
+                      "type": "object",
+                      "properties": {
+                        "C": {
+                          "type": "number",
+                          "minimum": 0,
+                          "description": "Explicit C mass in metric tonnes over periodDays."
+                        },
+                        "H": {
+                          "type": "number",
+                          "minimum": 0,
+                          "description": "Explicit H mass in metric tonnes over periodDays."
+                        },
+                        "O": {
+                          "type": "number",
+                          "minimum": 0,
+                          "description": "Explicit O mass in metric tonnes over periodDays."
+                        },
+                        "N": {
+                          "type": "number",
+                          "minimum": 0,
+                          "description": "Explicit N mass in metric tonnes over periodDays."
+                        },
+                        "S": {
+                          "type": "number",
+                          "minimum": 0,
+                          "description": "Explicit S mass in metric tonnes over periodDays."
+                        },
+                        "P": {
+                          "type": "number",
+                          "minimum": 0,
+                          "description": "Explicit P mass in metric tonnes over periodDays."
+                        }
+                      },
+                      "required": [
+                        "C",
+                        "H",
+                        "O",
+                        "N",
+                        "S",
+                        "P"
+                      ],
+                      "additionalProperties": false
+                    }
+                  },
+                  "required": [
+                    "id",
+                    "wetMass",
+                    "waterMass",
+                    "dryMass",
+                    "uncharacterizedDryMass",
+                    "biodegradableDryMass",
+                    "remainingDryMass",
+                    "elementMasses"
+                  ],
+                  "additionalProperties": false
+                },
+                "description": "One through 30 complete component ledgers. Wet = water + dry, dry = six elements + uncharacterized dry = biodegradable + remaining dry."
+              },
+              "stages": {
+                "type": "array",
+                "minItems": 1,
+                "maxItems": 8,
+                "items": {
+                  "type": "object",
+                  "properties": {
+                    "id": {
+                      "type": "string",
+                      "minLength": 1,
+                      "maxLength": 160,
+                      "description": "Literal stable component, stage or product identifier. Unicode, case and order are preserved; labels imply no material properties."
+                    },
+                    "capacityTonnesPerHour": {
+                      "type": "number",
+                      "minimum": 0,
+                      "description": "Explicit wet-feed nameplate capacity in tonnes per operating hour."
+                    },
+                    "operatingHours": {
+                      "type": "number",
+                      "minimum": 0,
+                      "description": "Total scheduled hours during periodDays, at most 24 × periodDays."
+                    },
+                    "availabilityFraction": {
+                      "type": "number",
+                      "minimum": 0,
+                      "description": "Explicit availability fraction applied once to operating hours.",
+                      "maximum": 1
+                    },
+                    "products": {
+                      "type": "array",
+                      "minItems": 1,
+                      "maxItems": 8,
+                      "items": {
+                        "type": "object",
+                        "properties": {
+                          "id": {
+                            "type": "string",
+                            "minLength": 1,
+                            "maxLength": 160,
+                            "description": "Literal stable component, stage or product identifier. Unicode, case and order are preserved; labels imply no material properties."
+                          },
+                          "targetComponentIds": {
+                            "type": "array",
+                            "minItems": 1,
+                            "maxItems": 30,
+                            "items": {
+                              "type": "string",
+                              "minLength": 1,
+                              "maxLength": 160,
+                              "description": "Literal stable component, stage or product identifier. Unicode, case and order are preserved; labels imply no material properties."
+                            },
+                            "description": "Explicit component IDs used only to calculate product purity and recovery; no target is inferred."
+                          },
+                          "allocations": {
+                            "type": "array",
+                            "minItems": 1,
+                            "maxItems": 30,
+                            "items": {
+                              "type": "object",
+                              "properties": {
+                                "componentId": {
+                                  "type": "string",
+                                  "minLength": 1,
+                                  "maxLength": 160,
+                                  "description": "Literal stable component, stage or product identifier. Unicode, case and order are preserved; labels imply no material properties."
+                                },
+                                "fraction": {
+                                  "type": "number",
+                                  "minimum": 0,
+                                  "description": "Explicit fraction of this component in processed feed allocated to this outlet. Products plus named other outlet must sum to at most one.",
+                                  "maximum": 1
+                                }
+                              },
+                              "required": [
+                                "componentId",
+                                "fraction"
+                              ],
+                              "additionalProperties": false
+                            },
+                            "description": "Exactly the full ordered component identifier list; omissions or reordered coefficients are invalid."
+                          }
+                        },
+                        "required": [
+                          "id",
+                          "targetComponentIds",
+                          "allocations"
+                        ],
+                        "additionalProperties": false
+                      },
+                      "description": "One through eight explicit products per stage; product IDs are globally unique."
+                    },
+                    "otherOutflow": {
+                      "type": "object",
+                      "properties": {
+                        "id": {
+                          "type": "string",
+                          "minLength": 1,
+                          "maxLength": 160,
+                          "description": "Literal stable component, stage or product identifier. Unicode, case and order are preserved; labels imply no material properties."
+                        },
+                        "allocations": {
+                          "type": "array",
+                          "minItems": 1,
+                          "maxItems": 30,
+                          "items": {
+                            "type": "object",
+                            "properties": {
+                              "componentId": {
+                                "type": "string",
+                                "minLength": 1,
+                                "maxLength": 160,
+                                "description": "Literal stable component, stage or product identifier. Unicode, case and order are preserved; labels imply no material properties."
+                              },
+                              "fraction": {
+                                "type": "number",
+                                "minimum": 0,
+                                "description": "Explicit fraction of this component in processed feed allocated to this outlet. Products plus named other outlet must sum to at most one.",
+                                "maximum": 1
+                              }
+                            },
+                            "required": [
+                              "componentId",
+                              "fraction"
+                            ],
+                            "additionalProperties": false
+                          },
+                          "description": "Exactly the full ordered component identifier list; omissions or reordered coefficients are invalid."
+                        }
+                      },
+                      "required": [
+                        "id",
+                        "allocations"
+                      ],
+                      "additionalProperties": false
+                    }
+                  },
+                  "required": [
+                    "id",
+                    "capacityTonnesPerHour",
+                    "operatingHours",
+                    "availabilityFraction",
+                    "products",
+                    "otherOutflow"
+                  ],
+                  "additionalProperties": false
+                },
+                "description": "One through eight serial stages. Only processed reject feeds the next stage; capacity bypass is terminal. Closed recirculation is unsupported."
+              }
+            },
+            "required": [
+              "periodDays",
+              "components",
+              "stages"
+            ],
+            "additionalProperties": false
+          },
+          "pricing": {
+            "type": "object",
+            "properties": {
+              "currency": {
+                "type": "string",
+                "pattern": "^[A-Z]{3}$",
+                "description": "Explicit three-letter currency label; no exchange rate conversion."
+              },
+              "priceDate": {
+                "type": "string",
+                "pattern": "^[0-9]{4}-[0-9]{2}-[0-9]{2}$",
+                "description": "Explicit valid Gregorian price date YYYY-MM-DD; no current market price is fetched."
+              },
+              "source": {
+                "type": "object",
+                "properties": {
+                  "kind": {
+                    "enum": [
+                      "SYNTHETIC",
+                      "ASSUMPTION",
+                      "PUBLISHED",
+                      "MEASURED"
+                    ]
+                  },
+                  "citation": {
+                    "type": "string",
+                    "maxLength": 2000,
+                    "description": "Caller declaration, never independently verified."
+                  }
+                },
+                "required": [
+                  "kind",
+                  "citation"
+                ],
+                "additionalProperties": false
+              },
+              "products": {
+                "type": "array",
+                "minItems": 1,
+                "maxItems": 64,
+                "items": {
+                  "type": "object",
+                  "properties": {
+                    "productId": {
+                      "type": "string",
+                      "minLength": 1,
+                      "maxLength": 160,
+                      "description": "Literal stable component, stage or product identifier. Unicode, case and order are preserved; labels imply no material properties."
+                    },
+                    "marketedFraction": {
+                      "type": "number",
+                      "minimum": 0,
+                      "description": "Explicit fraction of this product available for marketing; not a verified sale.",
+                      "maximum": 1
+                    },
+                    "pricePerTonne": {
+                      "type": "number",
+                      "description": "Signed price per wet product tonne in the declared currency; negative values are allowed explicitly."
+                    }
+                  },
+                  "required": [
+                    "productId",
+                    "marketedFraction",
+                    "pricePerTonne"
+                  ],
+                  "additionalProperties": false
+                },
+                "description": "Exact ordered list of all declared process products. No missing price or marketable fraction is filled."
+              }
+            },
+            "required": [
+              "currency",
+              "priceDate",
+              "source",
+              "products"
+            ],
+            "additionalProperties": false
+          },
+          "locale": {
+            "enum": [
+              "en",
+              "tr",
+              "de"
+            ],
+            "description": "Presentation language only; omitted means English."
+          },
+          "sourceDeclarations": {
+            "type": "array",
+            "maxItems": 64,
+            "items": {
+              "type": "object",
+              "properties": {
+                "field": {
+                  "type": "string",
+                  "minLength": 1,
+                  "maxLength": 120
+                },
+                "kind": {
+                  "enum": [
+                    "measured",
+                    "published",
+                    "assumed",
+                    "user-provided",
+                    "unknown"
+                  ]
+                },
+                "citation": {
+                  "type": "string",
+                  "maxLength": 2000
+                }
+              },
+              "required": [
+                "field",
+                "kind",
+                "citation"
+              ],
+              "additionalProperties": false
+            }
+          }
+        },
+        "required": [
+          "process",
+          "pricing"
+        ],
+        "additionalProperties": false,
+        "$schema": "https://json-schema.org/draft/2020-12/schema"
+      },
+      "outputSchema": {
+        "$schema": "https://json-schema.org/draft/2020-12/schema",
+        "type": "object",
+        "properties": {
+          "schemaVersion": {
+            "const": "openenviro-tool-result-v1"
+          },
+          "tool": {
+            "const": "estimate_mrf_revenue"
+          },
+          "status": {
+            "enum": [
+              "READY",
+              "MISSING_INPUT",
+              "INVALID",
+              "UNSUPPORTED",
+              "ERROR"
+            ]
+          },
+          "locale": {
+            "enum": [
+              "en",
+              "tr",
+              "de"
+            ]
+          },
+          "data": {
+            "anyOf": [
+              {
+                "type": "object",
+                "properties": {
+                  "values": {
+                    "type": "object",
+                    "properties": {
+                      "unit": {
+                        "const": "currency/period"
+                      },
+                      "massUnit": {
+                        "const": "tonnes/period"
+                      },
+                      "periodDays": {
+                        "type": "number"
+                      },
+                      "currency": {
+                        "type": "string"
+                      },
+                      "priceDate": {
+                        "type": "string"
+                      },
+                      "source": {
+                        "type": "object",
+                        "properties": {
+                          "kind": {
+                            "enum": [
+                              "SYNTHETIC",
+                              "ASSUMPTION",
+                              "PUBLISHED",
+                              "MEASURED"
+                            ]
+                          },
+                          "citation": {
+                            "type": "string"
+                          }
+                        },
+                        "required": [
+                          "kind",
+                          "citation"
+                        ],
+                        "additionalProperties": false
+                      },
+                      "products": {
+                        "type": "array",
+                        "items": {
+                          "type": "object",
+                          "properties": {
+                            "productId": {
+                              "type": "string"
+                            },
+                            "producedWetMass": {
+                              "type": "number"
+                            },
+                            "marketedFraction": {
+                              "type": "number"
+                            },
+                            "marketedWetMass": {
+                              "type": "number"
+                            },
+                            "unmarketedWetMass": {
+                              "type": "number"
+                            },
+                            "pricePerTonne": {
+                              "type": "number"
+                            },
+                            "potentialRevenue": {
+                              "type": "number"
+                            }
+                          },
+                          "required": [
+                            "productId",
+                            "producedWetMass",
+                            "marketedFraction",
+                            "marketedWetMass",
+                            "unmarketedWetMass",
+                            "pricePerTonne",
+                            "potentialRevenue"
+                          ],
+                          "additionalProperties": false
+                        }
+                      },
+                      "totals": {
+                        "type": "object",
+                        "properties": {
+                          "producedWetMass": {
+                            "type": "number"
+                          },
+                          "marketedWetMass": {
+                            "type": "number"
+                          },
+                          "unmarketedWetMass": {
+                            "type": "number"
+                          },
+                          "potentialRevenue": {
+                            "type": "number"
+                          }
+                        },
+                        "required": [
+                          "producedWetMass",
+                          "marketedWetMass",
+                          "unmarketedWetMass",
+                          "potentialRevenue"
+                        ],
+                        "additionalProperties": false
+                      },
+                      "warnings": {
+                        "type": "array",
+                        "items": {
+                          "type": "string"
+                        }
+                      }
+                    },
+                    "required": [
+                      "unit",
+                      "massUnit",
+                      "periodDays",
+                      "currency",
+                      "priceDate",
+                      "source",
+                      "products",
+                      "totals",
+                      "warnings"
+                    ],
+                    "additionalProperties": false
+                  },
+                  "units": {
+                    "type": "object",
+                    "additionalProperties": {
+                      "type": "string"
+                    }
+                  },
+                  "scientificStatus": {
+                    "const": "CONCEPTUAL_MRF"
+                  },
+                  "limitations": {
+                    "type": "array",
+                    "items": {
+                      "type": "string"
+                    }
+                  }
+                },
+                "required": [
+                  "values",
+                  "units",
+                  "scientificStatus",
+                  "limitations"
+                ],
+                "additionalProperties": false
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "issues": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "path": {
+                  "type": "string"
+                },
+                "code": {
+                  "type": "string"
+                },
+                "message": {
+                  "type": "string"
+                }
+              },
+              "required": [
+                "path",
+                "code",
+                "message"
+              ],
+              "additionalProperties": false
+            }
+          },
+          "warnings": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          },
+          "provenance": {
+            "type": "object",
+            "properties": {
+              "inputSha256": {
+                "type": [
+                  "string",
+                  "null"
+                ]
+              },
+              "verification": {
+                "const": "USER_SUPPLIED_UNVERIFIED"
+              },
+              "declarations": {
+                "type": "array"
+              },
+              "project": {
+                "type": [
+                  "object",
+                  "array",
+                  "null"
+                ]
+              }
+            },
+            "required": [
+              "inputSha256",
+              "verification",
+              "declarations",
+              "project"
+            ],
+            "additionalProperties": false
+          },
+          "model": {
+            "type": "object",
+            "properties": {
+              "package": {
+                "const": "@simplepuddin/openenviro-connect"
+              },
+              "packageVersion": {
+                "const": "0.1.0-alpha.3"
               },
               "id": {
                 "type": "string"
@@ -3279,7 +6702,7 @@
                 "const": "@simplepuddin/openenviro-connect"
               },
               "packageVersion": {
-                "const": "0.1.0-alpha.2"
+                "const": "0.1.0-alpha.3"
               },
               "id": {
                 "type": "string"
@@ -3350,13 +6773,13 @@
     },
     {
       "name": "export_project",
-      "description": "Produce canonical .openenviro archive bytes as base64 plus SHA-256, using the original encoder for the supplied V1–V6 scope. This returns data and never writes a file.",
+      "description": "Produce canonical .openenviro archive bytes as base64 plus SHA-256, using the original encoder for the supplied V1–V7 scope. This returns data and never writes a file.",
       "inputSchema": {
         "type": "object",
         "additionalProperties": false,
         "properties": {
           "project": {
-            "description": "An explicit canonical V1–V6 project document. Nested model-specific sections and exact model fingerprints are validated by the original core parser; no example inputs are filled in.",
+            "description": "An explicit canonical V1–V7 project document. Nested model-specific sections and exact model fingerprints are validated by the original core parser; no example inputs are filled in.",
             "oneOf": [
               {
                 "type": "object",
@@ -4187,6 +7610,60 @@
                     "type": "object"
                   }
                 }
+              },
+              {
+                "type": "object",
+                "additionalProperties": false,
+                "required": [
+                  "kind",
+                  "schemaVersion",
+                  "model",
+                  "material",
+                  "water",
+                  "mrf",
+                  "provenance"
+                ],
+                "properties": {
+                  "kind": {
+                    "const": "openenviro-mrf-project"
+                  },
+                  "schemaVersion": {
+                    "const": 1
+                  },
+                  "model": {
+                    "type": "object",
+                    "additionalProperties": false,
+                    "required": [
+                      "id",
+                      "fingerprint"
+                    ],
+                    "properties": {
+                      "id": {
+                        "type": "string",
+                        "maxLength": 160
+                      },
+                      "fingerprint": {
+                        "type": "string",
+                        "maxLength": 160
+                      }
+                    }
+                  },
+                  "material": {
+                    "type": "object"
+                  },
+                  "water": {
+                    "type": [
+                      "object",
+                      "null"
+                    ]
+                  },
+                  "mrf": {
+                    "type": "object"
+                  },
+                  "provenance": {
+                    "type": "object"
+                  }
+                }
               }
             ]
           },
@@ -4308,7 +7785,7 @@
                       "archiveVersion": {
                         "type": "integer",
                         "minimum": 1,
-                        "maximum": 6
+                        "maximum": 7
                       },
                       "scope": {
                         "type": "string"
@@ -4335,7 +7812,7 @@
                       "modelChain": {
                         "type": "array",
                         "minItems": 1,
-                        "maxItems": 6,
+                        "maxItems": 7,
                         "items": {
                           "type": "object",
                           "properties": {
@@ -4496,7 +7973,7 @@
                 "const": "@simplepuddin/openenviro-connect"
               },
               "packageVersion": {
-                "const": "0.1.0-alpha.2"
+                "const": "0.1.0-alpha.3"
               },
               "id": {
                 "type": "string"
@@ -4573,7 +8050,7 @@
         "additionalProperties": false,
         "properties": {
           "project": {
-            "description": "An explicit canonical V1–V6 project document. Nested model-specific sections and exact model fingerprints are validated by the original core parser; no example inputs are filled in.",
+            "description": "An explicit canonical V1–V7 project document. Nested model-specific sections and exact model fingerprints are validated by the original core parser; no example inputs are filled in.",
             "oneOf": [
               {
                 "type": "object",
@@ -5404,6 +8881,60 @@
                     "type": "object"
                   }
                 }
+              },
+              {
+                "type": "object",
+                "additionalProperties": false,
+                "required": [
+                  "kind",
+                  "schemaVersion",
+                  "model",
+                  "material",
+                  "water",
+                  "mrf",
+                  "provenance"
+                ],
+                "properties": {
+                  "kind": {
+                    "const": "openenviro-mrf-project"
+                  },
+                  "schemaVersion": {
+                    "const": 1
+                  },
+                  "model": {
+                    "type": "object",
+                    "additionalProperties": false,
+                    "required": [
+                      "id",
+                      "fingerprint"
+                    ],
+                    "properties": {
+                      "id": {
+                        "type": "string",
+                        "maxLength": 160
+                      },
+                      "fingerprint": {
+                        "type": "string",
+                        "maxLength": 160
+                      }
+                    }
+                  },
+                  "material": {
+                    "type": "object"
+                  },
+                  "water": {
+                    "type": [
+                      "object",
+                      "null"
+                    ]
+                  },
+                  "mrf": {
+                    "type": "object"
+                  },
+                  "provenance": {
+                    "type": "object"
+                  }
+                }
               }
             ]
           },
@@ -5531,7 +9062,7 @@
                       "archiveVersion": {
                         "type": "integer",
                         "minimum": 1,
-                        "maximum": 6
+                        "maximum": 7
                       },
                       "scope": {
                         "type": "string"
@@ -5558,7 +9089,7 @@
                       "modelChain": {
                         "type": "array",
                         "minItems": 1,
-                        "maxItems": 6,
+                        "maxItems": 7,
                         "items": {
                           "type": "object",
                           "properties": {
@@ -5758,7 +9289,7 @@
                 "const": "@simplepuddin/openenviro-connect"
               },
               "packageVersion": {
-                "const": "0.1.0-alpha.2"
+                "const": "0.1.0-alpha.3"
               },
               "id": {
                 "type": "string"
@@ -5835,7 +9366,7 @@
         "additionalProperties": false,
         "properties": {
           "project": {
-            "description": "An explicit canonical V1–V6 project document. Nested model-specific sections and exact model fingerprints are validated by the original core parser; no example inputs are filled in.",
+            "description": "An explicit canonical V1–V7 project document. Nested model-specific sections and exact model fingerprints are validated by the original core parser; no example inputs are filled in.",
             "oneOf": [
               {
                 "type": "object",
@@ -6666,6 +10197,60 @@
                     "type": "object"
                   }
                 }
+              },
+              {
+                "type": "object",
+                "additionalProperties": false,
+                "required": [
+                  "kind",
+                  "schemaVersion",
+                  "model",
+                  "material",
+                  "water",
+                  "mrf",
+                  "provenance"
+                ],
+                "properties": {
+                  "kind": {
+                    "const": "openenviro-mrf-project"
+                  },
+                  "schemaVersion": {
+                    "const": 1
+                  },
+                  "model": {
+                    "type": "object",
+                    "additionalProperties": false,
+                    "required": [
+                      "id",
+                      "fingerprint"
+                    ],
+                    "properties": {
+                      "id": {
+                        "type": "string",
+                        "maxLength": 160
+                      },
+                      "fingerprint": {
+                        "type": "string",
+                        "maxLength": 160
+                      }
+                    }
+                  },
+                  "material": {
+                    "type": "object"
+                  },
+                  "water": {
+                    "type": [
+                      "object",
+                      "null"
+                    ]
+                  },
+                  "mrf": {
+                    "type": "object"
+                  },
+                  "provenance": {
+                    "type": "object"
+                  }
+                }
               }
             ]
           },
@@ -6787,7 +10372,7 @@
                       "archiveVersion": {
                         "type": "integer",
                         "minimum": 1,
-                        "maximum": 6
+                        "maximum": 7
                       },
                       "scope": {
                         "type": "string"
@@ -6814,7 +10399,7 @@
                       "modelChain": {
                         "type": "array",
                         "minItems": 1,
-                        "maxItems": 6,
+                        "maxItems": 7,
                         "items": {
                           "type": "object",
                           "properties": {
@@ -6961,7 +10546,7 @@
                 "const": "@simplepuddin/openenviro-connect"
               },
               "packageVersion": {
-                "const": "0.1.0-alpha.2"
+                "const": "0.1.0-alpha.3"
               },
               "id": {
                 "type": "string"
@@ -7264,7 +10849,7 @@
                 "const": "@simplepuddin/openenviro-connect"
               },
               "packageVersion": {
-                "const": "0.1.0-alpha.2"
+                "const": "0.1.0-alpha.3"
               },
               "id": {
                 "type": "string"
@@ -7335,13 +10920,13 @@
     },
     {
       "name": "replay_project",
-      "description": "Run the actual deterministic solvers for a supplied V1–V6 project. Missing or invalid inputs return no numerical result; imported stored results are never used as a cache.",
+      "description": "Run the actual deterministic solvers for a supplied V1–V7 project. Missing or invalid inputs return no numerical result; imported stored results are never used as a cache.",
       "inputSchema": {
         "type": "object",
         "additionalProperties": false,
         "properties": {
           "project": {
-            "description": "An explicit canonical V1–V6 project document. Nested model-specific sections and exact model fingerprints are validated by the original core parser; no example inputs are filled in.",
+            "description": "An explicit canonical V1–V7 project document. Nested model-specific sections and exact model fingerprints are validated by the original core parser; no example inputs are filled in.",
             "oneOf": [
               {
                 "type": "object",
@@ -8172,6 +11757,60 @@
                     "type": "object"
                   }
                 }
+              },
+              {
+                "type": "object",
+                "additionalProperties": false,
+                "required": [
+                  "kind",
+                  "schemaVersion",
+                  "model",
+                  "material",
+                  "water",
+                  "mrf",
+                  "provenance"
+                ],
+                "properties": {
+                  "kind": {
+                    "const": "openenviro-mrf-project"
+                  },
+                  "schemaVersion": {
+                    "const": 1
+                  },
+                  "model": {
+                    "type": "object",
+                    "additionalProperties": false,
+                    "required": [
+                      "id",
+                      "fingerprint"
+                    ],
+                    "properties": {
+                      "id": {
+                        "type": "string",
+                        "maxLength": 160
+                      },
+                      "fingerprint": {
+                        "type": "string",
+                        "maxLength": 160
+                      }
+                    }
+                  },
+                  "material": {
+                    "type": "object"
+                  },
+                  "water": {
+                    "type": [
+                      "object",
+                      "null"
+                    ]
+                  },
+                  "mrf": {
+                    "type": "object"
+                  },
+                  "provenance": {
+                    "type": "object"
+                  }
+                }
               }
             ]
           },
@@ -8293,7 +11932,7 @@
                       "archiveVersion": {
                         "type": "integer",
                         "minimum": 1,
-                        "maximum": 6
+                        "maximum": 7
                       },
                       "scope": {
                         "type": "string"
@@ -8320,7 +11959,7 @@
                       "modelChain": {
                         "type": "array",
                         "minItems": 1,
-                        "maxItems": 6,
+                        "maxItems": 7,
                         "items": {
                           "type": "object",
                           "properties": {
@@ -8474,7 +12113,7 @@
                 "const": "@simplepuddin/openenviro-connect"
               },
               "packageVersion": {
-                "const": "0.1.0-alpha.2"
+                "const": "0.1.0-alpha.3"
               },
               "id": {
                 "type": "string"
@@ -9309,7 +12948,7 @@
                 "const": "@simplepuddin/openenviro-connect"
               },
               "packageVersion": {
-                "const": "0.1.0-alpha.2"
+                "const": "0.1.0-alpha.3"
               },
               "id": {
                 "type": "string"
@@ -9820,7 +13459,7 @@
                 "const": "@simplepuddin/openenviro-connect"
               },
               "packageVersion": {
-                "const": "0.1.0-alpha.2"
+                "const": "0.1.0-alpha.3"
               },
               "id": {
                 "type": "string"
@@ -9891,13 +13530,13 @@
     },
     {
       "name": "validate_scenario",
-      "description": "Validate and freshly replay an explicit V1–V6 project or archive. Missing active inputs remain MISSING_INPUT; declarations are not independent source verification.",
+      "description": "Validate and freshly replay an explicit V1–V7 project or archive. Missing active inputs remain MISSING_INPUT; declarations are not independent source verification.",
       "inputSchema": {
         "type": "object",
         "additionalProperties": false,
         "properties": {
           "project": {
-            "description": "An explicit canonical V1–V6 project document. Nested model-specific sections and exact model fingerprints are validated by the original core parser; no example inputs are filled in.",
+            "description": "An explicit canonical V1–V7 project document. Nested model-specific sections and exact model fingerprints are validated by the original core parser; no example inputs are filled in.",
             "oneOf": [
               {
                 "type": "object",
@@ -10728,6 +14367,60 @@
                     "type": "object"
                   }
                 }
+              },
+              {
+                "type": "object",
+                "additionalProperties": false,
+                "required": [
+                  "kind",
+                  "schemaVersion",
+                  "model",
+                  "material",
+                  "water",
+                  "mrf",
+                  "provenance"
+                ],
+                "properties": {
+                  "kind": {
+                    "const": "openenviro-mrf-project"
+                  },
+                  "schemaVersion": {
+                    "const": 1
+                  },
+                  "model": {
+                    "type": "object",
+                    "additionalProperties": false,
+                    "required": [
+                      "id",
+                      "fingerprint"
+                    ],
+                    "properties": {
+                      "id": {
+                        "type": "string",
+                        "maxLength": 160
+                      },
+                      "fingerprint": {
+                        "type": "string",
+                        "maxLength": 160
+                      }
+                    }
+                  },
+                  "material": {
+                    "type": "object"
+                  },
+                  "water": {
+                    "type": [
+                      "object",
+                      "null"
+                    ]
+                  },
+                  "mrf": {
+                    "type": "object"
+                  },
+                  "provenance": {
+                    "type": "object"
+                  }
+                }
               }
             ]
           },
@@ -10849,7 +14542,7 @@
                       "archiveVersion": {
                         "type": "integer",
                         "minimum": 1,
-                        "maximum": 6
+                        "maximum": 7
                       },
                       "scope": {
                         "type": "string"
@@ -10876,7 +14569,7 @@
                       "modelChain": {
                         "type": "array",
                         "minItems": 1,
-                        "maxItems": 6,
+                        "maxItems": 7,
                         "items": {
                           "type": "object",
                           "properties": {
@@ -11023,7 +14716,7 @@
                 "const": "@simplepuddin/openenviro-connect"
               },
               "packageVersion": {
-                "const": "0.1.0-alpha.2"
+                "const": "0.1.0-alpha.3"
               },
               "id": {
                 "type": "string"

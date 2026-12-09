@@ -1,6 +1,6 @@
 /** Canonical LF source-set hashes; identity is not scientific certification. */
-export const PACKAGE_VERSION = '0.1.0-alpha.2';
-export const BASE_COMMIT = '27e1ba7159e7f6e1c285e93594ccd3b7937459bd13f9700cb55569b1fefa636a';
+export const PACKAGE_VERSION = '0.1.0-alpha.3';
+export const BASE_COMMIT = '605cdbf202bc4d34adc406cd7e6b15ce60fd3fb84d3277ecbdf653dbc888e310';
 export const MODEL_SOURCES = {
   "project_population": {
     "population.ts": "3ce6a23f5632645ddf9bac4ce68f49a5cfffb2d56e3676612ade5e46430ecd4e"
@@ -26,6 +26,12 @@ export const MODEL_SOURCES = {
   },
   "screen_leachate_treatment": {
     "leachate.ts": "89c87635fe322ba1737d0d638e12badc140b6e0632b7764258b5d4d92269b1b4"
+  },
+  "calculate_mrf": {
+    "mrf.ts": "5a71fcedbc92369427196d39971876c8a581b352de6d82a82a6ecf010891a73f"
+  },
+  "estimate_mrf_revenue": {
+    "mrf.ts": "5a71fcedbc92369427196d39971876c8a581b352de6d82a82a6ecf010891a73f"
   }
 };
 export const MODEL_FINGERPRINTS = {
@@ -36,5 +42,7 @@ export const MODEL_FINGERPRINTS = {
   "explain_parameter": "sha256:eedcbdc075819a8fb118da59ff25e95ba5d7b91079f1998c2b87016c8d81fff8",
   "calculate_water_balance": "sha256:938d775b2f891bbd37a9b61c34794f2fbc9b0ee01e6b9c4f2659df75772e8a59",
   "calculate_leachate_loads": "sha256:938d775b2f891bbd37a9b61c34794f2fbc9b0ee01e6b9c4f2659df75772e8a59",
-  "screen_leachate_treatment": "sha256:938d775b2f891bbd37a9b61c34794f2fbc9b0ee01e6b9c4f2659df75772e8a59"
+  "screen_leachate_treatment": "sha256:938d775b2f891bbd37a9b61c34794f2fbc9b0ee01e6b9c4f2659df75772e8a59",
+  "calculate_mrf": "sha256:cb439b856fd24397aa92607a6939d9faae611a3f307c67723b4218345c7e4503",
+  "estimate_mrf_revenue": "sha256:cb439b856fd24397aa92607a6939d9faae611a3f307c67723b4218345c7e4503"
 };

@@ -9,7 +9,7 @@ to the enclosing CLI/runtime, not this module.
 
 ## Supported documents and archives
 
-Document `schemaVersion` is 1 for all six document kinds. The enclosing archive
+Document `schemaVersion` is 1 for all seven document kinds. The enclosing archive
 manifest version selects the following exact original reader and encoder.
 
 | Archive version | Document kind | Scope | Core authority |
@@ -20,6 +20,7 @@ manifest version selects the following exact original reader and encoder.
 | 4 | `openenviro-transport-project` | `connected-city-transport-v1` | `transportProject`, `transportArchive` |
 | 5 | `openenviro-material-project` | `connected-city-material-v1` | `materialProject`, `materialArchive` |
 | 6 | `openenviro-water-project` | `connected-city-water-v1` | `waterProject`, `waterArchive` |
+| 7 | `openenviro-mrf-project` | `connected-city-mrf-v1` | `mrfProject`, `mrfArchive` |
 
 The dispatcher explicitly handles V1. The older connected archive dispatchers
 begin with V2 and do not imply V1 compatibility. No original format, model
@@ -32,7 +33,7 @@ exported `projectTools` registry. Except for comparison, each accepts **exactly
 one** of `{project: canonicalDocument}` and `{archiveBase64: canonicalBase64}`.
 Optional `locale` is `en`, `tr` or `de` and affects report presentation only.
 Unknown top-level options, paths and URLs are rejected. The JSON Schemas describe
-the six top-level document forms and shared city parameters; the original core
+the seven top-level document forms and shared city parameters; the original core
 parser additionally validates every model-specific nested record and exact model
 fingerprint before any calculation.
 
@@ -142,7 +143,7 @@ explicit mass allocations, not demonstrated treatment performance. See
 [the water project contract](water-project.md) for bindings, null semantics and
 the standalone settings replay used by the actual WaterLab.
 
-`packages/connect/tests/projects.test.mjs` checks all six canonical encoders byte
+`packages/connect/tests/projects.test.mjs` checks all seven canonical encoders byte
 for byte, fresh solver equality, the existing connected vector collections,
 missing/invalid statuses, corrupt and consistently rehashed false results,
 unknown model fingerprints, incompatible comparison bases, safe report text in
@@ -150,3 +151,11 @@ three languages, bounded inputs and nonfinite output handling. Runtime, installe
 package, CLI and MCP evidence are recorded separately by their own acceptance
 gates. Passing these pure adapter tests alone does not establish any particular
 AI client's interoperability.
+
+## V7 explicit MRF extension
+
+V7 carries an unchanged material base and an optional unchanged WaterProject. Its metadata includes the MRF source/pricing/annual declarations and, when included, the water model and climate declarations. Excluded water is explicit null. All included scopes must replay successfully for complete-project READY. Read [the MRF project contract](mrf-project.md) for source identity, yearly branch replacement and archive limits.
+
+Comparison also requires equal MRF represented periods, source/component/stage/product identities, optional scopes, explicit price currency/date and annual range/assumption. It reports component-ledger aggregate masses in tonnes/period, product purity/recovery fractions, potential revenue in the supplied currency/period, and separate annual baseline/alternative landfill totals, volumes and areas. Numeric changes to capacities, allocations, marketed fractions, prices or terminal destinations remain explicit supplied scenario choices. No price conversion, verified sale, recycling claim or downstream chemistry is inferred.
+
+The valid maximum engine dimensions (30 components, eight stages, eight products per stage) can produce a complete result larger than the independent archive budget. Current explicit maximum fixture replays READY but fails portable export under the unchanged JSON complexity/512 KiB part/1 MiB archive bounds. Export returns a visible INVALID_ARCHIVE error; it never drops repeated components, terminal metrics or stage numerics to fit.

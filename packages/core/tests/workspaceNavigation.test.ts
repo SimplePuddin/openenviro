@@ -5,7 +5,7 @@ const languages:WorkspaceLanguage[]=['en','tr','de']
 for(const lang of languages){
   for(const connected of [true,false]){
     test(`${lang} ${connected?'connected':'independent'} routes are unique and complete`,()=>{
-      const links=workspaceLinks(lang,connected);assert.equal(links.length,12);assert.equal(new Set(links.map(x=>x.id)).size,12);assert.equal(new Set(links.map(x=>x.href)).size,12)
+      const links=workspaceLinks(lang,connected);assert.equal(links.length,13);assert.equal(new Set(links.map(x=>x.id)).size,13);assert.equal(new Set(links.map(x=>x.href)).size,13)
       assert.deepEqual([...new Set(links.map(x=>x.group))],workspaceGroups)
       assert.equal(links.find(x=>x.id==='population')?.href,connected?'#city-population-lab':'#population-lab')
       assert.equal(links.find(x=>x.id==='waste')?.href,connected?'#city-waste-lab':'#waste-lab')
@@ -16,7 +16,7 @@ for(const lang of languages){
 for(const [value,expected] of [['NÜFUS','nufus'],['Atık','atik'],['İKLİM','iklim'],['Über  Größe','uber grosse'],['  abc\n def  ','abc def']]) test('search normalization '+value,()=>assert.equal(normalizeWorkspaceSearch(value),expected))
 for(const [query,id] of [['Nufus','population'],['BEVÖLKERUNG','population'],['xlsx','population'],['metan','gas'],['wärme','gas'],['hcs','fleet'],['kompost','compost'],['şehir senaryosu','scenario'],['backup','library'],['deponie','landfill'],['bilesim','composition'],['missions','academy']])test('search '+query,()=>assert.ok(workspaceLinks('tr',true,query).some(x=>x.id===id)))
 test('unknown query gives no result',()=>assert.deepEqual(workspaceLinks('en',false,'zzzzxxx123'),[]))
-test('whitespace gives all links',()=>assert.equal(workspaceLinks('de',true,' \n ').length,12))
+test('whitespace gives all links',()=>assert.equal(workspaceLinks('de',true,' \n ').length,13))
 test('all words must match same tool',()=>assert.deepEqual(workspaceLinks('en',false,'methane population'),[]))
 test('old fragments preserve navigation context',()=>{assert.equal(activeWorkspaceLink('#population-lab',true),'population');assert.equal(activeWorkspaceLink('#city-waste-lab',false),'waste')})
 test('unknown fragment has no selected item',()=>{for(const hash of ['','#garbage','#oe-engineering-labs','javascript:alert(1)'])assert.equal(activeWorkspaceLink(hash,false),undefined)})
@@ -24,3 +24,5 @@ test('language copies have identical keys and nonempty values',()=>{const keys=O
 test('query does not change target or language',()=>{const one=workspaceLinks('de',true,'methane');assert.equal(one.length,1);assert.equal(one[0].title,'Gas, Energie & Klima');assert.equal(one[0].href,'#gas-lab')})
 
 test('water route is available in three languages and both city modes',()=>{for(const lang of languages)for(const linked of [false,true]){const route=workspaceLinks(lang,linked).find(x=>x.id==='water');assert.equal(route?.href,'#water-lab');assert.equal(activeWorkspaceLink('#water-lab',linked),'water')}})
+
+test('MRF route resolves in every locale and city mode',()=>{for(const language of languages)for(const connected of [false,true]){const route=workspaceLinks(language,connected).find(x=>x.id==='mrf');assert.equal(route?.href,'#mrf-lab');assert.equal(activeWorkspaceLink('#mrf-lab',connected),'mrf')}})

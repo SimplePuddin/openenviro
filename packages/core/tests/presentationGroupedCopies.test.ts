@@ -91,7 +91,11 @@ test('all packed inline EN/TR/DE arguments equal the originals at every current 
 
 test('startup and lazy presentation groups are distinct and introduce only the existing decoder dependency',()=>{
   assert.equal(new Set(allPaths).size,allPaths.length);
-  assert.deepEqual(Object.keys(PRESENTATION_COPY_GROUPS),['startup','engineering','policy','academy','water']);
+  assert.deepEqual(Object.keys(PRESENTATION_COPY_GROUPS),['startup','engineering','policy','academy','water','mrf']);
+  assert.ok(PRESENTATION_COPY_GROUPS.mrf.includes('apps/web/src/mrfCopy.ts'));
+  assert.ok(!PRESENTATION_COPY_GROUPS.startup.includes('apps/web/src/mrfCopy.ts'));
+  assert.ok(!PRESENTATION_COPY_GROUPS.engineering.includes('apps/web/src/mrfCopy.ts'));
+  assert.ok(PRESENTATION_COPY_GROUPS.startup.includes('apps/web/src/components/MrfLabEntry.tsx'));
   assert.ok(PRESENTATION_COPY_GROUPS.water.includes('apps/web/src/waterCopy.ts'));
   assert.ok(!PRESENTATION_COPY_GROUPS.startup.includes('apps/web/src/waterCopy.ts'));
   assert.ok(!PRESENTATION_COPY_GROUPS.engineering.includes('apps/web/src/waterCopy.ts'));

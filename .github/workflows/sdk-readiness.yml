@@ -90,6 +90,10 @@ jobs:
         run: python tools/projects/verify_water_archive.py --out "$RUNNER_TEMP/oe-projects/water-archive.json"
       - name: Verify independent water and leachate vectors in both engines
         run: python tools/science/leachate_parity.py --report "$RUNNER_TEMP/oe-projects/leachate-parity.json"
+      - name: Verify explicit serial MRF project archives in both engines
+        run: python tools/projects/verify_mrf_archive.py --out "$RUNNER_TEMP/oe-projects/mrf-archive.json"
+      - name: Verify independent MRF and revenue vectors in both engines
+        run: python tools/science/mrf_parity.py --report "$RUNNER_TEMP/oe-projects/mrf-parity.json"
       - name: Preserve project archive interoperability evidence
         uses: actions/upload-artifact@v7
         with:
@@ -102,6 +106,8 @@ jobs:
             ${{ runner.temp }}/oe-projects/material-archive.json
             ${{ runner.temp }}/oe-projects/water-archive.json
             ${{ runner.temp }}/oe-projects/leachate-parity.json
+            ${{ runner.temp }}/oe-projects/mrf-archive.json
+            ${{ runner.temp }}/oe-projects/mrf-parity.json
           if-no-files-found: error
           retention-days: 14
       - name: Run full scientific parity

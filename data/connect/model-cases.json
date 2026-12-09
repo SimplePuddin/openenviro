@@ -334,6 +334,541 @@
         "totals.bypassVolumeM3": 0,
         "totals.pollutants.0.residualLoadKg": 0
       }
+    },
+    {
+      "id": "mrf-two-stage",
+      "tool": "calculate_mrf",
+      "args": {
+        "periodDays": 1,
+        "components": [
+          {
+            "id": "Fibre",
+            "wetMass": 60,
+            "waterMass": 12,
+            "dryMass": 48,
+            "uncharacterizedDryMass": 8.16,
+            "biodegradableDryMass": 24,
+            "remainingDryMass": 24,
+            "elementMasses": {
+              "C": 19.2,
+              "H": 2.88,
+              "O": 16.8,
+              "N": 0.48,
+              "S": 0.24,
+              "P": 0.24
+            }
+          },
+          {
+            "id": "Organics",
+            "wetMass": 40,
+            "waterMass": 20,
+            "dryMass": 20,
+            "uncharacterizedDryMass": 1.4,
+            "biodegradableDryMass": 15,
+            "remainingDryMass": 5,
+            "elementMasses": {
+              "C": 9,
+              "H": 1.2,
+              "O": 7.6,
+              "N": 0.6,
+              "S": 0.1,
+              "P": 0.1
+            }
+          }
+        ],
+        "stages": [
+          {
+            "id": "primary",
+            "capacityTonnesPerHour": 20,
+            "operatingHours": 5,
+            "availabilityFraction": 1,
+            "products": [
+              {
+                "id": "fibre-product",
+                "targetComponentIds": [
+                  "Fibre"
+                ],
+                "allocations": [
+                  {
+                    "componentId": "Fibre",
+                    "fraction": 0.8
+                  },
+                  {
+                    "componentId": "Organics",
+                    "fraction": 0.1
+                  }
+                ]
+              }
+            ],
+            "otherOutflow": {
+              "id": "primary-other",
+              "allocations": [
+                {
+                  "componentId": "Fibre",
+                  "fraction": 0.02
+                },
+                {
+                  "componentId": "Organics",
+                  "fraction": 0.02
+                }
+              ]
+            }
+          },
+          {
+            "id": "secondary",
+            "capacityTonnesPerHour": 10,
+            "operatingHours": 5,
+            "availabilityFraction": 1,
+            "products": [
+              {
+                "id": "organics-product",
+                "targetComponentIds": [
+                  "Organics"
+                ],
+                "allocations": [
+                  {
+                    "componentId": "Fibre",
+                    "fraction": 0.05
+                  },
+                  {
+                    "componentId": "Organics",
+                    "fraction": 0.7
+                  }
+                ]
+              }
+            ],
+            "otherOutflow": {
+              "id": "secondary-other",
+              "allocations": [
+                {
+                  "componentId": "Fibre",
+                  "fraction": 0
+                },
+                {
+                  "componentId": "Organics",
+                  "fraction": 0.03
+                }
+              ]
+            }
+          }
+        ]
+      },
+      "expectedSubset": {
+        "totals.input.wetMass": 100,
+        "totals.products.wetMass": 77.18,
+        "totals.finalReject.wetMass": 19.764
+      }
+    },
+    {
+      "id": "mrf-capacity-bypass",
+      "tool": "calculate_mrf",
+      "args": {
+        "periodDays": 1,
+        "components": [
+          {
+            "id": "Fibre",
+            "wetMass": 60,
+            "waterMass": 12,
+            "dryMass": 48,
+            "uncharacterizedDryMass": 8.16,
+            "biodegradableDryMass": 24,
+            "remainingDryMass": 24,
+            "elementMasses": {
+              "C": 19.2,
+              "H": 2.88,
+              "O": 16.8,
+              "N": 0.48,
+              "S": 0.24,
+              "P": 0.24
+            }
+          },
+          {
+            "id": "Organics",
+            "wetMass": 40,
+            "waterMass": 20,
+            "dryMass": 20,
+            "uncharacterizedDryMass": 1.4,
+            "biodegradableDryMass": 15,
+            "remainingDryMass": 5,
+            "elementMasses": {
+              "C": 9,
+              "H": 1.2,
+              "O": 7.6,
+              "N": 0.6,
+              "S": 0.1,
+              "P": 0.1
+            }
+          }
+        ],
+        "stages": [
+          {
+            "id": "primary",
+            "capacityTonnesPerHour": 0,
+            "operatingHours": 5,
+            "availabilityFraction": 1,
+            "products": [
+              {
+                "id": "fibre-product",
+                "targetComponentIds": [
+                  "Fibre"
+                ],
+                "allocations": [
+                  {
+                    "componentId": "Fibre",
+                    "fraction": 0.8
+                  },
+                  {
+                    "componentId": "Organics",
+                    "fraction": 0.1
+                  }
+                ]
+              }
+            ],
+            "otherOutflow": {
+              "id": "primary-other",
+              "allocations": [
+                {
+                  "componentId": "Fibre",
+                  "fraction": 0.02
+                },
+                {
+                  "componentId": "Organics",
+                  "fraction": 0.02
+                }
+              ]
+            }
+          },
+          {
+            "id": "secondary",
+            "capacityTonnesPerHour": 10,
+            "operatingHours": 5,
+            "availabilityFraction": 1,
+            "products": [
+              {
+                "id": "organics-product",
+                "targetComponentIds": [
+                  "Organics"
+                ],
+                "allocations": [
+                  {
+                    "componentId": "Fibre",
+                    "fraction": 0.05
+                  },
+                  {
+                    "componentId": "Organics",
+                    "fraction": 0.7
+                  }
+                ]
+              }
+            ],
+            "otherOutflow": {
+              "id": "secondary-other",
+              "allocations": [
+                {
+                  "componentId": "Fibre",
+                  "fraction": 0
+                },
+                {
+                  "componentId": "Organics",
+                  "fraction": 0.03
+                }
+              ]
+            }
+          }
+        ]
+      },
+      "expectedSubset": {
+        "totals.capacityBypass.wetMass": 100,
+        "totals.products.wetMass": 0
+      }
+    },
+    {
+      "id": "mrf-potential-revenue",
+      "tool": "estimate_mrf_revenue",
+      "args": {
+        "process": {
+          "periodDays": 1,
+          "components": [
+            {
+              "id": "Fibre",
+              "wetMass": 60,
+              "waterMass": 12,
+              "dryMass": 48,
+              "uncharacterizedDryMass": 8.16,
+              "biodegradableDryMass": 24,
+              "remainingDryMass": 24,
+              "elementMasses": {
+                "C": 19.2,
+                "H": 2.88,
+                "O": 16.8,
+                "N": 0.48,
+                "S": 0.24,
+                "P": 0.24
+              }
+            },
+            {
+              "id": "Organics",
+              "wetMass": 40,
+              "waterMass": 20,
+              "dryMass": 20,
+              "uncharacterizedDryMass": 1.4,
+              "biodegradableDryMass": 15,
+              "remainingDryMass": 5,
+              "elementMasses": {
+                "C": 9,
+                "H": 1.2,
+                "O": 7.6,
+                "N": 0.6,
+                "S": 0.1,
+                "P": 0.1
+              }
+            }
+          ],
+          "stages": [
+            {
+              "id": "primary",
+              "capacityTonnesPerHour": 20,
+              "operatingHours": 5,
+              "availabilityFraction": 1,
+              "products": [
+                {
+                  "id": "fibre-product",
+                  "targetComponentIds": [
+                    "Fibre"
+                  ],
+                  "allocations": [
+                    {
+                      "componentId": "Fibre",
+                      "fraction": 0.8
+                    },
+                    {
+                      "componentId": "Organics",
+                      "fraction": 0.1
+                    }
+                  ]
+                }
+              ],
+              "otherOutflow": {
+                "id": "primary-other",
+                "allocations": [
+                  {
+                    "componentId": "Fibre",
+                    "fraction": 0.02
+                  },
+                  {
+                    "componentId": "Organics",
+                    "fraction": 0.02
+                  }
+                ]
+              }
+            },
+            {
+              "id": "secondary",
+              "capacityTonnesPerHour": 10,
+              "operatingHours": 5,
+              "availabilityFraction": 1,
+              "products": [
+                {
+                  "id": "organics-product",
+                  "targetComponentIds": [
+                    "Organics"
+                  ],
+                  "allocations": [
+                    {
+                      "componentId": "Fibre",
+                      "fraction": 0.05
+                    },
+                    {
+                      "componentId": "Organics",
+                      "fraction": 0.7
+                    }
+                  ]
+                }
+              ],
+              "otherOutflow": {
+                "id": "secondary-other",
+                "allocations": [
+                  {
+                    "componentId": "Fibre",
+                    "fraction": 0
+                  },
+                  {
+                    "componentId": "Organics",
+                    "fraction": 0.03
+                  }
+                ]
+              }
+            }
+          ]
+        },
+        "pricing": {
+          "currency": "USD",
+          "priceDate": "2026-01-01",
+          "source": {
+            "kind": "SYNTHETIC",
+            "citation": "Explicit original teaching prices; no market observation"
+          },
+          "products": [
+            {
+              "productId": "fibre-product",
+              "marketedFraction": 0.8,
+              "pricePerTonne": 50
+            },
+            {
+              "productId": "organics-product",
+              "marketedFraction": 0.5,
+              "pricePerTonne": 20
+            }
+          ]
+        }
+      },
+      "expectedSubset": {
+        "totals.potentialRevenue": 2331.8
+      }
+    },
+    {
+      "id": "mrf-signed-revenue",
+      "tool": "estimate_mrf_revenue",
+      "args": {
+        "process": {
+          "periodDays": 1,
+          "components": [
+            {
+              "id": "Fibre",
+              "wetMass": 60,
+              "waterMass": 12,
+              "dryMass": 48,
+              "uncharacterizedDryMass": 8.16,
+              "biodegradableDryMass": 24,
+              "remainingDryMass": 24,
+              "elementMasses": {
+                "C": 19.2,
+                "H": 2.88,
+                "O": 16.8,
+                "N": 0.48,
+                "S": 0.24,
+                "P": 0.24
+              }
+            },
+            {
+              "id": "Organics",
+              "wetMass": 40,
+              "waterMass": 20,
+              "dryMass": 20,
+              "uncharacterizedDryMass": 1.4,
+              "biodegradableDryMass": 15,
+              "remainingDryMass": 5,
+              "elementMasses": {
+                "C": 9,
+                "H": 1.2,
+                "O": 7.6,
+                "N": 0.6,
+                "S": 0.1,
+                "P": 0.1
+              }
+            }
+          ],
+          "stages": [
+            {
+              "id": "primary",
+              "capacityTonnesPerHour": 20,
+              "operatingHours": 5,
+              "availabilityFraction": 1,
+              "products": [
+                {
+                  "id": "fibre-product",
+                  "targetComponentIds": [
+                    "Fibre"
+                  ],
+                  "allocations": [
+                    {
+                      "componentId": "Fibre",
+                      "fraction": 0.8
+                    },
+                    {
+                      "componentId": "Organics",
+                      "fraction": 0.1
+                    }
+                  ]
+                }
+              ],
+              "otherOutflow": {
+                "id": "primary-other",
+                "allocations": [
+                  {
+                    "componentId": "Fibre",
+                    "fraction": 0.02
+                  },
+                  {
+                    "componentId": "Organics",
+                    "fraction": 0.02
+                  }
+                ]
+              }
+            },
+            {
+              "id": "secondary",
+              "capacityTonnesPerHour": 10,
+              "operatingHours": 5,
+              "availabilityFraction": 1,
+              "products": [
+                {
+                  "id": "organics-product",
+                  "targetComponentIds": [
+                    "Organics"
+                  ],
+                  "allocations": [
+                    {
+                      "componentId": "Fibre",
+                      "fraction": 0.05
+                    },
+                    {
+                      "componentId": "Organics",
+                      "fraction": 0.7
+                    }
+                  ]
+                }
+              ],
+              "otherOutflow": {
+                "id": "secondary-other",
+                "allocations": [
+                  {
+                    "componentId": "Fibre",
+                    "fraction": 0
+                  },
+                  {
+                    "componentId": "Organics",
+                    "fraction": 0.03
+                  }
+                ]
+              }
+            }
+          ]
+        },
+        "pricing": {
+          "currency": "USD",
+          "priceDate": "2026-01-01",
+          "source": {
+            "kind": "SYNTHETIC",
+            "citation": "Explicit original teaching prices; no market observation"
+          },
+          "products": [
+            {
+              "productId": "fibre-product",
+              "marketedFraction": 0.8,
+              "pricePerTonne": -50
+            },
+            {
+              "productId": "organics-product",
+              "marketedFraction": 0.5,
+              "pricePerTonne": 20
+            }
+          ]
+        }
+      },
+      "expectedSubset": {
+        "totals.potentialRevenue": -1828.2
+      }
     }
   ]
 }

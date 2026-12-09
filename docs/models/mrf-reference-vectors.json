@@ -1,0 +1,1141 @@
+{
+  "schemaVersion": "openenviro-mrf-reference-vectors-v1",
+  "model": "conceptual-serial-mrf-v1",
+  "scope": "Independent synthetic arithmetic, not measured equipment performance or current prices.",
+  "vectors": [
+    {
+      "id": "capacity-and-component-ledgers",
+      "operation": "process",
+      "input": {
+        "periodDays": 1,
+        "components": [
+          {
+            "id": "Kağıt",
+            "wetMass": 60,
+            "waterMass": 12,
+            "dryMass": 48,
+            "elementMasses": {
+              "C": 20,
+              "H": 2,
+              "O": 20,
+              "N": 1,
+              "S": 1,
+              "P": 0
+            },
+            "uncharacterizedDryMass": 4,
+            "biodegradableDryMass": 36,
+            "remainingDryMass": 12
+          },
+          {
+            "id": "Plastik",
+            "wetMass": 40,
+            "waterMass": 4,
+            "dryMass": 36,
+            "elementMasses": {
+              "C": 18,
+              "H": 2,
+              "O": 8,
+              "N": 1,
+              "S": 1,
+              "P": 2
+            },
+            "uncharacterizedDryMass": 4,
+            "biodegradableDryMass": 9,
+            "remainingDryMass": 27
+          }
+        ],
+        "stages": [
+          {
+            "id": "İlk ayırma",
+            "capacityTonnesPerHour": 10,
+            "operatingHours": 10,
+            "availabilityFraction": 0.8,
+            "products": [
+              {
+                "id": "Kağıt ürünü",
+                "targetComponentIds": [
+                  "Kağıt"
+                ],
+                "allocations": [
+                  {
+                    "componentId": "Kağıt",
+                    "fraction": 0.75
+                  },
+                  {
+                    "componentId": "Plastik",
+                    "fraction": 0.125
+                  }
+                ]
+              }
+            ],
+            "otherOutflow": {
+              "id": "Ayrı yönetilen akım",
+              "allocations": [
+                {
+                  "componentId": "Kağıt",
+                  "fraction": 0.125
+                },
+                {
+                  "componentId": "Plastik",
+                  "fraction": 0.125
+                }
+              ]
+            }
+          }
+        ]
+      },
+      "expected": {
+        "unit": "tonnes/period",
+        "stages.0.availableHours": 8,
+        "stages.0.capacityWetMass": 80,
+        "stages.0.processedFraction": 0.8,
+        "stages.0.capacityUtilizationFraction": 1,
+        "stages.0.products.0.totals.wetMass": 40,
+        "stages.0.products.0.totals.waterMass": 7.6,
+        "stages.0.products.0.totals.dryMass": 32.4,
+        "stages.0.products.0.totals.elementMasses.C": 13.8,
+        "stages.0.products.0.totals.elementMasses.H": 1.4,
+        "stages.0.products.0.totals.elementMasses.O": 12.8,
+        "stages.0.products.0.totals.elementMasses.N": 0.7,
+        "stages.0.products.0.totals.elementMasses.S": 0.7,
+        "stages.0.products.0.totals.elementMasses.P": 0.2,
+        "stages.0.products.0.totals.uncharacterizedDryMass": 2.8,
+        "stages.0.products.0.totals.biodegradableDryMass": 22.5,
+        "stages.0.products.0.totals.remainingDryMass": 9.9,
+        "stages.0.products.0.purityFraction": 0.9,
+        "stages.0.products.0.targetRecoveryFraction": 0.6,
+        "stages.0.products.0.processedRecoveryFraction": 0.75,
+        "totals.otherOutflows.wetMass": 10,
+        "totals.capacityBypass.wetMass": 20,
+        "totals.finalReject.wetMass": 30,
+        "totals.input.wetMass": 100,
+        "totals.output.wetMass": 100,
+        "productYieldFraction": 0.4
+      },
+      "derivation": "Capacity 10 x 10 x 0.8=80 t. Processed components 48 and 32 t. Product=48x0.75+32x0.125=40 t; other=6+4=10 t; reject=6+24=30 t; bypass=12+8=20 t. Each material field has the same explicit component multipliers 0.6 and 0.1 in product."
+    },
+    {
+      "id": "serial-reject-only-and-terminal-bypass",
+      "operation": "process",
+      "input": {
+        "periodDays": 1,
+        "components": [
+          {
+            "id": "Kağıt",
+            "wetMass": 60,
+            "waterMass": 12,
+            "dryMass": 48,
+            "elementMasses": {
+              "C": 20,
+              "H": 2,
+              "O": 20,
+              "N": 1,
+              "S": 1,
+              "P": 0
+            },
+            "uncharacterizedDryMass": 4,
+            "biodegradableDryMass": 36,
+            "remainingDryMass": 12
+          },
+          {
+            "id": "Plastik",
+            "wetMass": 40,
+            "waterMass": 4,
+            "dryMass": 36,
+            "elementMasses": {
+              "C": 18,
+              "H": 2,
+              "O": 8,
+              "N": 1,
+              "S": 1,
+              "P": 2
+            },
+            "uncharacterizedDryMass": 4,
+            "biodegradableDryMass": 9,
+            "remainingDryMass": 27
+          }
+        ],
+        "stages": [
+          {
+            "id": "İlk ayırma",
+            "capacityTonnesPerHour": 10,
+            "operatingHours": 10,
+            "availabilityFraction": 0.8,
+            "products": [
+              {
+                "id": "Kağıt ürünü",
+                "targetComponentIds": [
+                  "Kağıt"
+                ],
+                "allocations": [
+                  {
+                    "componentId": "Kağıt",
+                    "fraction": 0.75
+                  },
+                  {
+                    "componentId": "Plastik",
+                    "fraction": 0.125
+                  }
+                ]
+              }
+            ],
+            "otherOutflow": {
+              "id": "Ayrı yönetilen akım",
+              "allocations": [
+                {
+                  "componentId": "Kağıt",
+                  "fraction": 0.125
+                },
+                {
+                  "componentId": "Plastik",
+                  "fraction": 0.125
+                }
+              ]
+            }
+          },
+          {
+            "id": "İkinci ayırma",
+            "capacityTonnesPerHour": 3,
+            "operatingHours": 5,
+            "availabilityFraction": 1,
+            "products": [
+              {
+                "id": "Plastik ürünü",
+                "targetComponentIds": [
+                  "Plastik"
+                ],
+                "allocations": [
+                  {
+                    "componentId": "Kağıt",
+                    "fraction": 0
+                  },
+                  {
+                    "componentId": "Plastik",
+                    "fraction": 0.5
+                  }
+                ]
+              }
+            ],
+            "otherOutflow": {
+              "id": "İkinci ayrı akım",
+              "allocations": [
+                {
+                  "componentId": "Kağıt",
+                  "fraction": 0
+                },
+                {
+                  "componentId": "Plastik",
+                  "fraction": 0.25
+                }
+              ]
+            }
+          }
+        ]
+      },
+      "expected": {
+        "stages.1.feedTotals.wetMass": 30,
+        "stages.1.capacityWetMass": 15,
+        "stages.1.processedTotals.wetMass": 15,
+        "stages.1.capacityBypass.totals.wetMass": 15,
+        "stages.1.products.0.targetWetMass": 6,
+        "stages.1.products.0.purityFraction": 1,
+        "stages.1.products.0.targetRecoveryFraction": 0.15,
+        "stages.1.products.0.processedRecoveryFraction": 0.5,
+        "totals.products.wetMass": 46,
+        "totals.products.waterMass": 8.2,
+        "totals.products.dryMass": 37.8,
+        "totals.otherOutflows.wetMass": 13,
+        "totals.otherOutflows.waterMass": 1.9,
+        "totals.capacityBypass.wetMass": 35,
+        "totals.capacityBypass.waterMass": 5,
+        "totals.finalReject.wetMass": 6,
+        "totals.finalReject.waterMass": 0.9,
+        "totals.output.wetMass": 100,
+        "totals.output.elementMasses.P": 2,
+        "productYieldFraction": 0.46
+      },
+      "derivation": "Second stage receives only 6 t paper+24 t plastic. Capacity15 processes3+12, bypasses3+12. Plastic product6; other3; reject3+3. Facility terminal total46+13+35+6=100 t, without recycling bypass into the second stage."
+    },
+    {
+      "id": "zero-feed-ratios-are-undefined",
+      "operation": "process",
+      "input": {
+        "periodDays": 1,
+        "components": [
+          {
+            "id": "Kağıt",
+            "wetMass": 0,
+            "waterMass": 0,
+            "dryMass": 0,
+            "elementMasses": {
+              "C": 0,
+              "H": 0,
+              "O": 0,
+              "N": 0,
+              "S": 0,
+              "P": 0
+            },
+            "uncharacterizedDryMass": 0,
+            "biodegradableDryMass": 0,
+            "remainingDryMass": 0
+          },
+          {
+            "id": "Plastik",
+            "wetMass": 0,
+            "waterMass": 0,
+            "dryMass": 0,
+            "elementMasses": {
+              "C": 0,
+              "H": 0,
+              "O": 0,
+              "N": 0,
+              "S": 0,
+              "P": 0
+            },
+            "uncharacterizedDryMass": 0,
+            "biodegradableDryMass": 0,
+            "remainingDryMass": 0
+          }
+        ],
+        "stages": [
+          {
+            "id": "İlk ayırma",
+            "capacityTonnesPerHour": 10,
+            "operatingHours": 10,
+            "availabilityFraction": 0.8,
+            "products": [
+              {
+                "id": "Kağıt ürünü",
+                "targetComponentIds": [
+                  "Kağıt"
+                ],
+                "allocations": [
+                  {
+                    "componentId": "Kağıt",
+                    "fraction": 0.75
+                  },
+                  {
+                    "componentId": "Plastik",
+                    "fraction": 0.125
+                  }
+                ]
+              }
+            ],
+            "otherOutflow": {
+              "id": "Ayrı yönetilen akım",
+              "allocations": [
+                {
+                  "componentId": "Kağıt",
+                  "fraction": 0.125
+                },
+                {
+                  "componentId": "Plastik",
+                  "fraction": 0.125
+                }
+              ]
+            }
+          }
+        ]
+      },
+      "expected": {
+        "totals.input.wetMass": 0,
+        "totals.output.wetMass": 0,
+        "productYieldFraction": null,
+        "stages.0.processedFraction": null,
+        "stages.0.capacityUtilizationFraction": 0,
+        "stages.0.unusedCapacityWetMass": 80,
+        "stages.0.products.0.purityFraction": null,
+        "stages.0.products.0.targetRecoveryFraction": null,
+        "stages.0.products.0.processedRecoveryFraction": null
+      },
+      "derivation": "Zero physical feed produces all declared zero streams. Capacity remains80 t, utilization0; ratios with zero material denominators are null."
+    },
+    {
+      "id": "zero-availability-bypasses-all",
+      "operation": "process",
+      "input": {
+        "periodDays": 1,
+        "components": [
+          {
+            "id": "Kağıt",
+            "wetMass": 60,
+            "waterMass": 12,
+            "dryMass": 48,
+            "elementMasses": {
+              "C": 20,
+              "H": 2,
+              "O": 20,
+              "N": 1,
+              "S": 1,
+              "P": 0
+            },
+            "uncharacterizedDryMass": 4,
+            "biodegradableDryMass": 36,
+            "remainingDryMass": 12
+          },
+          {
+            "id": "Plastik",
+            "wetMass": 40,
+            "waterMass": 4,
+            "dryMass": 36,
+            "elementMasses": {
+              "C": 18,
+              "H": 2,
+              "O": 8,
+              "N": 1,
+              "S": 1,
+              "P": 2
+            },
+            "uncharacterizedDryMass": 4,
+            "biodegradableDryMass": 9,
+            "remainingDryMass": 27
+          }
+        ],
+        "stages": [
+          {
+            "id": "İlk ayırma",
+            "capacityTonnesPerHour": 10,
+            "operatingHours": 10,
+            "availabilityFraction": 0,
+            "products": [
+              {
+                "id": "Kağıt ürünü",
+                "targetComponentIds": [
+                  "Kağıt"
+                ],
+                "allocations": [
+                  {
+                    "componentId": "Kağıt",
+                    "fraction": 0.75
+                  },
+                  {
+                    "componentId": "Plastik",
+                    "fraction": 0.125
+                  }
+                ]
+              }
+            ],
+            "otherOutflow": {
+              "id": "Ayrı yönetilen akım",
+              "allocations": [
+                {
+                  "componentId": "Kağıt",
+                  "fraction": 0.125
+                },
+                {
+                  "componentId": "Plastik",
+                  "fraction": 0.125
+                }
+              ]
+            }
+          }
+        ]
+      },
+      "expected": {
+        "stages.0.availableHours": 0,
+        "stages.0.capacityWetMass": 0,
+        "stages.0.processedFraction": 0,
+        "stages.0.capacityUtilizationFraction": null,
+        "totals.capacityBypass.wetMass": 100,
+        "totals.products.wetMass": 0,
+        "totals.finalReject.wetMass": 0,
+        "totals.output.waterMass": 16
+      },
+      "derivation": "Zero declared availability gives zero capacity. All100 t leave as terminal capacity bypass, with all16 t of water retained."
+    },
+    {
+      "id": "full-routing-is-not-purity",
+      "operation": "process",
+      "input": {
+        "periodDays": 1,
+        "components": [
+          {
+            "id": "Kağıt",
+            "wetMass": 60,
+            "waterMass": 12,
+            "dryMass": 48,
+            "elementMasses": {
+              "C": 20,
+              "H": 2,
+              "O": 20,
+              "N": 1,
+              "S": 1,
+              "P": 0
+            },
+            "uncharacterizedDryMass": 4,
+            "biodegradableDryMass": 36,
+            "remainingDryMass": 12
+          },
+          {
+            "id": "Plastik",
+            "wetMass": 40,
+            "waterMass": 4,
+            "dryMass": 36,
+            "elementMasses": {
+              "C": 18,
+              "H": 2,
+              "O": 8,
+              "N": 1,
+              "S": 1,
+              "P": 2
+            },
+            "uncharacterizedDryMass": 4,
+            "biodegradableDryMass": 9,
+            "remainingDryMass": 27
+          }
+        ],
+        "stages": [
+          {
+            "id": "İlk ayırma",
+            "capacityTonnesPerHour": 100,
+            "operatingHours": 10,
+            "availabilityFraction": 0.8,
+            "products": [
+              {
+                "id": "Kağıt ürünü",
+                "targetComponentIds": [
+                  "Kağıt"
+                ],
+                "allocations": [
+                  {
+                    "componentId": "Kağıt",
+                    "fraction": 1
+                  },
+                  {
+                    "componentId": "Plastik",
+                    "fraction": 1
+                  }
+                ]
+              }
+            ],
+            "otherOutflow": {
+              "id": "Ayrı yönetilen akım",
+              "allocations": [
+                {
+                  "componentId": "Kağıt",
+                  "fraction": 0
+                },
+                {
+                  "componentId": "Plastik",
+                  "fraction": 0
+                }
+              ]
+            }
+          }
+        ]
+      },
+      "expected": {
+        "totals.products.wetMass": 100,
+        "totals.finalReject.wetMass": 0,
+        "totals.capacityBypass.wetMass": 0,
+        "stages.0.products.0.purityFraction": 0.6,
+        "stages.0.products.0.targetRecoveryFraction": 1,
+        "stages.0.products.0.processedRecoveryFraction": 1,
+        "stages.0.capacityUtilizationFraction": 0.125,
+        "stages.0.unusedCapacityWetMass": 700
+      },
+      "derivation": "All feed routes to a single paper-targeted product: recovery100%, purity60%. Capacity800 t does not fabricate additional feed."
+    },
+    {
+      "id": "all-material-to-named-other",
+      "operation": "process",
+      "input": {
+        "periodDays": 1,
+        "components": [
+          {
+            "id": "Kağıt",
+            "wetMass": 60,
+            "waterMass": 12,
+            "dryMass": 48,
+            "elementMasses": {
+              "C": 20,
+              "H": 2,
+              "O": 20,
+              "N": 1,
+              "S": 1,
+              "P": 0
+            },
+            "uncharacterizedDryMass": 4,
+            "biodegradableDryMass": 36,
+            "remainingDryMass": 12
+          },
+          {
+            "id": "Plastik",
+            "wetMass": 40,
+            "waterMass": 4,
+            "dryMass": 36,
+            "elementMasses": {
+              "C": 18,
+              "H": 2,
+              "O": 8,
+              "N": 1,
+              "S": 1,
+              "P": 2
+            },
+            "uncharacterizedDryMass": 4,
+            "biodegradableDryMass": 9,
+            "remainingDryMass": 27
+          }
+        ],
+        "stages": [
+          {
+            "id": "İlk ayırma",
+            "capacityTonnesPerHour": 100,
+            "operatingHours": 10,
+            "availabilityFraction": 0.8,
+            "products": [
+              {
+                "id": "Kağıt ürünü",
+                "targetComponentIds": [
+                  "Kağıt"
+                ],
+                "allocations": [
+                  {
+                    "componentId": "Kağıt",
+                    "fraction": 0
+                  },
+                  {
+                    "componentId": "Plastik",
+                    "fraction": 0
+                  }
+                ]
+              }
+            ],
+            "otherOutflow": {
+              "id": "Ayrı yönetilen akım",
+              "allocations": [
+                {
+                  "componentId": "Kağıt",
+                  "fraction": 1
+                },
+                {
+                  "componentId": "Plastik",
+                  "fraction": 1
+                }
+              ]
+            }
+          }
+        ]
+      },
+      "expected": {
+        "totals.otherOutflows.wetMass": 100,
+        "totals.products.wetMass": 0,
+        "totals.finalReject.wetMass": 0,
+        "productYieldFraction": 0,
+        "stages.0.products.0.purityFraction": null,
+        "stages.0.products.0.targetRecoveryFraction": 0
+      },
+      "derivation": "An explicit named other allocation1 leaves no product or final reject. The zero product still exists, with undefined purity but recovery0 against nonzero fresh target feed."
+    },
+    {
+      "id": "two-products-one-stage",
+      "operation": "process",
+      "input": {
+        "periodDays": 1,
+        "components": [
+          {
+            "id": "Kağıt",
+            "wetMass": 60,
+            "waterMass": 12,
+            "dryMass": 48,
+            "elementMasses": {
+              "C": 20,
+              "H": 2,
+              "O": 20,
+              "N": 1,
+              "S": 1,
+              "P": 0
+            },
+            "uncharacterizedDryMass": 4,
+            "biodegradableDryMass": 36,
+            "remainingDryMass": 12
+          },
+          {
+            "id": "Plastik",
+            "wetMass": 40,
+            "waterMass": 4,
+            "dryMass": 36,
+            "elementMasses": {
+              "C": 18,
+              "H": 2,
+              "O": 8,
+              "N": 1,
+              "S": 1,
+              "P": 2
+            },
+            "uncharacterizedDryMass": 4,
+            "biodegradableDryMass": 9,
+            "remainingDryMass": 27
+          }
+        ],
+        "stages": [
+          {
+            "id": "İlk ayırma",
+            "capacityTonnesPerHour": 10,
+            "operatingHours": 10,
+            "availabilityFraction": 0.8,
+            "products": [
+              {
+                "id": "Kağıt ürünü",
+                "targetComponentIds": [
+                  "Kağıt"
+                ],
+                "allocations": [
+                  {
+                    "componentId": "Kağıt",
+                    "fraction": 0.75
+                  },
+                  {
+                    "componentId": "Plastik",
+                    "fraction": 0.125
+                  }
+                ]
+              },
+              {
+                "id": "Karışık plastik ürünü",
+                "targetComponentIds": [
+                  "Plastik"
+                ],
+                "allocations": [
+                  {
+                    "componentId": "Kağıt",
+                    "fraction": 0.125
+                  },
+                  {
+                    "componentId": "Plastik",
+                    "fraction": 0.5
+                  }
+                ]
+              }
+            ],
+            "otherOutflow": {
+              "id": "Ayrı yönetilen akım",
+              "allocations": [
+                {
+                  "componentId": "Kağıt",
+                  "fraction": 0.125
+                },
+                {
+                  "componentId": "Plastik",
+                  "fraction": 0.125
+                }
+              ]
+            }
+          }
+        ]
+      },
+      "expected": {
+        "stages.0.products.1.totals.wetMass": 22,
+        "stages.0.products.1.targetWetMass": 16,
+        "stages.0.products.1.nonTargetWetMass": 6,
+        "stages.0.products.1.purityFraction": 0.7272727272727273,
+        "stages.0.products.1.targetRecoveryFraction": 0.4,
+        "stages.0.products.1.processedRecoveryFraction": 0.5,
+        "totals.products.wetMass": 62,
+        "totals.otherOutflows.wetMass": 10,
+        "totals.finalReject.wetMass": 8,
+        "totals.capacityBypass.wetMass": 20
+      },
+      "derivation": "On processed48+32 t, second product6+16=22 t. First product40, other10, reject8 and bypass20 close the100 t balance."
+    },
+    {
+      "id": "fractional-calendar-period",
+      "operation": "process",
+      "input": {
+        "periodDays": 0.5,
+        "components": [
+          {
+            "id": "Kağıt",
+            "wetMass": 60,
+            "waterMass": 12,
+            "dryMass": 48,
+            "elementMasses": {
+              "C": 20,
+              "H": 2,
+              "O": 20,
+              "N": 1,
+              "S": 1,
+              "P": 0
+            },
+            "uncharacterizedDryMass": 4,
+            "biodegradableDryMass": 36,
+            "remainingDryMass": 12
+          },
+          {
+            "id": "Plastik",
+            "wetMass": 40,
+            "waterMass": 4,
+            "dryMass": 36,
+            "elementMasses": {
+              "C": 18,
+              "H": 2,
+              "O": 8,
+              "N": 1,
+              "S": 1,
+              "P": 2
+            },
+            "uncharacterizedDryMass": 4,
+            "biodegradableDryMass": 9,
+            "remainingDryMass": 27
+          }
+        ],
+        "stages": [
+          {
+            "id": "İlk ayırma",
+            "capacityTonnesPerHour": 5,
+            "operatingHours": 12,
+            "availabilityFraction": 0.5,
+            "products": [
+              {
+                "id": "Kağıt ürünü",
+                "targetComponentIds": [
+                  "Kağıt"
+                ],
+                "allocations": [
+                  {
+                    "componentId": "Kağıt",
+                    "fraction": 0.75
+                  },
+                  {
+                    "componentId": "Plastik",
+                    "fraction": 0.125
+                  }
+                ]
+              }
+            ],
+            "otherOutflow": {
+              "id": "Ayrı yönetilen akım",
+              "allocations": [
+                {
+                  "componentId": "Kağıt",
+                  "fraction": 0.125
+                },
+                {
+                  "componentId": "Plastik",
+                  "fraction": 0.125
+                }
+              ]
+            }
+          }
+        ]
+      },
+      "expected": {
+        "periodDays": 0.5,
+        "stages.0.availableHours": 6,
+        "stages.0.capacityWetMass": 30,
+        "totals.products.wetMass": 15,
+        "totals.otherOutflows.wetMass": 3.75,
+        "totals.capacityBypass.wetMass": 70,
+        "totals.finalReject.wetMass": 11.25
+      },
+      "derivation": "A half day contains12 calendar hours. At5 t/hour and0.5 availability, capacity30 t. The declared100 t period total is not multiplied or divided by time."
+    },
+    {
+      "id": "explicit-signed-potential-revenue",
+      "operation": "revenue",
+      "input": {
+        "process": {
+          "periodDays": 1,
+          "components": [
+            {
+              "id": "Kağıt",
+              "wetMass": 60,
+              "waterMass": 12,
+              "dryMass": 48,
+              "elementMasses": {
+                "C": 20,
+                "H": 2,
+                "O": 20,
+                "N": 1,
+                "S": 1,
+                "P": 0
+              },
+              "uncharacterizedDryMass": 4,
+              "biodegradableDryMass": 36,
+              "remainingDryMass": 12
+            },
+            {
+              "id": "Plastik",
+              "wetMass": 40,
+              "waterMass": 4,
+              "dryMass": 36,
+              "elementMasses": {
+                "C": 18,
+                "H": 2,
+                "O": 8,
+                "N": 1,
+                "S": 1,
+                "P": 2
+              },
+              "uncharacterizedDryMass": 4,
+              "biodegradableDryMass": 9,
+              "remainingDryMass": 27
+            }
+          ],
+          "stages": [
+            {
+              "id": "İlk ayırma",
+              "capacityTonnesPerHour": 10,
+              "operatingHours": 10,
+              "availabilityFraction": 0.8,
+              "products": [
+                {
+                  "id": "Kağıt ürünü",
+                  "targetComponentIds": [
+                    "Kağıt"
+                  ],
+                  "allocations": [
+                    {
+                      "componentId": "Kağıt",
+                      "fraction": 0.75
+                    },
+                    {
+                      "componentId": "Plastik",
+                      "fraction": 0.125
+                    }
+                  ]
+                }
+              ],
+              "otherOutflow": {
+                "id": "Ayrı yönetilen akım",
+                "allocations": [
+                  {
+                    "componentId": "Kağıt",
+                    "fraction": 0.125
+                  },
+                  {
+                    "componentId": "Plastik",
+                    "fraction": 0.125
+                  }
+                ]
+              }
+            },
+            {
+              "id": "İkinci ayırma",
+              "capacityTonnesPerHour": 3,
+              "operatingHours": 5,
+              "availabilityFraction": 1,
+              "products": [
+                {
+                  "id": "Plastik ürünü",
+                  "targetComponentIds": [
+                    "Plastik"
+                  ],
+                  "allocations": [
+                    {
+                      "componentId": "Kağıt",
+                      "fraction": 0
+                    },
+                    {
+                      "componentId": "Plastik",
+                      "fraction": 0.5
+                    }
+                  ]
+                }
+              ],
+              "otherOutflow": {
+                "id": "İkinci ayrı akım",
+                "allocations": [
+                  {
+                    "componentId": "Kağıt",
+                    "fraction": 0
+                  },
+                  {
+                    "componentId": "Plastik",
+                    "fraction": 0.25
+                  }
+                ]
+              }
+            }
+          ]
+        },
+        "pricing": {
+          "currency": "TRY",
+          "priceDate": "2024-02-29",
+          "source": {
+            "kind": "SYNTHETIC",
+            "citation": "Independent arithmetic example; no observed market quote."
+          },
+          "products": [
+            {
+              "productId": "Kağıt ürünü",
+              "marketedFraction": 0.75,
+              "pricePerTonne": 25
+            },
+            {
+              "productId": "Plastik ürünü",
+              "marketedFraction": 0.5,
+              "pricePerTonne": -10
+            }
+          ]
+        }
+      },
+      "expected": {
+        "unit": "currency/period",
+        "currency": "TRY",
+        "products.0.producedWetMass": 40,
+        "products.0.marketedWetMass": 30,
+        "products.0.unmarketedWetMass": 10,
+        "products.0.potentialRevenue": 750,
+        "products.1.marketedWetMass": 3,
+        "products.1.potentialRevenue": -30,
+        "totals.producedWetMass": 46,
+        "totals.marketedWetMass": 33,
+        "totals.unmarketedWetMass": 13,
+        "totals.potentialRevenue": 720
+      },
+      "derivation": "40x0.75x25 + 6x0.5x(-10)=720 declared currency/period. Unmarketed mass10+3=13 t remains physically in product streams; no automatic landfill routing is implied."
+    },
+    {
+      "id": "explicit-zero-market-and-price",
+      "operation": "revenue",
+      "input": {
+        "process": {
+          "periodDays": 1,
+          "components": [
+            {
+              "id": "Kağıt",
+              "wetMass": 60,
+              "waterMass": 12,
+              "dryMass": 48,
+              "elementMasses": {
+                "C": 20,
+                "H": 2,
+                "O": 20,
+                "N": 1,
+                "S": 1,
+                "P": 0
+              },
+              "uncharacterizedDryMass": 4,
+              "biodegradableDryMass": 36,
+              "remainingDryMass": 12
+            },
+            {
+              "id": "Plastik",
+              "wetMass": 40,
+              "waterMass": 4,
+              "dryMass": 36,
+              "elementMasses": {
+                "C": 18,
+                "H": 2,
+                "O": 8,
+                "N": 1,
+                "S": 1,
+                "P": 2
+              },
+              "uncharacterizedDryMass": 4,
+              "biodegradableDryMass": 9,
+              "remainingDryMass": 27
+            }
+          ],
+          "stages": [
+            {
+              "id": "İlk ayırma",
+              "capacityTonnesPerHour": 10,
+              "operatingHours": 10,
+              "availabilityFraction": 0.8,
+              "products": [
+                {
+                  "id": "Kağıt ürünü",
+                  "targetComponentIds": [
+                    "Kağıt"
+                  ],
+                  "allocations": [
+                    {
+                      "componentId": "Kağıt",
+                      "fraction": 0.75
+                    },
+                    {
+                      "componentId": "Plastik",
+                      "fraction": 0.125
+                    }
+                  ]
+                }
+              ],
+              "otherOutflow": {
+                "id": "Ayrı yönetilen akım",
+                "allocations": [
+                  {
+                    "componentId": "Kağıt",
+                    "fraction": 0.125
+                  },
+                  {
+                    "componentId": "Plastik",
+                    "fraction": 0.125
+                  }
+                ]
+              }
+            },
+            {
+              "id": "İkinci ayırma",
+              "capacityTonnesPerHour": 3,
+              "operatingHours": 5,
+              "availabilityFraction": 1,
+              "products": [
+                {
+                  "id": "Plastik ürünü",
+                  "targetComponentIds": [
+                    "Plastik"
+                  ],
+                  "allocations": [
+                    {
+                      "componentId": "Kağıt",
+                      "fraction": 0
+                    },
+                    {
+                      "componentId": "Plastik",
+                      "fraction": 0.5
+                    }
+                  ]
+                }
+              ],
+              "otherOutflow": {
+                "id": "İkinci ayrı akım",
+                "allocations": [
+                  {
+                    "componentId": "Kağıt",
+                    "fraction": 0
+                  },
+                  {
+                    "componentId": "Plastik",
+                    "fraction": 0.25
+                  }
+                ]
+              }
+            }
+          ]
+        },
+        "pricing": {
+          "currency": "TRY",
+          "priceDate": "2024-02-29",
+          "source": {
+            "kind": "SYNTHETIC",
+            "citation": "Independent arithmetic example; no observed market quote."
+          },
+          "products": [
+            {
+              "productId": "Kağıt ürünü",
+              "marketedFraction": 0,
+              "pricePerTonne": 25
+            },
+            {
+              "productId": "Plastik ürünü",
+              "marketedFraction": 0.5,
+              "pricePerTonne": 0
+            }
+          ]
+        }
+      },
+      "expected": {
+        "products.0.marketedWetMass": 0,
+        "products.0.potentialRevenue": 0,
+        "products.1.marketedWetMass": 3,
+        "products.1.potentialRevenue": 0,
+        "totals.marketedWetMass": 3,
+        "totals.unmarketedWetMass": 43,
+        "totals.potentialRevenue": 0
+      },
+      "derivation": "An explicit zero marketed fraction and an explicit zero price are valid values, unlike missing input. No revenue is inferred."
+    }
+  ]
+}

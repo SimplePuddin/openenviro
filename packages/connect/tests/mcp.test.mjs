@@ -124,9 +124,21 @@ for (const era of ['modern', 'legacy']) {
       assert.equal(missing.isError, true); assert.equal(missing.structuredContent.status, 'MISSING_INPUT'); assert.equal(missing.structuredContent.data, null);
     }
   });
-  test(`official ${era} client inspects all six actual archives and exports/reports V6 without file IO`, async (t) => {
+  test(`official ${era} client executes both explicit MRF models and preserves nested missing inputs`, async (t) => {
     const { client } = await connect(t, era);
-    const stems = ['projects/synthetic-medium', 'engineering/connected-analytic', 'operations/operations-analytic', 'transport/transport-analytic', 'material/material-analytic', 'water/water-analytic'];
+    for (const tool of ['calculate_mrf', 'estimate_mrf_revenue']) {
+      const fixture = modelCases.find(c => c.tool === tool);
+      const result = await client.callTool({ name: tool, arguments: fixture.args });
+      assert.equal(result.isError, false);assert.deepEqual(result.structuredContent, await executeTool(tool, fixture.args));
+      assert.equal(result.structuredContent.data.scientificStatus, 'CONCEPTUAL_MRF');
+      for (const [key,value] of Object.entries(fixture.expectedSubset)) assert.ok(Math.abs(key.split('.').reduce((v,k)=>v[k],result.structuredContent.data.values)-value)<1e-7);
+      const args = structuredClone(fixture.args);if(tool==='calculate_mrf')delete args.stages[0].operatingHours;else delete args.pricing.products[0].pricePerTonne;
+      const missing = await client.callTool({ name: tool, arguments: args });assert.equal(missing.isError,true);assert.equal(missing.structuredContent.status,'MISSING_INPUT');assert.equal(missing.structuredContent.data,null);
+    }
+  });
+  test(`official ${era} client inspects all seven actual archives and exports/reports V6/V7 without file IO`, async (t) => {
+    const { client } = await connect(t, era);
+    const stems = ['projects/synthetic-medium', 'engineering/connected-analytic', 'operations/operations-analytic', 'transport/transport-analytic', 'material/material-analytic', 'water/water-analytic', 'mrf/mrf-annual'];
     for (const [index, stem] of stems.entries()) {
       const archiveBase64 = (await readFile(new URL('../../../data/'+stem+'.openenviro', import.meta.url))).toString('base64');
       const inspected = await client.callTool({name:'inspect_project',arguments:{archiveBase64}});
@@ -134,6 +146,11 @@ for (const era of ['modern', 'legacy']) {
       if(index===5){
         const exported=await client.callTool({name:'export_project',arguments:{archiveBase64}});assert.equal(exported.structuredContent.data.archiveBase64,archiveBase64);
         const report=await client.callTool({name:'generate_report',arguments:{archiveBase64,format:'html',locale:'tr'}});assert.equal(report.isError,false);assert.ok(report.structuredContent.data.html.includes("default-src 'none'"));assert.ok(report.structuredContent.data.report.metrics.some(m=>m.id==='water.hydrology.collectedM3'&&m.unit==='m3'));
+      }
+      if(index===6){
+        const exported=await client.callTool({name:'export_project',arguments:{archiveBase64}});assert.equal(exported.structuredContent.data.archiveBase64,archiveBase64);
+        const report=await client.callTool({name:'generate_report',arguments:{archiveBase64,format:'html',locale:'de'}});assert.equal(report.isError,false);assert.ok(report.structuredContent.data.html.includes("default-src 'none'"));assert.ok(report.structuredContent.data.report.metrics.some(m=>m.id==='mrf.annual.alternativeLandfill'&&m.unit==='tonnes over city schedule'));
+        assert.equal(report.structuredContent.data.metadata.scientificStatus.mrf,'CONCEPTUAL_MRF');
       }
     }
   });

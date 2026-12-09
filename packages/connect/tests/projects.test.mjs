@@ -15,6 +15,9 @@ import { encodeMaterialArchive } from '../../core/src/materialArchive.ts';
 import { replayMaterialProject } from '../../core/src/materialProject.ts';
 import { encodeWaterArchive } from '../../core/src/waterArchive.ts';
 import { replayWaterProject } from '../../core/src/waterProject.ts';
+import { encodeMrfArchive } from '../../core/src/mrfArchive.ts';
+import { replayMrfProject } from '../../core/src/mrfProject.ts';
+import { mrfExample } from '../../../tools/projects/mrf_vectors.mjs';
 import { decodeProjectZip, encodeProjectZip, readProjectJson, projectJsonBytes, projectSha256 } from '../../core/src/projectArchiveFormat.ts';
 import { engineeringBenchmark, engineeringVectors } from '../../../tools/projects/engineering_vectors.mjs';
 import { operationsBenchmark, operationsVectors } from '../../../tools/projects/operations_vectors.mjs';
@@ -31,6 +34,7 @@ const fixture = [
   { version: 4, make: transportBenchmark, encode: encodeTransportArchive, replay: replayTransportProject },
   { version: 5, make: materialBenchmark, encode: encodeMaterialArchive, replay: replayMaterialProject },
   { version: 6, make: waterBenchmark, encode: encodeWaterArchive, replay: replayWaterProject },
+  { version: 7, make: mrfExample, encode: encodeMrfArchive, replay: replayMrfProject },
 ];
 function cityOf(document) {
   if (document.kind === 'openenviro-project') return document;
@@ -71,7 +75,7 @@ for (const entry of fixture) {
     assert.deepEqual(archived.replay, expected);
     assert.deepEqual(raw.result, entry.version === 1 ? projectReplaySnapshot(expected) : expected.result);
     assert.equal(raw.metadata.archiveVersion, entry.version);
-    assert.equal(raw.metadata.modelChain.length, entry.version);
+    assert.equal(raw.metadata.modelChain.length, entry.version === 7 ? 6 : entry.version);
     assert.equal(archived.metadata.integrity.status, 'CHECKED');
     assert.equal(archived.metadata.integrity.resultStatus, 'REPRODUCED');
     assert.equal(archived.metadata.integrity.archiveSha256, await projectSha256(bytes));
@@ -295,7 +299,7 @@ test('Project schemas expose bounded exclusive sources and additionalProperties:
     if (name !== 'compare_scenarios') {
       assert.deepEqual(tool.inputSchema.oneOf, [{ properties: { project: {} }, required: ['project'] }, { properties: { archiveBase64: {} }, required: ['archiveBase64'] }]);
       assert.equal(tool.inputSchema.properties.archiveBase64.maxLength, 1398104);
-      assert.equal(tool.inputSchema.properties.project.oneOf.length, 6);
+      assert.equal(tool.inputSchema.properties.project.oneOf.length, 7);
     }
   }
 });

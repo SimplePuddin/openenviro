@@ -1,0 +1,28 @@
+{
+  "model": {
+    "id": "connected-mrf-v1",
+    "fingerprint": "sha256:879eecbd291ff6afcd956294e333ad3bbff6caba667e29a05dcaf42e820fdbf7"
+  },
+  "scope": "connected-city-mrf-v1",
+  "limits": {
+    "components": 30,
+    "stages": 8,
+    "productsPerStage": 8,
+    "periodDays": 366,
+    "identifierLength": 160
+  },
+  "componentNumbers": [
+    "wetMass",
+    "waterMass",
+    "dryMass",
+    "uncharacterizedDryMass",
+    "biodegradableDryMass",
+    "remainingDryMass"
+  ],
+  "stageNumbers": [
+    "capacityTonnesPerHour",
+    "operatingHours",
+    "availabilityFraction"
+  ],
+  "annualAssumption": "repeat-declared-composition-and-hours-per-day"
+}

@@ -1,6 +1,6 @@
 # OpenEnviro Connect
 
-Local application tools for the existing OpenEnviro calculation engines and all six portable project archive versions. Version `0.1.0-alpha.2`; Node 24+. This package is a local distribution candidate, separate from the already published calculation SDKs. No registry publication is performed by its build or tests.
+Local application tools for the existing OpenEnviro calculation engines and all seven portable project archive versions. Version `0.1.0-alpha.3`; Node 24+. This package is a local distribution candidate, separate from the already published calculation SDKs. No registry publication is performed by its build or tests.
 
 ## Use the local package
 
@@ -14,7 +14,9 @@ From an OpenEnviro source checkout after `npm --prefix packages/connect ci --ign
 
 Saving a valid unfinished project requires `export --allow-draft --output NEW.openenviro`. The archive preserves missing inputs; its result remains `MISSING_INPUT` with exit code 2 and an explicit draft-written diagnostic. Invalid models and execution errors cannot bypass the ordinary output rule.
 
-The fourteen tools are `project_population`, `calculate_waste`, `design_landfill`, `simulate_methane`, `calculate_water_balance`, `calculate_leachate_loads`, `screen_leachate_treatment`, `explain_parameter`, `validate_scenario`, `inspect_project`, `replay_project`, `compare_scenarios`, `generate_report` and `export_project`. Read `TOOL_CATALOG.json` in the built package or use `schema` for exact schemas, limits and units.
+The sixteen tools are `project_population`, `calculate_waste`, `design_landfill`, `simulate_methane`, `calculate_water_balance`, `calculate_leachate_loads`, `screen_leachate_treatment`, `calculate_mrf`, `estimate_mrf_revenue`, `explain_parameter`, `validate_scenario`, `inspect_project`, `replay_project`, `compare_scenarios`, `generate_report` and `export_project`. Read `TOOL_CATALOG.json` in the built package or use `schema` for exact schemas, limits and units.
+
+The MRF tools require complete component ledgers, represented days, capacity/hours/availability and explicit product/other-outflow matrices. Mass units are tonnes over the supplied period. Capacity bypass is terminal; only processed reject feeds the next stage. Revenue is potential gross product revenue from supplied marketed fractions, signed wet-tonne prices, currency/date/source; costs and DCF are excluded. V7 adds optional unchanged water and an explicit yearly direct-landfill replacement alternative without modifying the baseline. All archive limits remain enforced; maximal valid engine results may be too large to export. No equipment, market, external destination or scientific acceptance is inferred.
 
 The three water tools require explicit monthly or annual periods, surface storage and coefficients, concentrations and treatment assumptions. They allow at most 1200 periods, 32 surfaces/pollutants and 12000 period/entity cells. They report water in m3 per supplied period, pollutant mass in kg and concentration in mg/L; partial annual totals are labelled. The conceptual storage model is not EPA HELP. Treatment removal reallocates mass to product/concentrate/residual and never invents destruction or treatment performance.
 

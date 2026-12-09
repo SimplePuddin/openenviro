@@ -1,5 +1,5 @@
 /**
- * Read-only project tools. The six parsers, replayers and archive
+ * Read-only project tools. The seven parsers, replayers and archive
  * readers remain the numerical and portable-format authorities. No filesystem,
  * network, example defaults, imported result cache or application state is used.
  */
@@ -17,6 +17,9 @@ import { parseMaterialProject, replayMaterialProject } from '../../core/src/mate
 import { encodeMaterialArchive, inspectMaterialArchive, MATERIAL_ARCHIVE_SCOPE } from '../../core/src/materialArchive.ts';
 import { parseWaterProject, replayWaterProject } from '../../core/src/waterProject.ts';
 import { encodeWaterArchive, inspectWaterArchive, WATER_ARCHIVE_SCOPE } from '../../core/src/waterArchive.ts';
+import { parseMrfProject, replayMrfProject } from '../../core/src/mrfProject.ts';
+import { encodeMrfArchive, inspectMrfArchive, MRF_ARCHIVE_SCOPE } from '../../core/src/mrfArchive.ts';
+import { MRF_AMOUNT_FIELDS, MRF_ELEMENT_FIELDS } from './mrfModels.mjs';
 import { WATER_AMOUNT_FIELDS, TREATMENT_WATER_FIELDS, TREATMENT_LOAD_FIELDS, TREATMENT_CONCENTRATION_FIELDS } from './waterModels.mjs';
 import { decodeProjectZip, readProjectJson, projectSha256, PROJECT_ARCHIVE_MAX_BYTES } from '../../core/src/projectArchiveFormat.ts';
 
@@ -39,6 +42,7 @@ const FORMATS = [
   { version: 4, kind: 'openenviro-transport-project', scope: TRANSPORT_ARCHIVE_SCOPE, parse: parseTransportProject, replay: replayTransportProject, inspect: inspectTransportArchive, encode: encodeTransportArchive },
   { version: 5, kind: 'openenviro-material-project', scope: MATERIAL_ARCHIVE_SCOPE, parse: parseMaterialProject, replay: replayMaterialProject, inspect: inspectMaterialArchive, encode: encodeMaterialArchive },
   { version: 6, kind: 'openenviro-water-project', scope: WATER_ARCHIVE_SCOPE, parse: parseWaterProject, replay: replayWaterProject, inspect: inspectWaterArchive, encode: encodeWaterArchive },
+  { version: 7, kind: 'openenviro-mrf-project', scope: MRF_ARCHIVE_SCOPE, parse: parseMrfProject, replay: replayMrfProject, inspect: inspectMrfArchive, encode: encodeMrfArchive },
 ];
 
 function fail(code, message) {
@@ -142,7 +146,10 @@ function projectLayers(document) {
     const format = FORMATS.find(entry => entry.kind === current.kind);
     if (!format) fail('INVALID_PROJECT', 'Unsupported nested project kind');
     layers.push({ document: current, format, path: path || '$' });
-    const child = ({ 2: 'project', 3: 'engineering', 4: 'operations', 5: 'transport', 6: 'material' })[format.version];
+    // V7 has an explicit optional water branch sharing the exact material base.
+    // Record its identity/provenance once, then traverse the common material chain.
+    if (format.version === 7 && current.water) layers.push({ document: current.water, format: FORMATS[5], path: 'water' });
+    const child = ({ 2: 'project', 3: 'engineering', 4: 'operations', 5: 'transport', 6: 'material', 7: 'material' })[format.version];
     if (!child) break;
     path = path ? `${path}.${child}` : child;
     current = current[child];
@@ -156,8 +163,9 @@ function resultLayers(item) {
   for (const layer of item.layers) {
     const version = layer.format.version;
     if (version === 1) break;
+    if (item.format.version === 7 && version === 6) { results.set(6, item.replay.result?.water ?? null); continue; }
     results.set(version, result);
-    const child = ({ 3: 'engineering', 4: 'operations', 5: 'transport', 6: 'material' })[version];
+    const child = ({ 3: 'engineering', 4: 'operations', 5: 'transport', 6: 'material', 7: 'material' })[version];
     if (!child) break;
     result = result?.[child] ?? null;
   }
@@ -169,6 +177,7 @@ function metadataFor(item) {
   const declaredLayers = item.layers.filter(layer => layer.format.version > 1).map(layer => ({
     path: layer.path, scope: layer.format.scope, declarations: layer.document.provenance,
     ...(layer.format.version === 6 ? { declaredInputMetadata: layer.document.metadata } : {}),
+    ...(layer.format.version === 7 ? { declaredInputMetadata: layer.document.mrf.metadata, declaredPricing: layer.document.mrf.pricing ? { currency: layer.document.mrf.pricing.currency, priceDate: layer.document.mrf.pricing.priceDate, source: layer.document.mrf.pricing.source } : null, declaredAnnualAssumption: layer.document.mrf.landfill ? { startYear: layer.document.mrf.landfill.startYear, endYear: layer.document.mrf.landfill.endYear, assumption: layer.document.mrf.landfill.assumption, citation: layer.document.mrf.landfill.citation, note: layer.document.mrf.landfill.note } : null } : {}),
   }));
   return {
     archiveVersion: item.format.version,
@@ -189,6 +198,7 @@ function metadataFor(item) {
       referenceStatus: item.format.version >= 2 ? 'OPEN_REFERENCE_DISCREPANCY' : 'NOT_APPLICABLE_TO_SHARED_CITY_SCOPE',
       stableAcceptance: 'BLOCKED_EXTERNAL_ACCEPTANCE',
       integrityIsScientificCertification: false,
+      ...(item.format.version === 7 ? { mrf: 'CONCEPTUAL_MRF', includedScopeStatus: item.replay.scopes, revenue: item.document.mrf.pricing === null ? 'EXCLUDED' : 'POTENTIAL_GROSS_REVENUE_ONLY', landfillAlternative: item.document.mrf.landfill === null ? 'EXCLUDED' : 'EXPLICIT_REPEATED_ASSUMPTIONS', optionalWater: item.document.water === null ? 'EXCLUDED' : 'CONCEPTUAL_NOT_HELP' } : {}),
     },
   };
 }
@@ -246,7 +256,7 @@ function numericalResult(item) {
 
 function comparisonBasis(item) {
   const layers = new Map(item.layers.map(layer => [layer.format.version, layer.document]));
-  const engineering = layers.get(2), operations = layers.get(3), transport = layers.get(4), material = layers.get(5), water = layers.get(6);
+  const engineering = layers.get(2), operations = layers.get(3), transport = layers.get(4), material = layers.get(5), water = layers.get(6), mrf = layers.get(7)?.mrf;
   const results = resultLayers(item);
   return {
     scope: item.format.scope,
@@ -270,6 +280,14 @@ function comparisonBasis(item) {
       treatmentEnabled: water.treatment !== null,
       pollutantIds: water.quality?.periods[0]?.pollutants.map(p => p.id) ?? null,
       treatmentSource: water.treatment?.source ?? null,
+    } } : {}),
+    ...(mrf ? { mrf: {
+      periodDays: mrf.periodDays, massUnit: 'tonnes/period', sourceKind: mrf.source.kind,
+      componentIds: mrf.source.kind === 'material' ? mrf.source.componentIds : mrf.source.components.map(c => c.id),
+      stages: mrf.stages.map(s => ({ id: s.id, products: s.products.map(p => ({ id: p.id, targetComponentIds: p.targetComponentIds })), otherOutflowId: s.otherOutflow.id })),
+      pricing: mrf.pricing ? { currency: mrf.pricing.currency, priceDate: mrf.pricing.priceDate, productIds: mrf.pricing.products.map(p => p.productId) } : null,
+      annual: mrf.landfill ? { startYear: mrf.landfill.startYear, endYear: mrf.landfill.endYear, assumption: mrf.landfill.assumption, terminalKeys: mrf.landfill.routes.map(r => r.key) } : null,
+      waterIncluded: Boolean(water),
     } } : {}),
   };
 }
@@ -332,6 +350,27 @@ function comparisonMetrics(item) {
         for (const key of TREATMENT_LOAD_FIELDS) add(`water.treatment.pollutants[${i}].${key}`, 'kg', pollutant[key]);
         for (const key of TREATMENT_CONCENTRATION_FIELDS) add(`water.treatment.pollutants[${i}].${key}`, 'mg/L', pollutant[key]);
       }
+    }
+  }
+  const mrf = results.get(7);
+  if (mrf) {
+    add('mrf.periodDays', 'day', mrf.process.periodDays);
+    add('mrf.productYieldFraction', 'fraction', mrf.process.productYieldFraction);
+    for (const [branch, values] of Object.entries(mrf.process.totals)) {
+      for (const field of MRF_AMOUNT_FIELDS) add(`mrf.totals.${branch}.${field}`, 'tonnes/period', values[field]);
+      for (const field of MRF_ELEMENT_FIELDS) add(`mrf.totals.${branch}.elementMasses.${field}`, 'tonnes/period', values.elementMasses[field]);
+    }
+    for (const [i, stage] of mrf.process.stages.entries()) for (const [j, product] of stage.products.entries()) {
+      for (const field of ['targetWetMass', 'nonTargetWetMass', 'originalTargetWetMass', 'processedTargetWetMass']) add(`mrf.stages[${i}].products[${j}].${field}`, 'tonnes/period', product[field]);
+      for (const field of ['purityFraction', 'targetRecoveryFraction', 'processedRecoveryFraction']) add(`mrf.stages[${i}].products[${j}].${field}`, 'fraction', product[field]);
+    }
+    if (mrf.revenue) {
+      for (const field of ['producedWetMass', 'marketedWetMass', 'unmarketedWetMass']) add(`mrf.revenue.${field}`, 'tonnes/period', mrf.revenue.totals[field]);
+      add('mrf.revenue.potentialRevenue', mrf.revenue.currency + '/period', mrf.revenue.totals.potentialRevenue);
+    }
+    if (mrf.landfill) {
+      for (const [field, value] of Object.entries(mrf.landfill.totals)) add(`mrf.annual.${field}`, 'tonnes over city schedule', value);
+      for (const [field, unit] of Object.entries({landfillMass:'tonnes over city schedule',occupiedVolume:'m3',targetAirspace:'m3',siteArea:'m2'})) add(`mrf.annual.delta.${field}`, unit, mrf.landfill.delta[field]);
     }
   }
   return metrics;
@@ -430,9 +469,10 @@ const documentProperties = [
   { operations: { type: 'object' }, routes: { type: 'object' }, provenance: { type: 'object' } },
   { transport: { type: 'object' }, physical: { type: 'object' }, elemental: { type: 'object' }, biodegradability: { type: 'object' }, provenance: { type: 'object' } },
   { material: { type: 'object' }, hydrology: { type: ['object','null'] }, quality: { type: ['object','null'] }, treatment: { type: ['object','null'] }, metadata: { type: 'object' }, provenance: { type: 'object' } },
+  { material: { type: 'object' }, water: { type: ['object','null'] }, mrf: { type: 'object' }, provenance: { type: 'object' } },
 ];
 const documentSchema = {
-  description: 'An explicit canonical V1–V6 project document. Nested model-specific sections and exact model fingerprints are validated by the original core parser; no example inputs are filled in.',
+  description: 'An explicit canonical V1–V7 project document. Nested model-specific sections and exact model fingerprints are validated by the original core parser; no example inputs are filled in.',
   oneOf: FORMATS.map((format, index) => ({ type: 'object', additionalProperties: false, required: ['kind', 'schemaVersion', 'model', ...Object.keys(documentProperties[index])], properties: { kind: { const: format.kind }, schemaVersion: { const: 1 }, model: modelSchema, ...documentProperties[index] } })),
 };
 function sourceSchema(extra = {}) {
@@ -452,7 +492,7 @@ function sourceSchema(extra = {}) {
 
 export const projectTools = {
   validate_scenario: {
-    description: 'Validate and freshly replay an explicit V1–V6 project or archive. Missing active inputs remain MISSING_INPUT; declarations are not independent source verification.',
+    description: 'Validate and freshly replay an explicit V1–V7 project or archive. Missing active inputs remain MISSING_INPUT; declarations are not independent source verification.',
     inputSchema: sourceSchema(),
     async run(args) {
       const item = await resolveProject(args);
@@ -468,7 +508,7 @@ export const projectTools = {
     },
   },
   replay_project: {
-    description: 'Run the actual deterministic solvers for a supplied V1–V6 project. Missing or invalid inputs return no numerical result; imported stored results are never used as a cache.',
+    description: 'Run the actual deterministic solvers for a supplied V1–V7 project. Missing or invalid inputs return no numerical result; imported stored results are never used as a cache.',
     inputSchema: sourceSchema(),
     async run(args) {
       const item = await resolveProject(args);
@@ -486,7 +526,7 @@ export const projectTools = {
     run: generateReport,
   },
   export_project: {
-    description: 'Produce canonical .openenviro archive bytes as base64 plus SHA-256, using the original encoder for the supplied V1–V6 scope. This returns data and never writes a file.',
+    description: 'Produce canonical .openenviro archive bytes as base64 plus SHA-256, using the original encoder for the supplied V1–V7 scope. This returns data and never writes a file.',
     inputSchema: sourceSchema(),
     async run(args) {
       const item = await resolveProject(args);

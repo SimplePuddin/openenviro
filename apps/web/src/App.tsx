@@ -36,6 +36,7 @@ import FleetManager from "./components/FleetManager"
 import CompostLab from "./components/CompostLab"
 import ConnectedLandfillGas from "./components/ConnectedLandfillGas"
 import WaterLabEntry from "./components/WaterLabEntry"
+import MrfLabEntry from "./components/MrfLabEntry"
 /* OE_DESIGN_WORKSPACE_D01 */
 import WorkspaceNavigation from "./components/WorkspaceNavigation"
 import WorkspaceLauncher, { QuickStart } from "./components/WorkspaceLauncher"
@@ -246,6 +247,7 @@ function AppContent() {
         compostFractionOfResidual: composting / 100
       }} />
 
+      <WorkspacePage page="mrf" hidden={view.hidden("mrf")}><MrfLabEntry /></WorkspacePage>
       <WorkspacePage page="water" hidden={view.hidden("water")}><WaterLabEntry /></WorkspacePage>
       <WorkspacePage page="academy" hidden={view.hidden("academy")}><Suspense fallback={<section className="oe-ac-loading" id="engineering-academy" role="status">{oeText("Loading…")}</section>}><EngineeringAcademy /></Suspense></WorkspacePage>
 

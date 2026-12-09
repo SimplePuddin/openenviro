@@ -15,6 +15,8 @@ import {replayOperationsProject} from '../../core/src/operationsProject.ts';
 import {replayTransportProject} from '../../core/src/transportProject.ts';
 import {replayMaterialProject} from '../../core/src/materialProject.ts';
 import {replayWaterProject} from '../../core/src/waterProject.ts';
+import {replayMrfProject} from '../../core/src/mrfProject.ts';
+import {mrfExample,mrfVectors} from '../../../tools/projects/mrf_vectors.mjs';
 import {engineeringBenchmark,engineeringVectors} from '../../../tools/projects/engineering_vectors.mjs';
 import {operationsBenchmark,operationsVectors} from '../../../tools/projects/operations_vectors.mjs';
 import {transportBenchmark,transportVectors} from '../../../tools/projects/transport_vectors.mjs';
@@ -36,11 +38,11 @@ test('V1 original fifteen archive vectors pass through published tool schemas',a
   }finally{rmSync(dir,{recursive:true,force:true});}
 });
 
-for(const [version,vectors,replay] of [[2,engineeringVectors,replayEngineeringProject],[3,operationsVectors,replayOperationsProject],[4,transportVectors,replayTransportProject],[5,materialVectors,replayMaterialProject],[6,waterVectors,replayWaterProject]])test(`V${version} all existing vectors pass through published tool schemas`,async()=>{
+for(const [version,vectors,replay] of [[2,engineeringVectors,replayEngineeringProject],[3,operationsVectors,replayOperationsProject],[4,transportVectors,replayTransportProject],[5,materialVectors,replayMaterialProject],[6,waterVectors,replayWaterProject],[7,mrfVectors,replayMrfProject]])test(`V${version} all existing vectors pass through published tool schemas`,async()=>{
   for(const vector of vectors()){const expected=replay(vector.document);const result=await executeTool('replay_project',{project:vector.document});verify(result);assert.equal(result.status,expected.status,vector.id);assert.deepEqual(result.data.replay,expected,vector.id);}
 });
 
-for(const [version,make] of [[1,()=>projectDocumentFromDraft(syntheticProjectDraft('medium','facade-contract'))],[2,engineeringBenchmark],[3,operationsBenchmark],[4,transportBenchmark],[5,materialBenchmark],[6,waterBenchmark]])test(`V${version} all project tool envelopes preserve actual model and data contracts`,async()=>{
+for(const [version,make] of [[1,()=>projectDocumentFromDraft(syntheticProjectDraft('medium','facade-contract'))],[2,engineeringBenchmark],[3,operationsBenchmark],[4,transportBenchmark],[5,materialBenchmark],[6,waterBenchmark],[7,mrfExample]])test(`V${version} all project tool envelopes preserve actual model and data contracts`,async()=>{
   const project=make();
   for(const tool of ['validate_scenario','inspect_project','replay_project','generate_report','export_project']){const result=await executeTool(tool,{project,locale:'tr',...(tool==='generate_report'?{format:'html'}:{})});verify(result);assert.equal(result.status,'READY',JSON.stringify(result));assert.equal(result.model.id,project.model.id);assert.equal(result.model.fingerprint,project.model.fingerprint);}
   const comparison=await executeTool('compare_scenarios',{scenarios:[{project},{project:structuredClone(project)}]});verify(comparison);assert.equal(comparison.status,'READY');assert.equal(comparison.model.id,project.model.id);assert.equal(comparison.model.fingerprint,project.model.fingerprint);

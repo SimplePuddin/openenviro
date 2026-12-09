@@ -2,7 +2,7 @@
 export type WorkspaceLanguage = 'en' | 'tr' | 'de'
 export type WorkspaceGroup = 'workspace' | 'models' | 'learning'
 type Translation = Record<WorkspaceLanguage, string>
-export type WorkspaceIcon = 'overview' | 'scenario' | 'library' | 'population' | 'waste' | 'composition' | 'fleet' | 'compost' | 'landfill' | 'gas' | 'water' | 'academy'
+export type WorkspaceIcon = 'overview' | 'scenario' | 'library' | 'population' | 'waste' | 'composition' | 'fleet' | 'compost' | 'landfill' | 'gas' | 'water' | 'mrf' | 'academy'
 type Item = { id: string; group: WorkspaceGroup; icon: WorkspaceIcon; target: string; connectedTarget?: string; title: Translation; keywords: string }
 const items: readonly Item[] = [
   { id:'overview', group:'workspace', icon:'overview', target:'city-dashboard', title:{en:'Overview',tr:'Genel bakış',de:'Übersicht'},keywords:'dashboard summary kpi city stadt şehir özet' },
@@ -15,6 +15,7 @@ const items: readonly Item[] = [
   { id:'compost', group:'models', icon:'compost', target:'compost-lab', title:{en:'Compost',tr:'Kompost',de:'Kompost'},keywords:'aeration moisture recipe windrow nem havalandırma feuchte' },
   { id:'landfill', group:'models', icon:'landfill', target:'landfill-lab', title:{en:'Landfill design',tr:'Depolama sahası',de:'Deponieplanung'},keywords:'capacity geometry phases sizing kapasite geometri deponie volumen' },
   { id:'gas', group:'models', icon:'gas', target:'gas-lab', title:{en:'Gas, energy & climate',tr:'Gaz, enerji ve iklim',de:'Gas, Energie & Klima'},keywords:'methane buswell fod emissions electricity heat co2 metan elektrik ısı methan strom wärme' },
+  { id:'mrf', group:'models', icon:'mrf', target:'mrf-lab', title:{en:'Material recovery (MRF)',tr:'Malzeme geri kazanımı (MRF)',de:'Materialrückgewinnung (MRF)'},keywords:'separation sorting purity reject bypass revenue capacity ayrıştırma saflık kapasite gelir sortierung reinheit' },
   { id:'water', group:'models', icon:'water', target:'water-lab', title:{en:'Water & leachate',tr:'Su ve sızıntı suyu',de:'Wasser & Sickerwasser'},keywords:'water balance runoff precipitation leachate treatment su yağış arıtma sızıntı wasserbilanz niederschlag behandlung' },
   { id:'academy', group:'learning', icon:'academy', target:'engineering-academy', title:{en:'Engineering Academy',tr:'Mühendislik Akademisi',de:'Ingenieurakademie'},keywords:'learn missions education training course eğitim görev lernen' },
 ]
