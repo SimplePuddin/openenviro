@@ -4,7 +4,7 @@ import {mkdir,writeFile} from 'node:fs/promises'
 import {join,resolve} from 'node:path'
 import {inspectAX} from './product_audit.mjs'
 const lit=JSON.stringify
-const expectedTargets=['overview','scenario','library','population','waste','composition','fleet','compost','landfill','gas','mrf','water','academy']
+const expectedTargets=['overview','scenario','library','population','waste','composition','fleet','compost','landfill','gas','mrf','ad','water','academy']
 const targets=cdp=>cdp.eval(`[...document.querySelectorAll('[data-oe-launch-target]')].map(e=>e.dataset.oeLaunchTarget)`)
 const click=(cdp,s)=>cdp.eval(`(()=>{const e=document.querySelector(${lit(s)});if(!e)throw Error('Missing launcher test target '+${lit(s)});e.click();return true})()`)
 const select=(cdp,id,value)=>cdp.eval(`(()=>{const e=document.getElementById(${lit(id)});e.value=${lit(value)};e.dispatchEvent(new Event('change',{bubbles:true}));return true})()`)

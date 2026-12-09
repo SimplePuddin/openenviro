@@ -1,5 +1,11 @@
 # Changelog
 
+### PR17 — Main AD workspace candidate
+
+- Add an explicit lazy, three-language AD route, editable independent inputs, read-only connected MRF snapshot review, portable V7/V8 and AD JSON import/replay/export, and one-time local draft replacement undo.
+- Keep live city, saved scenarios, municipal allocations, upstream model inputs and scientific solvers unchanged; the V8 copy is detached, not a new annual integrated process network.
+- Share repeated generated JavaScript literals without renaming scientific properties, and keep the complete initial/raw/gzip and offline shell budgets unchanged. Require new actual browser checks plus every previous product gate before acceptance.
+
 ### PR16 — Connect AD and V8
 
 - Add the explicit daily AD tool to the existing local Connect facade and extend all six project tools to V8, preserving V1–V7.

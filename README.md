@@ -20,6 +20,7 @@ OpenEnviro is an open-source environmental engineering screening and education p
 | Compost | Mixture moisture and C/N, conditioning, theoretical aeration, active/curing windrow and pad sizing |
 | Landfill | Waste and cover airspace, reserve, rectangular mound geometry, phases and annual fill inspection |
 | Gas, energy, climate | CHON Buswell potential, LandGEM-style annual generation, methane management, CHP and separate climate indicators |
+| Anaerobic digestion (AD) | Explicit daily feed, biogas and methane, reactor HRT/OLR, net energy, digestate and detached V8 replay |
 | Water and leachate | Explicit monthly/annual storage balance, selected drainage streams, concentration-based pollutant loads, capacity/bypass and conceptual treatment mass allocation |
 | Data studio | Saved scenarios, comparison, JSON backups, CSV/XLSX exports, formula workbooks, HTML and print/PDF reports |
 | Learning | Six Academy missions, local practice history and progress backups |
@@ -35,7 +36,9 @@ The current source adds [mechanical recovery projects](docs/architecture/mrf-pro
 
 A version-7 `.openenviro` archive contains the unchanged material project, MRF settings and an explicitly included or excluded water project. Replaying manual MRF settings does not require unrelated water or gas inputs; replaying the complete archive validates every included scope. An optional annual landfill alternative replaces only the selected direct-landfill share, under a declared repetition assumption and explicit terminal destinations, then runs the existing capacity, geometry and phase engines beside the unchanged baseline. It does not infer destinations, repeat upstream recovery, rebind water or gas chemistry, model AD/WtE, or solve closed recirculation. Calculation bounds and archive bounds are distinct: an otherwise valid large result can exceed the portable archive budget and is rejected visibly without dropping results.
 
-The [local CLI, repository Skill and MCP application](packages/connect/README.md) now expose sixteen tools and all seven archive formats in source version `0.1.0-alpha.3`, including the two MRF engines and three water engines. This source distribution is separate from the published SDK versions below; it does not install a personal AI client configuration or publish a registry release. PR13 remains a candidate until its native installation and exact-commit CI/Pages acceptance are recorded.
+The [AD workspace](docs/architecture/ad-workspace.md) supports independent daily screening, explicit read-only connected MRF capture and verified detached V8 project files. A detached copy never changes city allocations, saved records or live laboratory inputs. The user must supply feed chemistry and operational assumptions. It does not award annual diversion, electricity or emissions credits. See [the AD model](docs/models/anaerobic-digestion.md) and [V8 project contract](docs/architecture/ad-project.md).
+
+The [local CLI, repository Skill and MCP application](packages/connect/README.md) expose seventeen tools and all eight archive formats in source version `0.1.0-alpha.4`, including the explicit AD model, two MRF engines and three water engines. This source distribution is separate from the published SDK versions below; it does not install a personal AI client configuration or publish a registry release. New web source changes require native installation and exact-commit CI/Pages acceptance.
 
 ## Released software and evidence
 

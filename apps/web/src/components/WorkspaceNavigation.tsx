@@ -14,6 +14,7 @@ const paths: Record<WorkspaceIcon, string> = {
   landfill:'M2 19l6-9 4 5 4-10 6 14z M2 22h20',
   gas:'M12 2c3 5 6 7 6 12a6 6 0 0 1-12 0c0-3 2-6 3-7 0 3 2 4 3 4z M12 14c-3 3-2 5 0 5s3-2 0-5z',
   mrf:'M3 4h18l-6 7v5l-6 4v-9z M3 22h18',
+  ad:'M5 9a7 7 0 0 1 14 0v11H5z M12 2v4 M8 13h8 M8 17h8',
   water:'M12 2C9 7 5 11 5 15a7 7 0 0 0 14 0c0-4-4-8-7-13z M8 15c0 2 1 3 3 3',
   academy:'M2 9l10-6 10 6-10 6z M6 12v6l6 3 6-3v-6 M22 9v8',
 }
