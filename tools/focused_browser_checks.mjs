@@ -4,7 +4,7 @@ import {mkdir,writeFile} from 'node:fs/promises'
 import {resolve,join} from 'node:path'
 const lit=JSON.stringify
 const modeKey='openenviro.design.workspace.v1'
-const pages=['overview','scenario','population','waste','composition','fleet','compost','landfill','gas','mrf','ad','water','academy']
+const pages=['overview','scenario','population','waste','composition','fleet','compost','landfill','gas','mrf','ad','wte','water','academy']
 const visible=cdp=>cdp.eval(`[...new Set([...document.querySelectorAll('[data-oe-page]:not([hidden])')].map(x=>x.dataset.oePage))].sort()`)
 const mode=(cdp,value)=>cdp.eval(`document.querySelector('[data-oe-view="${value}"]').click();true`)
 const nav=(cdp,key)=>cdp.eval(`(()=>{const a=document.querySelector('[data-oe-nav="${key}"]');if(!a)throw Error('Missing route ${key}');const menu=document.querySelector('.oe-menu-toggle');if(!a.getClientRects().length&&menu.getClientRects().length)menu.click();a.click();return true})()`)

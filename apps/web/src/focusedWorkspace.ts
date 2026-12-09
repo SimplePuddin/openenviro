@@ -1,11 +1,11 @@
 /** Presentation routes and exact mass-flow read models. No engineering solver changes. */
-export type PageId='overview'|'scenario'|'population'|'waste'|'composition'|'fleet'|'compost'|'landfill'|'gas'|'water'|'mrf'|'ad'|'academy'
-export const PAGE_IDS:readonly PageId[]=['overview','scenario','population','waste','composition','fleet','compost','landfill','gas','mrf','ad','water','academy']
+export type PageId='overview'|'scenario'|'population'|'waste'|'composition'|'fleet'|'compost'|'landfill'|'gas'|'water'|'mrf'|'ad'|'wte'|'academy'
+export const PAGE_IDS:readonly PageId[]=['overview','scenario','population','waste','composition','fleet','compost','landfill','gas','mrf','ad','wte','water','academy']
 const fragments:Record<string,PageId>={
  'oe-workspace-top':'overview','oe-policy-comparison':'overview','oe-workspace-title':'overview','city-dashboard':'overview','oe-engineering-labs':'overview','oe-material-flow':'overview',
  'city-scenario':'scenario','scenario-manager':'scenario','scenario-comparison':'scenario','data-export':'scenario','oe-report-title':'scenario',
  'population-lab':'population','city-population-lab':'population','waste-lab':'waste','city-waste-lab':'waste',
- 'waste-characterization':'composition','fleet-lab':'fleet','fleet-comparison':'fleet','compost-lab':'compost','landfill-lab':'landfill','oe-live-landfill-report':'landfill','gas-lab':'gas','water-lab':'water','mrf-lab':'mrf','ad-lab':'ad',
+ 'waste-characterization':'composition','fleet-lab':'fleet','fleet-comparison':'fleet','compost-lab':'compost','landfill-lab':'landfill','oe-live-landfill-report':'landfill','gas-lab':'gas','water-lab':'water','mrf-lab':'mrf','ad-lab':'ad','wte-lab':'wte',
  'engineering-academy':'academy','oe-ac-catalog':'academy','oe-ac-mission':'academy','oe-ac-profile':'academy',
 }
 export function fragmentId(hash:string):string|null {
@@ -28,7 +28,7 @@ export function fragmentId(hash:string):string|null {
 export function isPage(value:unknown):value is PageId{return typeof value==='string'&&PAGE_IDS.includes(value as PageId)}
 export function pageForFragment(hash:string):PageId|undefined{const id=fragmentId(hash);return id&&Object.hasOwn(fragments,id)?fragments[id]:undefined}
 export function pageTarget(page:PageId,connected:boolean):string{
- const ids:Record<PageId,string>={overview:'city-dashboard',scenario:'city-scenario',population:connected?'city-population-lab':'population-lab',waste:connected?'city-waste-lab':'waste-lab',composition:'waste-characterization',fleet:'fleet-lab',compost:'compost-lab',landfill:'landfill-lab',gas:'gas-lab',water:'water-lab',mrf:'mrf-lab',ad:'ad-lab',academy:'engineering-academy'}
+ const ids:Record<PageId,string>={overview:'city-dashboard',scenario:'city-scenario',population:connected?'city-population-lab':'population-lab',waste:connected?'city-waste-lab':'waste-lab',composition:'waste-characterization',fleet:'fleet-lab',compost:'compost-lab',landfill:'landfill-lab',gas:'gas-lab',water:'water-lab',mrf:'mrf-lab',ad:'ad-lab',wte:'wte-lab',academy:'engineering-academy'}
  return ids[page]
 }
 export function workspaceMode(value:unknown):boolean{return value==='focused'}

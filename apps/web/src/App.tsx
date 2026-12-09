@@ -38,6 +38,7 @@ import ConnectedLandfillGas from "./components/ConnectedLandfillGas"
 import WaterLabEntry from "./components/WaterLabEntry"
 import MrfLabEntry from "./components/MrfLabEntry"
 import AdLabEntry from "./components/AdLabEntry"
+import WteLabEntry from "./components/WteLabEntry"
 /* OE_DESIGN_WORKSPACE_D01 */
 import WorkspaceNavigation from "./components/WorkspaceNavigation"
 import WorkspaceLauncher, { QuickStart } from "./components/WorkspaceLauncher"
@@ -250,6 +251,7 @@ function AppContent() {
 
       <WorkspacePage page="mrf" hidden={view.hidden("mrf")}><MrfLabEntry /></WorkspacePage>
       <WorkspacePage page="ad" hidden={view.hidden("ad")}><AdLabEntry /></WorkspacePage>
+      <WorkspacePage page="wte" hidden={view.hidden("wte")}><WteLabEntry /></WorkspacePage>
       <WorkspacePage page="water" hidden={view.hidden("water")}><WaterLabEntry /></WorkspacePage>
       <WorkspacePage page="academy" hidden={view.hidden("academy")}><Suspense fallback={<section className="oe-ac-loading" id="engineering-academy" role="status">{oeText("Loading…")}</section>}><EngineeringAcademy /></Suspense></WorkspacePage>
 

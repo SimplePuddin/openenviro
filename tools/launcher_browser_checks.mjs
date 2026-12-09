@@ -4,7 +4,7 @@ import {mkdir,writeFile} from 'node:fs/promises'
 import {join,resolve} from 'node:path'
 import {inspectAX} from './product_audit.mjs'
 const lit=JSON.stringify
-const expectedTargets=['overview','scenario','library','population','waste','composition','fleet','compost','landfill','gas','mrf','ad','water','academy']
+const expectedTargets=['overview','scenario','library','population','waste','composition','fleet','compost','landfill','gas','mrf','ad','wte','water','academy']
 const targets=cdp=>cdp.eval(`[...document.querySelectorAll('[data-oe-launch-target]')].map(e=>e.dataset.oeLaunchTarget)`)
 const click=(cdp,s)=>cdp.eval(`(()=>{const e=document.querySelector(${lit(s)});if(!e)throw Error('Missing launcher test target '+${lit(s)});e.click();return true})()`)
 const select=(cdp,id,value)=>cdp.eval(`(()=>{const e=document.getElementById(${lit(id)});e.value=${lit(value)};e.dispatchEvent(new Event('change',{bubbles:true}));return true})()`)
@@ -37,7 +37,7 @@ export async function verifyLauncher({cdp,viewport,language,setInput,until,pass,
  await key(cdp,'Enter','Enter',13);await closed(cdp,until);await route(cdp,until,'#gas-lab')
  await language('tr');await open(cdp,until);await search(cdp,setInput,until,'nufus',1);assert.equal(await cdp.eval(`document.querySelector('[data-oe-launch-active=true]').dataset.oeLaunchTarget`),'population');await click(cdp,'[data-oe-launcher-close]');await closed(cdp,until)
  await language('de');await open(cdp,until);await search(cdp,setInput,until,'Bevolkerung',1);assert.equal(await cdp.eval(`document.querySelector('[data-oe-launch-active=true]').dataset.oeLaunchTarget`),'population');await click(cdp,'[data-oe-launcher-close]');await closed(cdp,until)
- pass('Thirteen mode-aware tools, explicit MRF search and navigation, localized search, wraparound selection and empty state')
+ pass('Fifteen mode-aware tools, explicit MRF search and navigation, localized search, wraparound selection and empty state')
  await language('en');await modelMode(cdp,'Independent Labs');await until(()=>cdp.eval(`document.querySelector('[data-oe-nav="waste"]').hash==='#waste-lab'`),'independent launcher baseline')
  const before=await cdp.eval(`({value:document.getElementById('waste-rate').value,library:localStorage.getItem('openenviro.city-scenarios.v1')})`)
  await setInput('waste-rate','1.38');await click(cdp,'[data-oe-view="focused"]');await open(cdp,until);await search(cdp,setInput,until,'population',1);await key(cdp,'Enter','Enter',13);await route(cdp,until,'#population-lab')

@@ -1,5 +1,10 @@
 # Changelog
 
+### PR21 candidate — Main WtE workspace
+
+- Add lazy EN/TR/DE WtE route, explicit feed and plant editor, independent replayable records, guarded live V7 capture and V7/V8/V9 file review with detached routing ledger and verified export.
+- Preserve all scientific solvers and the 18-tool Connect contract. Add controller and real online/offline browser acceptance; keep existing product performance budgets and exact deployment checks.
+
 ### PR20 candidate — Connect alpha.5
 
 - Add explicit conceptual WtE tool and detached V9 validation, inspection, replay, comparison, reporting and export across Connect, CLI, local MCP and the repository Skill.

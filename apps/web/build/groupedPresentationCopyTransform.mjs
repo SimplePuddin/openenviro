@@ -33,6 +33,7 @@ export const PRESENTATION_EXTRA_COPY_TABLES=Object.freeze({
   'apps/web/src/components/MrfLabEntry.tsx':['copy'],
   'apps/web/src/components/AdLabEntry.tsx':['copy'],
   'apps/web/src/adWorkspaceCopy.ts':['adCopy','adFieldLabels'],
+  'apps/web/src/wteCopy.ts':['wteCopy','fieldLabels'],
   'packages/core/src/engineeringReport.ts':['copy','css'],
   'packages/core/src/engineeringReportPrint.ts':['printCss'],
   'packages/core/src/chartAccessibility.ts':['copy'],
@@ -57,6 +58,7 @@ export const PRESENTATION_COPY_GROUPS=Object.freeze({
   water:['apps/web/src/waterCopy.ts'],
   mrf:['apps/web/src/mrfCopy.ts'],
   ad:['apps/web/src/adWorkspaceCopy.ts'],
+  wte:['apps/web/src/wteCopy.ts'],
 });
 
 export function createGroupedPresentationCopies(options={}){
