@@ -1,0 +1,193 @@
+#!/usr/bin/env python3
+"""Compare bounded Connect model calls with the real source Python SDK.
+
+No model is reimplemented here. This bridge only maps explicit tool fields to
+existing SDK arguments and maps snake_case result keys back to camelCase.
+"""
+from __future__ import annotations
+
+import argparse
+from dataclasses import asdict, is_dataclass
+import importlib
+import json
+import math
+from pathlib import Path
+import re
+import sys
+from typing import Any
+
+ABSOLUTE_TOLERANCE = 1e-7
+RELATIVE_TOLERANCE = 1e-10
+TOOLS = ("project_population", "calculate_waste", "design_landfill", "simulate_methane")
+GEOMETRY_UNITS = {
+    "baseLength": "m", "baseWidth": "m", "height": "m", "sideSlope": "m/m",
+    "supportAreaFraction": "fraction", "setback": "m", "topLength": "m", "topWidth": "m",
+    "baseArea": "m2", "topArea": "m2", "midArea": "m2", "grossVolume": "m3",
+    "supportArea": "m2", "totalSiteArea": "m2", "slantHeight": "m", "lateralArea": "m2",
+    "exposedSurfaceArea": "m2", "slopeAngleDegrees": "degree",
+}
+GAS_ROW_UNITS = {
+    "year": "calendar year", "acceptedMass": "wet metric tonne", "methaneVolume": "m3 CH4/year",
+    "carbonDioxideVolume": "m3 CO2/year", "totalGasVolume": "m3 gas/year",
+    "methaneVolumePerHour": "m3 CH4/hour", "carbonDioxideVolumePerHour": "m3 CO2/hour",
+    "totalGasVolumePerHour": "m3 gas/hour", "cumulativeMethaneVolume": "m3 CH4",
+}
+UNITS = {
+    "project_population": {"values.arithmetic": "person", "values.geometric": "person", "values.arithmeticGrowth": "person/year", "values.geometricGrowth": "fraction/year"},
+    "calculate_waste": {"values.dailyWaste": "metric tonne/day"},
+    "design_landfill": {
+        "values.occupiedVolume": "m3", "values.height": "m", "values.sideSlope": "m/m",
+        "values.aspectRatio": "m/m", "values.reserveFraction": "fraction", "values.supportAreaFraction": "fraction",
+        "values.dimensionIncrement": "m", "values.reserveVolume": "m3", "values.targetAirspace": "m3",
+        "values.maxSiteArea": "m2", "values.grossVolume": "m3", "values.totalSiteArea": "m2",
+        "values.achievedAspectRatio": "m/m", "values.occupiedMargin": "m3", "values.targetMargin": "m3",
+        "values.actualReserveFraction": "fraction",
+        **{f"values.{branch}.{field}": unit for branch in ("geometry", "continuousGeometry") for field, unit in GEOMETRY_UNITS.items()},
+    },
+    "simulate_methane": {
+        "values.startYear": "calendar year", "values.closureYear": "calendar year", "values.endYear": "calendar year",
+        "values.decayRate": "1/year", "values.methanePotential": "m3 CH4/wet metric tonne",
+        "values.methaneFraction": "fraction", "values.totalAcceptedMass": "wet metric tonne",
+        "values.ultimateMethanePotential": "m3 CH4", "values.firstYearFactor": "1/year",
+        "values.annualDecayFactor": "dimensionless", "values.cumulativeMethaneVolume": "m3 CH4",
+        **{f"values.{branch}.{field}": unit for branch in ("peak", "rows[]") for field, unit in GAS_ROW_UNITS.items()},
+        "conventions.ageSubsteps": "count", "conventions.hoursPerYear": "hour/year",
+    },
+}
+
+
+def fail(message: str) -> None:
+    raise ValueError(message)
+
+
+def camel_case(key: str) -> str:
+    return re.sub(r"_([a-z])", lambda match: match[1].upper(), key)
+
+
+def normalized(value: Any) -> Any:
+    if is_dataclass(value):
+        value = asdict(value)
+    if isinstance(value, dict):
+        return {camel_case(key): normalized(item) for key, item in value.items()}
+    if isinstance(value, (list, tuple)):
+        return [normalized(item) for item in value]
+    if isinstance(value, float) and not math.isfinite(value):
+        fail("Python solver returned a nonfinite number")
+    return value
+
+
+def compare(actual: Any, expected: Any, path: str = "$") -> int:
+    if isinstance(actual, bool) or isinstance(expected, bool):
+        if type(actual) is not type(expected) or actual != expected:
+            fail(f"Boolean mismatch at {path}")
+        return 0
+    if isinstance(actual, (int, float)) and isinstance(expected, (int, float)):
+        if not math.isfinite(actual) or not math.isfinite(expected):
+            fail(f"Nonfinite value at {path}")
+        if abs(actual - expected) > ABSOLUTE_TOLERANCE + RELATIVE_TOLERANCE * max(abs(actual), abs(expected)):
+            fail(f"Numerical mismatch at {path}: TypeScript {actual!r}; Python {expected!r}")
+        return 1
+    if isinstance(actual, dict) and isinstance(expected, dict):
+        if actual.keys() != expected.keys():
+            fail(f"Result field mismatch at {path}: {sorted(actual.keys() ^ expected.keys())}")
+        return sum(compare(actual[key], expected[key], f"{path}.{key}") for key in actual)
+    if isinstance(actual, list) and isinstance(expected, list):
+        if len(actual) != len(expected):
+            fail(f"Array length mismatch at {path}")
+        return sum(compare(a, b, f"{path}[{index}]") for index, (a, b) in enumerate(zip(actual, expected)))
+    if type(actual) is not type(expected) or actual != expected:
+        fail(f"Value mismatch at {path}")
+    return 0
+
+
+def invoke(tool: str, args: dict[str, Any], sdk: Any) -> Any:
+    if tool == "project_population":
+        return sdk.project_population(args["firstYear"], args["firstPopulation"], args["baseYear"], args["basePopulation"], args["targetYear"])
+    if tool == "calculate_waste":
+        return {"daily_waste": sdk.daily_waste(args["population"], args["wasteRate"])}
+    if tool == "design_landfill":
+        explicit = {
+            "occupied_volume": args["occupiedVolume"], "height": args["height"],
+            "side_slope": args["sideSlope"], "aspect_ratio": args["aspectRatio"],
+            "reserve_fraction": args["reserveFraction"], "support_area_fraction": args["supportAreaFraction"],
+            "dimension_increment": args["dimensionIncrement"], "max_site_area": args["maxSiteArea"],
+        }
+        return sdk.calculate_landfill_sizing(sdk.LandfillSizingInput(**explicit))
+    if tool == "simulate_methane":
+        # Every scientific option is explicit; no SDK default is selected here.
+        waste = [sdk.LandfillGasWasteYear(year=row["year"], annual_landfill=row["annualLandfill"]) for row in args["waste"]]
+        return sdk.project_landfill_gas(waste, decay_rate=args["decayRate"], methane_potential=args["methanePotential"], methane_fraction=args["methaneFraction"], end_year=args["endYear"])
+    fail(f"Unsupported parity tool {tool}")
+
+
+def main() -> int:
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("--root", type=Path, required=True)
+    parser.add_argument("--typescript-json", type=Path, required=True)
+    parser.add_argument("--output", type=Path, required=True)
+    options = parser.parse_args()
+    root = options.root.resolve(strict=True)
+    sdk_root = (root / "packages/python/src").resolve(strict=True)
+    def deny_network(event: str, _args: tuple[Any, ...]) -> None:
+        if event.startswith("socket.") or event in {"http.client.connect", "urllib.Request"}:
+            raise PermissionError("OpenEnviro parity runtime network is disabled")
+
+    sys.addaudithook(deny_network)
+    # The caller sets PYTHONPATH explicitly; refuse an unrelated installed SDK.
+    sdk = importlib.import_module("openenviro")
+    origin = Path(sdk.__file__).resolve(strict=True)
+    if not origin.is_relative_to(sdk_root):
+        fail("Parity requires the explicitly selected source Python SDK")
+    input_path = options.typescript_json.resolve(strict=True)
+    if input_path.stat().st_size > 8 * 1024 * 1024:
+        fail("Parity fixture output exceeds 8 MiB")
+    bundle = json.loads(input_path.read_text(encoding="utf-8"), parse_constant=lambda value: fail(f"Invalid JSON numeric constant {value}"))
+    cases = bundle.get("cases")
+    if bundle.get("schemaVersion") != "openenviro-connect-parity-input-v1" or not isinstance(cases, list) or not 9 <= len(cases) <= 64:
+        fail("Expected 9..64 explicit direct-model parity cases")
+    if set(item["tool"] for item in cases) != set(TOOLS):
+        fail("All four direct models must be exercised")
+    ids: set[str] = set()
+    rows = []
+    scalars = 0
+    unit_checks = 0
+    for case in cases:
+        case_id, tool, args, result = case["id"], case["tool"], case["args"], case["typescript"]
+        if not isinstance(case_id, str) or case_id in ids:
+            fail("Parity case IDs must be unique strings")
+        ids.add(case_id)
+        if result.get("status") != "READY" or result.get("tool") != tool:
+            fail(f"TypeScript case {case_id} did not freshly execute the requested tool")
+        expected = normalized(invoke(tool, args, sdk))
+        compared = compare(result["data"]["values"], expected, case_id)
+        if result["data"].get("units") != UNITS[tool]:
+            fail(f"Tool units do not match the Python SDK contract in {case_id}")
+        unit_checks += len(UNITS[tool])
+        if tool == "simulate_methane":
+            if result["data"].get("volumeBasis") != args["volumeBasis"]:
+                fail(f"Gas volume reference was not preserved in {case_id}")
+            if result["data"].get("scientificStatus") != "OPEN_REFERENCE_DISCREPANCY":
+                fail(f"Scientific reference status was lost in {case_id}")
+        scalars += compared
+        rows.append({"id": case_id, "tool": tool, "status": "PASS", "scalars": compared})
+    report = {
+        "schemaVersion": "openenviro-connect-python-parity-v1", "status": "PASS",
+        "cases": len(rows), "passed": len(rows), "scalars": scalars,
+        "unitChecks": unit_checks, "tools": sorted(TOOLS),
+        "absoluteTolerance": ABSOLUTE_TOLERANCE, "relativeTolerance": RELATIVE_TOLERANCE,
+        "sdkOrigin": str(origin), "networkDuringRuntime": False,
+        "results": rows,
+    }
+    with options.output.open("x", encoding="utf-8", newline="\n") as stream:
+        json.dump(report, stream, ensure_ascii=False, indent=2, allow_nan=False)
+        stream.write("\n")
+    print(json.dumps({key: report[key] for key in ("status", "cases", "passed", "scalars", "unitChecks")}))
+    return 0
+
+
+if __name__ == "__main__":
+    try:
+        raise SystemExit(main())
+    except (ValueError, KeyError, TypeError, ImportError, OSError) as error:
+        print(json.dumps({"status": "FAIL", "error": str(error)}, ensure_ascii=False), file=sys.stderr)
+        raise SystemExit(1)

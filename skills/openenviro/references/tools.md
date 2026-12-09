@@ -1,0 +1,39 @@
+# Tool usage
+
+Use Node 24+. The wrapper pins Connect `0.1.0-alpha.1`; run its `--version` and `catalog` before calculation. It invokes an existing local engine and never downloads one.
+
+## Discover and explain
+
+`node scripts/openenviro.mjs catalog` returns the eleven tool definitions and input/output JSON Schemas.
+
+`node scripts/openenviro.mjs schema calculate_waste` returns one contract.
+
+Pass `{"parameter":"baseWasteRate","locale":"tr"}` to `run explain_parameter --input -`. Direct model fields use `tool_name.field`, for example `simulate_methane.decayRate`. Explanations do not choose a value.
+
+## Synthetic arithmetic example
+
+Only for a requested demonstration, pass `{"population":100000,"wasteRate":1.2,"sourceDeclarations":[{"field":"population","kind":"assumed","citation":"Explicit synthetic demonstration"},{"field":"wasteRate","kind":"assumed","citation":"Explicit synthetic demonstration"}]}` to `run calculate_waste --input -`. Quote the result obtained from that actual execution, not a prewritten answer.
+
+## Commands
+
+| Command | Input |
+|---|---|
+| `run TOOL --input FILE` | JSON argument object for the named tool |
+| `validate`, `inspect`, `replay` | `--project PROJECT.json` or `--archive PROJECT.openenviro` |
+| `compare --input FILE` | `{"scenarios":[{"project":...},{"project":...}]}` |
+| `report --project FILE --format json` | Canonical project JSON |
+| `report --archive FILE --format html --output NEW.html` | Explicit archive; new escaped HTML report |
+| `export --project FILE --output NEW.openenviro` | Explicit project; new canonical archive |
+| `batch --input FILE` | 1–16 `{"tool":"...","args":{...}}` jobs, evaluated sequentially |
+
+Omit `--output` for JSON stdout. Existing files are rejected. File paths are CLI arguments, never MCP tool arguments. MCP receives a project object or canonical archive base64 in the same argument schema.
+
+## Result handling
+
+`schemaVersion` is `openenviro-tool-result-v1`. Preserve `tool`, `status`, `locale`, `data`, `issues`, `warnings`, `provenance` and `model`. The canonical input SHA-256 identifies the supplied request; it is not a signature or scientific certification.
+
+Exit codes: 0 READY; 2 missing/invalid model input; 3 unsupported; 4 execution failure; 5 file/usage error. Diagnostics go to stderr. JSON results go to stdout. A nonzero exit must not be represented as successful execution.
+
+Input/output limits are part of `catalog.limits`. Calculations have a bounded worker deadline. Cancelled, overflowing, oversized or invalid results cannot become READY output. Batch errors retain the per-job result; do not hide unsuccessful jobs.
+
+`sourceDeclarations` optionally records `{field,kind,citation}` entries. A declaration is caller data and is never fetched or independently endorsed by the tools. Project-specific provenance is additionally retained in the project result.

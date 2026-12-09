@@ -163,3 +163,46 @@ jobs:
             ${{ runner.temp }}/oe-web/web-dependency-inventory.json
           if-no-files-found: error
           retention-days: 14
+  connect:
+    name: Local CLI and MCP (${{ matrix.os }})
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 20
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [ubuntu-latest, windows-latest]
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v7
+        with:
+          node-version: '24'
+          cache: npm
+          cache-dependency-path: |
+            apps/web/package-lock.json
+            packages/connect/package-lock.json
+      - uses: actions/setup-python@v7
+        with:
+          python-version: '3.13'
+      - name: Install locked TypeScript build tooling
+        run: npm --prefix apps/web ci
+      - name: Install locked connection dependencies without lifecycle scripts
+        run: npm --prefix packages/connect ci --ignore-scripts
+      - name: Verify CLI, local MCP clients, installed package and Skill distribution
+        run: python tools/connect/verify.py --root . --output "${{ runner.temp }}/oe-connect"
+      - name: Preserve application acceptance evidence
+        uses: actions/upload-artifact@v7
+        with:
+          name: connect-acceptance-${{ matrix.os }}
+          path: ${{ runner.temp }}/oe-connect
+          if-no-files-found: error
+          retention-days: 14
+      - name: Preserve failed application diagnostics
+        if: failure()
+        uses: actions/upload-artifact@v7
+        with:
+          name: connect-failure-${{ matrix.os }}
+          path: ${{ runner.temp }}/oe-connect
+          if-no-files-found: warn
+          retention-days: 7

@@ -1,0 +1,140 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "type": "object",
+  "properties": {
+    "schemaVersion": {
+      "const": "openenviro-tool-result-v1"
+    },
+    "tool": {
+      "type": "string"
+    },
+    "status": {
+      "enum": [
+        "READY",
+        "MISSING_INPUT",
+        "INVALID",
+        "UNSUPPORTED",
+        "ERROR"
+      ]
+    },
+    "locale": {
+      "enum": [
+        "en",
+        "tr",
+        "de"
+      ]
+    },
+    "data": {
+      "type": [
+        "object",
+        "null"
+      ]
+    },
+    "issues": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "properties": {
+          "path": {
+            "type": "string"
+          },
+          "code": {
+            "type": "string"
+          },
+          "message": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "path",
+          "code",
+          "message"
+        ],
+        "additionalProperties": false
+      }
+    },
+    "warnings": {
+      "type": "array",
+      "items": {
+        "type": "string"
+      }
+    },
+    "provenance": {
+      "type": "object",
+      "properties": {
+        "inputSha256": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "verification": {
+          "const": "USER_SUPPLIED_UNVERIFIED"
+        },
+        "declarations": {
+          "type": "array"
+        },
+        "project": {
+          "type": [
+            "object",
+            "array",
+            "null"
+          ]
+        }
+      },
+      "required": [
+        "inputSha256",
+        "verification",
+        "declarations",
+        "project"
+      ],
+      "additionalProperties": false
+    },
+    "model": {
+      "type": "object",
+      "properties": {
+        "package": {
+          "const": "@simplepuddin/openenviro-connect"
+        },
+        "packageVersion": {
+          "const": "0.1.0-alpha.1"
+        },
+        "id": {
+          "type": "string"
+        },
+        "version": {
+          "type": [
+            "integer",
+            "string"
+          ]
+        },
+        "fingerprint": {
+          "type": [
+            "string",
+            "null"
+          ]
+        }
+      },
+      "required": [
+        "package",
+        "packageVersion",
+        "id",
+        "version",
+        "fingerprint"
+      ],
+      "additionalProperties": false
+    }
+  },
+  "required": [
+    "schemaVersion",
+    "tool",
+    "status",
+    "locale",
+    "data",
+    "issues",
+    "warnings",
+    "provenance",
+    "model"
+  ],
+  "additionalProperties": false
+}

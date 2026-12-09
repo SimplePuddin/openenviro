@@ -1,0 +1,317 @@
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import { spawn } from 'node:child_process';
+import { copyFile, mkdtemp, readFile, rm, writeFile } from 'node:fs/promises';
+import { dirname, join, resolve } from 'node:path';
+import { fileURLToPath, pathToFileURL } from 'node:url';
+import { Client } from '@modelcontextprotocol/client';
+import { StdioClientTransport, getDefaultEnvironment } from '@modelcontextprotocol/client/stdio';
+
+const packageRoot = fileURLToPath(new URL('..', import.meta.url));
+const targetPackageRoot = process.env.OE_CONNECT_PACKAGE_ROOT ? resolve(process.env.OE_CONNECT_PACKAGE_ROOT) : packageRoot;
+const entry = process.env.OPENENVIRO_CONNECT_MCP_ENTRY ? resolve(process.env.OPENENVIRO_CONNECT_MCP_ENTRY) : join(targetPackageRoot, 'dist/mcp.mjs');
+const moduleRoot = dirname(entry);
+const { executeTool, listTools } = await import(pathToFileURL(join(moduleRoot, 'facade.mjs')).href);
+const { LIMITS } = await import(pathToFileURL(join(moduleRoot, 'safety.mjs')).href);
+const { MCP_LIMITS } = await import(pathToFileURL(entry).href);
+const modernVersion = '2026-07-28';
+const meta = { 'io.modelcontextprotocol/protocolVersion': modernVersion, 'io.modelcontextprotocol/clientCapabilities': {} };
+const waste = { population: 100000, wasteRate: 0.85 };
+
+async function connect(t, era = 'modern', target = entry) {
+  const env = { ...getDefaultEnvironment(), ...(process.env.NODE_OPTIONS ? { NODE_OPTIONS: process.env.NODE_OPTIONS } : {}) };
+  const transport = new StdioClientTransport({ command: process.execPath, args: [target], env, stderr: 'pipe', maxBufferSize: 3 * LIMITS.outputBytes + 65536 });
+  let stderr = '';
+  transport.stderr.on('data', (data) => { stderr += data.toString(); });
+  const client = new Client({ name: 'openenviro-official-client-test', version: '1.0.0' }, {
+    versionNegotiation: { mode: era === 'modern' ? { pin: modernVersion } : 'legacy', probe: { timeoutMs: 5000 } },
+  });
+  t.after(async () => { await client.close(); });
+  await client.connect(transport);
+  return { client, transport, stderr: () => stderr };
+}
+
+function raw(t, target = entry) {
+  const child = spawn(process.execPath, [target], { stdio: ['pipe', 'pipe', 'pipe'] });
+  const messages = [], invalidLines = [], waiters = new Set();
+  let pending = '', stderr = '', exit = null;
+  const exited = new Promise((resolveExit) => child.once('exit', (code, signal) => { exit = { code, signal }; resolveExit(exit); }));
+  child.stdin.on('error', () => {}); // Oversize-frame closure may race a pipe write.
+  child.stderr.on('data', (data) => { stderr += data.toString(); });
+  child.stdout.setEncoding('utf8');
+  child.stdout.on('data', (chunk) => {
+    pending += chunk;
+    for (;;) {
+      const newline = pending.indexOf('\n');
+      if (newline < 0) break;
+      const line = pending.slice(0, newline); pending = pending.slice(newline + 1);
+      try { messages.push(JSON.parse(line)); } catch { invalidLines.push(line); }
+      for (const check of [...waiters]) check();
+    }
+  });
+  const wait = (predicate, timeout = 5000) => new Promise((resolveWait, reject) => {
+    const check = () => {
+      const match = messages.find(predicate);
+      if (match) { clearTimeout(timer); waiters.delete(check); resolveWait(match); }
+    };
+    const timer = setTimeout(() => { waiters.delete(check); reject(new Error(`MCP response timed out; stderr: ${stderr.slice(0, 500)}`)); }, timeout);
+    waiters.add(check); check();
+  });
+  t.after(async () => {
+    child.stdin.end();
+    if (!exit) {
+      const timer = setTimeout(() => child.kill('SIGKILL'), 2000);
+      await exited; clearTimeout(timer);
+    }
+    assert.deepEqual(invalidLines, [], 'stdout contains only JSON-RPC lines');
+    assert.equal(pending, '', 'stdout contains no unfinished diagnostic fragment');
+  });
+  return {
+    child, messages, stderr: () => stderr, exited,
+    send: (message) => child.stdin.write(JSON.stringify(message) + '\n'),
+    wait,
+    request: (id, method, params = {}) => { child.stdin.write(JSON.stringify({ jsonrpc: '2.0', id, method, params: { ...params, _meta: meta } }) + '\n'); return wait((message) => message.id === id); },
+  };
+}
+
+for (const era of ['modern', 'legacy']) {
+  test(`official ${era} client discovers the exact shared catalog and read-only capabilities`, async (t) => {
+    const { client, stderr } = await connect(t, era);
+    assert.equal(client.getProtocolEra(), era);
+    assert.equal(client.getNegotiatedProtocolVersion(), era === 'modern' ? modernVersion : '2025-11-25');
+    const catalog = await client.listTools();
+    assert.deepEqual(catalog.tools, listTools());
+    assert.deepEqual(Object.keys(client.getServerCapabilities()).sort(), ['tools']);
+    for (const tool of catalog.tools) {
+      assert.deepEqual(tool.annotations, { readOnlyHint: true, destructiveHint: false, idempotentHint: true, openWorldHint: false });
+      assert.equal(tool.inputSchema.$schema, 'https://json-schema.org/draft/2020-12/schema');
+      assert.equal(tool.outputSchema.$schema, 'https://json-schema.org/draft/2020-12/schema');
+      assert.doesNotMatch(tool.name, /shell|fetch|browse|file|url/);
+    }
+    assert.equal(stderr(), '');
+  });
+
+  test(`official ${era} client calculation matches the facade byte-for-byte`, async (t) => {
+    const { client, stderr } = await connect(t, era);
+    const result = await client.callTool({ name: 'calculate_waste', arguments: waste });
+    const expected = await executeTool('calculate_waste', waste);
+    assert.deepEqual(result.structuredContent, expected);
+    assert.deepEqual(JSON.parse(result.content[0].text), expected);
+    assert.equal(result.isError, false);
+    assert.equal(expected.data.values.dailyWaste, 85);
+    assert.equal(stderr(), '');
+  });
+
+  test(`official ${era} client receives shared missing/invalid input envelopes`, async (t) => {
+    const { client } = await connect(t, era);
+    for (const [args, status] of [[{}, 'MISSING_INPUT'], [{ ...waste, wasteRate: -1 }, 'INVALID'], [{ ...waste, path: '/tmp/forbidden', url: 'https://example.invalid/' }, 'INVALID']]) {
+      const result = await client.callTool({ name: 'calculate_waste', arguments: args });
+      assert.equal(result.isError, true);
+      assert.equal(result.structuredContent.status, status);
+      assert.deepEqual(result.structuredContent, await executeTool('calculate_waste', args));
+    }
+    assert.equal((await client.callTool({ name: 'calculate_waste', arguments: waste })).structuredContent.status, 'READY');
+  });
+}
+
+test('official client preserves declared provenance and Turkish/German presentation', async (t) => {
+  const { client } = await connect(t);
+  for (const locale of ['tr', 'de']) {
+    const args = { ...waste, locale, sourceDeclarations: [{ field: 'wasteRate', kind: 'assumed', citation: 'Deliberate local test assumption' }] };
+    const result = await client.callTool({ name: 'calculate_waste', arguments: args });
+    assert.deepEqual(result.structuredContent, await executeTool('calculate_waste', args));
+    assert.equal(result.structuredContent.locale, locale);
+    assert.equal(result.structuredContent.provenance.verification, 'USER_SUPPLIED_UNVERIFIED');
+    assert.deepEqual(result.structuredContent.provenance.declarations, args.sourceDeclarations);
+  }
+});
+
+test('unknown tools are protocol errors; non-JSON-RPC diagnostics stay off stdout', async (t) => {
+  const wire = raw(t);
+  const result = await wire.request(1, 'tools/call', { name: 'run_shell', arguments: { command: 'echo forbidden' } });
+  assert.equal(result.error.code, -32602);
+  assert.equal((await wire.request(2, 'tools/list')).result.tools.length, listTools().length);
+});
+
+test('modern discover and version rejection use the current official protocol', async (t) => {
+  const wire = raw(t);
+  wire.send({ jsonrpc: '2.0', id: 1, method: 'server/discover', params: { _meta: { ...meta, 'io.modelcontextprotocol/protocolVersion': '2099-01-01' } } });
+  const rejected = await wire.wait((message) => message.id === 1);
+  assert.equal(rejected.error.code, -32022);
+  assert.ok(rejected.error.data.supported.includes(modernVersion));
+  const discovered = await wire.request(2, 'server/discover');
+  assert.ok(discovered.result.supportedVersions.includes(modernVersion));
+  assert.deepEqual(Object.keys(discovered.result.capabilities).sort(), ['tools']);
+  const catalog = await wire.request(3, 'tools/list');
+  assert.equal(catalog.result.resultType, 'complete');
+});
+
+test('invalid method and malformed tool params fail without harming a subsequent request', async (t) => {
+  const wire = raw(t);
+  assert.equal((await wire.request(1, 'files/read', { path: '/tmp/forbidden' })).error.code, -32601);
+  assert.equal((await wire.request(2, 'tools/call', { name: 'calculate_waste', arguments: [] })).error.code, -32602);
+  wire.child.stdin.write('{broken JSON}\n');
+  assert.equal((await wire.request(3, 'tools/list')).result.tools.length, listTools().length);
+});
+
+test('oversize unterminated input closes the bounded stdio transport', async (t) => {
+  const wire = raw(t);
+  await wire.request(1, 'server/discover');
+  wire.child.stdin.write(' '.repeat(MCP_LIMITS.frameBytes + 1));
+  const outcome = await Promise.race([wire.exited, new Promise((_, reject) => { const timer = setTimeout(() => reject(new Error('Oversize transport did not close')), 5000); timer.unref(); })]);
+  assert.equal(outcome.signal, null);
+  assert.match(wire.stderr(), /OpenEnviro MCP/);
+});
+
+test('an opening request flood closes the bounded SDK queue', async (t) => {
+  const wire = raw(t);
+  const flood = Array.from({ length: MCP_LIMITS.outstandingRequests + 1 }, (_, id) => JSON.stringify({ jsonrpc: '2.0', id, method: 'tools/list', params: { _meta: meta } })).join('\n') + '\n';
+  wire.child.stdin.write(flood);
+  const outcome = await Promise.race([wire.exited, new Promise((_, reject) => { const timer = setTimeout(() => reject(new Error('Bounded request queue did not close')), 5000); timer.unref(); })]);
+  assert.equal(outcome.signal, null);
+  assert.match(wire.stderr(), /OpenEnviro MCP/);
+});
+
+test('EOF closes an idle MCP process cleanly', async (t) => {
+  const wire = raw(t);
+  await wire.request(1, 'tools/list');
+  wire.child.stdin.end();
+  const result = await wire.exited;
+  assert.deepEqual(result, { code: 0, signal: null });
+});
+
+const fixtureFacade = `
+import {LIMITS} from './safety.mjs';
+const schema={type:'object',properties:{schemaVersion:{const:'openenviro-tool-result-v1'},tool:{type:'string'},status:{enum:['READY','ERROR']},data:{type:'object'}},required:['schemaVersion','tool','status','data'],additionalProperties:false};
+export function listTools(){return ['fixture_fast','fixture_slow','fixture_output','fixture_crash','fixture_log','fixture_network_guard'].map(name=>({name,description:'Controlled test fixture',inputSchema:{type:'object',additionalProperties:false},outputSchema:schema,annotations:{readOnlyHint:true,destructiveHint:false,idempotentHint:true,openWorldHint:false}}));}
+export function failureResult(name,code){return {schemaVersion:'openenviro-tool-result-v1',tool:name,status:'ERROR',data:{code}};}
+export async function executeTool(name,args){
+ if(name==='fixture_slow')while(true){};
+ if(name==='fixture_crash')throw new Error('PRIVATE_EXCEPTION_MUST_NOT_LEAK');
+ if(name==='fixture_log'){console.log('NOT_PROTOCOL_STDOUT');console.error('NOT_PROTOCOL_STDERR');}
+ return {schemaVersion:'openenviro-tool-result-v1',tool:name,status:'READY',data:name==='fixture_output'?{text:'x'.repeat(LIMITS.outputBytes)}:name==='fixture_network_guard'?{fetchName:globalThis.fetch.name}:{value:42}};
+}
+`;
+
+async function fixture(t) {
+  const folder = await mkdtemp(join(packageRoot, 'mcp-fixture-'));
+  t.after(async () => { await rm(folder, { recursive: true, force: true }); });
+  await Promise.all(['mcp.mjs', 'mcp-worker.mjs', 'execution.mjs', 'safety.mjs', 'identity.mjs'].map((file) => copyFile(join(moduleRoot, file), join(folder, file))));
+  await writeFile(join(folder, 'facade.mjs'), fixtureFacade);
+  return { entry: join(folder, 'mcp.mjs'), execution: await import(pathToFileURL(join(folder, 'execution.mjs')).href) };
+}
+
+test('fixed worker deadline terminates a synchronous infinite calculation and releases its slot', async (t) => {
+  const { execution } = await fixture(t);
+  await assert.rejects(execution.runToolBounded('fixture_slow', {}, { timeoutMs: 150 }), { code: 'TIMEOUT' });
+  assert.equal((await execution.runToolBounded('fixture_fast', {})).data.value, 42);
+});
+
+test('fixed worker cancellation terminates synchronous work and permits two new calls', async (t) => {
+  const { execution } = await fixture(t);
+  const controller = new AbortController();
+  const pending = execution.runToolBounded('fixture_slow', {}, { signal: controller.signal });
+  controller.abort();
+  await assert.rejects(pending, { code: 'CANCELLED' });
+  const completed = await Promise.all([execution.runToolBounded('fixture_fast', {}), execution.runToolBounded('fixture_fast', {})]);
+  assert.equal(completed.length, 2);
+});
+
+test('fixed worker rejects pre-aborted work and a third concurrent calculation', async (t) => {
+  const { execution } = await fixture(t);
+  const cancelled = AbortSignal.abort();
+  await assert.rejects(execution.runToolBounded('fixture_fast', {}, { signal: cancelled }), { code: 'CANCELLED' });
+  const first = new AbortController(), second = new AbortController();
+  const pending = [execution.runToolBounded('fixture_slow', {}, { signal: first.signal }), execution.runToolBounded('fixture_slow', {}, { signal: second.signal })];
+  const completion = Promise.allSettled(pending);
+  await assert.rejects(execution.runToolBounded('fixture_fast', {}), { code: 'CONCURRENCY_LIMIT' });
+  first.abort(); second.abort();
+  assert.ok((await completion).every((value) => value.status === 'rejected' && value.reason.code === 'CANCELLED'));
+});
+
+test('shared input bounds reject nonfinite, depth, size and unsafe property values', async (t) => {
+  const { execution } = await fixture(t);
+  await assert.rejects(execution.runToolBounded('fixture_fast', { value: NaN }), { code: 'INPUT_INVALID' });
+  await assert.rejects(execution.runToolBounded('fixture_fast', JSON.parse('{"__proto__":{}}')), { code: 'INPUT_INVALID' });
+  let deep = {}; for (let count = 0; count < LIMITS.depth + 1; count++) deep = { child: deep };
+  await assert.rejects(execution.runToolBounded('fixture_fast', deep), { code: 'INPUT_LIMIT' });
+  await assert.rejects(execution.runToolBounded('fixture_fast', { text: 'x'.repeat(LIMITS.inputBytes) }), { code: 'INPUT_LIMIT' });
+});
+
+test('worker output limits and exceptions are bounded, generic errors without private details', async (t) => {
+  const { execution } = await fixture(t);
+  await assert.rejects(execution.runToolBounded('fixture_output', {}), { code: 'OUTPUT_LIMIT' });
+  await assert.rejects(execution.runToolBounded('fixture_crash', {}), (error) => error.code === 'WORKER_FAILURE' && !error.message.includes('PRIVATE_EXCEPTION'));
+});
+
+test('accidental worker logs cannot corrupt MCP stdout or expose worker stderr', async (t) => {
+  const controlled = await fixture(t);
+  const { client, stderr } = await connect(t, 'modern', controlled.entry);
+  const result = await client.callTool({ name: 'fixture_log', arguments: {} });
+  assert.equal(result.structuredContent.data.value, 42);
+  assert.equal(stderr(), '');
+});
+
+test('verification network barrier reaches the official-client subprocess and its worker', async (t) => {
+  const controlled = await fixture(t);
+  const { client } = await connect(t, 'modern', controlled.entry);
+  const result = await client.callTool({ name: 'fixture_network_guard', arguments: {} });
+  assert.equal(result.structuredContent.data.fetchName, globalThis.fetch.name);
+  if (process.env.NODE_OPTIONS?.includes('deny_net.mjs')) assert.equal(result.structuredContent.data.fetchName, 'blocked');
+});
+
+test('MCP returns shared error envelopes for output limits and private worker exceptions', async (t) => {
+  const controlled = await fixture(t);
+  const { client, stderr } = await connect(t, 'modern', controlled.entry);
+  for (const [name, code] of [['fixture_output', 'OUTPUT_LIMIT'], ['fixture_crash', 'WORKER_FAILURE']]) {
+    const result = await client.callTool({ name, arguments: {} });
+    assert.equal(result.isError, true);
+    assert.equal(result.structuredContent.status, 'ERROR');
+    assert.equal(result.structuredContent.data.code, code);
+    assert.doesNotMatch(JSON.stringify(result), /PRIVATE_EXCEPTION/);
+  }
+  assert.equal(stderr(), '');
+});
+
+test('MCP default deadline returns an error envelope and releases the blocked worker', async (t) => {
+  const controlled = await fixture(t);
+  const { client } = await connect(t, 'modern', controlled.entry);
+  const result = await client.callTool({ name: 'fixture_slow', arguments: {} }, { timeout: LIMITS.timeoutMs + 5000 });
+  assert.equal(result.isError, true);
+  assert.equal(result.structuredContent.data.code, 'TIMEOUT');
+  assert.equal((await client.callTool({ name: 'fixture_fast', arguments: {} })).structuredContent.data.value, 42);
+});
+
+test('official client cancellation reaches the running synchronous worker', async (t) => {
+  const controlled = await fixture(t);
+  const { client } = await connect(t, 'modern', controlled.entry);
+  const controller = new AbortController();
+  const pending = client.callTool({ name: 'fixture_slow', arguments: {} }, { signal: controller.signal });
+  const timer = setTimeout(() => controller.abort(), 150);
+  await assert.rejects(pending);
+  clearTimeout(timer);
+  await client.listTools();
+  const completed = await Promise.all([client.callTool({ name: 'fixture_fast', arguments: {} }), client.callTool({ name: 'fixture_fast', arguments: {} })]);
+  assert.ok(completed.every((result) => result.structuredContent.data.value === 42));
+});
+
+test('EOF terminates an in-flight synchronous worker promptly without a late response', async (t) => {
+  const controlled = await fixture(t);
+  const wire = raw(t, controlled.entry);
+  await wire.request(1, 'tools/list');
+  wire.send({ jsonrpc: '2.0', id: 2, method: 'tools/call', params: { name: 'fixture_slow', arguments: {}, _meta: meta } });
+  wire.child.stdin.end();
+  const result = await Promise.race([wire.exited, new Promise((_, reject) => { const timer = setTimeout(() => reject(new Error('EOF did not terminate worker')), 3000); timer.unref(); })]);
+  assert.deepEqual(result, { code: 0, signal: null });
+  assert.ok(!wire.messages.some((message) => message.id === 2));
+});
+
+test('packaged dependency versions and protocol pin match the tested runtime', async () => {
+  const metadata = JSON.parse(await readFile(join(moduleRoot, '..', 'package.json'), 'utf8'));
+  assert.equal(metadata.name, '@simplepuddin/openenviro-connect');
+  assert.equal(metadata.private, true);
+  assert.equal(metadata.dependencies['@modelcontextprotocol/server'], '2.5.0');
+  assert.equal(metadata.dependencies.ajv, '8.18.0');
+  assert.ok(metadata.bundleDependencies.includes('@modelcontextprotocol/server'));
+  assert.ok(metadata.bundleDependencies.includes('ajv'));
+});

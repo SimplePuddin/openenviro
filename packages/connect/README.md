@@ -1,0 +1,39 @@
+# OpenEnviro Connect
+
+Local application tools for the existing OpenEnviro calculation engines and all five portable project archive versions. Version `0.1.0-alpha.1`; Node 24+. This package is a local distribution candidate, separate from the already published calculation SDKs. No registry publication is performed by its build or tests.
+
+## Use the local package
+
+The PR11 application gate builds an npm `.tgz` with its locked production dependencies included. Install that file into a chosen local project using `npm install --offline --ignore-scripts --no-audit --no-fund PATH_TO_TGZ`. Use `npx --no-install openenviro-connect --help` in that project. Installation requires the local file and Node/npm; runtime calculations work offline. Do not use an unpinned `npx` download.
+
+From an OpenEnviro source checkout after `npm --prefix packages/connect ci --ignore-scripts`, run `node packages/connect/src/cli.mjs catalog`. Source execution uses the accepted TypeScript source directly; distributed execution uses the compiled identical dependency closure.
+
+## Command surface
+
+`catalog`, `schema TOOL`, `run TOOL`, `validate`, `inspect`, `replay`, `compare`, `explain`, `report`, `export`, and bounded `batch` share one tool registry. Requests and results are JSON. Diagnostics use stderr and failures have nonzero exit codes. A file input is explicitly selected with `--input`, `--project` or `--archive`. `--output` creates a new file and rejects an existing path.
+
+Saving a valid unfinished project requires `export --allow-draft --output NEW.openenviro`. The archive preserves missing inputs; its result remains `MISSING_INPUT` with exit code 2 and an explicit draft-written diagnostic. Invalid models and execution errors cannot bypass the ordinary output rule.
+
+The eleven tools are `project_population`, `calculate_waste`, `design_landfill`, `simulate_methane`, `explain_parameter`, `validate_scenario`, `inspect_project`, `replay_project`, `compare_scenarios`, `generate_report` and `export_project`. Read `TOOL_CATALOG.json` in the built package or use `schema` for exact schemas, limits and units.
+
+## Local MCP
+
+Configure a client that supports local stdio MCP with the absolute Node executable and the installed `dist/mcp.mjs` path as its argument. For example, a client-specific configuration can launch `node C:\\chosen-project\\node_modules\\@simplepuddin\\openenviro-connect\\dist\\mcp.mjs`. Use your actual installed path; no client configuration is changed by this package.
+
+The server uses the official TypeScript SDK 2.5.0 and supports protocol revisions `2026-07-28` and `2025-11-25`. Automated tests use the official client against real subprocesses for both revisions. This verifies protocol interoperability, not registration in every commercial AI product. No HTTP listener, remote account, URL fetching, arbitrary file operation or shell tool is exposed. Telemetry is not enabled.
+
+## Skill
+
+The `skill/` directory in the distribution contains the OpenEnviro Skill, references, UI metadata and version-checked local launcher. It can be loaded by a compatible Skill host according to that host's supported installation procedure. Its bundled launcher resolves this installed package. When copied elsewhere, explicitly set `OPENENVIRO_CONNECT_CLI` to the absolute installed CLI path. The package does not install a personal Skill or register an MCP client automatically.
+
+## Scientific scope
+
+All numeric results come from the original engines. All scientifically meaningful direct-model inputs are required; no hidden historical city, methane, reserve or rounding defaults are loaded. Imported project models retain their original scope, provenance and model fingerprints. Missing/invalid/incomparable data is reported rather than guessed. Existing published-reference reconciliation and external scientific acceptance remain open. This is screening and education software, not site design approval.
+
+## Sources
+
+- [MCP official stdio serving](https://ts.sdk.modelcontextprotocol.io/v2/serving/stdio)
+- [MCP protocol migration](https://ts.sdk.modelcontextprotocol.io/v2/migration/support-2026-07-28)
+- [Official SDK 2.5.0 releases](https://github.com/modelcontextprotocol/typescript-sdk/releases)
+
+MIT. Bundled dependencies retain their own license files. The core SDK versions and web application budgets are unchanged.

@@ -1,0 +1,4 @@
+interface:
+  display_name: "OpenEnviro"
+  short_description: "Run verified environmental models and replay project archives"
+  default_prompt: "Use $openenviro to validate my inputs and run the supported environmental calculations."

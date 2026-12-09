@@ -1,0 +1,15 @@
+{
+  "schemaVersion": "openenviro-connect-cases-v1",
+  "source": "synthetic-analytic",
+  "cases": [
+    {"id":"population-growth","tool":"project_population","args":{"firstYear":2010,"firstPopulation":100000,"baseYear":2020,"basePopulation":121000,"targetYear":2030},"expectedSubset":{"arithmetic":142000,"geometric":146410,"arithmeticGrowth":2100}},
+    {"id":"population-constant","tool":"project_population","args":{"firstYear":2010,"firstPopulation":100000,"baseYear":2020,"basePopulation":100000,"targetYear":2030},"expectedSubset":{"arithmetic":100000,"geometric":100000,"arithmeticGrowth":0,"geometricGrowth":0}},
+    {"id":"population-decline","tool":"project_population","args":{"firstYear":2010,"firstPopulation":100000,"baseYear":2020,"basePopulation":80000,"targetYear":2030},"expectedSubset":{"arithmetic":60000,"geometric":64000,"arithmeticGrowth":-2000}},
+    {"id":"waste-explicit","tool":"calculate_waste","args":{"population":100000,"wasteRate":1.2},"expectedSubset":{"dailyWaste":120}},
+    {"id":"waste-zero","tool":"calculate_waste","args":{"population":0,"wasteRate":0},"expectedSubset":{"dailyWaste":0}},
+    {"id":"landfill-box","tool":"design_landfill","args":{"occupiedVolume":1000,"height":10,"sideSlope":0,"aspectRatio":1,"reserveFraction":0,"supportAreaFraction":0,"dimensionIncrement":0,"maxSiteArea":null},"expectedSubset":{"grossVolume":1000,"totalSiteArea":100,"targetAirspace":1000}},
+    {"id":"landfill-reserve","tool":"design_landfill","args":{"occupiedVolume":1000,"height":5,"sideSlope":0,"aspectRatio":2,"reserveFraction":0.2,"supportAreaFraction":0.1,"dimensionIncrement":0,"maxSiteArea":300},"expectedSubset":{"grossVolume":1200,"totalSiteArea":264,"targetAirspace":1200}},
+    {"id":"methane-zero","tool":"simulate_methane","args":{"waste":[{"year":2020,"annualLandfill":1000}],"decayRate":0,"methanePotential":100,"methaneFraction":0.5,"endYear":2022,"volumeBasis":"Synthetic example: dry gas at stated reference conditions, no field calibration"},"expectedSubset":{"cumulativeMethaneVolume":0,"totalAcceptedMass":1000}},
+    {"id":"methane-cohort","tool":"simulate_methane","args":{"waste":[{"year":2020,"annualLandfill":1000},{"year":2021,"annualLandfill":0}],"decayRate":0.1,"methanePotential":100,"methaneFraction":0.5,"endYear":2023,"volumeBasis":"Synthetic example: m3 at an explicitly chosen reference basis"},"expectedSubset":{"totalAcceptedMass":1000,"ultimateMethanePotential":100000}}
+  ]
+}

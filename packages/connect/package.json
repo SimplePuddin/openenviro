@@ -1,0 +1,26 @@
+{
+  "name": "@simplepuddin/openenviro-connect",
+  "version": "0.1.0-alpha.1",
+  "description": "OpenEnviro local JSON tools, CLI and MCP adapter",
+  "private": true,
+  "type": "module",
+  "license": "MIT",
+  "engines": { "node": ">=24" },
+  "bin": {
+    "openenviro-connect": "dist/cli.mjs",
+    "openenviro-mcp": "dist/mcp.mjs"
+  },
+  "exports": { ".": "./dist/facade.mjs" },
+  "files": ["dist", "README.md", "LICENSE"],
+  "scripts": {
+    "test:mcp": "node --test tests/mcp.test.mjs"
+  },
+  "dependencies": {
+    "@modelcontextprotocol/server": "2.5.0",
+    "ajv": "8.18.0"
+  },
+  "devDependencies": {
+    "@modelcontextprotocol/client": "2.5.0"
+  },
+  "bundleDependencies": ["@modelcontextprotocol/server", "ajv"]
+}

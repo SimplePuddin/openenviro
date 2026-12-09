@@ -1,0 +1,519 @@
+#!/usr/bin/env python3
+"""Verify the standalone CLI, repository Skill and local MCP application.
+
+All generated files, package builds, logs and installed-package checks live in a
+new directory outside the repository. Runtime child processes deny network; npm
+pack/install/audit are deliberately separate package-management operations.
+"""
+from __future__ import annotations
+
+import argparse
+from datetime import datetime, timezone
+import hashlib
+import json
+import os
+from pathlib import Path
+import re
+import shutil
+import signal
+import subprocess
+import sys
+import time
+from typing import Any
+
+ACCEPTED_BASE = "b30846e851a445b083201c75e1cd49630968e051eeddcd72ce30a53619b879b1"
+PACKAGE_NAME = "@simplepuddin/openenviro-connect"
+PACKAGE_VERSION = "0.1.0-alpha.1"
+PROTOCOL_VERSIONS = ["2026-07-28", "2025-11-25"]
+SOURCE_ROOTS = ("packages/connect", "tools/connect", "data/connect", "skills/openenviro")
+EXCLUDED_DIRECTORIES = {"node_modules", "dist", "build", "__pycache__"}
+TEXT_SUFFIXES = {".mjs", ".js", ".ts", ".json", ".md", ".yaml", ".yml", ".py", ".txt"}
+TEXT_NAMES = {"LICENSE", ".gitignore", ".npmignore"}
+TOOL_NAMES = sorted([
+    "validate_scenario", "inspect_project", "replay_project", "compare_scenarios",
+    "generate_report", "export_project", "project_population", "calculate_waste",
+    "design_landfill", "simulate_methane", "explain_parameter",
+])
+REQUIRED_CASE_IDS = [
+    "catalog-schema", "source-models", "source-projects-v1-v5", "source-cli",
+    "source-mcp-modern-legacy", "offline-installed-cli", "offline-installed-mcp",
+    "installed-esm", "python-model-parity", "skill-structure", "skill-engine",
+    "no-implicit-inputs", "runtime-network-denied", "production-dependency-audit",
+    "source-freeze",
+]
+
+
+class GateFailure(RuntimeError):
+    """A required verification stage did not pass."""
+
+
+def require(condition: Any, message: str) -> None:
+    if not condition:
+        raise GateFailure(message)
+
+
+def sha256(data: bytes) -> str:
+    return hashlib.sha256(data).hexdigest()
+
+
+def read_json(path: Path) -> Any:
+    return json.loads(path.read_text(encoding="utf-8"), parse_constant=lambda value: (_ for _ in ()).throw(GateFailure(f"Invalid JSON number {value}")))
+
+
+def write_json(path: Path, value: Any) -> None:
+    path.write_text(json.dumps(value, ensure_ascii=False, indent=2, allow_nan=False) + "\n", encoding="utf-8", newline="\n")
+
+
+def source_snapshot(root: Path) -> dict[str, Any]:
+    """Match installer digest: sorted relative NUL SHA256(canonical LF) LF."""
+    files: dict[str, dict[str, Any]] = {}
+    for prefix in SOURCE_ROOTS:
+        directory = root / prefix
+        require(directory.is_dir() and not directory.is_symlink(), f"Source directory missing or linked: {prefix}")
+        for parent, directories, names in os.walk(directory, followlinks=False):
+            directories[:] = sorted(name for name in directories if name not in EXCLUDED_DIRECTORIES)
+            for name in directories:
+                require(not (Path(parent) / name).is_symlink(), f"Source directory symlink is unsupported: {name}")
+            for name in sorted(names):
+                path = Path(parent) / name
+                relative = path.relative_to(root).as_posix()
+                require(path.is_file() and not path.is_symlink(), f"Source file must be regular: {relative}")
+                data = path.read_bytes()
+                # Known UTF-8 text uses canonical LF. Other payloads remain in
+                # the inventory and hash their actual bytes, matching installer.
+                if path.suffix in TEXT_SUFFIXES or name in TEXT_NAMES:
+                    data.decode("utf-8")
+                    canonical = data.replace(b"\r\n", b"\n")
+                else:
+                    canonical = data
+                files[relative] = {"sha256": sha256(canonical), "rawSha256": sha256(data), "bytes": len(data)}
+    require(files, "No Connect sources were found")
+    digest_input = "".join(f"{relative}\0{files[relative]['sha256']}\n" for relative in sorted(files)).encode("utf-8")
+    return {"sourceDigest": sha256(digest_input), "files": {key: files[key] for key in sorted(files)}, "fileCount": len(files)}
+
+
+def parse_tap(stdout: str) -> dict[str, int]:
+    values = {}
+    for name in ("tests", "pass", "fail", "cancelled", "skipped", "todo"):
+        matches = re.findall(rf"^# {name} (\d+)\s*$", stdout, flags=re.MULTILINE)
+        require(len(matches) == 1, f"Expected exactly one TAP {name} total")
+        values[name] = int(matches[0])
+    require(values["tests"] > 0 and values["pass"] == values["tests"], "TAP tests did not all pass")
+    require(all(values[name] == 0 for name in ("fail", "cancelled", "skipped", "todo")), "TAP suite contains failures, cancellations, skipped or todo cases")
+    return {"tests": values["tests"], "passed": values["pass"], "failed": 0, "cancelled": 0, "skipped": 0, "todo": 0}
+
+
+class Verifier:
+    def __init__(self, root: Path, output: Path):
+        self.root, self.output = root, output
+        self.logs = output / "logs"
+        self.logs.mkdir()
+        self.node = shutil.which("node")
+        self.npm = shutil.which("npm.cmd" if os.name == "nt" else "npm")
+        self.git = shutil.which("git")
+        require(self.node and self.npm and self.git, "Node, npm and git are required")
+        self.base_env = dict(os.environ)
+        # Host proxy spelling can produce npm warnings before its JSON output.
+        for key in list(self.base_env):
+            if key.upper() in {"NPM_CONFIG_HTTP_PROXY", "NODE_OPTIONS", "OE_CONNECT_PACKAGE_ROOT", "OPENENVIRO_CONNECT_CLI", "OPENENVIRO_CONNECT_CLI_ENTRY", "OPENENVIRO_CONNECT_MCP_ENTRY"}:
+                self.base_env.pop(key)
+        self.base_env.update({"NO_COLOR": "1", "npm_config_update_notifier": "false", "npm_config_fund": "false", "PYTHONDONTWRITEBYTECODE": "1"})
+        self.runtime_env = dict(self.base_env)
+        blocker = root / "tools/connect/deny_net.mjs"
+        require(blocker.is_file(), "Runtime network denial preloader is missing")
+        self.runtime_env["NODE_OPTIONS"] = "--import=" + blocker.resolve().as_uri()
+        self.report: dict[str, Any] = {
+            "schemaVersion": "openenviro-connect-verification-v1", "status": "RUNNING",
+            "scope": "cli-skill-local-mcp-v1", "startedAtUtc": datetime.now(timezone.utc).isoformat(),
+            "source": {"baseCommit": None, "acceptedBase": ACCEPTED_BASE, "sourceDigest": None},
+            "suites": {}, "toolNames": [], "requiredCaseIds": [], "package": None,
+            "networkDuringRuntime": False, "runtimeNetworkBarrier": "tools/connect/deny_net.mjs",
+            "events": [], "errors": [],
+        }
+        self.current_step = "initialization"
+        self.before: dict[str, Any] | None = None
+        self.write_report()
+
+    def write_report(self) -> None:
+        write_json(self.output / "report.json", self.report)
+
+    def run(self, name: str, command: list[str | Path], *, cwd: Path | None = None,
+            env: dict[str, str] | None = None, input_text: str | None = None,
+            expected: tuple[int, ...] = (0,), timeout: int = 180) -> subprocess.CompletedProcess[str]:
+        self.current_step = name
+        args = [str(value) for value in command]
+        stdout_path, stderr_path = self.logs / f"{name}.stdout.txt", self.logs / f"{name}.stderr.txt"
+        require(not stdout_path.exists() and not stderr_path.exists(), f"Duplicate gate command name: {name}")
+        started = time.monotonic()
+        options: dict[str, Any] = {"cwd": cwd or self.root, "env": env or self.base_env, "stdin": subprocess.PIPE, "stdout": subprocess.PIPE, "stderr": subprocess.PIPE, "text": True, "encoding": "utf-8", "errors": "replace"}
+        if os.name == "nt":
+            options["creationflags"] = subprocess.CREATE_NEW_PROCESS_GROUP
+        else:
+            options["start_new_session"] = True
+        process = subprocess.Popen(args, **options)
+        timed_out = False
+        try:
+            stdout, stderr = process.communicate(input_text, timeout=timeout)
+        except subprocess.TimeoutExpired:
+            timed_out = True
+            if os.name == "nt":
+                subprocess.run(["taskkill", "/PID", str(process.pid), "/T", "/F"], stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL, timeout=15, check=False)
+            else:
+                try:
+                    os.killpg(process.pid, signal.SIGKILL)
+                except ProcessLookupError:
+                    pass
+            stdout, stderr = process.communicate(timeout=15)
+        stdout_path.write_text(stdout, encoding="utf-8", newline="\n")
+        stderr_path.write_text(stderr, encoding="utf-8", newline="\n")
+        event = {"command": name, "returncode": process.returncode, "seconds": round(time.monotonic() - started, 3), "stdout": stdout_path.relative_to(self.output).as_posix(), "stderr": stderr_path.relative_to(self.output).as_posix(), "runtimeNetworkDenied": env is not None and env.get("NODE_OPTIONS") == self.runtime_env["NODE_OPTIONS"]}
+        self.report["events"].append(event)
+        self.write_report()
+        require(not timed_out, f"{name} exceeded its {timeout}s timeout; logs retained")
+        require(process.returncode in expected, f"{name} exited {process.returncode}; see {event['stdout']} and {event['stderr']}")
+        return subprocess.CompletedProcess(args, process.returncode, stdout, stderr)
+
+    def passed(self, case_id: str, **evidence: Any) -> None:
+        require(case_id in REQUIRED_CASE_IDS and case_id not in self.report["requiredCaseIds"], f"Unexpected or repeated case ID: {case_id}")
+        self.report["requiredCaseIds"].append(case_id)
+        self.report.setdefault("caseEvidence", {})[case_id] = evidence
+        self.write_report()
+        print(f"CONNECT {case_id}: PASS", flush=True)
+
+    def node_tests(self, name: str, files: list[str], env: dict[str, str]) -> dict[str, int]:
+        result = self.run(name, [self.node, "--test", "--test-reporter=tap", *files], env=env, timeout=600)
+        return parse_tap(result.stdout)
+
+    def initialize(self) -> None:
+        self.before = source_snapshot(self.root)
+        write_json(self.output / "source-before.json", self.before)
+        head = self.run("git-head-before", [self.git, "rev-parse", "HEAD"]).stdout.strip()
+        require(re.fullmatch(r"[0-9a-f]{40}|[0-9a-f]{64}", head), "git HEAD is not an exact commit")
+        self.report["source"].update(baseCommit=head, sourceDigest=self.before["sourceDigest"], fileCount=self.before["fileCount"])
+        node_version = self.run("node-version", [self.node, "--version"]).stdout.strip()
+        require(re.fullmatch(r"v\d+\.\d+\.\d+", node_version) and int(node_version[1:].split(".")[0]) >= 24, "Node 24 or newer is required")
+        require(sys.version_info >= (3, 11), "Python 3.11 or newer is required")
+        self.report["runtime"] = {"node": node_version, "python": sys.version.split()[0], "platform": sys.platform}
+        package = read_json(self.root / "packages/connect/package.json")
+        require(package["name"] == PACKAGE_NAME and package["version"] == PACKAGE_VERSION, "Unexpected Connect package identity")
+        self.write_report()
+
+    def runtime_barrier(self) -> None:
+        code = r"""
+import net from 'node:net'; import tls from 'node:tls'; import http from 'node:http';
+import https from 'node:https'; import dns from 'node:dns'; import dgram from 'node:dgram';
+const calls=[()=>fetch('https://example.invalid/'),()=>net.connect(9,'127.0.0.1'),()=>tls.connect(9,'127.0.0.1'),()=>http.request('http://example.invalid/'),()=>https.request('https://example.invalid/'),()=>dns.lookup('example.invalid'),()=>dns.promises.lookup('example.invalid'),()=>dgram.createSocket('udp4')];
+let passed=0;for(const call of calls){try{await call();throw new Error('Network operation was not denied')}catch(error){if(error.code!=='OPENENVIRO_NETWORK_DENIED')throw error;passed++;}}
+console.log(JSON.stringify({status:'PASS',checks:passed,fetchMarker:globalThis.fetch.name}));
+"""
+        result = json.loads(self.run("runtime-network-probe", [self.node, "--input-type=module", "--eval", code], env=self.runtime_env).stdout)
+        require(result["checks"] == 8 and result["fetchMarker"] == "blocked", "Runtime network barrier was not active")
+        self.passed("runtime-network-denied", checks=result["checks"], coverage="Node fetch, net, TLS, HTTP(S), DNS callback/promises and UDP; source/installed child suites use the same preloader")
+
+    def source_suites(self) -> None:
+        source_env = dict(self.runtime_env)
+        source_env["OPENENVIRO_CONNECT_CLI_ENTRY"] = str(self.root / "packages/connect/src/cli.mjs")
+        source_env["OPENENVIRO_CONNECT_MCP_ENTRY"] = str(self.root / "packages/connect/src/mcp.mjs")
+        models = self.node_tests("source-model-tests", ["packages/connect/tests/models.test.mjs", "packages/connect/tests/audit.test.mjs"], source_env)
+        self.passed("source-models", **models)
+        projects = self.node_tests("source-project-tests", ["packages/connect/tests/projects.test.mjs", "packages/connect/tests/contracts.test.mjs"], source_env)
+        self.passed("source-projects-v1-v5", **projects)
+        self.report["suites"]["unit"] = {"tests": models["tests"] + projects["tests"], "passed": models["passed"] + projects["passed"], "failed": 0, "skipped": 0}
+        cli = self.node_tests("source-cli-tests", ["packages/connect/tests/cli.test.mjs"], source_env)
+        self.report["suites"]["cli"] = {"cases": cli["tests"], "passed": cli["passed"], "failed": 0, "skipped": 0}
+        self.passed("source-cli", **cli)
+        mcp = self.node_tests("source-mcp-tests", ["packages/connect/tests/mcp.test.mjs"], source_env)
+        self.report["suites"]["mcp"] = {"cases": mcp["tests"], "passed": mcp["passed"], "failed": 0, "skipped": 0, "protocolVersions": PROTOCOL_VERSIONS}
+        self.passed("source-mcp-modern-legacy", **mcp, protocolVersions=PROTOCOL_VERSIONS)
+
+    def catalog_and_missing(self) -> dict[str, Any]:
+        cli = self.root / "packages/connect/src/cli.mjs"
+        result = self.run("source-catalog", [self.node, cli, "catalog"], env=self.runtime_env)
+        catalog = json.loads(result.stdout)
+        require(catalog == read_json(self.root / "docs/schemas/openenviro-tool-catalog-v1.json"), "Generated catalog snapshot differs from executable source")
+        names = [tool["name"] for tool in catalog["tools"]]
+        require(names == TOOL_NAMES, "Executable tool allowlist is not the required eleven tools")
+        output_schema = read_json(self.root / "docs/schemas/openenviro-tool-result-v1.schema.json")
+        schema_code = "import{RESULT_SCHEMA}from'./packages/connect/src/facade.mjs';console.log(JSON.stringify(RESULT_SCHEMA));"
+        executable_output_schema = json.loads(self.run("source-result-schema", [self.node, "--input-type=module", "--eval", schema_code], env=self.runtime_env).stdout)
+        require(executable_output_schema == output_schema, "Common result schema snapshot differs from executable source")
+        for tool in catalog["tools"]:
+            # Tools may specialize the generic envelope's tool/data properties.
+            # The complete specialized schema is already pinned by the catalog
+            # equality above; do not replace it with a weaker generic schema.
+            require(tool["outputSchema"].get("additionalProperties") is False and tool["outputSchema"].get("required") == output_schema["required"], f"Output envelope drift for {tool['name']}")
+            require(tool["inputSchema"].get("additionalProperties") is False, f"Unbounded top-level input for {tool['name']}")
+            require(tool["annotations"] == {"readOnlyHint": True, "destructiveHint": False, "idempotentHint": True, "openWorldHint": False}, f"Unexpected tool capability for {tool['name']}")
+        self.report["toolNames"] = names
+        write_json(self.output / "source-catalog.json", catalog)
+        self.passed("catalog-schema", tools=len(names), schemas="exact executable catalog and common output schema match repository snapshots")
+        for tool in ("project_population", "calculate_waste", "design_landfill", "simulate_methane"):
+            outcome = self.run(f"missing-{tool}", [self.node, cli, "run", tool, "--input", "-"], env=self.runtime_env, input_text="{}", expected=(2,))
+            value = json.loads(outcome.stdout)
+            require(value["status"] == "MISSING_INPUT" and value["data"] is None and value["issues"], f"{tool} fabricated a missing input")
+        self.passed("no-implicit-inputs", models=4, expectedStatus="MISSING_INPUT", numericalResult=None)
+        return catalog
+
+    def build_and_install(self, source_catalog: dict[str, Any]) -> Path:
+        candidate = self.output / "candidate"
+        self.run("build-package", [self.node, self.root / "tools/connect/build.mjs", self.root, candidate], timeout=240)
+        require(read_json(candidate / "TOOL_CATALOG.json") == source_catalog, "Built catalog differs from source catalog")
+        tarballs = self.output / "tarballs"
+        tarballs.mkdir()
+        pack_env = dict(self.base_env)
+        pack_env["npm_config_cache"] = str(self.output / "npm-pack-cache")
+        result = self.run("npm-pack", [self.npm, "pack", "--json", "--ignore-scripts", "--offline", "--pack-destination", tarballs], cwd=candidate, env=pack_env, timeout=240)
+        packed = json.loads(result.stdout)
+        require(isinstance(packed, list) and len(packed) == 1, "npm pack did not return one package")
+        require(packed[0]["name"] == PACKAGE_NAME and packed[0]["version"] == PACKAGE_VERSION, "Packed application identity mismatch")
+        filename = packed[0]["filename"]
+        require(Path(filename).name == filename and filename.endswith(".tgz"), "npm pack returned an unsafe filename")
+        tarball = tarballs / filename
+        require(tarball.is_file() and not tarball.is_symlink(), "Packed tarball is missing")
+        self.report["package"] = {"name": PACKAGE_NAME, "version": PACKAGE_VERSION, "sha256": sha256(tarball.read_bytes()), "file": tarball.relative_to(self.output).as_posix(), "bytes": tarball.stat().st_size}
+        install = self.output / "installed"
+        install.mkdir()
+        write_json(install / "package.json", {"name": "openenviro-connect-offline-check", "version": "1.0.0", "private": True, "type": "module"})
+        install_env = dict(self.base_env)
+        install_env["npm_config_cache"] = str(self.output / "npm-offline-empty-cache")
+        require(not Path(install_env["npm_config_cache"]).exists(), "Offline package installation cache was not empty")
+        self.run("offline-npm-install", [self.npm, "install", "--offline", "--ignore-scripts", "--no-audit", "--no-fund", "--package-lock", tarball], cwd=install, env=install_env, timeout=240)
+        installed = install / "node_modules/@simplepuddin/openenviro-connect"
+        require(installed.is_dir() and not installed.is_symlink(), "npm did not install a real application package directory")
+        require(installed.resolve().is_relative_to(install.resolve()), "Installed package resolves outside the clean installation")
+        require(read_json(installed / "TOOL_CATALOG.json") == source_catalog, "Installed catalog differs from source catalog")
+        self.report["installation"] = {"offline": True, "freshCache": True, "ignoreScripts": True, "path": installed.relative_to(self.output).as_posix(), "artifactSha256": self.report["package"]["sha256"]}
+        self.write_report()
+        return installed
+
+    def installed_suites(self, installed: Path, source_catalog: dict[str, Any]) -> None:
+        env = dict(self.runtime_env)
+        env["OE_CONNECT_PACKAGE_ROOT"] = str(installed)
+        cli = self.node_tests("installed-cli-tests", ["packages/connect/tests/cli.test.mjs"], env)
+        self.passed("offline-installed-cli", **cli)
+        mcp = self.node_tests("installed-mcp-tests", ["packages/connect/tests/mcp.test.mjs"], env)
+        self.passed("offline-installed-mcp", **mcp, protocolVersions=PROTOCOL_VERSIONS)
+        script = r"""
+import assert from 'node:assert/strict'; import {realpathSync} from 'node:fs';
+import {fileURLToPath} from 'node:url'; import {join} from 'node:path';
+import {catalog, executeTool} from '@simplepuddin/openenviro-connect';
+const resolved=realpathSync(fileURLToPath(import.meta.resolve('@simplepuddin/openenviro-connect')));
+assert.equal(resolved,realpathSync(join(process.argv[1],'dist/facade.mjs')));
+const result=await executeTool('calculate_waste',{population:100000,wasteRate:1.2});
+assert.equal(result.status,'READY');assert.equal(result.data.values.dailyWaste,120);
+console.log(JSON.stringify({status:'PASS',resolved,catalog:catalog()}));
+"""
+        imported = json.loads(self.run("installed-strict-esm", [self.node, "--input-type=module", "--eval", script, installed], cwd=installed.parents[2], env=env).stdout)
+        require(imported["catalog"] == source_catalog, "Strict installed ESM import catalog drifted")
+        shim = installed.parents[1] / ".bin" / ("openenviro-connect.cmd" if os.name == "nt" else "openenviro-connect")
+        require(shim.is_file(), "Installed npm CLI shim is missing")
+        shim_version = self.run("installed-cli-shim", [shim, "--version"], cwd=installed.parents[2], env=env).stdout.strip()
+        require(shim_version == PACKAGE_VERSION, "Installed CLI shim selected the wrong engine")
+        self.passed("installed-esm", checks=2, resolved=imported["resolved"], cliShimVersion=shim_version)
+        count = cli["tests"] + mcp["tests"] + 2
+        self.report["suites"]["installed"] = {"cases": count, "passed": count, "failed": 0, "skipped": 0, "cliCases": cli["tests"], "mcpCases": mcp["tests"], "esmAndShimChecks": 2}
+        self.write_report()
+
+    def dependency_audit(self, installed: Path) -> None:
+        # Audit runs outside the runtime barrier, against the freshly installed
+        # candidate's lock/tree. A missing advisory response is never PASS.
+        env = dict(self.base_env)
+        env["npm_config_cache"] = str(self.output / "npm-audit-cache")
+        result = self.run("candidate-production-audit", [self.npm, "audit", "--omit=dev", "--json", "--audit-level=low"], cwd=installed.parents[2], env=env, timeout=240, expected=(0, 1))
+        audit = json.loads(result.stdout)
+        write_json(self.output / "production-audit.json", audit)
+        require(result.returncode == 0 and "error" not in audit, "Production dependency audit was unavailable or reported vulnerabilities")
+        counts = audit.get("metadata", {}).get("vulnerabilities")
+        require(isinstance(counts, dict) and counts.get("total") == 0 and all(value == 0 for value in counts.values()), "Production dependency audit is not clean")
+        dependencies = audit.get("metadata", {}).get("dependencies", {})
+        require(isinstance(dependencies.get("total"), int) and dependencies["total"] > 0, "Production audit did not report an audited dependency tree")
+        self.report["dependencyAudit"] = {"status": "PASS", "productionOnly": True, "vulnerabilities": counts, "dependencies": dependencies, "report": "production-audit.json", "runtimeOperation": False}
+        self.passed("production-dependency-audit", vulnerabilities=0, dependencies=dependencies["total"])
+
+    def python_parity(self) -> None:
+        fixtures = read_json(self.root / "data/connect/model-cases.json")
+        require(fixtures.get("schemaVersion") == "openenviro-connect-cases-v1" and fixtures.get("source") == "synthetic-analytic", "Unexpected direct-model fixture contract")
+        cases = fixtures["cases"]
+        require(9 <= len(cases) <= 64, "Expected bounded, explicit direct-model fixtures")
+        results = []
+        for offset in range(0, len(cases), 16):
+            batch = cases[offset:offset + 16]
+            jobs = [{"tool": case["tool"], "args": case["args"]} for case in batch]
+            result = self.run(f"parity-typescript-{offset // 16 + 1}", [self.node, self.root / "packages/connect/src/cli.mjs", "batch", "--input", "-"], env=self.runtime_env, input_text=json.dumps(jobs), timeout=240)
+            output = json.loads(result.stdout)
+            require(output.get("status") == "READY" and len(output["results"]) == len(batch), "Direct-model parity batch did not complete")
+            results.extend({"id": case["id"], "tool": case["tool"], "args": case["args"], "typescript": value} for case, value in zip(batch, output["results"]))
+        path = self.output / "python-parity-input.json"
+        write_json(path, {"schemaVersion": "openenviro-connect-parity-input-v1", "cases": results})
+        env = dict(self.base_env)
+        env["PYTHONPATH"] = str(self.root / "packages/python/src")
+        env["PYTHONSAFEPATH"] = "1"
+        self.run("python-model-parity", [sys.executable, self.root / "tools/connect/python_parity.py", "--root", self.root, "--typescript-json", path, "--output", self.output / "python-parity.json"], env=env)
+        parity = read_json(self.output / "python-parity.json")
+        require(parity["status"] == "PASS" and parity["cases"] == len(cases) and parity["passed"] == len(cases), "Python parity did not cover every direct-model fixture")
+        self.report["pythonParity"] = parity
+        self.passed("python-model-parity", cases=parity["cases"], scalars=parity["scalars"], unitChecks=parity["unitChecks"])
+
+    def skill_structure(self) -> int:
+        directory = self.root / "skills/openenviro"
+        skill = (directory / "SKILL.md").read_text(encoding="utf-8")
+        checks = 0
+
+        def check(condition: Any, message: str) -> None:
+            nonlocal checks
+            require(condition, message)
+            checks += 1
+
+        check(skill.startswith("---\n") or skill.startswith("---\r\n"), "Skill must begin with YAML frontmatter")
+        parts = skill.split("---", 2)
+        check(len(parts) == 3, "Skill frontmatter closing delimiter is missing")
+        fields = {}
+        for line in parts[1].splitlines():
+            if not line.strip():
+                continue
+            match = re.fullmatch(r"([a-z][a-z_-]*):[ \t]*(.+)", line)
+            check(match is not None, "This authored Skill must use plain single-line frontmatter fields")
+            fields[match[1]] = match[2].strip()
+        check(set(fields) == {"name", "description"}, "Unexpected Skill frontmatter keys")
+        check(fields["name"] == "openenviro", "Skill name must remain openenviro")
+        check(1 <= len(fields["description"]) <= 1024 and not re.search(r"[<>]", fields["description"]), "Invalid Skill description")
+        check(PACKAGE_NAME in skill and PACKAGE_VERSION in skill, "Skill must pin the exact local package and version")
+        for token in ("MISSING_INPUT", "INVALID", "UNSUPPORTED", "OPEN_REFERENCE_DISCREPANCY", "BLOCKED_EXTERNAL_ACCEPTANCE"):
+            check(token in skill, f"Skill omitted required result/status guidance: {token}")
+        required = ("scripts/openenviro.mjs", "references/tools.md", "references/models.md", "references/projects.md", "agents/openai.yaml")
+        for relative in required:
+            path = directory / relative
+            check(path.is_file() and not path.is_symlink(), f"Skill supporting file is unavailable: {relative}")
+        for markdown in sorted(directory.rglob("*.md")):
+            check(not markdown.is_symlink(), "Skill reference cannot be a symlink")
+            text = markdown.read_text(encoding="utf-8")
+            for target in re.findall(r"(?<!!)\[[^\]]*\]\(([^)]+)\)", text):
+                if re.match(r"^[a-zA-Z][a-zA-Z0-9+.-]*:", target):
+                    check(target.startswith("https://"), "Skill external reference must be HTTPS metadata")
+                    continue
+                filename, _, anchor = target.partition("#")
+                linked = (markdown.parent / filename).resolve() if filename else markdown.resolve()
+                check(linked.is_relative_to(directory.resolve()) and linked.is_file(), f"Skill local reference is not portable: {target}")
+                if anchor:
+                    headings = re.findall(r"^#{1,6}\s+(.+?)\s*#*\s*$", linked.read_text(encoding="utf-8"), flags=re.MULTILINE)
+                    anchors = [re.sub(r"[^\w\s-]", "", title.strip().lower()).replace(" ", "-") for title in headings]
+                    check(anchor in anchors, f"Skill local reference anchor is missing: {target}")
+        interface = (directory / "agents/openai.yaml").read_text(encoding="utf-8")
+        check(interface.startswith("interface:\n") or interface.startswith("interface:\r\n"), "Skill interface declaration is missing")
+        interface_fields = {}
+        for line in interface.splitlines()[1:]:
+            if not line.strip():
+                continue
+            match = re.fullmatch(r'  ([a-z_]+): (".*")', line)
+            check(match is not None, "Invalid authored Skill interface YAML")
+            interface_fields[match[1]] = json.loads(match[2])
+        check(interface_fields.get("display_name") == "OpenEnviro", "Skill interface display name drifted")
+        check(25 <= len(interface_fields.get("short_description", "")) <= 64, "Skill short description is out of bounds")
+        check("$openenviro" in interface_fields.get("default_prompt", ""), "Skill default prompt does not reference its exact name")
+        self.passed("skill-structure", checks=checks, scope="authored frontmatter, portable local references, required result guidance and interface metadata; no client registration")
+        return checks
+
+    def skill_engines(self, installed: Path, source_catalog: dict[str, Any], structure_checks: int) -> None:
+        checks = 0
+        wrong_engine = self.output / "wrong-version-engine.mjs"
+        wrong_engine.write_text("if(process.argv[2]!=='--version')throw Error('Mismatched engine executed');process.stdout.write('0.0.0-invalid\\n');\n", encoding="utf-8")
+        wrappers = {"source": self.root / "skills/openenviro/scripts/openenviro.mjs", "installed": installed / "skill/scripts/openenviro.mjs"}
+        for name, wrapper in wrappers.items():
+            version = self.run(f"skill-{name}-version", [self.node, wrapper, "--version"], env=self.runtime_env).stdout.strip()
+            require(version == PACKAGE_VERSION, f"{name} Skill wrapper selected the wrong version")
+            checks += 1
+            catalog = json.loads(self.run(f"skill-{name}-catalog", [self.node, wrapper, "catalog"], env=self.runtime_env).stdout)
+            require(catalog == source_catalog, f"{name} Skill wrapper catalog differs from source")
+            checks += 1
+            actual = json.loads(self.run(f"skill-{name}-ready", [self.node, wrapper, "run", "calculate_waste", "--input", "-"], env=self.runtime_env, input_text='{"population":100000,"wasteRate":1.2,"locale":"tr"}').stdout)
+            require(actual["status"] == "READY" and actual["data"]["values"]["dailyWaste"] == 120 and actual["data"]["units"]["values.dailyWaste"] == "metric tonne/day", f"{name} Skill wrapper did not execute the real model")
+            checks += 1
+            missing = json.loads(self.run(f"skill-{name}-missing", [self.node, wrapper, "run", "design_landfill", "--input", "-"], env=self.runtime_env, input_text="{}", expected=(2,)).stdout)
+            require(missing["status"] == "MISSING_INPUT" and missing["data"] is None and len(missing["issues"]) == 8, f"{name} Skill wrapper fabricated missing landfill parameters")
+            checks += 1
+            for scenario, configured, expected in (("wrong-version", wrong_engine, 4), ("unavailable", self.output / "no-such-engine.mjs", 4), ("relative", Path("relative-engine.mjs"), 5)):
+                env = dict(self.runtime_env)
+                env["OPENENVIRO_CONNECT_CLI"] = str(configured)
+                outcome = self.run(f"skill-{name}-{scenario}", [self.node, wrapper, "run", "calculate_waste", "--input", "-"], env=env, input_text='{"population":100000,"wasteRate":1.2}', expected=(expected,))
+                require(not outcome.stdout.strip(), f"{name} Skill wrapper returned a result without a matching local engine")
+                checks += 1
+        total = checks + structure_checks
+        self.report["suites"]["skill"] = {"checks": total, "passed": total, "failed": 0, "skipped": 0, "structureChecks": structure_checks, "engineCases": checks, "registration": "REPOSITORY_PACKAGE_ONLY"}
+        self.passed("skill-engine", sourceAndInstalledCases=checks, packageVersion=PACKAGE_VERSION)
+
+    def freeze(self) -> None:
+        after = source_snapshot(self.root)
+        write_json(self.output / "source-after.json", after)
+        head = self.run("git-head-after", [self.git, "rev-parse", "HEAD"]).stdout.strip()
+        unchanged = self.before is not None and self.before == after and head == self.report["source"]["baseCommit"]
+        self.report["source"]["freeze"] = {"unchanged": unchanged, "beforeDigest": self.before["sourceDigest"] if self.before else None, "afterDigest": after["sourceDigest"], "headAfter": head, "rawBytesAlsoChecked": True}
+        if not unchanged:
+            before_files = (self.before or {}).get("files", {})
+            self.report["source"]["changedFiles"] = [path for path in sorted(set(before_files) | set(after["files"])) if before_files.get(path) != after["files"].get(path)]
+        require(unchanged, "Connect source tree or git HEAD changed during acceptance")
+        self.passed("source-freeze", fileCount=after["fileCount"], sourceDigest=after["sourceDigest"])
+
+    def verify(self) -> None:
+        self.initialize()
+        self.runtime_barrier()
+        self.source_suites()
+        catalog = self.catalog_and_missing()
+        installed = self.build_and_install(catalog)
+        self.installed_suites(installed, catalog)
+        self.python_parity()
+        checks = self.skill_structure()
+        self.skill_engines(installed, catalog, checks)
+        self.dependency_audit(installed)
+        self.freeze()
+        require(set(self.report["requiredCaseIds"]) == set(REQUIRED_CASE_IDS), "Required gate case coverage is incomplete")
+        require(set(self.report["suites"]) == {"unit", "cli", "mcp", "installed", "skill"}, "Standalone application suite coverage is incomplete")
+        self.report["requiredCaseIds"] = REQUIRED_CASE_IDS
+        self.report["status"] = "PASS"
+        self.report["completedAtUtc"] = datetime.now(timezone.utc).isoformat()
+        self.write_report()
+        print(json.dumps({"status": "PASS", "report": str(self.output / "report.json"), "suites": self.report["suites"], "sourceDigest": self.report["source"]["sourceDigest"]}), flush=True)
+
+
+def main() -> int:
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("--root", type=Path, required=True)
+    parser.add_argument("--output", type=Path, required=True)
+    options = parser.parse_args()
+    root = options.root.resolve(strict=True)
+    output = options.output.absolute()
+    require(not output.is_symlink(), "Verification output cannot be a symlink")
+    output = output.resolve()
+    require(not output.is_relative_to(root), "Verification output must be outside the source repository")
+    if output.exists():
+        require(output.is_dir() and not any(output.iterdir()), "Verification output must be empty")
+    else:
+        output.mkdir(parents=True)
+    verifier = None
+    try:
+        verifier = Verifier(root, output)
+        verifier.verify()
+        return 0
+    except Exception as error:
+        if verifier:
+            verifier.report["status"] = "FAIL"
+            verifier.report["errors"].append({"step": verifier.current_step, "type": type(error).__name__, "message": str(error)})
+            verifier.report["completedAtUtc"] = datetime.now(timezone.utc).isoformat()
+            try:
+                after = source_snapshot(root)
+                write_json(output / "source-after-failure.json", after)
+                verifier.report["source"]["digestAfterFailure"] = after["sourceDigest"]
+            except Exception as snapshot_error:
+                verifier.report["errors"].append({"step": "source-snapshot-after-failure", "type": type(snapshot_error).__name__, "message": str(snapshot_error)})
+            verifier.write_report()
+        else:
+            write_json(output / "report.json", {"schemaVersion": "openenviro-connect-verification-v1", "status": "FAIL", "scope": "cli-skill-local-mcp-v1", "errors": [{"step": "initialization", "type": type(error).__name__, "message": str(error)}]})
+        print(f"CONNECT FAIL: {error}; report: {output / 'report.json'}", file=sys.stderr, flush=True)
+        return 1
+
+
+if __name__ == "__main__":
+    try:
+        raise SystemExit(main())
+    except (GateFailure, OSError) as error:
+        print(f"CONNECT FAIL: {error}", file=sys.stderr)
+        raise SystemExit(1)
