@@ -86,6 +86,10 @@ jobs:
         run: python tools/projects/verify_transport_archive.py --out "$RUNNER_TEMP/oe-projects/transport-archive.json"
       - name: Verify material characterization archives in TypeScript and Python
         run: python tools/projects/verify_material_archive.py --out "$RUNNER_TEMP/oe-projects/material-archive.json"
+      - name: Verify explicit water and leachate archives in TypeScript and Python
+        run: python tools/projects/verify_water_archive.py --out "$RUNNER_TEMP/oe-projects/water-archive.json"
+      - name: Verify independent water and leachate vectors in both engines
+        run: python tools/science/leachate_parity.py --report "$RUNNER_TEMP/oe-projects/leachate-parity.json"
       - name: Preserve project archive interoperability evidence
         uses: actions/upload-artifact@v7
         with:
@@ -96,6 +100,8 @@ jobs:
             ${{ runner.temp }}/oe-projects/operations-archive.json
             ${{ runner.temp }}/oe-projects/transport-archive.json
             ${{ runner.temp }}/oe-projects/material-archive.json
+            ${{ runner.temp }}/oe-projects/water-archive.json
+            ${{ runner.temp }}/oe-projects/leachate-parity.json
           if-no-files-found: error
           retention-days: 14
       - name: Run full scientific parity

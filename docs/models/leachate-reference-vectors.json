@@ -1,0 +1,80 @@
+{
+  "schemaVersion": "openenviro-leachate-reference-v1",
+  "basis": "Synthetic, hand-calculated conservation and dimensional examples. Not field data, calibration, HELP validation or treatment guarantees.",
+  "vectors": [
+    {
+      "id": "monthly-water-hand-calculation",
+      "operation": "water",
+      "input": {
+        "timeStep": "monthly",
+        "surfaces": [{"id": "cell-1", "initialStorageM3": 20}],
+        "periods": [{"year": 2024, "month": 2, "surfaces": [{"id": "cell-1", "state": "active", "areaM2": 1000, "precipitationMm": 100, "runoffFraction": 0.2, "evapotranspirationDemandMm": 30, "externalWaterM3": 10, "storageCapacityM3": 40, "drainageFraction": 0.25, "collectionFraction": 0.8}]}]
+      },
+      "expected": {"totals.days": 29, "totals.precipitationM3": 100, "totals.runoffM3": 20, "totals.actualEvapotranspirationM3": 30, "totals.capacityOverflowM3": 40, "totals.controlledDrainageM3": 10, "totals.collectedM3": 40, "totals.leakageM3": 10, "totals.finalStorageM3": 30, "totals.storageChangeM3": 10, "totals.balanceErrorM3": 0, "annual.0.completeYear": false}
+    },
+    {
+      "id": "closure-area-zero-retains-and-drains-storage",
+      "operation": "water",
+      "input": {
+        "timeStep": "monthly",
+        "surfaces": [{"id": "cell-1", "initialStorageM3": 20}],
+        "periods": [
+          {"year": 2024, "month": 2, "surfaces": [{"id": "cell-1", "state": "active", "areaM2": 1000, "precipitationMm": 100, "runoffFraction": 0.2, "evapotranspirationDemandMm": 30, "externalWaterM3": 10, "storageCapacityM3": 40, "drainageFraction": 0.25, "collectionFraction": 0.8}]},
+          {"year": 2024, "month": 3, "surfaces": [{"id": "cell-1", "state": "closed", "areaM2": 0, "precipitationMm": 100, "runoffFraction": 0.2, "evapotranspirationDemandMm": 30, "externalWaterM3": 0, "storageCapacityM3": 10, "drainageFraction": 0.5, "collectionFraction": 0.8}]}
+        ]
+      },
+      "expected": {"rows.1.initialStorageM3": 30, "rows.1.precipitationM3": 0, "rows.1.actualEvapotranspirationM3": 0, "rows.1.capacityOverflowM3": 20, "rows.1.controlledDrainageM3": 5, "rows.1.collectedM3": 20, "rows.1.leakageM3": 5, "totals.collectedM3": 60, "totals.leakageM3": 15, "totals.finalStorageM3": 5, "totals.storageChangeM3": -15, "totals.balanceErrorM3": 0}
+    },
+    {
+      "id": "dry-period-water-limited-et",
+      "operation": "water",
+      "input": {
+        "timeStep": "monthly", "surfaces": [{"id": "cell-1", "initialStorageM3": 5}],
+        "periods": [{"year": 2025, "month": 2, "surfaces": [{"id": "cell-1", "state": "closed", "areaM2": 1000, "precipitationMm": 10, "runoffFraction": 0.2, "evapotranspirationDemandMm": 50, "externalWaterM3": 0, "storageCapacityM3": 40, "drainageFraction": 0.25, "collectionFraction": 0.8}]}]
+      },
+      "expected": {"totals.days": 28, "totals.actualEvapotranspirationM3": 13, "totals.unmetEvapotranspirationM3": 37, "totals.drainageM3": 0, "totals.finalStorageM3": 0, "totals.storageChangeM3": -5, "totals.balanceErrorM3": 0}
+    },
+    {
+      "id": "annual-water-leap-year",
+      "operation": "water",
+      "input": {
+        "timeStep": "annual", "surfaces": [{"id": "cell-1", "initialStorageM3": 50}],
+        "periods": [{"year": 2024, "month": null, "surfaces": [{"id": "cell-1", "state": "active", "areaM2": 10000, "precipitationMm": 1000, "runoffFraction": 0.1, "evapotranspirationDemandMm": 500, "externalWaterM3": 0, "storageCapacityM3": 100, "drainageFraction": 0.2, "collectionFraction": 0.9}]}]
+      },
+      "expected": {"totals.days": 366, "totals.precipitationM3": 10000, "totals.runoffM3": 1000, "totals.actualEvapotranspirationM3": 5000, "totals.capacityOverflowM3": 3950, "totals.controlledDrainageM3": 20, "totals.collectedM3": 3573, "totals.leakageM3": 397, "totals.finalStorageM3": 80, "totals.storageChangeM3": 30, "annual.0.completeYear": true}
+    },
+    {
+      "id": "flow-weighted-loads-do-not-average-concentrations",
+      "operation": "loads",
+      "input": {"timeStep": "monthly", "periods": [
+        {"year": 2024, "month": 1, "volumeM3": 100, "pollutants": [{"id": "COD", "concentrationMgL": 1000}, {"id": "NH4-N", "concentrationMgL": 50}]},
+        {"year": 2024, "month": 2, "volumeM3": 300, "pollutants": [{"id": "NH4-N", "concentrationMgL": 10}, {"id": "COD", "concentrationMgL": 3000}]}
+      ]},
+      "expected": {"totals.days": 60, "totals.volumeM3": 400, "totals.pollutants.0.loadKg": 1000, "totals.pollutants.0.flowWeightedConcentrationMgL": 2500, "totals.pollutants.1.loadKg": 8, "totals.pollutants.1.flowWeightedConcentrationMgL": 20, "rows.1.pollutants.0.id": "COD"}
+    },
+    {
+      "id": "zero-flow-load-concentration-undefined",
+      "operation": "loads",
+      "input": {"timeStep": "annual", "periods": [{"year": 2025, "month": null, "volumeM3": 0, "pollutants": [{"id": "COD", "concentrationMgL": 123}]}]},
+      "expected": {"totals.volumeM3": 0, "totals.pollutants.0.loadKg": 0, "totals.pollutants.0.flowWeightedConcentrationMgL": null}
+    },
+    {
+      "id": "capacity-bypass-concentrate-and-residual",
+      "operation": "treatment",
+      "input": {"timeStep": "monthly", "periods": [{"year": 2024, "month": 2, "influentVolumeM3": 1000, "capacityM3PerDay": 25, "operatingDays": 20, "waterRecoveryFraction": 0.8, "pollutants": [{"id": "COD", "influentConcentrationMgL": 1000, "removalFraction": 0.9, "residualTransferFraction": 0.5}]}]},
+      "expected": {"totals.treatedVolumeM3": 500, "totals.bypassVolumeM3": 500, "totals.recoveredVolumeM3": 400, "totals.concentrateVolumeM3": 100, "totals.combinedEffluentVolumeM3": 900, "totals.pollutants.0.influentLoadKg": 1000, "totals.pollutants.0.recoveredLoadKg": 50, "totals.pollutants.0.concentrateLoadKg": 225, "totals.pollutants.0.residualLoadKg": 225, "totals.pollutants.0.bypassLoadKg": 500, "totals.pollutants.0.recoveredConcentrationMgL": 125, "totals.pollutants.0.concentrateConcentrationMgL": 2250, "totals.pollutants.0.loadBalanceErrorKg": 0, "totals.waterBalanceErrorM3": 0}
+    },
+    {
+      "id": "full-water-recovery-needs-explicit-residual-fate",
+      "operation": "treatment",
+      "input": {"timeStep": "annual", "periods": [{"year": 2025, "month": null, "influentVolumeM3": 100, "capacityM3PerDay": 1, "operatingDays": 100, "waterRecoveryFraction": 1, "pollutants": [{"id": "COD", "influentConcentrationMgL": 100, "removalFraction": 0.9, "residualTransferFraction": 1}]}]},
+      "expected": {"totals.recoveredVolumeM3": 100, "totals.concentrateVolumeM3": 0, "totals.pollutants.0.recoveredLoadKg": 1, "totals.pollutants.0.residualLoadKg": 9, "totals.pollutants.0.concentrateConcentrationMgL": null, "totals.pollutants.0.recoveredConcentrationMgL": 10}
+    },
+    {
+      "id": "zero-recovery-explicit-mass-partition",
+      "operation": "treatment",
+      "input": {"timeStep": "annual", "periods": [{"year": 2025, "month": null, "influentVolumeM3": 100, "capacityM3PerDay": 1, "operatingDays": 100, "waterRecoveryFraction": 0, "pollutants": [{"id": "COD", "influentConcentrationMgL": 100, "removalFraction": 1, "residualTransferFraction": 0.5}]}]},
+      "expected": {"totals.recoveredVolumeM3": 0, "totals.concentrateVolumeM3": 100, "totals.pollutants.0.recoveredLoadKg": 0, "totals.pollutants.0.residualLoadKg": 5, "totals.pollutants.0.concentrateLoadKg": 5, "totals.pollutants.0.recoveredConcentrationMgL": null, "totals.pollutants.0.concentrateConcentrationMgL": 50}
+    }
+  ]
+}

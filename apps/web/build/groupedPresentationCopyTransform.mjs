@@ -28,6 +28,7 @@ export const PRESENTATION_EXTRA_COPY_TABLES=Object.freeze({
   'apps/web/src/materialsLabCopy.ts':['text'],
   'apps/web/src/materialsWorkspaceCopy.ts':['text','labels'],
   'apps/web/src/materialsReview.ts':['units'],
+  'apps/web/src/waterCopy.ts':['words'],
   'packages/core/src/engineeringReport.ts':['copy','css'],
   'packages/core/src/engineeringReportPrint.ts':['printCss'],
   'packages/core/src/chartAccessibility.ts':['copy'],
@@ -47,6 +48,7 @@ export const PRESENTATION_COPY_GROUPS=Object.freeze({
   engineering:['apps/web/src/engineeringWorkspaceCopy.ts','apps/web/src/operationsWorkspaceCopy.ts','apps/web/src/engineeringReview.ts','apps/web/src/operationsReview.ts','apps/web/src/transportReview.ts','apps/web/src/materialsWorkspaceCopy.ts','apps/web/src/materialsReview.ts'],
   policy:['MunicipalObserved','MunicipalReference','PolicyComparison'].map(name=>'apps/web/src/components/'+name+'.tsx'),
   academy:['apps/web/src/academyStudio.ts','packages/core/src/academyCatalog.ts','packages/core/src/challengeFeedback.ts'],
+  water:['apps/web/src/waterCopy.ts'],
 });
 
 export function createGroupedPresentationCopies(options={}){

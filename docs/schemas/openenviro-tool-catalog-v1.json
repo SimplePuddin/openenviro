@@ -1,8 +1,524 @@
 {
   "schemaVersion": "openenviro-tool-catalog-v1",
   "package": "@simplepuddin/openenviro-connect",
-  "version": "0.1.0-alpha.1",
+  "version": "0.1.0-alpha.2",
   "tools": [
+    {
+      "name": "calculate_leachate_loads",
+      "description": "Calculate period pollutant mass from explicitly supplied liquid volume and mg/L concentrations. No implicit chemistry or measured data.",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "timeStep": {
+            "enum": [
+              "monthly",
+              "annual"
+            ],
+            "description": "Explicit timestep. Supplied drainage and treatment assumptions apply to that period; no automatic timestep conversion."
+          },
+          "periods": {
+            "type": "array",
+            "minItems": 1,
+            "maxItems": 1200,
+            "items": {
+              "type": "object",
+              "properties": {
+                "year": {
+                  "type": "integer",
+                  "minimum": 1,
+                  "maximum": 9999,
+                  "description": "Gregorian calendar year."
+                },
+                "month": {
+                  "anyOf": [
+                    {
+                      "type": "integer",
+                      "minimum": 1,
+                      "maximum": 12
+                    },
+                    {
+                      "type": "null"
+                    }
+                  ],
+                  "description": "Monthly: integer 1–12. Annual: explicit null. No period is inferred."
+                },
+                "volumeM3": {
+                  "type": "number",
+                  "minimum": 0,
+                  "description": "Explicit liquid volume for the complete period in m3."
+                },
+                "pollutants": {
+                  "type": "array",
+                  "minItems": 1,
+                  "maxItems": 32,
+                  "items": {
+                    "type": "object",
+                    "properties": {
+                      "id": {
+                        "type": "string",
+                        "minLength": 1,
+                        "maxLength": 80,
+                        "description": "Explicit stable surface or pollutant identifier; no chemistry or catchment type is inferred."
+                      },
+                      "concentrationMgL": {
+                        "type": "number",
+                        "minimum": 0,
+                        "description": "Supplied concentration in mg/L; no measured or default concentration is inferred."
+                      }
+                    },
+                    "required": [
+                      "id",
+                      "concentrationMgL"
+                    ],
+                    "additionalProperties": false
+                  },
+                  "description": "One through 32 explicit stable pollutant IDs in every period; user labels imply no chemical model."
+                }
+              },
+              "required": [
+                "year",
+                "month",
+                "volumeM3",
+                "pollutants"
+              ],
+              "additionalProperties": false
+            },
+            "description": "Consecutive explicit calendar periods, at most 1200; period × entity count must not exceed 12000."
+          },
+          "locale": {
+            "enum": [
+              "en",
+              "tr",
+              "de"
+            ],
+            "description": "Presentation language only; omitted means English."
+          },
+          "sourceDeclarations": {
+            "type": "array",
+            "maxItems": 64,
+            "items": {
+              "type": "object",
+              "properties": {
+                "field": {
+                  "type": "string",
+                  "minLength": 1,
+                  "maxLength": 120
+                },
+                "kind": {
+                  "enum": [
+                    "measured",
+                    "published",
+                    "assumed",
+                    "user-provided",
+                    "unknown"
+                  ]
+                },
+                "citation": {
+                  "type": "string",
+                  "maxLength": 2000
+                }
+              },
+              "required": [
+                "field",
+                "kind",
+                "citation"
+              ],
+              "additionalProperties": false
+            }
+          }
+        },
+        "required": [
+          "timeStep",
+          "periods"
+        ],
+        "additionalProperties": false,
+        "$schema": "https://json-schema.org/draft/2020-12/schema"
+      },
+      "outputSchema": {
+        "$schema": "https://json-schema.org/draft/2020-12/schema",
+        "type": "object",
+        "properties": {
+          "schemaVersion": {
+            "const": "openenviro-tool-result-v1"
+          },
+          "tool": {
+            "const": "calculate_leachate_loads"
+          },
+          "status": {
+            "enum": [
+              "READY",
+              "MISSING_INPUT",
+              "INVALID",
+              "UNSUPPORTED",
+              "ERROR"
+            ]
+          },
+          "locale": {
+            "enum": [
+              "en",
+              "tr",
+              "de"
+            ]
+          },
+          "data": {
+            "anyOf": [
+              {
+                "type": "object",
+                "properties": {
+                  "values": {
+                    "type": "object",
+                    "properties": {
+                      "timeStep": {
+                        "enum": [
+                          "monthly",
+                          "annual"
+                        ]
+                      },
+                      "rows": {
+                        "type": "array",
+                        "items": {
+                          "type": "object",
+                          "properties": {
+                            "year": {
+                              "type": "integer"
+                            },
+                            "month": {
+                              "anyOf": [
+                                {
+                                  "type": "integer"
+                                },
+                                {
+                                  "type": "null"
+                                }
+                              ]
+                            },
+                            "days": {
+                              "type": "integer"
+                            },
+                            "volumeM3": {
+                              "type": "number"
+                            },
+                            "pollutants": {
+                              "type": "array",
+                              "items": {
+                                "type": "object",
+                                "properties": {
+                                  "id": {
+                                    "type": "string"
+                                  },
+                                  "concentrationMgL": {
+                                    "type": "number"
+                                  },
+                                  "loadKg": {
+                                    "type": "number"
+                                  }
+                                },
+                                "required": [
+                                  "id",
+                                  "concentrationMgL",
+                                  "loadKg"
+                                ],
+                                "additionalProperties": false
+                              }
+                            }
+                          },
+                          "required": [
+                            "year",
+                            "month",
+                            "days",
+                            "volumeM3",
+                            "pollutants"
+                          ],
+                          "additionalProperties": false
+                        }
+                      },
+                      "annual": {
+                        "type": "array",
+                        "items": {
+                          "type": "object",
+                          "properties": {
+                            "year": {
+                              "type": "integer"
+                            },
+                            "days": {
+                              "type": "integer"
+                            },
+                            "periodCount": {
+                              "type": "integer"
+                            },
+                            "completeYear": {
+                              "type": "boolean"
+                            },
+                            "volumeM3": {
+                              "type": "number"
+                            },
+                            "pollutants": {
+                              "type": "array",
+                              "items": {
+                                "type": "object",
+                                "properties": {
+                                  "id": {
+                                    "type": "string"
+                                  },
+                                  "loadKg": {
+                                    "type": "number"
+                                  },
+                                  "flowWeightedConcentrationMgL": {
+                                    "anyOf": [
+                                      {
+                                        "type": "number"
+                                      },
+                                      {
+                                        "type": "null"
+                                      }
+                                    ]
+                                  }
+                                },
+                                "required": [
+                                  "id",
+                                  "loadKg",
+                                  "flowWeightedConcentrationMgL"
+                                ],
+                                "additionalProperties": false
+                              }
+                            }
+                          },
+                          "required": [
+                            "year",
+                            "days",
+                            "periodCount",
+                            "completeYear",
+                            "volumeM3",
+                            "pollutants"
+                          ],
+                          "additionalProperties": false
+                        }
+                      },
+                      "totals": {
+                        "type": "object",
+                        "properties": {
+                          "days": {
+                            "type": "integer"
+                          },
+                          "periodCount": {
+                            "type": "integer"
+                          },
+                          "volumeM3": {
+                            "type": "number"
+                          },
+                          "pollutants": {
+                            "type": "array",
+                            "items": {
+                              "type": "object",
+                              "properties": {
+                                "id": {
+                                  "type": "string"
+                                },
+                                "loadKg": {
+                                  "type": "number"
+                                },
+                                "flowWeightedConcentrationMgL": {
+                                  "anyOf": [
+                                    {
+                                      "type": "number"
+                                    },
+                                    {
+                                      "type": "null"
+                                    }
+                                  ]
+                                }
+                              },
+                              "required": [
+                                "id",
+                                "loadKg",
+                                "flowWeightedConcentrationMgL"
+                              ],
+                              "additionalProperties": false
+                            }
+                          }
+                        },
+                        "required": [
+                          "days",
+                          "periodCount",
+                          "volumeM3",
+                          "pollutants"
+                        ],
+                        "additionalProperties": false
+                      }
+                    },
+                    "required": [
+                      "timeStep",
+                      "rows",
+                      "annual",
+                      "totals"
+                    ],
+                    "additionalProperties": false
+                  },
+                  "units": {
+                    "type": "object",
+                    "additionalProperties": {
+                      "type": "string"
+                    }
+                  },
+                  "scientificStatus": {
+                    "const": "CONCEPTUAL_NOT_HELP"
+                  },
+                  "limitations": {
+                    "type": "array",
+                    "items": {
+                      "type": "string"
+                    }
+                  }
+                },
+                "required": [
+                  "values",
+                  "units",
+                  "scientificStatus",
+                  "limitations"
+                ],
+                "additionalProperties": false
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "issues": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "path": {
+                  "type": "string"
+                },
+                "code": {
+                  "type": "string"
+                },
+                "message": {
+                  "type": "string"
+                }
+              },
+              "required": [
+                "path",
+                "code",
+                "message"
+              ],
+              "additionalProperties": false
+            }
+          },
+          "warnings": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          },
+          "provenance": {
+            "type": "object",
+            "properties": {
+              "inputSha256": {
+                "type": [
+                  "string",
+                  "null"
+                ]
+              },
+              "verification": {
+                "const": "USER_SUPPLIED_UNVERIFIED"
+              },
+              "declarations": {
+                "type": "array"
+              },
+              "project": {
+                "type": [
+                  "object",
+                  "array",
+                  "null"
+                ]
+              }
+            },
+            "required": [
+              "inputSha256",
+              "verification",
+              "declarations",
+              "project"
+            ],
+            "additionalProperties": false
+          },
+          "model": {
+            "type": "object",
+            "properties": {
+              "package": {
+                "const": "@simplepuddin/openenviro-connect"
+              },
+              "packageVersion": {
+                "const": "0.1.0-alpha.2"
+              },
+              "id": {
+                "type": "string"
+              },
+              "version": {
+                "type": [
+                  "integer",
+                  "string"
+                ]
+              },
+              "fingerprint": {
+                "type": [
+                  "string",
+                  "null"
+                ]
+              }
+            },
+            "required": [
+              "package",
+              "packageVersion",
+              "id",
+              "version",
+              "fingerprint"
+            ],
+            "additionalProperties": false
+          }
+        },
+        "required": [
+          "schemaVersion",
+          "tool",
+          "status",
+          "locale",
+          "data",
+          "issues",
+          "warnings",
+          "provenance",
+          "model"
+        ],
+        "additionalProperties": false,
+        "allOf": [
+          {
+            "if": {
+              "properties": {
+                "status": {
+                  "const": "READY"
+                }
+              },
+              "required": [
+                "status"
+              ]
+            },
+            "then": {
+              "properties": {
+                "data": {
+                  "type": "object"
+                }
+              }
+            }
+          }
+        ]
+      },
+      "annotations": {
+        "readOnlyHint": true,
+        "destructiveHint": false,
+        "idempotentHint": true,
+        "openWorldHint": false
+      }
+    },
     {
       "name": "calculate_waste",
       "description": "Calculate daily wet municipal waste from an explicit population and kg/person/day rate.",
@@ -201,7 +717,803 @@
                 "const": "@simplepuddin/openenviro-connect"
               },
               "packageVersion": {
-                "const": "0.1.0-alpha.1"
+                "const": "0.1.0-alpha.2"
+              },
+              "id": {
+                "type": "string"
+              },
+              "version": {
+                "type": [
+                  "integer",
+                  "string"
+                ]
+              },
+              "fingerprint": {
+                "type": [
+                  "string",
+                  "null"
+                ]
+              }
+            },
+            "required": [
+              "package",
+              "packageVersion",
+              "id",
+              "version",
+              "fingerprint"
+            ],
+            "additionalProperties": false
+          }
+        },
+        "required": [
+          "schemaVersion",
+          "tool",
+          "status",
+          "locale",
+          "data",
+          "issues",
+          "warnings",
+          "provenance",
+          "model"
+        ],
+        "additionalProperties": false,
+        "allOf": [
+          {
+            "if": {
+              "properties": {
+                "status": {
+                  "const": "READY"
+                }
+              },
+              "required": [
+                "status"
+              ]
+            },
+            "then": {
+              "properties": {
+                "data": {
+                  "type": "object"
+                }
+              }
+            }
+          }
+        ]
+      },
+      "annotations": {
+        "readOnlyHint": true,
+        "destructiveHint": false,
+        "idempotentHint": true,
+        "openWorldHint": false
+      }
+    },
+    {
+      "name": "calculate_water_balance",
+      "description": "Explicit conceptual catchment water balance with persistent storage, precipitation, runoff, water-limited evapotranspiration, drainage, collection and leakage. Not EPA HELP.",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "timeStep": {
+            "enum": [
+              "monthly",
+              "annual"
+            ],
+            "description": "Explicit timestep. Supplied drainage and treatment assumptions apply to that period; no automatic timestep conversion."
+          },
+          "surfaces": {
+            "type": "array",
+            "minItems": 1,
+            "maxItems": 32,
+            "items": {
+              "type": "object",
+              "properties": {
+                "id": {
+                  "type": "string",
+                  "minLength": 1,
+                  "maxLength": 80,
+                  "description": "Explicit stable surface or pollutant identifier; no chemistry or catchment type is inferred."
+                },
+                "initialStorageM3": {
+                  "type": "number",
+                  "minimum": 0,
+                  "description": "Initial water stored on this persistent surface, m3; explicit zero means initially dry."
+                }
+              },
+              "required": [
+                "id",
+                "initialStorageM3"
+              ],
+              "additionalProperties": false
+            },
+            "description": "One through 32 persistent surface IDs. Storage is m3, not a water depth."
+          },
+          "periods": {
+            "type": "array",
+            "minItems": 1,
+            "maxItems": 1200,
+            "items": {
+              "type": "object",
+              "properties": {
+                "year": {
+                  "type": "integer",
+                  "minimum": 1,
+                  "maximum": 9999,
+                  "description": "Gregorian calendar year."
+                },
+                "month": {
+                  "anyOf": [
+                    {
+                      "type": "integer",
+                      "minimum": 1,
+                      "maximum": 12
+                    },
+                    {
+                      "type": "null"
+                    }
+                  ],
+                  "description": "Monthly: integer 1–12. Annual: explicit null. No period is inferred."
+                },
+                "surfaces": {
+                  "type": "array",
+                  "minItems": 1,
+                  "maxItems": 32,
+                  "items": {
+                    "type": "object",
+                    "properties": {
+                      "id": {
+                        "type": "string",
+                        "minLength": 1,
+                        "maxLength": 80,
+                        "description": "Explicit stable surface or pollutant identifier; no chemistry or catchment type is inferred."
+                      },
+                      "state": {
+                        "enum": [
+                          "active",
+                          "closed"
+                        ],
+                        "description": "Caller-declared surface state. It never selects a coefficient."
+                      },
+                      "areaM2": {
+                        "type": "number",
+                        "minimum": 0,
+                        "description": "Explicit catchment area in m2; zero is allowed without discarding stored water."
+                      },
+                      "precipitationMm": {
+                        "type": "number",
+                        "minimum": 0,
+                        "description": "Period precipitation in mm over the catchment."
+                      },
+                      "runoffFraction": {
+                        "type": "number",
+                        "minimum": 0,
+                        "description": "Fraction of precipitation leaving as runoff.",
+                        "maximum": 1
+                      },
+                      "evapotranspirationDemandMm": {
+                        "type": "number",
+                        "minimum": 0,
+                        "description": "Explicit period evapotranspiration demand in mm; actual ET is water-limited."
+                      },
+                      "externalWaterM3": {
+                        "type": "number",
+                        "minimum": 0,
+                        "description": "Explicit additional water in m3 during this period."
+                      },
+                      "storageCapacityM3": {
+                        "type": "number",
+                        "minimum": 0,
+                        "description": "Absolute retained storage capacity in m3, independent of area."
+                      },
+                      "drainageFraction": {
+                        "type": "number",
+                        "minimum": 0,
+                        "description": "Fraction of retained water drained once per supplied period after capacity overflow.",
+                        "maximum": 1
+                      },
+                      "collectionFraction": {
+                        "type": "number",
+                        "minimum": 0,
+                        "description": "Fraction of drainage collected; remainder is leakage.",
+                        "maximum": 1
+                      }
+                    },
+                    "required": [
+                      "id",
+                      "state",
+                      "areaM2",
+                      "precipitationMm",
+                      "runoffFraction",
+                      "evapotranspirationDemandMm",
+                      "externalWaterM3",
+                      "storageCapacityM3",
+                      "drainageFraction",
+                      "collectionFraction"
+                    ],
+                    "additionalProperties": false
+                  },
+                  "description": "Every stable surface must be present exactly once in each period."
+                }
+              },
+              "required": [
+                "year",
+                "month",
+                "surfaces"
+              ],
+              "additionalProperties": false
+            },
+            "description": "Consecutive explicit calendar periods, at most 1200; period × entity count must not exceed 12000."
+          },
+          "locale": {
+            "enum": [
+              "en",
+              "tr",
+              "de"
+            ],
+            "description": "Presentation language only; omitted means English."
+          },
+          "sourceDeclarations": {
+            "type": "array",
+            "maxItems": 64,
+            "items": {
+              "type": "object",
+              "properties": {
+                "field": {
+                  "type": "string",
+                  "minLength": 1,
+                  "maxLength": 120
+                },
+                "kind": {
+                  "enum": [
+                    "measured",
+                    "published",
+                    "assumed",
+                    "user-provided",
+                    "unknown"
+                  ]
+                },
+                "citation": {
+                  "type": "string",
+                  "maxLength": 2000
+                }
+              },
+              "required": [
+                "field",
+                "kind",
+                "citation"
+              ],
+              "additionalProperties": false
+            }
+          }
+        },
+        "required": [
+          "timeStep",
+          "surfaces",
+          "periods"
+        ],
+        "additionalProperties": false,
+        "$schema": "https://json-schema.org/draft/2020-12/schema"
+      },
+      "outputSchema": {
+        "$schema": "https://json-schema.org/draft/2020-12/schema",
+        "type": "object",
+        "properties": {
+          "schemaVersion": {
+            "const": "openenviro-tool-result-v1"
+          },
+          "tool": {
+            "const": "calculate_water_balance"
+          },
+          "status": {
+            "enum": [
+              "READY",
+              "MISSING_INPUT",
+              "INVALID",
+              "UNSUPPORTED",
+              "ERROR"
+            ]
+          },
+          "locale": {
+            "enum": [
+              "en",
+              "tr",
+              "de"
+            ]
+          },
+          "data": {
+            "anyOf": [
+              {
+                "type": "object",
+                "properties": {
+                  "values": {
+                    "type": "object",
+                    "properties": {
+                      "timeStep": {
+                        "enum": [
+                          "monthly",
+                          "annual"
+                        ]
+                      },
+                      "rows": {
+                        "type": "array",
+                        "items": {
+                          "type": "object",
+                          "properties": {
+                            "year": {
+                              "type": "integer"
+                            },
+                            "month": {
+                              "anyOf": [
+                                {
+                                  "type": "integer"
+                                },
+                                {
+                                  "type": "null"
+                                }
+                              ]
+                            },
+                            "days": {
+                              "type": "integer"
+                            },
+                            "precipitationM3": {
+                              "type": "number"
+                            },
+                            "runoffM3": {
+                              "type": "number"
+                            },
+                            "infiltrationM3": {
+                              "type": "number"
+                            },
+                            "externalWaterM3": {
+                              "type": "number"
+                            },
+                            "evapotranspirationDemandM3": {
+                              "type": "number"
+                            },
+                            "actualEvapotranspirationM3": {
+                              "type": "number"
+                            },
+                            "unmetEvapotranspirationM3": {
+                              "type": "number"
+                            },
+                            "capacityOverflowM3": {
+                              "type": "number"
+                            },
+                            "controlledDrainageM3": {
+                              "type": "number"
+                            },
+                            "drainageM3": {
+                              "type": "number"
+                            },
+                            "collectedM3": {
+                              "type": "number"
+                            },
+                            "leakageM3": {
+                              "type": "number"
+                            },
+                            "initialStorageM3": {
+                              "type": "number"
+                            },
+                            "finalStorageM3": {
+                              "type": "number"
+                            },
+                            "storageChangeM3": {
+                              "type": "number"
+                            },
+                            "balanceErrorM3": {
+                              "type": "number"
+                            },
+                            "surfaces": {
+                              "type": "array",
+                              "items": {
+                                "type": "object",
+                                "properties": {
+                                  "id": {
+                                    "type": "string"
+                                  },
+                                  "state": {
+                                    "enum": [
+                                      "active",
+                                      "closed"
+                                    ]
+                                  },
+                                  "areaM2": {
+                                    "type": "number"
+                                  },
+                                  "precipitationM3": {
+                                    "type": "number"
+                                  },
+                                  "runoffM3": {
+                                    "type": "number"
+                                  },
+                                  "infiltrationM3": {
+                                    "type": "number"
+                                  },
+                                  "externalWaterM3": {
+                                    "type": "number"
+                                  },
+                                  "evapotranspirationDemandM3": {
+                                    "type": "number"
+                                  },
+                                  "actualEvapotranspirationM3": {
+                                    "type": "number"
+                                  },
+                                  "unmetEvapotranspirationM3": {
+                                    "type": "number"
+                                  },
+                                  "capacityOverflowM3": {
+                                    "type": "number"
+                                  },
+                                  "controlledDrainageM3": {
+                                    "type": "number"
+                                  },
+                                  "drainageM3": {
+                                    "type": "number"
+                                  },
+                                  "collectedM3": {
+                                    "type": "number"
+                                  },
+                                  "leakageM3": {
+                                    "type": "number"
+                                  },
+                                  "initialStorageM3": {
+                                    "type": "number"
+                                  },
+                                  "finalStorageM3": {
+                                    "type": "number"
+                                  },
+                                  "storageChangeM3": {
+                                    "type": "number"
+                                  },
+                                  "balanceErrorM3": {
+                                    "type": "number"
+                                  }
+                                },
+                                "required": [
+                                  "id",
+                                  "state",
+                                  "areaM2",
+                                  "precipitationM3",
+                                  "runoffM3",
+                                  "infiltrationM3",
+                                  "externalWaterM3",
+                                  "evapotranspirationDemandM3",
+                                  "actualEvapotranspirationM3",
+                                  "unmetEvapotranspirationM3",
+                                  "capacityOverflowM3",
+                                  "controlledDrainageM3",
+                                  "drainageM3",
+                                  "collectedM3",
+                                  "leakageM3",
+                                  "initialStorageM3",
+                                  "finalStorageM3",
+                                  "storageChangeM3",
+                                  "balanceErrorM3"
+                                ],
+                                "additionalProperties": false
+                              }
+                            }
+                          },
+                          "required": [
+                            "year",
+                            "month",
+                            "days",
+                            "precipitationM3",
+                            "runoffM3",
+                            "infiltrationM3",
+                            "externalWaterM3",
+                            "evapotranspirationDemandM3",
+                            "actualEvapotranspirationM3",
+                            "unmetEvapotranspirationM3",
+                            "capacityOverflowM3",
+                            "controlledDrainageM3",
+                            "drainageM3",
+                            "collectedM3",
+                            "leakageM3",
+                            "initialStorageM3",
+                            "finalStorageM3",
+                            "storageChangeM3",
+                            "balanceErrorM3",
+                            "surfaces"
+                          ],
+                          "additionalProperties": false
+                        }
+                      },
+                      "annual": {
+                        "type": "array",
+                        "items": {
+                          "type": "object",
+                          "properties": {
+                            "year": {
+                              "type": "integer"
+                            },
+                            "days": {
+                              "type": "integer"
+                            },
+                            "periodCount": {
+                              "type": "integer"
+                            },
+                            "completeYear": {
+                              "type": "boolean"
+                            },
+                            "precipitationM3": {
+                              "type": "number"
+                            },
+                            "runoffM3": {
+                              "type": "number"
+                            },
+                            "infiltrationM3": {
+                              "type": "number"
+                            },
+                            "externalWaterM3": {
+                              "type": "number"
+                            },
+                            "evapotranspirationDemandM3": {
+                              "type": "number"
+                            },
+                            "actualEvapotranspirationM3": {
+                              "type": "number"
+                            },
+                            "unmetEvapotranspirationM3": {
+                              "type": "number"
+                            },
+                            "capacityOverflowM3": {
+                              "type": "number"
+                            },
+                            "controlledDrainageM3": {
+                              "type": "number"
+                            },
+                            "drainageM3": {
+                              "type": "number"
+                            },
+                            "collectedM3": {
+                              "type": "number"
+                            },
+                            "leakageM3": {
+                              "type": "number"
+                            },
+                            "initialStorageM3": {
+                              "type": "number"
+                            },
+                            "finalStorageM3": {
+                              "type": "number"
+                            },
+                            "storageChangeM3": {
+                              "type": "number"
+                            },
+                            "balanceErrorM3": {
+                              "type": "number"
+                            }
+                          },
+                          "required": [
+                            "year",
+                            "days",
+                            "periodCount",
+                            "completeYear",
+                            "precipitationM3",
+                            "runoffM3",
+                            "infiltrationM3",
+                            "externalWaterM3",
+                            "evapotranspirationDemandM3",
+                            "actualEvapotranspirationM3",
+                            "unmetEvapotranspirationM3",
+                            "capacityOverflowM3",
+                            "controlledDrainageM3",
+                            "drainageM3",
+                            "collectedM3",
+                            "leakageM3",
+                            "initialStorageM3",
+                            "finalStorageM3",
+                            "storageChangeM3",
+                            "balanceErrorM3"
+                          ],
+                          "additionalProperties": false
+                        }
+                      },
+                      "totals": {
+                        "type": "object",
+                        "properties": {
+                          "days": {
+                            "type": "integer"
+                          },
+                          "periodCount": {
+                            "type": "integer"
+                          },
+                          "precipitationM3": {
+                            "type": "number"
+                          },
+                          "runoffM3": {
+                            "type": "number"
+                          },
+                          "infiltrationM3": {
+                            "type": "number"
+                          },
+                          "externalWaterM3": {
+                            "type": "number"
+                          },
+                          "evapotranspirationDemandM3": {
+                            "type": "number"
+                          },
+                          "actualEvapotranspirationM3": {
+                            "type": "number"
+                          },
+                          "unmetEvapotranspirationM3": {
+                            "type": "number"
+                          },
+                          "capacityOverflowM3": {
+                            "type": "number"
+                          },
+                          "controlledDrainageM3": {
+                            "type": "number"
+                          },
+                          "drainageM3": {
+                            "type": "number"
+                          },
+                          "collectedM3": {
+                            "type": "number"
+                          },
+                          "leakageM3": {
+                            "type": "number"
+                          },
+                          "initialStorageM3": {
+                            "type": "number"
+                          },
+                          "finalStorageM3": {
+                            "type": "number"
+                          },
+                          "storageChangeM3": {
+                            "type": "number"
+                          },
+                          "balanceErrorM3": {
+                            "type": "number"
+                          }
+                        },
+                        "required": [
+                          "days",
+                          "periodCount",
+                          "precipitationM3",
+                          "runoffM3",
+                          "infiltrationM3",
+                          "externalWaterM3",
+                          "evapotranspirationDemandM3",
+                          "actualEvapotranspirationM3",
+                          "unmetEvapotranspirationM3",
+                          "capacityOverflowM3",
+                          "controlledDrainageM3",
+                          "drainageM3",
+                          "collectedM3",
+                          "leakageM3",
+                          "initialStorageM3",
+                          "finalStorageM3",
+                          "storageChangeM3",
+                          "balanceErrorM3"
+                        ],
+                        "additionalProperties": false
+                      },
+                      "finalStorage": {
+                        "type": "array",
+                        "items": {
+                          "type": "object",
+                          "properties": {
+                            "id": {
+                              "type": "string"
+                            },
+                            "storageM3": {
+                              "type": "number"
+                            }
+                          },
+                          "required": [
+                            "id",
+                            "storageM3"
+                          ],
+                          "additionalProperties": false
+                        }
+                      }
+                    },
+                    "required": [
+                      "timeStep",
+                      "rows",
+                      "annual",
+                      "totals",
+                      "finalStorage"
+                    ],
+                    "additionalProperties": false
+                  },
+                  "units": {
+                    "type": "object",
+                    "additionalProperties": {
+                      "type": "string"
+                    }
+                  },
+                  "scientificStatus": {
+                    "const": "CONCEPTUAL_NOT_HELP"
+                  },
+                  "limitations": {
+                    "type": "array",
+                    "items": {
+                      "type": "string"
+                    }
+                  }
+                },
+                "required": [
+                  "values",
+                  "units",
+                  "scientificStatus",
+                  "limitations"
+                ],
+                "additionalProperties": false
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "issues": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "path": {
+                  "type": "string"
+                },
+                "code": {
+                  "type": "string"
+                },
+                "message": {
+                  "type": "string"
+                }
+              },
+              "required": [
+                "path",
+                "code",
+                "message"
+              ],
+              "additionalProperties": false
+            }
+          },
+          "warnings": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          },
+          "provenance": {
+            "type": "object",
+            "properties": {
+              "inputSha256": {
+                "type": [
+                  "string",
+                  "null"
+                ]
+              },
+              "verification": {
+                "const": "USER_SUPPLIED_UNVERIFIED"
+              },
+              "declarations": {
+                "type": "array"
+              },
+              "project": {
+                "type": [
+                  "object",
+                  "array",
+                  "null"
+                ]
+              }
+            },
+            "required": [
+              "inputSha256",
+              "verification",
+              "declarations",
+              "project"
+            ],
+            "additionalProperties": false
+          },
+          "model": {
+            "type": "object",
+            "properties": {
+              "package": {
+                "const": "@simplepuddin/openenviro-connect"
+              },
+              "packageVersion": {
+                "const": "0.1.0-alpha.2"
               },
               "id": {
                 "type": "string"
@@ -289,7 +1601,7 @@
               "additionalProperties": false,
               "properties": {
                 "project": {
-                  "description": "An explicit canonical V1–V5 project document. Nested model-specific sections and exact model fingerprints are validated by the original core parser; no example inputs are filled in.",
+                  "description": "An explicit canonical V1–V6 project document. Nested model-specific sections and exact model fingerprints are validated by the original core parser; no example inputs are filled in.",
                   "oneOf": [
                     {
                       "type": "object",
@@ -1052,6 +2364,74 @@
                           "type": "object"
                         }
                       }
+                    },
+                    {
+                      "type": "object",
+                      "additionalProperties": false,
+                      "required": [
+                        "kind",
+                        "schemaVersion",
+                        "model",
+                        "material",
+                        "hydrology",
+                        "quality",
+                        "treatment",
+                        "metadata",
+                        "provenance"
+                      ],
+                      "properties": {
+                        "kind": {
+                          "const": "openenviro-water-project"
+                        },
+                        "schemaVersion": {
+                          "const": 1
+                        },
+                        "model": {
+                          "type": "object",
+                          "additionalProperties": false,
+                          "required": [
+                            "id",
+                            "fingerprint"
+                          ],
+                          "properties": {
+                            "id": {
+                              "type": "string",
+                              "maxLength": 160
+                            },
+                            "fingerprint": {
+                              "type": "string",
+                              "maxLength": 160
+                            }
+                          }
+                        },
+                        "material": {
+                          "type": "object"
+                        },
+                        "hydrology": {
+                          "type": [
+                            "object",
+                            "null"
+                          ]
+                        },
+                        "quality": {
+                          "type": [
+                            "object",
+                            "null"
+                          ]
+                        },
+                        "treatment": {
+                          "type": [
+                            "object",
+                            "null"
+                          ]
+                        },
+                        "metadata": {
+                          "type": "object"
+                        },
+                        "provenance": {
+                          "type": "object"
+                        }
+                      }
                     }
                   ]
                 },
@@ -1288,7 +2668,7 @@
                 "const": "@simplepuddin/openenviro-connect"
               },
               "packageVersion": {
-                "const": "0.1.0-alpha.1"
+                "const": "0.1.0-alpha.2"
               },
               "id": {
                 "type": "string"
@@ -1639,7 +3019,7 @@
                 "const": "@simplepuddin/openenviro-connect"
               },
               "packageVersion": {
-                "const": "0.1.0-alpha.1"
+                "const": "0.1.0-alpha.2"
               },
               "id": {
                 "type": "string"
@@ -1899,7 +3279,7 @@
                 "const": "@simplepuddin/openenviro-connect"
               },
               "packageVersion": {
-                "const": "0.1.0-alpha.1"
+                "const": "0.1.0-alpha.2"
               },
               "id": {
                 "type": "string"
@@ -1970,13 +3350,13 @@
     },
     {
       "name": "export_project",
-      "description": "Produce canonical .openenviro archive bytes as base64 plus SHA-256, using the original encoder for the supplied V1–V5 scope. This returns data and never writes a file.",
+      "description": "Produce canonical .openenviro archive bytes as base64 plus SHA-256, using the original encoder for the supplied V1–V6 scope. This returns data and never writes a file.",
       "inputSchema": {
         "type": "object",
         "additionalProperties": false,
         "properties": {
           "project": {
-            "description": "An explicit canonical V1–V5 project document. Nested model-specific sections and exact model fingerprints are validated by the original core parser; no example inputs are filled in.",
+            "description": "An explicit canonical V1–V6 project document. Nested model-specific sections and exact model fingerprints are validated by the original core parser; no example inputs are filled in.",
             "oneOf": [
               {
                 "type": "object",
@@ -2739,6 +4119,74 @@
                     "type": "object"
                   }
                 }
+              },
+              {
+                "type": "object",
+                "additionalProperties": false,
+                "required": [
+                  "kind",
+                  "schemaVersion",
+                  "model",
+                  "material",
+                  "hydrology",
+                  "quality",
+                  "treatment",
+                  "metadata",
+                  "provenance"
+                ],
+                "properties": {
+                  "kind": {
+                    "const": "openenviro-water-project"
+                  },
+                  "schemaVersion": {
+                    "const": 1
+                  },
+                  "model": {
+                    "type": "object",
+                    "additionalProperties": false,
+                    "required": [
+                      "id",
+                      "fingerprint"
+                    ],
+                    "properties": {
+                      "id": {
+                        "type": "string",
+                        "maxLength": 160
+                      },
+                      "fingerprint": {
+                        "type": "string",
+                        "maxLength": 160
+                      }
+                    }
+                  },
+                  "material": {
+                    "type": "object"
+                  },
+                  "hydrology": {
+                    "type": [
+                      "object",
+                      "null"
+                    ]
+                  },
+                  "quality": {
+                    "type": [
+                      "object",
+                      "null"
+                    ]
+                  },
+                  "treatment": {
+                    "type": [
+                      "object",
+                      "null"
+                    ]
+                  },
+                  "metadata": {
+                    "type": "object"
+                  },
+                  "provenance": {
+                    "type": "object"
+                  }
+                }
               }
             ]
           },
@@ -2860,7 +4308,7 @@
                       "archiveVersion": {
                         "type": "integer",
                         "minimum": 1,
-                        "maximum": 5
+                        "maximum": 6
                       },
                       "scope": {
                         "type": "string"
@@ -2887,7 +4335,7 @@
                       "modelChain": {
                         "type": "array",
                         "minItems": 1,
-                        "maxItems": 5,
+                        "maxItems": 6,
                         "items": {
                           "type": "object",
                           "properties": {
@@ -3048,7 +4496,7 @@
                 "const": "@simplepuddin/openenviro-connect"
               },
               "packageVersion": {
-                "const": "0.1.0-alpha.1"
+                "const": "0.1.0-alpha.2"
               },
               "id": {
                 "type": "string"
@@ -3125,7 +4573,7 @@
         "additionalProperties": false,
         "properties": {
           "project": {
-            "description": "An explicit canonical V1–V5 project document. Nested model-specific sections and exact model fingerprints are validated by the original core parser; no example inputs are filled in.",
+            "description": "An explicit canonical V1–V6 project document. Nested model-specific sections and exact model fingerprints are validated by the original core parser; no example inputs are filled in.",
             "oneOf": [
               {
                 "type": "object",
@@ -3888,6 +5336,74 @@
                     "type": "object"
                   }
                 }
+              },
+              {
+                "type": "object",
+                "additionalProperties": false,
+                "required": [
+                  "kind",
+                  "schemaVersion",
+                  "model",
+                  "material",
+                  "hydrology",
+                  "quality",
+                  "treatment",
+                  "metadata",
+                  "provenance"
+                ],
+                "properties": {
+                  "kind": {
+                    "const": "openenviro-water-project"
+                  },
+                  "schemaVersion": {
+                    "const": 1
+                  },
+                  "model": {
+                    "type": "object",
+                    "additionalProperties": false,
+                    "required": [
+                      "id",
+                      "fingerprint"
+                    ],
+                    "properties": {
+                      "id": {
+                        "type": "string",
+                        "maxLength": 160
+                      },
+                      "fingerprint": {
+                        "type": "string",
+                        "maxLength": 160
+                      }
+                    }
+                  },
+                  "material": {
+                    "type": "object"
+                  },
+                  "hydrology": {
+                    "type": [
+                      "object",
+                      "null"
+                    ]
+                  },
+                  "quality": {
+                    "type": [
+                      "object",
+                      "null"
+                    ]
+                  },
+                  "treatment": {
+                    "type": [
+                      "object",
+                      "null"
+                    ]
+                  },
+                  "metadata": {
+                    "type": "object"
+                  },
+                  "provenance": {
+                    "type": "object"
+                  }
+                }
               }
             ]
           },
@@ -4015,7 +5531,7 @@
                       "archiveVersion": {
                         "type": "integer",
                         "minimum": 1,
-                        "maximum": 5
+                        "maximum": 6
                       },
                       "scope": {
                         "type": "string"
@@ -4042,7 +5558,7 @@
                       "modelChain": {
                         "type": "array",
                         "minItems": 1,
-                        "maxItems": 5,
+                        "maxItems": 6,
                         "items": {
                           "type": "object",
                           "properties": {
@@ -4242,7 +5758,7 @@
                 "const": "@simplepuddin/openenviro-connect"
               },
               "packageVersion": {
-                "const": "0.1.0-alpha.1"
+                "const": "0.1.0-alpha.2"
               },
               "id": {
                 "type": "string"
@@ -4319,7 +5835,7 @@
         "additionalProperties": false,
         "properties": {
           "project": {
-            "description": "An explicit canonical V1–V5 project document. Nested model-specific sections and exact model fingerprints are validated by the original core parser; no example inputs are filled in.",
+            "description": "An explicit canonical V1–V6 project document. Nested model-specific sections and exact model fingerprints are validated by the original core parser; no example inputs are filled in.",
             "oneOf": [
               {
                 "type": "object",
@@ -5082,6 +6598,74 @@
                     "type": "object"
                   }
                 }
+              },
+              {
+                "type": "object",
+                "additionalProperties": false,
+                "required": [
+                  "kind",
+                  "schemaVersion",
+                  "model",
+                  "material",
+                  "hydrology",
+                  "quality",
+                  "treatment",
+                  "metadata",
+                  "provenance"
+                ],
+                "properties": {
+                  "kind": {
+                    "const": "openenviro-water-project"
+                  },
+                  "schemaVersion": {
+                    "const": 1
+                  },
+                  "model": {
+                    "type": "object",
+                    "additionalProperties": false,
+                    "required": [
+                      "id",
+                      "fingerprint"
+                    ],
+                    "properties": {
+                      "id": {
+                        "type": "string",
+                        "maxLength": 160
+                      },
+                      "fingerprint": {
+                        "type": "string",
+                        "maxLength": 160
+                      }
+                    }
+                  },
+                  "material": {
+                    "type": "object"
+                  },
+                  "hydrology": {
+                    "type": [
+                      "object",
+                      "null"
+                    ]
+                  },
+                  "quality": {
+                    "type": [
+                      "object",
+                      "null"
+                    ]
+                  },
+                  "treatment": {
+                    "type": [
+                      "object",
+                      "null"
+                    ]
+                  },
+                  "metadata": {
+                    "type": "object"
+                  },
+                  "provenance": {
+                    "type": "object"
+                  }
+                }
               }
             ]
           },
@@ -5203,7 +6787,7 @@
                       "archiveVersion": {
                         "type": "integer",
                         "minimum": 1,
-                        "maximum": 5
+                        "maximum": 6
                       },
                       "scope": {
                         "type": "string"
@@ -5230,7 +6814,7 @@
                       "modelChain": {
                         "type": "array",
                         "minItems": 1,
-                        "maxItems": 5,
+                        "maxItems": 6,
                         "items": {
                           "type": "object",
                           "properties": {
@@ -5377,7 +6961,7 @@
                 "const": "@simplepuddin/openenviro-connect"
               },
               "packageVersion": {
-                "const": "0.1.0-alpha.1"
+                "const": "0.1.0-alpha.2"
               },
               "id": {
                 "type": "string"
@@ -5680,7 +7264,7 @@
                 "const": "@simplepuddin/openenviro-connect"
               },
               "packageVersion": {
-                "const": "0.1.0-alpha.1"
+                "const": "0.1.0-alpha.2"
               },
               "id": {
                 "type": "string"
@@ -5751,13 +7335,13 @@
     },
     {
       "name": "replay_project",
-      "description": "Run the actual deterministic solvers for a supplied V1–V5 project. Missing or invalid inputs return no numerical result; imported stored results are never used as a cache.",
+      "description": "Run the actual deterministic solvers for a supplied V1–V6 project. Missing or invalid inputs return no numerical result; imported stored results are never used as a cache.",
       "inputSchema": {
         "type": "object",
         "additionalProperties": false,
         "properties": {
           "project": {
-            "description": "An explicit canonical V1–V5 project document. Nested model-specific sections and exact model fingerprints are validated by the original core parser; no example inputs are filled in.",
+            "description": "An explicit canonical V1–V6 project document. Nested model-specific sections and exact model fingerprints are validated by the original core parser; no example inputs are filled in.",
             "oneOf": [
               {
                 "type": "object",
@@ -6520,6 +8104,74 @@
                     "type": "object"
                   }
                 }
+              },
+              {
+                "type": "object",
+                "additionalProperties": false,
+                "required": [
+                  "kind",
+                  "schemaVersion",
+                  "model",
+                  "material",
+                  "hydrology",
+                  "quality",
+                  "treatment",
+                  "metadata",
+                  "provenance"
+                ],
+                "properties": {
+                  "kind": {
+                    "const": "openenviro-water-project"
+                  },
+                  "schemaVersion": {
+                    "const": 1
+                  },
+                  "model": {
+                    "type": "object",
+                    "additionalProperties": false,
+                    "required": [
+                      "id",
+                      "fingerprint"
+                    ],
+                    "properties": {
+                      "id": {
+                        "type": "string",
+                        "maxLength": 160
+                      },
+                      "fingerprint": {
+                        "type": "string",
+                        "maxLength": 160
+                      }
+                    }
+                  },
+                  "material": {
+                    "type": "object"
+                  },
+                  "hydrology": {
+                    "type": [
+                      "object",
+                      "null"
+                    ]
+                  },
+                  "quality": {
+                    "type": [
+                      "object",
+                      "null"
+                    ]
+                  },
+                  "treatment": {
+                    "type": [
+                      "object",
+                      "null"
+                    ]
+                  },
+                  "metadata": {
+                    "type": "object"
+                  },
+                  "provenance": {
+                    "type": "object"
+                  }
+                }
               }
             ]
           },
@@ -6641,7 +8293,7 @@
                       "archiveVersion": {
                         "type": "integer",
                         "minimum": 1,
-                        "maximum": 5
+                        "maximum": 6
                       },
                       "scope": {
                         "type": "string"
@@ -6668,7 +8320,7 @@
                       "modelChain": {
                         "type": "array",
                         "minItems": 1,
-                        "maxItems": 5,
+                        "maxItems": 6,
                         "items": {
                           "type": "object",
                           "properties": {
@@ -6822,7 +8474,842 @@
                 "const": "@simplepuddin/openenviro-connect"
               },
               "packageVersion": {
-                "const": "0.1.0-alpha.1"
+                "const": "0.1.0-alpha.2"
+              },
+              "id": {
+                "type": "string"
+              },
+              "version": {
+                "type": [
+                  "integer",
+                  "string"
+                ]
+              },
+              "fingerprint": {
+                "type": [
+                  "string",
+                  "null"
+                ]
+              }
+            },
+            "required": [
+              "package",
+              "packageVersion",
+              "id",
+              "version",
+              "fingerprint"
+            ],
+            "additionalProperties": false
+          }
+        },
+        "required": [
+          "schemaVersion",
+          "tool",
+          "status",
+          "locale",
+          "data",
+          "issues",
+          "warnings",
+          "provenance",
+          "model"
+        ],
+        "additionalProperties": false,
+        "allOf": [
+          {
+            "if": {
+              "properties": {
+                "status": {
+                  "const": "READY"
+                }
+              },
+              "required": [
+                "status"
+              ]
+            },
+            "then": {
+              "properties": {
+                "data": {
+                  "type": "object"
+                }
+              }
+            }
+          }
+        ]
+      },
+      "annotations": {
+        "readOnlyHint": true,
+        "destructiveHint": false,
+        "idempotentHint": true,
+        "openWorldHint": false
+      }
+    },
+    {
+      "name": "screen_leachate_treatment",
+      "description": "Screen explicit hydraulic capacity, bypass, water recovery and pollutant mass allocation among product, concentrate and residual. No process-performance defaults.",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "timeStep": {
+            "enum": [
+              "monthly",
+              "annual"
+            ],
+            "description": "Explicit timestep. Supplied drainage and treatment assumptions apply to that period; no automatic timestep conversion."
+          },
+          "periods": {
+            "type": "array",
+            "minItems": 1,
+            "maxItems": 1200,
+            "items": {
+              "type": "object",
+              "properties": {
+                "year": {
+                  "type": "integer",
+                  "minimum": 1,
+                  "maximum": 9999,
+                  "description": "Gregorian calendar year."
+                },
+                "month": {
+                  "anyOf": [
+                    {
+                      "type": "integer",
+                      "minimum": 1,
+                      "maximum": 12
+                    },
+                    {
+                      "type": "null"
+                    }
+                  ],
+                  "description": "Monthly: integer 1–12. Annual: explicit null. No period is inferred."
+                },
+                "influentVolumeM3": {
+                  "type": "number",
+                  "minimum": 0,
+                  "description": "Explicit influent liquid volume for this period in m3."
+                },
+                "capacityM3PerDay": {
+                  "type": "number",
+                  "minimum": 0,
+                  "description": "Caller-supplied hydraulic treatment capacity in m3 per operating day."
+                },
+                "operatingDays": {
+                  "type": "number",
+                  "minimum": 0,
+                  "description": "Explicit operating days in the calendar period, no greater than its actual day count."
+                },
+                "waterRecoveryFraction": {
+                  "type": "number",
+                  "minimum": 0,
+                  "description": "Fraction of treated liquid recovered to product; the remainder forms concentrate.",
+                  "maximum": 1
+                },
+                "pollutants": {
+                  "type": "array",
+                  "minItems": 1,
+                  "maxItems": 32,
+                  "items": {
+                    "type": "object",
+                    "properties": {
+                      "id": {
+                        "type": "string",
+                        "minLength": 1,
+                        "maxLength": 80,
+                        "description": "Explicit stable surface or pollutant identifier; no chemistry or catchment type is inferred."
+                      },
+                      "influentConcentrationMgL": {
+                        "type": "number",
+                        "minimum": 0,
+                        "description": "Explicit influent concentration in mg/L."
+                      },
+                      "removalFraction": {
+                        "type": "number",
+                        "minimum": 0,
+                        "description": "Fraction of treated pollutant mass diverted from the recovered product; no destruction or validated treatment performance is implied.",
+                        "maximum": 1
+                      },
+                      "residualTransferFraction": {
+                        "type": "number",
+                        "minimum": 0,
+                        "description": "Fraction of diverted mass allocated to a separately tracked residual; the remainder stays in concentrate.",
+                        "maximum": 1
+                      }
+                    },
+                    "required": [
+                      "id",
+                      "influentConcentrationMgL",
+                      "removalFraction",
+                      "residualTransferFraction"
+                    ],
+                    "additionalProperties": false
+                  },
+                  "description": "One through 32 explicit stable pollutant IDs in every period; user labels imply no chemical model."
+                }
+              },
+              "required": [
+                "year",
+                "month",
+                "influentVolumeM3",
+                "capacityM3PerDay",
+                "operatingDays",
+                "waterRecoveryFraction",
+                "pollutants"
+              ],
+              "additionalProperties": false
+            },
+            "description": "Consecutive explicit calendar periods, at most 1200; period × entity count must not exceed 12000."
+          },
+          "locale": {
+            "enum": [
+              "en",
+              "tr",
+              "de"
+            ],
+            "description": "Presentation language only; omitted means English."
+          },
+          "sourceDeclarations": {
+            "type": "array",
+            "maxItems": 64,
+            "items": {
+              "type": "object",
+              "properties": {
+                "field": {
+                  "type": "string",
+                  "minLength": 1,
+                  "maxLength": 120
+                },
+                "kind": {
+                  "enum": [
+                    "measured",
+                    "published",
+                    "assumed",
+                    "user-provided",
+                    "unknown"
+                  ]
+                },
+                "citation": {
+                  "type": "string",
+                  "maxLength": 2000
+                }
+              },
+              "required": [
+                "field",
+                "kind",
+                "citation"
+              ],
+              "additionalProperties": false
+            }
+          }
+        },
+        "required": [
+          "timeStep",
+          "periods"
+        ],
+        "additionalProperties": false,
+        "$schema": "https://json-schema.org/draft/2020-12/schema"
+      },
+      "outputSchema": {
+        "$schema": "https://json-schema.org/draft/2020-12/schema",
+        "type": "object",
+        "properties": {
+          "schemaVersion": {
+            "const": "openenviro-tool-result-v1"
+          },
+          "tool": {
+            "const": "screen_leachate_treatment"
+          },
+          "status": {
+            "enum": [
+              "READY",
+              "MISSING_INPUT",
+              "INVALID",
+              "UNSUPPORTED",
+              "ERROR"
+            ]
+          },
+          "locale": {
+            "enum": [
+              "en",
+              "tr",
+              "de"
+            ]
+          },
+          "data": {
+            "anyOf": [
+              {
+                "type": "object",
+                "properties": {
+                  "values": {
+                    "type": "object",
+                    "properties": {
+                      "timeStep": {
+                        "enum": [
+                          "monthly",
+                          "annual"
+                        ]
+                      },
+                      "rows": {
+                        "type": "array",
+                        "items": {
+                          "type": "object",
+                          "properties": {
+                            "year": {
+                              "type": "integer"
+                            },
+                            "month": {
+                              "anyOf": [
+                                {
+                                  "type": "integer"
+                                },
+                                {
+                                  "type": "null"
+                                }
+                              ]
+                            },
+                            "days": {
+                              "type": "integer"
+                            },
+                            "operatingDays": {
+                              "type": "number"
+                            },
+                            "influentVolumeM3": {
+                              "type": "number"
+                            },
+                            "capacityVolumeM3": {
+                              "type": "number"
+                            },
+                            "treatedVolumeM3": {
+                              "type": "number"
+                            },
+                            "bypassVolumeM3": {
+                              "type": "number"
+                            },
+                            "recoveredVolumeM3": {
+                              "type": "number"
+                            },
+                            "concentrateVolumeM3": {
+                              "type": "number"
+                            },
+                            "combinedEffluentVolumeM3": {
+                              "type": "number"
+                            },
+                            "waterBalanceErrorM3": {
+                              "type": "number"
+                            },
+                            "pollutants": {
+                              "type": "array",
+                              "items": {
+                                "type": "object",
+                                "properties": {
+                                  "id": {
+                                    "type": "string"
+                                  },
+                                  "influentLoadKg": {
+                                    "type": "number"
+                                  },
+                                  "treatedLoadKg": {
+                                    "type": "number"
+                                  },
+                                  "bypassLoadKg": {
+                                    "type": "number"
+                                  },
+                                  "recoveredLoadKg": {
+                                    "type": "number"
+                                  },
+                                  "concentrateLoadKg": {
+                                    "type": "number"
+                                  },
+                                  "residualLoadKg": {
+                                    "type": "number"
+                                  },
+                                  "combinedEffluentLoadKg": {
+                                    "type": "number"
+                                  },
+                                  "loadBalanceErrorKg": {
+                                    "type": "number"
+                                  },
+                                  "recoveredConcentrationMgL": {
+                                    "anyOf": [
+                                      {
+                                        "type": "number"
+                                      },
+                                      {
+                                        "type": "null"
+                                      }
+                                    ]
+                                  },
+                                  "concentrateConcentrationMgL": {
+                                    "anyOf": [
+                                      {
+                                        "type": "number"
+                                      },
+                                      {
+                                        "type": "null"
+                                      }
+                                    ]
+                                  },
+                                  "bypassConcentrationMgL": {
+                                    "anyOf": [
+                                      {
+                                        "type": "number"
+                                      },
+                                      {
+                                        "type": "null"
+                                      }
+                                    ]
+                                  },
+                                  "combinedEffluentConcentrationMgL": {
+                                    "anyOf": [
+                                      {
+                                        "type": "number"
+                                      },
+                                      {
+                                        "type": "null"
+                                      }
+                                    ]
+                                  }
+                                },
+                                "required": [
+                                  "id",
+                                  "influentLoadKg",
+                                  "treatedLoadKg",
+                                  "bypassLoadKg",
+                                  "recoveredLoadKg",
+                                  "concentrateLoadKg",
+                                  "residualLoadKg",
+                                  "combinedEffluentLoadKg",
+                                  "loadBalanceErrorKg",
+                                  "recoveredConcentrationMgL",
+                                  "concentrateConcentrationMgL",
+                                  "bypassConcentrationMgL",
+                                  "combinedEffluentConcentrationMgL"
+                                ],
+                                "additionalProperties": false
+                              }
+                            }
+                          },
+                          "required": [
+                            "year",
+                            "month",
+                            "days",
+                            "operatingDays",
+                            "influentVolumeM3",
+                            "capacityVolumeM3",
+                            "treatedVolumeM3",
+                            "bypassVolumeM3",
+                            "recoveredVolumeM3",
+                            "concentrateVolumeM3",
+                            "combinedEffluentVolumeM3",
+                            "waterBalanceErrorM3",
+                            "pollutants"
+                          ],
+                          "additionalProperties": false
+                        }
+                      },
+                      "annual": {
+                        "type": "array",
+                        "items": {
+                          "type": "object",
+                          "properties": {
+                            "year": {
+                              "type": "integer"
+                            },
+                            "days": {
+                              "type": "integer"
+                            },
+                            "periodCount": {
+                              "type": "integer"
+                            },
+                            "completeYear": {
+                              "type": "boolean"
+                            },
+                            "operatingDays": {
+                              "type": "number"
+                            },
+                            "influentVolumeM3": {
+                              "type": "number"
+                            },
+                            "capacityVolumeM3": {
+                              "type": "number"
+                            },
+                            "treatedVolumeM3": {
+                              "type": "number"
+                            },
+                            "bypassVolumeM3": {
+                              "type": "number"
+                            },
+                            "recoveredVolumeM3": {
+                              "type": "number"
+                            },
+                            "concentrateVolumeM3": {
+                              "type": "number"
+                            },
+                            "combinedEffluentVolumeM3": {
+                              "type": "number"
+                            },
+                            "waterBalanceErrorM3": {
+                              "type": "number"
+                            },
+                            "pollutants": {
+                              "type": "array",
+                              "items": {
+                                "type": "object",
+                                "properties": {
+                                  "id": {
+                                    "type": "string"
+                                  },
+                                  "influentLoadKg": {
+                                    "type": "number"
+                                  },
+                                  "treatedLoadKg": {
+                                    "type": "number"
+                                  },
+                                  "bypassLoadKg": {
+                                    "type": "number"
+                                  },
+                                  "recoveredLoadKg": {
+                                    "type": "number"
+                                  },
+                                  "concentrateLoadKg": {
+                                    "type": "number"
+                                  },
+                                  "residualLoadKg": {
+                                    "type": "number"
+                                  },
+                                  "combinedEffluentLoadKg": {
+                                    "type": "number"
+                                  },
+                                  "loadBalanceErrorKg": {
+                                    "type": "number"
+                                  },
+                                  "recoveredConcentrationMgL": {
+                                    "anyOf": [
+                                      {
+                                        "type": "number"
+                                      },
+                                      {
+                                        "type": "null"
+                                      }
+                                    ]
+                                  },
+                                  "concentrateConcentrationMgL": {
+                                    "anyOf": [
+                                      {
+                                        "type": "number"
+                                      },
+                                      {
+                                        "type": "null"
+                                      }
+                                    ]
+                                  },
+                                  "bypassConcentrationMgL": {
+                                    "anyOf": [
+                                      {
+                                        "type": "number"
+                                      },
+                                      {
+                                        "type": "null"
+                                      }
+                                    ]
+                                  },
+                                  "combinedEffluentConcentrationMgL": {
+                                    "anyOf": [
+                                      {
+                                        "type": "number"
+                                      },
+                                      {
+                                        "type": "null"
+                                      }
+                                    ]
+                                  }
+                                },
+                                "required": [
+                                  "id",
+                                  "influentLoadKg",
+                                  "treatedLoadKg",
+                                  "bypassLoadKg",
+                                  "recoveredLoadKg",
+                                  "concentrateLoadKg",
+                                  "residualLoadKg",
+                                  "combinedEffluentLoadKg",
+                                  "loadBalanceErrorKg",
+                                  "recoveredConcentrationMgL",
+                                  "concentrateConcentrationMgL",
+                                  "bypassConcentrationMgL",
+                                  "combinedEffluentConcentrationMgL"
+                                ],
+                                "additionalProperties": false
+                              }
+                            }
+                          },
+                          "required": [
+                            "year",
+                            "days",
+                            "periodCount",
+                            "completeYear",
+                            "operatingDays",
+                            "influentVolumeM3",
+                            "capacityVolumeM3",
+                            "treatedVolumeM3",
+                            "bypassVolumeM3",
+                            "recoveredVolumeM3",
+                            "concentrateVolumeM3",
+                            "combinedEffluentVolumeM3",
+                            "waterBalanceErrorM3",
+                            "pollutants"
+                          ],
+                          "additionalProperties": false
+                        }
+                      },
+                      "totals": {
+                        "type": "object",
+                        "properties": {
+                          "days": {
+                            "type": "integer"
+                          },
+                          "periodCount": {
+                            "type": "integer"
+                          },
+                          "operatingDays": {
+                            "type": "number"
+                          },
+                          "influentVolumeM3": {
+                            "type": "number"
+                          },
+                          "capacityVolumeM3": {
+                            "type": "number"
+                          },
+                          "treatedVolumeM3": {
+                            "type": "number"
+                          },
+                          "bypassVolumeM3": {
+                            "type": "number"
+                          },
+                          "recoveredVolumeM3": {
+                            "type": "number"
+                          },
+                          "concentrateVolumeM3": {
+                            "type": "number"
+                          },
+                          "combinedEffluentVolumeM3": {
+                            "type": "number"
+                          },
+                          "waterBalanceErrorM3": {
+                            "type": "number"
+                          },
+                          "pollutants": {
+                            "type": "array",
+                            "items": {
+                              "type": "object",
+                              "properties": {
+                                "id": {
+                                  "type": "string"
+                                },
+                                "influentLoadKg": {
+                                  "type": "number"
+                                },
+                                "treatedLoadKg": {
+                                  "type": "number"
+                                },
+                                "bypassLoadKg": {
+                                  "type": "number"
+                                },
+                                "recoveredLoadKg": {
+                                  "type": "number"
+                                },
+                                "concentrateLoadKg": {
+                                  "type": "number"
+                                },
+                                "residualLoadKg": {
+                                  "type": "number"
+                                },
+                                "combinedEffluentLoadKg": {
+                                  "type": "number"
+                                },
+                                "loadBalanceErrorKg": {
+                                  "type": "number"
+                                },
+                                "recoveredConcentrationMgL": {
+                                  "anyOf": [
+                                    {
+                                      "type": "number"
+                                    },
+                                    {
+                                      "type": "null"
+                                    }
+                                  ]
+                                },
+                                "concentrateConcentrationMgL": {
+                                  "anyOf": [
+                                    {
+                                      "type": "number"
+                                    },
+                                    {
+                                      "type": "null"
+                                    }
+                                  ]
+                                },
+                                "bypassConcentrationMgL": {
+                                  "anyOf": [
+                                    {
+                                      "type": "number"
+                                    },
+                                    {
+                                      "type": "null"
+                                    }
+                                  ]
+                                },
+                                "combinedEffluentConcentrationMgL": {
+                                  "anyOf": [
+                                    {
+                                      "type": "number"
+                                    },
+                                    {
+                                      "type": "null"
+                                    }
+                                  ]
+                                }
+                              },
+                              "required": [
+                                "id",
+                                "influentLoadKg",
+                                "treatedLoadKg",
+                                "bypassLoadKg",
+                                "recoveredLoadKg",
+                                "concentrateLoadKg",
+                                "residualLoadKg",
+                                "combinedEffluentLoadKg",
+                                "loadBalanceErrorKg",
+                                "recoveredConcentrationMgL",
+                                "concentrateConcentrationMgL",
+                                "bypassConcentrationMgL",
+                                "combinedEffluentConcentrationMgL"
+                              ],
+                              "additionalProperties": false
+                            }
+                          }
+                        },
+                        "required": [
+                          "days",
+                          "periodCount",
+                          "operatingDays",
+                          "influentVolumeM3",
+                          "capacityVolumeM3",
+                          "treatedVolumeM3",
+                          "bypassVolumeM3",
+                          "recoveredVolumeM3",
+                          "concentrateVolumeM3",
+                          "combinedEffluentVolumeM3",
+                          "waterBalanceErrorM3",
+                          "pollutants"
+                        ],
+                        "additionalProperties": false
+                      }
+                    },
+                    "required": [
+                      "timeStep",
+                      "rows",
+                      "annual",
+                      "totals"
+                    ],
+                    "additionalProperties": false
+                  },
+                  "units": {
+                    "type": "object",
+                    "additionalProperties": {
+                      "type": "string"
+                    }
+                  },
+                  "scientificStatus": {
+                    "const": "CONCEPTUAL_NOT_HELP"
+                  },
+                  "limitations": {
+                    "type": "array",
+                    "items": {
+                      "type": "string"
+                    }
+                  }
+                },
+                "required": [
+                  "values",
+                  "units",
+                  "scientificStatus",
+                  "limitations"
+                ],
+                "additionalProperties": false
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "issues": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "path": {
+                  "type": "string"
+                },
+                "code": {
+                  "type": "string"
+                },
+                "message": {
+                  "type": "string"
+                }
+              },
+              "required": [
+                "path",
+                "code",
+                "message"
+              ],
+              "additionalProperties": false
+            }
+          },
+          "warnings": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          },
+          "provenance": {
+            "type": "object",
+            "properties": {
+              "inputSha256": {
+                "type": [
+                  "string",
+                  "null"
+                ]
+              },
+              "verification": {
+                "const": "USER_SUPPLIED_UNVERIFIED"
+              },
+              "declarations": {
+                "type": "array"
+              },
+              "project": {
+                "type": [
+                  "object",
+                  "array",
+                  "null"
+                ]
+              }
+            },
+            "required": [
+              "inputSha256",
+              "verification",
+              "declarations",
+              "project"
+            ],
+            "additionalProperties": false
+          },
+          "model": {
+            "type": "object",
+            "properties": {
+              "package": {
+                "const": "@simplepuddin/openenviro-connect"
+              },
+              "packageVersion": {
+                "const": "0.1.0-alpha.2"
               },
               "id": {
                 "type": "string"
@@ -7333,7 +9820,7 @@
                 "const": "@simplepuddin/openenviro-connect"
               },
               "packageVersion": {
-                "const": "0.1.0-alpha.1"
+                "const": "0.1.0-alpha.2"
               },
               "id": {
                 "type": "string"
@@ -7404,13 +9891,13 @@
     },
     {
       "name": "validate_scenario",
-      "description": "Validate and freshly replay an explicit V1–V5 project or archive. Missing active inputs remain MISSING_INPUT; declarations are not independent source verification.",
+      "description": "Validate and freshly replay an explicit V1–V6 project or archive. Missing active inputs remain MISSING_INPUT; declarations are not independent source verification.",
       "inputSchema": {
         "type": "object",
         "additionalProperties": false,
         "properties": {
           "project": {
-            "description": "An explicit canonical V1–V5 project document. Nested model-specific sections and exact model fingerprints are validated by the original core parser; no example inputs are filled in.",
+            "description": "An explicit canonical V1–V6 project document. Nested model-specific sections and exact model fingerprints are validated by the original core parser; no example inputs are filled in.",
             "oneOf": [
               {
                 "type": "object",
@@ -8173,6 +10660,74 @@
                     "type": "object"
                   }
                 }
+              },
+              {
+                "type": "object",
+                "additionalProperties": false,
+                "required": [
+                  "kind",
+                  "schemaVersion",
+                  "model",
+                  "material",
+                  "hydrology",
+                  "quality",
+                  "treatment",
+                  "metadata",
+                  "provenance"
+                ],
+                "properties": {
+                  "kind": {
+                    "const": "openenviro-water-project"
+                  },
+                  "schemaVersion": {
+                    "const": 1
+                  },
+                  "model": {
+                    "type": "object",
+                    "additionalProperties": false,
+                    "required": [
+                      "id",
+                      "fingerprint"
+                    ],
+                    "properties": {
+                      "id": {
+                        "type": "string",
+                        "maxLength": 160
+                      },
+                      "fingerprint": {
+                        "type": "string",
+                        "maxLength": 160
+                      }
+                    }
+                  },
+                  "material": {
+                    "type": "object"
+                  },
+                  "hydrology": {
+                    "type": [
+                      "object",
+                      "null"
+                    ]
+                  },
+                  "quality": {
+                    "type": [
+                      "object",
+                      "null"
+                    ]
+                  },
+                  "treatment": {
+                    "type": [
+                      "object",
+                      "null"
+                    ]
+                  },
+                  "metadata": {
+                    "type": "object"
+                  },
+                  "provenance": {
+                    "type": "object"
+                  }
+                }
               }
             ]
           },
@@ -8294,7 +10849,7 @@
                       "archiveVersion": {
                         "type": "integer",
                         "minimum": 1,
-                        "maximum": 5
+                        "maximum": 6
                       },
                       "scope": {
                         "type": "string"
@@ -8321,7 +10876,7 @@
                       "modelChain": {
                         "type": "array",
                         "minItems": 1,
-                        "maxItems": 5,
+                        "maxItems": 6,
                         "items": {
                           "type": "object",
                           "properties": {
@@ -8468,7 +11023,7 @@
                 "const": "@simplepuddin/openenviro-connect"
               },
               "packageVersion": {
-                "const": "0.1.0-alpha.1"
+                "const": "0.1.0-alpha.2"
               },
               "id": {
                 "type": "string"

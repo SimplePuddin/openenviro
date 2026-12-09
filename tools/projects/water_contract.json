@@ -1,0 +1,27 @@
+{
+  "model": {
+    "id": "connected-water-v1",
+    "fingerprint": "sha256:ced684fcbc5d77783a33d0bb5fc671824f456fc3596c0b0406aa62edfd8b0e7a"
+  },
+  "scope": "connected-city-water-v1",
+  "limits": {
+    "periods": 1200,
+    "surfaces": 32,
+    "pollutants": 32,
+    "cells": 12000
+  },
+  "hydrologyNumbers": [
+    "precipitationMm",
+    "runoffFraction",
+    "evapotranspirationDemandMm",
+    "externalWaterM3",
+    "storageCapacityM3",
+    "drainageFraction",
+    "collectionFraction"
+  ],
+  "qualitySources": [
+    "hydrology.collected",
+    "hydrology.leakage",
+    "hydrology.drainage"
+  ]
+}

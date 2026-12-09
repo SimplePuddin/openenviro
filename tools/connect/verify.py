@@ -21,9 +21,9 @@ import sys
 import time
 from typing import Any
 
-ACCEPTED_BASE = "b30846e851a445b083201c75e1cd49630968e051eeddcd72ce30a53619b879b1"
+ACCEPTED_BASE = "27e1ba7159e7f6e1c285e93594ccd3b7937459bd13f9700cb55569b1fefa636a"
 PACKAGE_NAME = "@simplepuddin/openenviro-connect"
-PACKAGE_VERSION = "0.1.0-alpha.1"
+PACKAGE_VERSION = "0.1.0-alpha.2"
 PROTOCOL_VERSIONS = ["2026-07-28", "2025-11-25"]
 SOURCE_ROOTS = ("packages/connect", "tools/connect", "data/connect", "skills/openenviro")
 EXCLUDED_DIRECTORIES = {"node_modules", "dist", "build", "__pycache__"}
@@ -33,13 +33,14 @@ TOOL_NAMES = sorted([
     "validate_scenario", "inspect_project", "replay_project", "compare_scenarios",
     "generate_report", "export_project", "project_population", "calculate_waste",
     "design_landfill", "simulate_methane", "explain_parameter",
+    "calculate_water_balance", "calculate_leachate_loads", "screen_leachate_treatment",
 ])
 REQUIRED_CASE_IDS = [
-    "catalog-schema", "source-models", "source-projects-v1-v5", "source-cli",
+    "catalog-schema", "source-models", "source-projects-v1-v6", "source-cli",
     "source-mcp-modern-legacy", "offline-installed-cli", "offline-installed-mcp",
     "installed-esm", "python-model-parity", "skill-structure", "skill-engine",
     "no-implicit-inputs", "runtime-network-denied", "production-dependency-audit",
-    "source-freeze",
+    "source-freeze", "source-water-models", "offline-installed-water-models", "water-model-python-parity",
 ]
 
 
@@ -216,9 +217,11 @@ console.log(JSON.stringify({status:'PASS',checks:passed,fetchMarker:globalThis.f
         source_env["OPENENVIRO_CONNECT_MCP_ENTRY"] = str(self.root / "packages/connect/src/mcp.mjs")
         models = self.node_tests("source-model-tests", ["packages/connect/tests/models.test.mjs", "packages/connect/tests/audit.test.mjs"], source_env)
         self.passed("source-models", **models)
+        water = self.node_tests("source-water-tests", ["packages/connect/tests/waterModels.test.mjs", "packages/connect/tests/waterProjects.test.mjs"], source_env)
+        self.passed("source-water-models", **water)
         projects = self.node_tests("source-project-tests", ["packages/connect/tests/projects.test.mjs", "packages/connect/tests/contracts.test.mjs"], source_env)
-        self.passed("source-projects-v1-v5", **projects)
-        self.report["suites"]["unit"] = {"tests": models["tests"] + projects["tests"], "passed": models["passed"] + projects["passed"], "failed": 0, "skipped": 0}
+        self.passed("source-projects-v1-v6", **projects)
+        self.report["suites"]["unit"] = {"tests": models["tests"] + projects["tests"] + water["tests"], "passed": models["passed"] + projects["passed"] + water["passed"], "failed": 0, "skipped": 0}
         cli = self.node_tests("source-cli-tests", ["packages/connect/tests/cli.test.mjs"], source_env)
         self.report["suites"]["cli"] = {"cases": cli["tests"], "passed": cli["passed"], "failed": 0, "skipped": 0}
         self.passed("source-cli", **cli)
@@ -232,7 +235,7 @@ console.log(JSON.stringify({status:'PASS',checks:passed,fetchMarker:globalThis.f
         catalog = json.loads(result.stdout)
         require(catalog == read_json(self.root / "docs/schemas/openenviro-tool-catalog-v1.json"), "Generated catalog snapshot differs from executable source")
         names = [tool["name"] for tool in catalog["tools"]]
-        require(names == TOOL_NAMES, "Executable tool allowlist is not the required eleven tools")
+        require(names == TOOL_NAMES, "Executable tool allowlist is not the required fourteen tools")
         output_schema = read_json(self.root / "docs/schemas/openenviro-tool-result-v1.schema.json")
         schema_code = "import{RESULT_SCHEMA}from'./packages/connect/src/facade.mjs';console.log(JSON.stringify(RESULT_SCHEMA));"
         executable_output_schema = json.loads(self.run("source-result-schema", [self.node, "--input-type=module", "--eval", schema_code], env=self.runtime_env).stdout)
@@ -247,11 +250,11 @@ console.log(JSON.stringify({status:'PASS',checks:passed,fetchMarker:globalThis.f
         self.report["toolNames"] = names
         write_json(self.output / "source-catalog.json", catalog)
         self.passed("catalog-schema", tools=len(names), schemas="exact executable catalog and common output schema match repository snapshots")
-        for tool in ("project_population", "calculate_waste", "design_landfill", "simulate_methane"):
+        for tool in ("project_population", "calculate_waste", "design_landfill", "simulate_methane", "calculate_water_balance", "calculate_leachate_loads", "screen_leachate_treatment"):
             outcome = self.run(f"missing-{tool}", [self.node, cli, "run", tool, "--input", "-"], env=self.runtime_env, input_text="{}", expected=(2,))
             value = json.loads(outcome.stdout)
             require(value["status"] == "MISSING_INPUT" and value["data"] is None and value["issues"], f"{tool} fabricated a missing input")
-        self.passed("no-implicit-inputs", models=4, expectedStatus="MISSING_INPUT", numericalResult=None)
+        self.passed("no-implicit-inputs", models=7, expectedStatus="MISSING_INPUT", numericalResult=None)
         return catalog
 
     def build_and_install(self, source_catalog: dict[str, Any]) -> Path:
@@ -310,8 +313,10 @@ console.log(JSON.stringify({status:'PASS',resolved,catalog:catalog()}));
         shim_version = self.run("installed-cli-shim", [shim, "--version"], cwd=installed.parents[2], env=env).stdout.strip()
         require(shim_version == PACKAGE_VERSION, "Installed CLI shim selected the wrong engine")
         self.passed("installed-esm", checks=2, resolved=imported["resolved"], cliShimVersion=shim_version)
-        count = cli["tests"] + mcp["tests"] + 2
-        self.report["suites"]["installed"] = {"cases": count, "passed": count, "failed": 0, "skipped": 0, "cliCases": cli["tests"], "mcpCases": mcp["tests"], "esmAndShimChecks": 2}
+        water = self.node_tests("installed-water-tests", ["packages/connect/tests/waterModels.test.mjs", "packages/connect/tests/waterProjects.test.mjs"], env)
+        self.passed("offline-installed-water-models", **water)
+        count = cli["tests"] + mcp["tests"] + water["tests"] + 2
+        self.report["suites"]["installed"] = {"cases": count, "passed": count, "failed": 0, "skipped": 0, "cliCases": cli["tests"], "mcpCases": mcp["tests"], "waterCases": water["tests"], "esmAndShimChecks": 2}
         self.write_report()
 
     def dependency_audit(self, installed: Path) -> None:
@@ -334,7 +339,7 @@ console.log(JSON.stringify({status:'PASS',resolved,catalog:catalog()}));
         fixtures = read_json(self.root / "data/connect/model-cases.json")
         require(fixtures.get("schemaVersion") == "openenviro-connect-cases-v1" and fixtures.get("source") == "synthetic-analytic", "Unexpected direct-model fixture contract")
         cases = fixtures["cases"]
-        require(9 <= len(cases) <= 64, "Expected bounded, explicit direct-model fixtures")
+        require(15 <= len(cases) <= 64, "Expected bounded, explicit direct-model fixtures")
         results = []
         for offset in range(0, len(cases), 16):
             batch = cases[offset:offset + 16]
@@ -353,6 +358,10 @@ console.log(JSON.stringify({status:'PASS',resolved,catalog:catalog()}));
         require(parity["status"] == "PASS" and parity["cases"] == len(cases) and parity["passed"] == len(cases), "Python parity did not cover every direct-model fixture")
         self.report["pythonParity"] = parity
         self.passed("python-model-parity", cases=parity["cases"], scalars=parity["scalars"], unitChecks=parity["unitChecks"])
+        water_tools = {"calculate_water_balance", "calculate_leachate_loads", "screen_leachate_treatment"}
+        water_rows = [row for row in parity["results"] if row["tool"] in water_tools]
+        require({row["tool"] for row in water_rows} == water_tools and len(water_rows) >= 6 and all(row["status"] == "PASS" for row in water_rows), "Water parity did not exercise all three genuine SDK models")
+        self.passed("water-model-python-parity", cases=len(water_rows), scalars=sum(row["scalars"] for row in water_rows), tools=sorted(water_tools), report="python-parity.json")
 
     def skill_structure(self) -> int:
         directory = self.root / "skills/openenviro"
@@ -430,6 +439,15 @@ console.log(JSON.stringify({status:'PASS',resolved,catalog:catalog()}));
             checks += 1
             missing = json.loads(self.run(f"skill-{name}-missing", [self.node, wrapper, "run", "design_landfill", "--input", "-"], env=self.runtime_env, input_text="{}", expected=(2,)).stdout)
             require(missing["status"] == "MISSING_INPUT" and missing["data"] is None and len(missing["issues"]) == 8, f"{name} Skill wrapper fabricated missing landfill parameters")
+            checks += 1
+            water_case = next(case for case in read_json(self.root / "data/connect/model-cases.json")["cases"] if case["id"] == "water-monthly-analytic")
+            water = json.loads(self.run(f"skill-{name}-water-ready", [self.node, wrapper, "run", "calculate_water_balance", "--input", "-"], env=self.runtime_env, input_text=json.dumps(water_case["args"])).stdout)
+            require(water["status"] == "READY" and water["data"]["values"]["totals"]["collectedM3"] == 40 and water["data"]["units"]["values.totals.collectedM3"] == "m3" and water["data"]["scientificStatus"] == "CONCEPTUAL_NOT_HELP", f"{name} Skill wrapper did not execute the real water model")
+            checks += 1
+            water_missing_args = json.loads(json.dumps(water_case["args"]))
+            del water_missing_args["periods"][0]["surfaces"][0]["precipitationMm"]
+            water_missing = json.loads(self.run(f"skill-{name}-water-missing", [self.node, wrapper, "run", "calculate_water_balance", "--input", "-"], env=self.runtime_env, input_text=json.dumps(water_missing_args), expected=(2,)).stdout)
+            require(water_missing["status"] == "MISSING_INPUT" and water_missing["data"] is None, f"{name} Skill wrapper supplied an implicit climate assumption")
             checks += 1
             for scenario, configured, expected in (("wrong-version", wrong_engine, 4), ("unavailable", self.output / "no-such-engine.mjs", 4), ("relative", Path("relative-engine.mjs"), 5)):
                 env = dict(self.runtime_env)

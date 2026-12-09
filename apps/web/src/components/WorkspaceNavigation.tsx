@@ -13,6 +13,7 @@ const paths: Record<WorkspaceIcon, string> = {
   compost:'M20 4C8 3 3 8 5 15c2 6 15 5 15-11z M3 21L16 9',
   landfill:'M2 19l6-9 4 5 4-10 6 14z M2 22h20',
   gas:'M12 2c3 5 6 7 6 12a6 6 0 0 1-12 0c0-3 2-6 3-7 0 3 2 4 3 4z M12 14c-3 3-2 5 0 5s3-2 0-5z',
+  water:'M12 2C9 7 5 11 5 15a7 7 0 0 0 14 0c0-4-4-8-7-13z M8 15c0 2 1 3 3 3',
   academy:'M2 9l10-6 10 6-10 6z M6 12v6l6 3 6-3v-6 M22 9v8',
 }
 function Glyph({name}:{name:WorkspaceIcon}) {

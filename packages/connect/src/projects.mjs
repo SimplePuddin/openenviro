@@ -1,5 +1,5 @@
 /**
- * Read-only project tools. The five existing parsers, replayers and archive
+ * Read-only project tools. The six parsers, replayers and archive
  * readers remain the numerical and portable-format authorities. No filesystem,
  * network, example defaults, imported result cache or application state is used.
  */
@@ -15,6 +15,9 @@ import { parseTransportProject, replayTransportProject } from '../../core/src/tr
 import { encodeTransportArchive, inspectTransportArchive, TRANSPORT_ARCHIVE_SCOPE } from '../../core/src/transportArchive.ts';
 import { parseMaterialProject, replayMaterialProject } from '../../core/src/materialProject.ts';
 import { encodeMaterialArchive, inspectMaterialArchive, MATERIAL_ARCHIVE_SCOPE } from '../../core/src/materialArchive.ts';
+import { parseWaterProject, replayWaterProject } from '../../core/src/waterProject.ts';
+import { encodeWaterArchive, inspectWaterArchive, WATER_ARCHIVE_SCOPE } from '../../core/src/waterArchive.ts';
+import { WATER_AMOUNT_FIELDS, TREATMENT_WATER_FIELDS, TREATMENT_LOAD_FIELDS, TREATMENT_CONCENTRATION_FIELDS } from './waterModels.mjs';
 import { decodeProjectZip, readProjectJson, projectSha256, PROJECT_ARCHIVE_MAX_BYTES } from '../../core/src/projectArchiveFormat.ts';
 
 export const PROJECT_TOOL_LIMITS = Object.freeze({
@@ -35,6 +38,7 @@ const FORMATS = [
   { version: 3, kind: 'openenviro-operations-project', scope: OPERATIONS_ARCHIVE_SCOPE, parse: parseOperationsProject, replay: replayOperationsProject, inspect: inspectOperationsArchive, encode: encodeOperationsArchive },
   { version: 4, kind: 'openenviro-transport-project', scope: TRANSPORT_ARCHIVE_SCOPE, parse: parseTransportProject, replay: replayTransportProject, inspect: inspectTransportArchive, encode: encodeTransportArchive },
   { version: 5, kind: 'openenviro-material-project', scope: MATERIAL_ARCHIVE_SCOPE, parse: parseMaterialProject, replay: replayMaterialProject, inspect: inspectMaterialArchive, encode: encodeMaterialArchive },
+  { version: 6, kind: 'openenviro-water-project', scope: WATER_ARCHIVE_SCOPE, parse: parseWaterProject, replay: replayWaterProject, inspect: inspectWaterArchive, encode: encodeWaterArchive },
 ];
 
 function fail(code, message) {
@@ -138,7 +142,7 @@ function projectLayers(document) {
     const format = FORMATS.find(entry => entry.kind === current.kind);
     if (!format) fail('INVALID_PROJECT', 'Unsupported nested project kind');
     layers.push({ document: current, format, path: path || '$' });
-    const child = ({ 2: 'project', 3: 'engineering', 4: 'operations', 5: 'transport' })[format.version];
+    const child = ({ 2: 'project', 3: 'engineering', 4: 'operations', 5: 'transport', 6: 'material' })[format.version];
     if (!child) break;
     path = path ? `${path}.${child}` : child;
     current = current[child];
@@ -153,7 +157,7 @@ function resultLayers(item) {
     const version = layer.format.version;
     if (version === 1) break;
     results.set(version, result);
-    const child = ({ 3: 'engineering', 4: 'operations', 5: 'transport' })[version];
+    const child = ({ 3: 'engineering', 4: 'operations', 5: 'transport', 6: 'material' })[version];
     if (!child) break;
     result = result?.[child] ?? null;
   }
@@ -164,6 +168,7 @@ function metadataFor(item) {
   const city = item.layers.at(-1).document;
   const declaredLayers = item.layers.filter(layer => layer.format.version > 1).map(layer => ({
     path: layer.path, scope: layer.format.scope, declarations: layer.document.provenance,
+    ...(layer.format.version === 6 ? { declaredInputMetadata: layer.document.metadata } : {}),
   }));
   return {
     archiveVersion: item.format.version,
@@ -241,7 +246,7 @@ function numericalResult(item) {
 
 function comparisonBasis(item) {
   const layers = new Map(item.layers.map(layer => [layer.format.version, layer.document]));
-  const engineering = layers.get(2), operations = layers.get(3), transport = layers.get(4), material = layers.get(5);
+  const engineering = layers.get(2), operations = layers.get(3), transport = layers.get(4), material = layers.get(5), water = layers.get(6);
   const results = resultLayers(item);
   return {
     scope: item.format.scope,
@@ -255,6 +260,17 @@ function comparisonBasis(item) {
     materialStream: material?.physical.load.stream ?? null,
     materialReferenceElement: material?.elemental.reference ?? null,
     materialComponentNames: material ? material.physical.components.map(component => component.name) : null,
+    ...(water ? { water: {
+      timeStep: water.hydrology?.timeStep ?? null,
+      calendar: water.hydrology?.periods.map(({year, month}) => ({year, month})) ?? null,
+      surfaceIds: water.hydrology?.surfaces.map(s => s.id) ?? null,
+      areaBindings: water.hydrology?.periods.map(p => p.surfaces.map(s => ({id:s.id, state:s.state, kind:s.area.kind, phase:s.area.kind === 'landfill-phase' ? s.area.phase : null}))) ?? null,
+      qualitySource: water.quality?.source ?? null,
+      qualityEnabled: water.quality !== null,
+      treatmentEnabled: water.treatment !== null,
+      pollutantIds: water.quality?.periods[0]?.pollutants.map(p => p.id) ?? null,
+      treatmentSource: water.treatment?.source ?? null,
+    } } : {}),
   };
 }
 
@@ -296,6 +312,26 @@ function comparisonMetrics(item) {
     for (const [index, stream] of material.streams.entries()) {
       for (const key of ['wetMass', 'waterMass', 'dryMass', 'uncharacterizedDryMass', 'biodegradableDryMass', 'remainingDryMass']) add(`material.components[${index}].${key}`, stream.unit, stream[key]);
       for (const [element, value] of Object.entries(stream.elementMasses)) add(`material.components[${index}].elementMasses.${element}`, stream.unit, value);
+    }
+  }
+  const water = results.get(6);
+  if (water) {
+    add('water.days', 'day', water.hydrology.totals.days);
+    for (const key of WATER_AMOUNT_FIELDS) add(`water.hydrology.${key}`, 'm3', water.hydrology.totals[key]);
+    if (water.quality) {
+      add('water.quality.volumeM3', 'm3', water.quality.totals.volumeM3);
+      for (const [i, pollutant] of water.quality.totals.pollutants.entries()) {
+        add(`water.quality.pollutants[${i}].loadKg`, 'kg', pollutant.loadKg);
+        add(`water.quality.pollutants[${i}].flowWeightedConcentrationMgL`, 'mg/L', pollutant.flowWeightedConcentrationMgL);
+      }
+    }
+    if (water.treatment) {
+      for (const key of TREATMENT_WATER_FIELDS) add(`water.treatment.${key}`, 'm3', water.treatment.totals[key]);
+      add('water.treatment.operatingDays', 'day', water.treatment.totals.operatingDays);
+      for (const [i, pollutant] of water.treatment.totals.pollutants.entries()) {
+        for (const key of TREATMENT_LOAD_FIELDS) add(`water.treatment.pollutants[${i}].${key}`, 'kg', pollutant[key]);
+        for (const key of TREATMENT_CONCENTRATION_FIELDS) add(`water.treatment.pollutants[${i}].${key}`, 'mg/L', pollutant[key]);
+      }
     }
   }
   return metrics;
@@ -393,9 +429,10 @@ const documentProperties = [
   { engineering: { type: 'object' }, fleet: { type: 'object' }, economics: { type: 'object' }, compost: { type: 'object' }, provenance: { type: 'object' } },
   { operations: { type: 'object' }, routes: { type: 'object' }, provenance: { type: 'object' } },
   { transport: { type: 'object' }, physical: { type: 'object' }, elemental: { type: 'object' }, biodegradability: { type: 'object' }, provenance: { type: 'object' } },
+  { material: { type: 'object' }, hydrology: { type: ['object','null'] }, quality: { type: ['object','null'] }, treatment: { type: ['object','null'] }, metadata: { type: 'object' }, provenance: { type: 'object' } },
 ];
 const documentSchema = {
-  description: 'An explicit canonical V1–V5 project document. Nested model-specific sections and exact model fingerprints are validated by the original core parser; no example inputs are filled in.',
+  description: 'An explicit canonical V1–V6 project document. Nested model-specific sections and exact model fingerprints are validated by the original core parser; no example inputs are filled in.',
   oneOf: FORMATS.map((format, index) => ({ type: 'object', additionalProperties: false, required: ['kind', 'schemaVersion', 'model', ...Object.keys(documentProperties[index])], properties: { kind: { const: format.kind }, schemaVersion: { const: 1 }, model: modelSchema, ...documentProperties[index] } })),
 };
 function sourceSchema(extra = {}) {
@@ -415,7 +452,7 @@ function sourceSchema(extra = {}) {
 
 export const projectTools = {
   validate_scenario: {
-    description: 'Validate and freshly replay an explicit V1–V5 project or archive. Missing active inputs remain MISSING_INPUT; declarations are not independent source verification.',
+    description: 'Validate and freshly replay an explicit V1–V6 project or archive. Missing active inputs remain MISSING_INPUT; declarations are not independent source verification.',
     inputSchema: sourceSchema(),
     async run(args) {
       const item = await resolveProject(args);
@@ -431,7 +468,7 @@ export const projectTools = {
     },
   },
   replay_project: {
-    description: 'Run the actual deterministic solvers for a supplied V1–V5 project. Missing or invalid inputs return no numerical result; imported stored results are never used as a cache.',
+    description: 'Run the actual deterministic solvers for a supplied V1–V6 project. Missing or invalid inputs return no numerical result; imported stored results are never used as a cache.',
     inputSchema: sourceSchema(),
     async run(args) {
       const item = await resolveProject(args);
@@ -449,7 +486,7 @@ export const projectTools = {
     run: generateReport,
   },
   export_project: {
-    description: 'Produce canonical .openenviro archive bytes as base64 plus SHA-256, using the original encoder for the supplied V1–V5 scope. This returns data and never writes a file.',
+    description: 'Produce canonical .openenviro archive bytes as base64 plus SHA-256, using the original encoder for the supplied V1–V6 scope. This returns data and never writes a file.',
     inputSchema: sourceSchema(),
     async run(args) {
       const item = await resolveProject(args);

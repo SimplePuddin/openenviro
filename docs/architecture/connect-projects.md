@@ -9,7 +9,7 @@ to the enclosing CLI/runtime, not this module.
 
 ## Supported documents and archives
 
-Document `schemaVersion` is 1 for all five document kinds. The enclosing archive
+Document `schemaVersion` is 1 for all six document kinds. The enclosing archive
 manifest version selects the following exact original reader and encoder.
 
 | Archive version | Document kind | Scope | Core authority |
@@ -19,6 +19,7 @@ manifest version selects the following exact original reader and encoder.
 | 3 | `openenviro-operations-project` | `connected-city-operations-v1` | `operationsProject`, `operationsArchive` |
 | 4 | `openenviro-transport-project` | `connected-city-transport-v1` | `transportProject`, `transportArchive` |
 | 5 | `openenviro-material-project` | `connected-city-material-v1` | `materialProject`, `materialArchive` |
+| 6 | `openenviro-water-project` | `connected-city-water-v1` | `waterProject`, `waterArchive` |
 
 The dispatcher explicitly handles V1. The older connected archive dispatchers
 begin with V2 and do not imply V1 compatibility. No original format, model
@@ -31,7 +32,7 @@ exported `projectTools` registry. Except for comparison, each accepts **exactly
 one** of `{project: canonicalDocument}` and `{archiveBase64: canonicalBase64}`.
 Optional `locale` is `en`, `tr` or `de` and affects report presentation only.
 Unknown top-level options, paths and URLs are rejected. The JSON Schemas describe
-the five top-level document forms and shared city parameters; the original core
+the six top-level document forms and shared city parameters; the original core
 parser additionally validates every model-specific nested record and exact model
 fingerprint before any calculation.
 
@@ -65,7 +66,9 @@ settings. Every project must be ready and have the same scope, exact model chain
 base/start/end/design years and represented days. Where applicable it also
 requires the same gas horizon and potential mode, operating-day accounting,
 flow ledger basis, route binding kinds/streams, selected material stream,
-reference element and ordered material component names. A mismatch returns
+reference element and ordered material component names. V6 additionally requires
+matching water timestep, exact period calendar, surface IDs/states and area-source
+identities, enabled stages, quality flow selection and pollutant IDs. A mismatch returns
 `INVALID`, an `INCOMPARABLE` issue and no numeric comparison.
 
 Only explicitly dimensioned summary/flow metrics receive deltas:
@@ -77,6 +80,9 @@ Only explicitly dimensioned summary/flow metrics receive deltas:
 - Separate HCS, SCS and transfer route loads, trips, vehicles, capacity and distance.
 - Selected material wet, water, dry, six-element, uncharacterized, biodegradable
   and remaining dry masses, including ordered component mass rows.
+- V6 period-horizon water totals in m3 and represented days; selected constituent
+  loads in kg and flow-weighted mg/L concentrations; treatment capacity/bypass,
+  recovered/concentrate water and separately conserved constituent mass fates.
 
 The unchanged full replay remains available through replay/report tools. No
 annual-series interpolation, component-name matching, currency conversion,
@@ -128,7 +134,15 @@ original warnings. Stable acceptance remains `BLOCKED_EXTERNAL_ACCEPTANCE`.
 Archive integrity, deterministic replay and software tests are not independent
 scientific certification or field validation.
 
-`packages/connect/tests/projects.test.mjs` checks all five original encoders byte
+V6 includes caller-declared climate source kind, citation, location, period of
+record, retrieval date and note in the corresponding provenance layer. It does
+not fetch, geolocate, interpolate or validate those declarations. Its hydrology
+is a conceptual storage balance, not EPA HELP; removal coefficients express
+explicit mass allocations, not demonstrated treatment performance. See
+[the water project contract](water-project.md) for bindings, null semantics and
+the standalone settings replay used by the actual WaterLab.
+
+`packages/connect/tests/projects.test.mjs` checks all six canonical encoders byte
 for byte, fresh solver equality, the existing connected vector collections,
 missing/invalid statuses, corrupt and consistently rehashed false results,
 unknown model fingerprints, incompatible comparison bases, safe report text in

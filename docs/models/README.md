@@ -2,6 +2,8 @@
 
 Scope: implementation baseline `4ce9a24d5d1abb1cf66c279c66fc3cca6c5428c5c8bd6e964cd887b24a9044bb` (web v0.5.0-alpha.2). This register describes the implementation, not a new standard or a certification. Source links refer to the actual engineering modules. [References](references.md) distinguish direct checks, context and unresolved source provenance.
 
+PR12 adds the explicitly identified [E01 conceptual water/leachate model](leachate-water-balance.md) below. Its assumptions and evidence are separate from the original baseline; existing numerical solvers are unchanged.
+
 ## Evidence vocabulary
 
 - **Regression:** code matches recorded software expectations.
@@ -22,6 +24,7 @@ Scope: implementation baseline `4ce9a24d5d1abb1cf66c279c66fc3cca6c5428c5c8bd6e96
 | Gas generation | [LandGEM-style](../../packages/core/src/landfillGas.ts) | Published comparison **open discrepancy**, see [example](landgem-reference.md); no EPA certification |
 | Methane and energy | [management](../../packages/core/src/methaneManagement.ts), [CHP](../../packages/core/src/energyRecovery.ts) | Analytical/parity; no site measurements, equipment curves or regulatory compliance |
 | Climate | [climate](../../packages/core/src/climateImpact.ts) | Published corrected GWP constants checked; no verified inventory or carbon credit |
+| E01 water and leachate | [TypeScript](../../packages/core/src/leachate.ts), [Python](../../packages/python/src/openenviro/leachate.py), [equations and primary sources](leachate-water-balance.md) | Independent hand calculations, conservation and parity; explicit period bucket, not HELP; no inferred treatment efficiencies, field calibration or discharge approval |
 | Integrated city | [scenario](../../packages/core/src/cityScenario.ts), [comparison](../../packages/core/src/scenarioComparison.ts) | Composition of these models; inherits every input and model limitation |
 
 ## Calculation conventions
@@ -55,6 +58,10 @@ The current LandGEM-style first-order recurrence is $Q_y=Q_{y-1}e^{-k}+M_{y-1}L_
 ### Methane management, CHP and climate
 
 Generation, collection, oxidation, destruction, slip and unprocessed methane must balance without counting unprocessed methane as destroyed. Fuel energy = processed methane volume times LHV, converted from MJ to kWh by dividing by 3.6. Electrical and thermal efficiencies, availability, capacity and parasitic load are scenario inputs; uniform annual supply and no storage are simplifying assumptions. Climate uses methane mass (gas volume times a consistent density), then GWP on the chosen time horizon. Direct emissions and displacement are separate quantities; the latter depends on a stated counterfactual. Biogenic CO2 is excluded from the modeled climate indicator; additional project/baseline emissions are explicit inputs. The corrected 2025 AR6 non-fossil methane values are 74.7 (20-year) and 25.3 (100-year); their uncertainty is not propagated by a point-value calculation.
+
+### E01 water and constituent accounting
+
+The new period bucket uses explicit precipitation, rainfall-runoff fraction, supplied ET demand limited by available water, external water, absolute storage capacity, period drainage fraction and collection fraction. Permanent surface ids preserve stored m³ when area or active/closed state changes. Monthly and annual assumptions are not rescaled; actual Gregorian days bound treatment operating duration. Constituent loads are independently calculated as mg/L × m³ / 1000 in kg, with volume-weighted aggregate concentrations. Generic treatment accounts for explicit capacity, bypass, water recovery, concentrate and residual mass partition; it does not destroy or transform pollutants. The complete contract, equations, source roles and limitations are in the [E01 model document](leachate-water-balance.md).
 
 ## Review requirement
 

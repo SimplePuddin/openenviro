@@ -1,15 +1,17 @@
 /** Public data contracts complement the common result envelope and finite JSON guard. */
+import {WATER_DATA_SCHEMAS} from './waterShapes.mjs';
 const n={type:'number'},nonnegative={type:'number',minimum:0},text={type:'string'},strings={type:'array',items:text},record={type:'object'};
 const object=(properties,required=Object.keys(properties),additionalProperties=false)=>({type:'object',properties,required,additionalProperties});
 const nullable=schema=>({anyOf:[schema,{type:'null'}]});
 const values=(schema,extra={})=>object({values:schema,units:record,limitations:strings,...extra});
 const status={enum:['READY','MISSING_INPUT','INVALID']};
 const model=object({id:text,fingerprint:text});
-const metadata=object({archiveVersion:{type:'integer',minimum:1,maximum:5},scope:text,documentKind:text,model,modelChain:{type:'array',minItems:1,maxItems:5,items:object({path:text,id:text,fingerprint:text})},projectIdentity:record,calendar:record,declaredProvenance:record,integrity:record,scientificStatus:record});
+const metadata=object({archiveVersion:{type:'integer',minimum:1,maximum:6},scope:text,documentKind:text,model,modelChain:{type:'array',minItems:1,maxItems:6,items:object({path:text,id:text,fingerprint:text})},projectIdentity:record,calendar:record,declaredProvenance:record,integrity:record,scientificStatus:record});
 const base={status,issues:{type:'array',items:record},metadata,warnings:strings};
 const project=(extra,required=Object.keys(extra))=>object({...base,...extra},[...Object.keys(base),...required]);
 const gasRow=object({year:{type:'integer'},acceptedMass:nonnegative,methaneVolume:nonnegative,carbonDioxideVolume:nonnegative,totalGasVolume:nonnegative,methaneVolumePerHour:nonnegative,carbonDioxideVolumePerHour:nonnegative,totalGasVolumePerHour:nonnegative,cumulativeMethaneVolume:nonnegative});
 export const DATA_SCHEMAS={
+  ...WATER_DATA_SCHEMAS,
   project_population:values(object({arithmetic:nonnegative,geometric:nonnegative,arithmeticGrowth:n,geometricGrowth:n})),
   calculate_waste:values(object({dailyWaste:nonnegative})),
   design_landfill:values(object({occupiedVolume:nonnegative,grossVolume:nonnegative,totalSiteArea:nonnegative,targetAirspace:nonnegative,targetAdequate:{type:'boolean'},siteAreaAdequate:{type:['boolean','null']},maxSiteArea:nullable(nonnegative)},undefined,true)),

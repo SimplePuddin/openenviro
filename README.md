@@ -19,11 +19,16 @@ OpenEnviro is an open-source environmental engineering screening and education p
 | Compost | Mixture moisture and C/N, conditioning, theoretical aeration, active/curing windrow and pad sizing |
 | Landfill | Waste and cover airspace, reserve, rectangular mound geometry, phases and annual fill inspection |
 | Gas, energy, climate | CHON Buswell potential, LandGEM-style annual generation, methane management, CHP and separate climate indicators |
+| Water and leachate | Explicit monthly/annual storage balance, selected drainage streams, concentration-based pollutant loads, capacity/bypass and conceptual treatment mass allocation |
 | Data studio | Saved scenarios, comparison, JSON backups, CSV/XLSX exports, formula workbooks, HTML and print/PDF reports |
 | Learning | Six Academy missions, local practice history and progress backups |
 | Interaction | English/Turkish/German, dark/light/system themes, focused or continuous workspaces, Ctrl/Cmd+K tool launcher, accessible data tables, Sankey and projected 3D geometry |
 
 The web app is installable as a PWA on supported browsers. After the first successful online preparation, published assets can be used offline. Export important scenario and Academy backups: browser storage may be cleared or evicted. User-supplied data is not put into the service-worker shell cache.
+
+The current source also supports [portable water projects](docs/architecture/water-project.md): a version-6 `.openenviro` file contains the city, connected engineering and operations, three transport studies, material characterization and all three water stages. Inspection recalculates the archived inputs before explicit application as a new project copy. A guarded one-time reversal restores the preceding laboratory state. Earlier archive workflows retain their existing formats.
+
+Water calculations are a conceptual screening model with explicit climate, area and treatment inputs. They are not EPA HELP, a calibrated leachate forecast or a discharge approval. Connected areas use the selected landfill phase's actual footprint and calendar; manual areas, water sources and pollutant identities remain visible. See [equations, independent examples and boundaries](docs/models/leachate-water-balance.md). The [local CLI, repository Skill and MCP application](packages/connect/README.md) expose fourteen tools, including the three water engines; this source distribution is separate from the published SDK versions below.
 
 ## Released software and evidence
 

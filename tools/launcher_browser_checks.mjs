@@ -18,7 +18,7 @@ export async function verifyLauncher({cdp,viewport,language,setInput,until,pass,
  await language('en');await viewport(1440);await click(cdp,'[data-oe-view="all"]')
  await cdp.eval(`document.querySelector('[data-oe-launcher-open]').focus();true`)
  await key(cdp,'k','KeyK',75,2);await opened(cdp,until)
- assert.equal(await cdp.eval(`document.querySelectorAll('[data-oe-launch-target]').length`),11)
+ assert.equal(await cdp.eval(`document.querySelectorAll('[data-oe-launch-target]').length`),12)
  await cdp.eval(`document.getElementById('waste-rate').focus();true`)
  assert.ok(await cdp.eval(`document.getElementById('oe-launcher').contains(document.activeElement)`),'native modal failed to protect background')
  await key(cdp,'Escape','Escape',27);await closed(cdp,until)
@@ -60,5 +60,5 @@ export async function verifyLauncher({cdp,viewport,language,setInput,until,pass,
  await language('en');await viewport(1280);pass('Quick-start guide explains model modes, local backups and screening limits; visual evidence captured')
 }
 export async function verifyLauncherOffline({cdp,until,pass}){
- assert.equal(await cdp.eval('navigator.onLine'),false);await open(cdp,until);assert.equal(await cdp.eval(`document.querySelectorAll('[data-oe-launch-target]').length`),11);await click(cdp,'[data-oe-launch-target="gas"]');await closed(cdp,until);await route(cdp,until,'#gas-lab');pass('Tool launcher and model navigation remain available after real offline reload')
+ assert.equal(await cdp.eval('navigator.onLine'),false);await open(cdp,until);assert.equal(await cdp.eval(`document.querySelectorAll('[data-oe-launch-target]').length`),12);await click(cdp,'[data-oe-launch-target="gas"]');await closed(cdp,until);await route(cdp,until,'#gas-lab');pass('Tool launcher and model navigation remain available after real offline reload')
 }

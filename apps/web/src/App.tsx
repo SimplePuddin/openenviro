@@ -35,6 +35,7 @@ import WasteCharacterizationPanel from "./components/WasteCharacterizationPanel"
 import FleetManager from "./components/FleetManager"
 import CompostLab from "./components/CompostLab"
 import ConnectedLandfillGas from "./components/ConnectedLandfillGas"
+import WaterLabEntry from "./components/WaterLabEntry"
 /* OE_DESIGN_WORKSPACE_D01 */
 import WorkspaceNavigation from "./components/WorkspaceNavigation"
 import WorkspaceLauncher, { QuickStart } from "./components/WorkspaceLauncher"
@@ -245,6 +246,7 @@ function AppContent() {
         compostFractionOfResidual: composting / 100
       }} />
 
+      <WorkspacePage page="water" hidden={view.hidden("water")}><WaterLabEntry /></WorkspacePage>
       <WorkspacePage page="academy" hidden={view.hidden("academy")}><Suspense fallback={<section className="oe-ac-loading" id="engineering-academy" role="status">{oeText("Loading…")}</section>}><EngineeringAcademy /></Suspense></WorkspacePage>
 
       <footer><span>{oeText("OpenEnviro · Open-source environmental engineering")}</span><a href="#oe-workspace-top">{t.back} ↑</a></footer>

@@ -1,0 +1,14 @@
+import {useState} from 'react'
+import type {WaterSettings,WaterStageResult} from '../../../../packages/core/src/waterProject'
+import {waterInputRows,waterResultRows,waterReviewLabel,waterReviewValue,type WaterReviewRow} from '../waterReview'
+import {waterText} from '../waterCopy'
+import {useOpenEnviroLanguage} from '../i18n/languageStore'
+function Rows({rows,kind}:{rows:WaterReviewRow[];kind:'setting'|'result'}){
+ const language=useOpenEnviroLanguage(),[page,setPage]=useState(0),last=Math.max(0,Math.ceil(rows.length/80)-1),current=Math.min(page,last)
+ return <><div className="table-wrap" tabIndex={0}><table className="data-table"><thead><tr><th>{waterText(language,'parameter')}</th><th>{waterText(language,'value')}</th><th>{waterText(language,'unit')}</th></tr></thead><tbody>{rows.slice(current*80,(current+1)*80).map(row=><tr key={row.path} data-oe-water-setting={kind==='setting'?row.path:undefined} data-oe-water-result={kind==='result'?row.path:undefined} data-value={JSON.stringify(row.value)} data-unit={row.unit}><th scope="row">{waterReviewLabel(language,row.labels)}</th><td>{waterReviewValue(language,row)}</td><td>{row.unit}</td></tr>)}</tbody></table></div>{last>0&&<div className="lab-actions"><button type="button" data-oe-water-previous={kind} disabled={!current} onClick={()=>setPage(current-1)}>{waterText(language,'previous')}</button><span>{current+1} / {last+1}</span><button type="button" data-oe-water-next={kind} disabled={current===last} onClick={()=>setPage(current+1)}>{waterText(language,'next')}</button></div>}</>
+}
+export function WaterInputReview({document}:{document:WaterSettings}){const language=useOpenEnviroLanguage();return <details data-oe-water-input-review><summary>{waterText(language,'details')}</summary><Rows rows={waterInputRows(document)} kind="setting"/></details>}
+export function WaterResultReview({result}:{result:WaterStageResult}){
+ const language=useOpenEnviroLanguage(),[stage,setStage]=useState<'hydrology'|'quality'|'treatment'|'source'>('hydrology'),t=(k:string)=>waterText(language,k)
+ return <section data-oe-water-results><div className="lab-grid">{(['collectedM3','leakageM3','finalStorageM3','balanceErrorM3'] as const).map(key=><div className="lab-stat" key={key} data-oe-water-total={key} data-value={result.hydrology.totals[key]}><small>{t(key)}</small><h3>{result.hydrology.totals[key].toLocaleString(language,{maximumSignificantDigits:10})} m³</h3></div>)}</div><div className="lab-actions">{(['hydrology','quality','treatment','source'] as const).map(key=><button type="button" key={key} data-oe-water-result-stage={key} aria-pressed={stage===key} onClick={()=>setStage(key)}>{t(key)}</button>)}</div>{result[stage]===null?<p>{t('disabled')}</p>:<Rows key={stage} rows={waterResultRows(result,stage)} kind="result"/>}</section>
+}

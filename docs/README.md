@@ -38,7 +38,8 @@ Start with the [project overview](../README.md), [release history](../CHANGELOG.
 ## Engineering engines and SDK
 
 - [Local CLI, Skill and MCP tools](architecture/connect-tools.md) — one explicit JSON contract, actual numerical engines, offline installed distribution, bounded local execution and shared acceptance gates.
-- [Connected project tool contracts](architecture/connect-projects.md) — V1–V5 input parsing, verified archive replay, compatible comparisons and escaped reports for all three local interfaces.
+- [Connected project tool contracts](architecture/connect-projects.md) — V1–V6 input parsing, verified archive replay, compatible comparisons and escaped reports for all three local interfaces.
+- [Portable water project](architecture/water-project.md) — V6 explicit water, pollutant load and treatment settings, actual phase-area bindings, nullable missing inputs and complete transaction/archive replay.
 - [Expert startup provenance](architecture/expert-provenance.md) — original synthetic local assumptions and explicit historical reference loaders.
 - [Portable shared-city project archives](architecture/project-archive.md) — bounded `.openenviro` format, independent replay, Python CLI and interoperability evidence.
 - [Connected engineering projects](architecture/engineering-project.md) — actual city, landfill and gas inputs, source identity and complete bounded numerical replay.

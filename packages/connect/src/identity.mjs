@@ -1,6 +1,6 @@
 /** Canonical LF source-set hashes; identity is not scientific certification. */
-export const PACKAGE_VERSION = '0.1.0-alpha.1';
-export const BASE_COMMIT = 'b30846e851a445b083201c75e1cd49630968e051eeddcd72ce30a53619b879b1';
+export const PACKAGE_VERSION = '0.1.0-alpha.2';
+export const BASE_COMMIT = '27e1ba7159e7f6e1c285e93594ccd3b7937459bd13f9700cb55569b1fefa636a';
 export const MODEL_SOURCES = {
   "project_population": {
     "population.ts": "3ce6a23f5632645ddf9bac4ce68f49a5cfffb2d56e3676612ade5e46430ecd4e"
@@ -17,6 +17,15 @@ export const MODEL_SOURCES = {
   },
   "explain_parameter": {
     "projectContracts.ts": "e6e9f0813cb6ad50c58b722885e22c995b1e5289657a12397255d8d6b9065459"
+  },
+  "calculate_water_balance": {
+    "leachate.ts": "89c87635fe322ba1737d0d638e12badc140b6e0632b7764258b5d4d92269b1b4"
+  },
+  "calculate_leachate_loads": {
+    "leachate.ts": "89c87635fe322ba1737d0d638e12badc140b6e0632b7764258b5d4d92269b1b4"
+  },
+  "screen_leachate_treatment": {
+    "leachate.ts": "89c87635fe322ba1737d0d638e12badc140b6e0632b7764258b5d4d92269b1b4"
   }
 };
 export const MODEL_FINGERPRINTS = {
@@ -24,5 +33,8 @@ export const MODEL_FINGERPRINTS = {
   "calculate_waste": "sha256:d7de68d9406f174a3d442220a2a6c7982ba0fbb12347b6138680e8c8523fcd53",
   "design_landfill": "sha256:3183e7a5ba7101b5a8e377c55a0deed57e75d9b82bf3ff6333ad6012930e63cd",
   "simulate_methane": "sha256:6a8939200642d944437ba24a98ef71ac22dc2cfcafd2379f2616fd5803b03b4a",
-  "explain_parameter": "sha256:eedcbdc075819a8fb118da59ff25e95ba5d7b91079f1998c2b87016c8d81fff8"
+  "explain_parameter": "sha256:eedcbdc075819a8fb118da59ff25e95ba5d7b91079f1998c2b87016c8d81fff8",
+  "calculate_water_balance": "sha256:938d775b2f891bbd37a9b61c34794f2fbc9b0ee01e6b9c4f2659df75772e8a59",
+  "calculate_leachate_loads": "sha256:938d775b2f891bbd37a9b61c34794f2fbc9b0ee01e6b9c4f2659df75772e8a59",
+  "screen_leachate_treatment": "sha256:938d775b2f891bbd37a9b61c34794f2fbc9b0ee01e6b9c4f2659df75772e8a59"
 };

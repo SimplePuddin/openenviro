@@ -10,6 +10,7 @@ export function openenviroPwa(): Plugin {
   return {
     name: 'openenviro-offline-shell',
     apply: 'build',
+    transformIndexHtml: {order: 'pre', handler: canonicalWorkerTemplate},
     configResolved(resolved) { config = resolved },
     async closeBundle() {
       if (config.build.write === false) return

@@ -13,11 +13,14 @@ import { encodeTransportArchive } from '../../core/src/transportArchive.ts';
 import { replayTransportProject } from '../../core/src/transportProject.ts';
 import { encodeMaterialArchive } from '../../core/src/materialArchive.ts';
 import { replayMaterialProject } from '../../core/src/materialProject.ts';
+import { encodeWaterArchive } from '../../core/src/waterArchive.ts';
+import { replayWaterProject } from '../../core/src/waterProject.ts';
 import { decodeProjectZip, encodeProjectZip, readProjectJson, projectJsonBytes, projectSha256 } from '../../core/src/projectArchiveFormat.ts';
 import { engineeringBenchmark, engineeringVectors } from '../../../tools/projects/engineering_vectors.mjs';
 import { operationsBenchmark, operationsVectors } from '../../../tools/projects/operations_vectors.mjs';
 import { transportBenchmark, transportVectors } from '../../../tools/projects/transport_vectors.mjs';
 import { materialBenchmark, materialVectors } from '../../../tools/projects/material_vectors.mjs';
+import { waterBenchmark, waterVectors } from '../../../tools/projects/water_vectors.mjs';
 
 const clone = value => structuredClone(value);
 const b64 = bytes => Buffer.from(bytes).toString('base64');
@@ -27,14 +30,15 @@ const fixture = [
   { version: 3, make: operationsBenchmark, encode: encodeOperationsArchive, replay: replayOperationsProject },
   { version: 4, make: transportBenchmark, encode: encodeTransportArchive, replay: replayTransportProject },
   { version: 5, make: materialBenchmark, encode: encodeMaterialArchive, replay: replayMaterialProject },
+  { version: 6, make: waterBenchmark, encode: encodeWaterArchive, replay: replayWaterProject },
 ];
 function cityOf(document) {
   if (document.kind === 'openenviro-project') return document;
-  return cityOf(document.project ?? document.engineering ?? document.operations ?? document.transport);
+  return cityOf(document.project ?? document.engineering ?? document.operations ?? document.transport ?? document.material);
 }
 function replaceCity(document, city) {
   if (document.kind === 'openenviro-project') return city;
-  const key = ['project', 'engineering', 'operations', 'transport'].find(name => Object.hasOwn(document, name));
+  const key = ['project', 'engineering', 'operations', 'transport', 'material'].find(name => Object.hasOwn(document, name));
   document[key] = replaceCity(document[key], city);
   return document;
 }
@@ -126,7 +130,7 @@ for (const entry of fixture) {
       if (entry.version === 1) recorded.summary.population += 100;
       else {
         let result = recorded.result;
-        while (!result.summary) result = result.transport ?? result.operations ?? result.engineering;
+        while (!result.summary) result = result.material ?? result.transport ?? result.operations ?? result.engineering;
         result.summary.city.population += 100;
       }
       parts['results.json'] = projectJsonBytes(recorded);
@@ -291,7 +295,7 @@ test('Project schemas expose bounded exclusive sources and additionalProperties:
     if (name !== 'compare_scenarios') {
       assert.deepEqual(tool.inputSchema.oneOf, [{ properties: { project: {} }, required: ['project'] }, { properties: { archiveBase64: {} }, required: ['archiveBase64'] }]);
       assert.equal(tool.inputSchema.properties.archiveBase64.maxLength, 1398104);
-      assert.equal(tool.inputSchema.properties.project.oneOf.length, 5);
+      assert.equal(tool.inputSchema.properties.project.oneOf.length, 6);
     }
   }
 });

@@ -1,3 +1,5 @@
+import { compactPresentationAssets } from "./build/compactPresentationAssets.mjs"
+import { compactStyleDelivery } from "./build/compactStyleDelivery.mjs"
 /* OE_M19_M20_BATCH */
 import { openenviroPwa } from "./build/openenviroPwa.ts"
 import { compactPresentationCatalog } from "./build/compactPresentationCatalog.ts"
@@ -7,7 +9,7 @@ import { defineConfig } from 'vite'
 
 export default defineConfig({
   base: '/openenviro/',
-  plugins: [compactPresentationCatalog(), react(), openenviroPwa()],
+  plugins: [compactStyleDelivery(), compactPresentationCatalog(), compactPresentationAssets(), react(), openenviroPwa()],
   // Stable framework chunk; retain all shell assets in the offline manifest.
   build: { rolldownOptions: { output: { codeSplitting: { groups: [
     { name: 'react-vendor', test: /[\\/]node_modules[\\/](react|react-dom|scheduler)[\\/]/ },

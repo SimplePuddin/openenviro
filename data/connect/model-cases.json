@@ -2,14 +2,338 @@
   "schemaVersion": "openenviro-connect-cases-v1",
   "source": "synthetic-analytic",
   "cases": [
-    {"id":"population-growth","tool":"project_population","args":{"firstYear":2010,"firstPopulation":100000,"baseYear":2020,"basePopulation":121000,"targetYear":2030},"expectedSubset":{"arithmetic":142000,"geometric":146410,"arithmeticGrowth":2100}},
-    {"id":"population-constant","tool":"project_population","args":{"firstYear":2010,"firstPopulation":100000,"baseYear":2020,"basePopulation":100000,"targetYear":2030},"expectedSubset":{"arithmetic":100000,"geometric":100000,"arithmeticGrowth":0,"geometricGrowth":0}},
-    {"id":"population-decline","tool":"project_population","args":{"firstYear":2010,"firstPopulation":100000,"baseYear":2020,"basePopulation":80000,"targetYear":2030},"expectedSubset":{"arithmetic":60000,"geometric":64000,"arithmeticGrowth":-2000}},
-    {"id":"waste-explicit","tool":"calculate_waste","args":{"population":100000,"wasteRate":1.2},"expectedSubset":{"dailyWaste":120}},
-    {"id":"waste-zero","tool":"calculate_waste","args":{"population":0,"wasteRate":0},"expectedSubset":{"dailyWaste":0}},
-    {"id":"landfill-box","tool":"design_landfill","args":{"occupiedVolume":1000,"height":10,"sideSlope":0,"aspectRatio":1,"reserveFraction":0,"supportAreaFraction":0,"dimensionIncrement":0,"maxSiteArea":null},"expectedSubset":{"grossVolume":1000,"totalSiteArea":100,"targetAirspace":1000}},
-    {"id":"landfill-reserve","tool":"design_landfill","args":{"occupiedVolume":1000,"height":5,"sideSlope":0,"aspectRatio":2,"reserveFraction":0.2,"supportAreaFraction":0.1,"dimensionIncrement":0,"maxSiteArea":300},"expectedSubset":{"grossVolume":1200,"totalSiteArea":264,"targetAirspace":1200}},
-    {"id":"methane-zero","tool":"simulate_methane","args":{"waste":[{"year":2020,"annualLandfill":1000}],"decayRate":0,"methanePotential":100,"methaneFraction":0.5,"endYear":2022,"volumeBasis":"Synthetic example: dry gas at stated reference conditions, no field calibration"},"expectedSubset":{"cumulativeMethaneVolume":0,"totalAcceptedMass":1000}},
-    {"id":"methane-cohort","tool":"simulate_methane","args":{"waste":[{"year":2020,"annualLandfill":1000},{"year":2021,"annualLandfill":0}],"decayRate":0.1,"methanePotential":100,"methaneFraction":0.5,"endYear":2023,"volumeBasis":"Synthetic example: m3 at an explicitly chosen reference basis"},"expectedSubset":{"totalAcceptedMass":1000,"ultimateMethanePotential":100000}}
+    {
+      "id": "population-growth",
+      "tool": "project_population",
+      "args": {
+        "firstYear": 2010,
+        "firstPopulation": 100000,
+        "baseYear": 2020,
+        "basePopulation": 121000,
+        "targetYear": 2030
+      },
+      "expectedSubset": {
+        "arithmetic": 142000,
+        "geometric": 146410,
+        "arithmeticGrowth": 2100
+      }
+    },
+    {
+      "id": "population-constant",
+      "tool": "project_population",
+      "args": {
+        "firstYear": 2010,
+        "firstPopulation": 100000,
+        "baseYear": 2020,
+        "basePopulation": 100000,
+        "targetYear": 2030
+      },
+      "expectedSubset": {
+        "arithmetic": 100000,
+        "geometric": 100000,
+        "arithmeticGrowth": 0,
+        "geometricGrowth": 0
+      }
+    },
+    {
+      "id": "population-decline",
+      "tool": "project_population",
+      "args": {
+        "firstYear": 2010,
+        "firstPopulation": 100000,
+        "baseYear": 2020,
+        "basePopulation": 80000,
+        "targetYear": 2030
+      },
+      "expectedSubset": {
+        "arithmetic": 60000,
+        "geometric": 64000,
+        "arithmeticGrowth": -2000
+      }
+    },
+    {
+      "id": "waste-explicit",
+      "tool": "calculate_waste",
+      "args": {
+        "population": 100000,
+        "wasteRate": 1.2
+      },
+      "expectedSubset": {
+        "dailyWaste": 120
+      }
+    },
+    {
+      "id": "waste-zero",
+      "tool": "calculate_waste",
+      "args": {
+        "population": 0,
+        "wasteRate": 0
+      },
+      "expectedSubset": {
+        "dailyWaste": 0
+      }
+    },
+    {
+      "id": "landfill-box",
+      "tool": "design_landfill",
+      "args": {
+        "occupiedVolume": 1000,
+        "height": 10,
+        "sideSlope": 0,
+        "aspectRatio": 1,
+        "reserveFraction": 0,
+        "supportAreaFraction": 0,
+        "dimensionIncrement": 0,
+        "maxSiteArea": null
+      },
+      "expectedSubset": {
+        "grossVolume": 1000,
+        "totalSiteArea": 100,
+        "targetAirspace": 1000
+      }
+    },
+    {
+      "id": "landfill-reserve",
+      "tool": "design_landfill",
+      "args": {
+        "occupiedVolume": 1000,
+        "height": 5,
+        "sideSlope": 0,
+        "aspectRatio": 2,
+        "reserveFraction": 0.2,
+        "supportAreaFraction": 0.1,
+        "dimensionIncrement": 0,
+        "maxSiteArea": 300
+      },
+      "expectedSubset": {
+        "grossVolume": 1200,
+        "totalSiteArea": 264,
+        "targetAirspace": 1200
+      }
+    },
+    {
+      "id": "methane-zero",
+      "tool": "simulate_methane",
+      "args": {
+        "waste": [
+          {
+            "year": 2020,
+            "annualLandfill": 1000
+          }
+        ],
+        "decayRate": 0,
+        "methanePotential": 100,
+        "methaneFraction": 0.5,
+        "endYear": 2022,
+        "volumeBasis": "Synthetic example: dry gas at stated reference conditions, no field calibration"
+      },
+      "expectedSubset": {
+        "cumulativeMethaneVolume": 0,
+        "totalAcceptedMass": 1000
+      }
+    },
+    {
+      "id": "methane-cohort",
+      "tool": "simulate_methane",
+      "args": {
+        "waste": [
+          {
+            "year": 2020,
+            "annualLandfill": 1000
+          },
+          {
+            "year": 2021,
+            "annualLandfill": 0
+          }
+        ],
+        "decayRate": 0.1,
+        "methanePotential": 100,
+        "methaneFraction": 0.5,
+        "endYear": 2023,
+        "volumeBasis": "Synthetic example: m3 at an explicitly chosen reference basis"
+      },
+      "expectedSubset": {
+        "totalAcceptedMass": 1000,
+        "ultimateMethanePotential": 100000
+      }
+    },
+    {
+      "id": "water-monthly-analytic",
+      "tool": "calculate_water_balance",
+      "args": {
+        "timeStep": "monthly",
+        "surfaces": [
+          {
+            "id": "surface-1",
+            "initialStorageM3": 20
+          }
+        ],
+        "periods": [
+          {
+            "year": 2024,
+            "month": 2,
+            "surfaces": [
+              {
+                "id": "surface-1",
+                "state": "active",
+                "precipitationMm": 100,
+                "runoffFraction": 0.2,
+                "evapotranspirationDemandMm": 30,
+                "externalWaterM3": 10,
+                "storageCapacityM3": 40,
+                "drainageFraction": 0.25,
+                "collectionFraction": 0.8,
+                "areaM2": 1000
+              }
+            ]
+          }
+        ]
+      },
+      "expectedSubset": {
+        "totals.collectedM3": 40,
+        "totals.finalStorageM3": 30
+      }
+    },
+    {
+      "id": "water-annual-zero",
+      "tool": "calculate_water_balance",
+      "args": {
+        "timeStep": "annual",
+        "surfaces": [
+          {
+            "id": "surface-1",
+            "initialStorageM3": 0
+          }
+        ],
+        "periods": [
+          {
+            "year": 2024,
+            "month": null,
+            "surfaces": [
+              {
+                "id": "surface-1",
+                "state": "active",
+                "precipitationMm": 100,
+                "runoffFraction": 0.2,
+                "evapotranspirationDemandMm": 30,
+                "externalWaterM3": 0,
+                "storageCapacityM3": 40,
+                "drainageFraction": 0.25,
+                "collectionFraction": 0.8,
+                "areaM2": 0
+              }
+            ]
+          }
+        ]
+      },
+      "expectedSubset": {
+        "totals.collectedM3": 0,
+        "totals.days": 366
+      }
+    },
+    {
+      "id": "loads-monthly-analytic",
+      "tool": "calculate_leachate_loads",
+      "args": {
+        "timeStep": "monthly",
+        "periods": [
+          {
+            "year": 2024,
+            "month": 2,
+            "volumeM3": 40,
+            "pollutants": [
+              {
+                "id": "COD",
+                "concentrationMgL": 1000
+              }
+            ]
+          }
+        ]
+      },
+      "expectedSubset": {
+        "totals.pollutants.0.loadKg": 40
+      }
+    },
+    {
+      "id": "loads-annual-zero",
+      "tool": "calculate_leachate_loads",
+      "args": {
+        "timeStep": "annual",
+        "periods": [
+          {
+            "year": 2024,
+            "month": null,
+            "volumeM3": 0,
+            "pollutants": [
+              {
+                "id": "COD",
+                "concentrationMgL": 1000
+              }
+            ]
+          }
+        ]
+      },
+      "expectedSubset": {
+        "totals.pollutants.0.loadKg": 0
+      }
+    },
+    {
+      "id": "treatment-monthly-analytic",
+      "tool": "screen_leachate_treatment",
+      "args": {
+        "timeStep": "monthly",
+        "periods": [
+          {
+            "year": 2024,
+            "month": 2,
+            "influentVolumeM3": 40,
+            "capacityM3PerDay": 1,
+            "operatingDays": 20,
+            "waterRecoveryFraction": 0.75,
+            "pollutants": [
+              {
+                "id": "COD",
+                "influentConcentrationMgL": 1000,
+                "removalFraction": 0.9,
+                "residualTransferFraction": 0.5
+              }
+            ]
+          }
+        ]
+      },
+      "expectedSubset": {
+        "totals.bypassVolumeM3": 20,
+        "totals.pollutants.0.residualLoadKg": 9
+      }
+    },
+    {
+      "id": "treatment-annual-zero",
+      "tool": "screen_leachate_treatment",
+      "args": {
+        "timeStep": "annual",
+        "periods": [
+          {
+            "year": 2024,
+            "month": null,
+            "influentVolumeM3": 0,
+            "capacityM3PerDay": 0,
+            "operatingDays": 0,
+            "waterRecoveryFraction": 0.75,
+            "pollutants": [
+              {
+                "id": "COD",
+                "influentConcentrationMgL": 1000,
+                "removalFraction": 0.9,
+                "residualTransferFraction": 0.5
+              }
+            ]
+          }
+        ]
+      },
+      "expectedSubset": {
+        "totals.bypassVolumeM3": 0,
+        "totals.pollutants.0.residualLoadKg": 0
+      }
+    }
   ]
 }

@@ -99,3 +99,10 @@ from .city_scenario import (
 __all__ += ['CityProjection','CityScenario','CityEngineeringSettings','CitySimulationResult',
             'CityFleetResult','CityCompostResult','CityLandfillResult','simulate_city',
             'CITY_SCENARIO_SCHEMA_VERSION','MAX_CITY_OPERATING_YEARS']
+
+from .leachate import (
+    LEACHATE_LIMITS, calculate_water_balance, calculate_leachate_loads,
+    screen_leachate_treatment,
+)
+__all__ += ['LEACHATE_LIMITS', 'calculate_water_balance', 'calculate_leachate_loads',
+            'screen_leachate_treatment']

@@ -4,7 +4,7 @@ import {mkdir,writeFile} from 'node:fs/promises'
 import {resolve,join} from 'node:path'
 const lit=JSON.stringify
 const modeKey='openenviro.design.workspace.v1'
-const pages=['overview','scenario','population','waste','composition','fleet','compost','landfill','gas','academy']
+const pages=['overview','scenario','population','waste','composition','fleet','compost','landfill','gas','water','academy']
 const visible=cdp=>cdp.eval(`[...new Set([...document.querySelectorAll('[data-oe-page]:not([hidden])')].map(x=>x.dataset.oePage))].sort()`)
 const mode=(cdp,value)=>cdp.eval(`document.querySelector('[data-oe-view="${value}"]').click();true`)
 const nav=(cdp,key)=>cdp.eval(`(()=>{const a=document.querySelector('[data-oe-nav="${key}"]');if(!a)throw Error('Missing route ${key}');const menu=document.querySelector('.oe-menu-toggle');if(!a.getClientRects().length&&menu.getClientRects().length)menu.click();a.click();return true})()`)
@@ -34,11 +34,11 @@ export async function verifyFocusedWorkspace({cdp,viewport,language,setInput,unt
  await setInput('waste-rate',draft);pass('Focused connected and independent routes share the existing model without losing local inputs')
  await nav(cdp,'overview');await route(cdp,until,'overview','city-dashboard')
  await cdp.eval(`document.querySelector('#city-dashboard a[href="#scenario-manager"]').click();true`);await route(cdp,until,'scenario','scenario-manager')
- await nav(cdp,'landfill');await route(cdp,until,'landfill','landfill-lab');await nav(cdp,'gas');await route(cdp,until,'gas','gas-lab');assert.equal(await cdp.eval(`document.getElementById('landfill-lab').getClientRects().length`),0)
+ await nav(cdp,'landfill');await route(cdp,until,'landfill','landfill-lab');await nav(cdp,'water');await route(cdp,until,'water','water-lab');await nav(cdp,'gas');await route(cdp,until,'gas','gas-lab');assert.equal(await cdp.eval(`document.getElementById('landfill-lab').getClientRects().length`),0)
  await viewport(390);await nav(cdp,'academy');await route(cdp,until,'academy','engineering-academy');assert.equal(await cdp.eval(`document.querySelector('.oe-menu-toggle').getAttribute('aria-expanded')`),'false')
  await cdp.eval(`document.querySelector('.oe-menu-toggle').click();true`);await setInput('oe-tool-query','nufus');await until(()=>cdp.eval(`document.querySelectorAll('[data-oe-nav]').length===1`),'mobile focused search')
  await cdp.eval(`document.getElementById('oe-tool-query').focus();true`);await cdp.send('Input.dispatchKeyEvent',{type:'keyDown',key:'Enter',code:'Enter',windowsVirtualKeyCode:13,nativeVirtualKeyCode:13});await cdp.send('Input.dispatchKeyEvent',{type:'keyUp',key:'Enter',code:'Enter',windowsVirtualKeyCode:13,nativeVirtualKeyCode:13});await route(cdp,until,'population','population-lab')
- pass('Cross-page internal links, distinct landfill and gas routes, mobile search and menu focus work')
+ pass('Cross-page internal links, distinct landfill, water and gas routes, mobile search and menu focus work')
  await viewport(1440);await nav(cdp,'overview');await route(cdp,until,'overview','city-dashboard');await until(()=>cdp.eval(`document.querySelectorAll('[data-oe-flow-node]').length===8`),'material flow rows')
  const before=await flows(cdp);checkFlows(before)
  const detail=await cdp.eval(`(()=>{const s=document.getElementById('oe-flow-year');return {year:s.value,first:s.options[0].value,last:s.options[s.options.length-1].value,design:document.getElementById('city-designYear').value,independent:document.getElementById('waste-rate').value,links:document.querySelectorAll('[data-oe-flow-link]').length}})()`)

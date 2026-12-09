@@ -8,11 +8,16 @@ export type EngineeringAdapter<T>={read:()=>Snapshot<T>;prepare:(value:T)=>Engin
 export type EngineeringCommit={nextTokens:EngineeringTokens;commit:(city:()=>void)=>void;revert:(city:()=>void)=>void}
 export function createEngineeringBridge(){
  let landfill:EngineeringAdapter<LandfillSettings>|null=null,gas:EngineeringAdapter<GasSettings>|null=null
+ let landfillToken=''
+ const landfillListeners=new Set<()=>void>()
  const adapters=()=>{if(!landfill||!gas)throw new RangeError('Engineering laboratories are not ready.');return {landfill,gas}}
  const tokens=():EngineeringTokens=>{const a=adapters();return {landfill:a.landfill.read().token,gas:a.gas.read().token}}
  const guard=(expected:EngineeringTokens)=>{const current=tokens();if(current.landfill!==expected.landfill||current.gas!==expected.gas)throw new RangeError('Engineering inputs changed. Capture or inspect again.')}
  return {
-  registerLandfill(a:EngineeringAdapter<LandfillSettings>){landfill=a;return()=>{if(landfill===a)landfill=null}},
+  registerLandfill(a:EngineeringAdapter<LandfillSettings>){landfill=a;const next=a.read().token;if(next!==landfillToken){landfillToken=next;for(const listener of landfillListeners)listener()}return()=>{if(landfill===a)landfill=null}},
+  subscribeLandfill(listener:()=>void){landfillListeners.add(listener);return()=>{landfillListeners.delete(listener)}},
+  getLandfillToken:()=>landfillToken,
+  landfillSnapshot:()=>landfill?.read()??null,
   registerGas(a:EngineeringAdapter<GasSettings>){gas=a;return()=>{if(gas===a)gas=null}},
   tokens,
   capture(){const a=adapters(),l=a.landfill.read(),g=a.gas.read();if(!l.input||!g.input)throw new RangeError('Correct both connected engineering models before capture.');return {landfill:structuredClone(l.input),gas:structuredClone(g.input),statuses:{landfill:l.status,gas:g.status},tokens:{landfill:l.token,gas:g.token}}},

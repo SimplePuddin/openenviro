@@ -1,10 +1,10 @@
 # OpenEnviro Connect
 
-Local application tools for the existing OpenEnviro calculation engines and all five portable project archive versions. Version `0.1.0-alpha.1`; Node 24+. This package is a local distribution candidate, separate from the already published calculation SDKs. No registry publication is performed by its build or tests.
+Local application tools for the existing OpenEnviro calculation engines and all six portable project archive versions. Version `0.1.0-alpha.2`; Node 24+. This package is a local distribution candidate, separate from the already published calculation SDKs. No registry publication is performed by its build or tests.
 
 ## Use the local package
 
-The PR11 application gate builds an npm `.tgz` with its locked production dependencies included. Install that file into a chosen local project using `npm install --offline --ignore-scripts --no-audit --no-fund PATH_TO_TGZ`. Use `npx --no-install openenviro-connect --help` in that project. Installation requires the local file and Node/npm; runtime calculations work offline. Do not use an unpinned `npx` download.
+The application gate builds an npm `.tgz` with its locked production dependencies included. Install that file into a chosen local project using `npm install --offline --ignore-scripts --no-audit --no-fund PATH_TO_TGZ`. Use `npx --no-install openenviro-connect --help` in that project. Installation requires the local file and Node/npm; runtime calculations work offline. Do not use an unpinned `npx` download.
 
 From an OpenEnviro source checkout after `npm --prefix packages/connect ci --ignore-scripts`, run `node packages/connect/src/cli.mjs catalog`. Source execution uses the accepted TypeScript source directly; distributed execution uses the compiled identical dependency closure.
 
@@ -14,7 +14,11 @@ From an OpenEnviro source checkout after `npm --prefix packages/connect ci --ign
 
 Saving a valid unfinished project requires `export --allow-draft --output NEW.openenviro`. The archive preserves missing inputs; its result remains `MISSING_INPUT` with exit code 2 and an explicit draft-written diagnostic. Invalid models and execution errors cannot bypass the ordinary output rule.
 
-The eleven tools are `project_population`, `calculate_waste`, `design_landfill`, `simulate_methane`, `explain_parameter`, `validate_scenario`, `inspect_project`, `replay_project`, `compare_scenarios`, `generate_report` and `export_project`. Read `TOOL_CATALOG.json` in the built package or use `schema` for exact schemas, limits and units.
+The fourteen tools are `project_population`, `calculate_waste`, `design_landfill`, `simulate_methane`, `calculate_water_balance`, `calculate_leachate_loads`, `screen_leachate_treatment`, `explain_parameter`, `validate_scenario`, `inspect_project`, `replay_project`, `compare_scenarios`, `generate_report` and `export_project`. Read `TOOL_CATALOG.json` in the built package or use `schema` for exact schemas, limits and units.
+
+The three water tools require explicit monthly or annual periods, surface storage and coefficients, concentrations and treatment assumptions. They allow at most 1200 periods, 32 surfaces/pollutants and 12000 period/entity cells. They report water in m3 per supplied period, pollutant mass in kg and concentration in mg/L; partial annual totals are labelled. The conceptual storage model is not EPA HELP. Treatment removal reallocates mass to product/concentrate/residual and never invents destruction or treatment performance.
+
+V6 projects wrap the complete unchanged V5 material document. Hydrology null is missing input; quality/treatment null explicitly disables those stages. Phase area bindings use a selected phase's full horizontal base footprint and the actual period year. No climate, geographic location or cover coefficient is inferred. Archive limits remain 1 MiB total and 512 KiB per part, and can limit an archived scenario below the direct solver's cell cap.
 
 ## Local MCP
 

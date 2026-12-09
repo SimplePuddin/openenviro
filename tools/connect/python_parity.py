@@ -18,7 +18,8 @@ from typing import Any
 
 ABSOLUTE_TOLERANCE = 1e-7
 RELATIVE_TOLERANCE = 1e-10
-TOOLS = ("project_population", "calculate_waste", "design_landfill", "simulate_methane")
+WATER_TOOLS = ("calculate_water_balance", "calculate_leachate_loads", "screen_leachate_treatment")
+TOOLS = ("project_population", "calculate_waste", "design_landfill", "simulate_methane", *WATER_TOOLS)
 GEOMETRY_UNITS = {
     "baseLength": "m", "baseWidth": "m", "height": "m", "sideSlope": "m/m",
     "supportAreaFraction": "fraction", "setback": "m", "topLength": "m", "topWidth": "m",
@@ -54,6 +55,37 @@ UNITS = {
         "conventions.ageSubsteps": "count", "conventions.hoursPerYear": "hour/year",
     },
 }
+
+# Independently declared SDK units; never copied from the TypeScript response.
+WATER_AMOUNTS = ('precipitationM3', 'runoffM3', 'infiltrationM3', 'externalWaterM3', 'evapotranspirationDemandM3', 'actualEvapotranspirationM3', 'unmetEvapotranspirationM3', 'capacityOverflowM3', 'controlledDrainageM3', 'drainageM3', 'collectedM3', 'leakageM3', 'initialStorageM3', 'finalStorageM3', 'storageChangeM3', 'balanceErrorM3')
+TREATMENT_WATER = ('influentVolumeM3', 'capacityVolumeM3', 'treatedVolumeM3', 'bypassVolumeM3', 'recoveredVolumeM3', 'concentrateVolumeM3', 'combinedEffluentVolumeM3', 'waterBalanceErrorM3')
+TREATMENT_LOADS = ('influentLoadKg', 'treatedLoadKg', 'bypassLoadKg', 'recoveredLoadKg', 'concentrateLoadKg', 'residualLoadKg', 'combinedEffluentLoadKg', 'loadBalanceErrorKg')
+TREATMENT_CONCENTRATIONS = ('recoveredConcentrationMgL', 'concentrateConcentrationMgL', 'bypassConcentrationMgL', 'combinedEffluentConcentrationMgL')
+WATER_CALENDAR_UNITS = {
+    'values.rows[].year': 'calendar year', 'values.rows[].month': 'calendar month', 'values.rows[].days': 'day',
+    'values.annual[].year': 'calendar year', 'values.annual[].days': 'day', 'values.annual[].periodCount': 'count',
+    'values.totals.days': 'day', 'values.totals.periodCount': 'count',
+}
+UNITS.update({
+    'calculate_water_balance': {
+        **WATER_CALENDAR_UNITS,
+        **{f'values.{branch}.{field}': 'm3' for branch in ('rows[]', 'rows[].surfaces[]', 'annual[]', 'totals') for field in WATER_AMOUNTS},
+        'values.rows[].surfaces[].areaM2': 'm2', 'values.finalStorage[].storageM3': 'm3',
+    },
+    'calculate_leachate_loads': {
+        **WATER_CALENDAR_UNITS,
+        **{f'values.{branch}.volumeM3': 'm3' for branch in ('rows[]', 'annual[]', 'totals')},
+        'values.rows[].pollutants[].concentrationMgL': 'mg/L', 'values.rows[].pollutants[].loadKg': 'kg',
+        **{f'values.{branch}.{field}': unit for branch in ('annual[].pollutants[]', 'totals.pollutants[]') for field, unit in (('loadKg', 'kg'), ('flowWeightedConcentrationMgL', 'mg/L'))},
+    },
+    'screen_leachate_treatment': {
+        **WATER_CALENDAR_UNITS,
+        **{f'values.{branch}.{field}': 'm3' for branch in ('rows[]', 'annual[]', 'totals') for field in TREATMENT_WATER},
+        **{f'values.{branch}.operatingDays': 'day' for branch in ('rows[]', 'annual[]', 'totals')},
+        **{f'values.{branch}.{field}': 'kg' for branch in ('rows[].pollutants[]', 'annual[].pollutants[]', 'totals.pollutants[]') for field in TREATMENT_LOADS},
+        **{f'values.{branch}.{field}': 'mg/L' for branch in ('rows[].pollutants[]', 'annual[].pollutants[]', 'totals.pollutants[]') for field in TREATMENT_CONCENTRATIONS},
+    },
+})
 
 
 def fail(message: str) -> None:
@@ -101,6 +133,14 @@ def compare(actual: Any, expected: Any, path: str = "$") -> int:
 
 
 def invoke(tool: str, args: dict[str, Any], sdk: Any) -> Any:
+    if tool in WATER_TOOLS:
+        def snake_keys(value):
+            if isinstance(value, dict):
+                return {re.sub(r'([A-Z])', lambda m: '_' + m[1].lower(), key): snake_keys(item) for key, item in value.items() if key not in ('locale', 'sourceDeclarations')}
+            if isinstance(value, list):
+                return [snake_keys(item) for item in value]
+            return value
+        return getattr(sdk, tool)(snake_keys(args))
     if tool == "project_population":
         return sdk.project_population(args["firstYear"], args["firstPopulation"], args["baseYear"], args["basePopulation"], args["targetYear"])
     if tool == "calculate_waste":
@@ -143,10 +183,10 @@ def main() -> int:
         fail("Parity fixture output exceeds 8 MiB")
     bundle = json.loads(input_path.read_text(encoding="utf-8"), parse_constant=lambda value: fail(f"Invalid JSON numeric constant {value}"))
     cases = bundle.get("cases")
-    if bundle.get("schemaVersion") != "openenviro-connect-parity-input-v1" or not isinstance(cases, list) or not 9 <= len(cases) <= 64:
-        fail("Expected 9..64 explicit direct-model parity cases")
+    if bundle.get("schemaVersion") != "openenviro-connect-parity-input-v1" or not isinstance(cases, list) or not 15 <= len(cases) <= 64:
+        fail("Expected 15..64 explicit direct-model parity cases")
     if set(item["tool"] for item in cases) != set(TOOLS):
-        fail("All four direct models must be exercised")
+        fail("All seven direct models must be exercised")
     ids: set[str] = set()
     rows = []
     scalars = 0
@@ -168,6 +208,8 @@ def main() -> int:
                 fail(f"Gas volume reference was not preserved in {case_id}")
             if result["data"].get("scientificStatus") != "OPEN_REFERENCE_DISCREPANCY":
                 fail(f"Scientific reference status was lost in {case_id}")
+        if tool in WATER_TOOLS and result["data"].get("scientificStatus") != "CONCEPTUAL_NOT_HELP":
+            fail(f"Conceptual water-model limitation was lost in {case_id}")
         scalars += compared
         rows.append({"id": case_id, "tool": tool, "status": "PASS", "scalars": compared})
     report = {

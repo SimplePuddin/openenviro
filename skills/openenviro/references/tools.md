@@ -1,10 +1,10 @@
 # Tool usage
 
-Use Node 24+. The wrapper pins Connect `0.1.0-alpha.1`; run its `--version` and `catalog` before calculation. It invokes an existing local engine and never downloads one.
+Use Node 24+. The wrapper pins Connect `0.1.0-alpha.2`; run its `--version` and `catalog` before calculation. It invokes an existing local engine and never downloads one.
 
 ## Discover and explain
 
-`node scripts/openenviro.mjs catalog` returns the eleven tool definitions and input/output JSON Schemas.
+`node scripts/openenviro.mjs catalog` returns the fourteen tool definitions and input/output JSON Schemas.
 
 `node scripts/openenviro.mjs schema calculate_waste` returns one contract.
 

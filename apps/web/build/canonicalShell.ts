@@ -2,9 +2,9 @@ import { lstat, readFile, writeFile } from 'node:fs/promises'
 import { dirname, join } from 'node:path'
 import { Buffer } from 'node:buffer'
 
-// These are the only copied public text assets observed to differ by checkout EOL.
+// Only these generated HTML and copied public text assets depend on checkout EOL.
 // Never canonicalize arbitrary assets, application code, or workbook/binary files.
-const known = ['favicon.svg', 'templates/population.csv'] as const
+const known = ['favicon.svg', 'templates/population.csv', 'index.html', 'icons.svg', 'manifest.webmanifest'] as const
 export function canonicalWorkerTemplate(text: string): string { return text.replace(/\r\n/g, '\n') }
 
 export async function canonicalizeShellTextAssets(root: string): Promise<void> {
@@ -22,6 +22,6 @@ export async function canonicalizeShellTextAssets(root: string): Promise<void> {
     const canonical = Buffer.from(text.replace(/\r\n/g, '\n'), 'utf8')
     if (!canonical.equals(bytes)) pending.push({path, bytes:canonical})
   }
-  // Validate both files before changing either; write only inside generated dist.
+  // Validate every known text file before changing any; write only inside generated dist.
   for (const entry of pending) await writeFile(entry.path, entry.bytes)
 }

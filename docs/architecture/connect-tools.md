@@ -1,6 +1,6 @@
 # Local CLI, Skill and MCP application
 
-PR11 introduces `@simplepuddin/openenviro-connect` version `0.1.0-alpha.1`, a separate local Node application over the accepted OpenEnviro calculation engines. It implements the first connected CLI / repository Skill / local MCP delivery for F06. The package is private and distributed as a local `.tgz`; the existing public TypeScript and Python SDK versions remain unchanged.
+PR11 introduced `@simplepuddin/openenviro-connect`; PR12 extends the local candidate to version `0.1.0-alpha.2`, a separate local Node application over the accepted OpenEnviro calculation engines. It implements the first connected CLI / repository Skill / local MCP delivery for F06. The package is private and distributed as a local `.tgz`; the existing public TypeScript and Python SDK versions remain unchanged.
 
 ## One executable contract
 
@@ -15,12 +15,12 @@ The executable catalog is available with `catalog`; `schema TOOL` returns the ex
 | `design_landfill` | Existing landfill geometry and sizing | Explicit volume, height, slope, aspect, reserve, support area, rounding increment and site-area constraint; `null` explicitly omits that constraint |
 | `simulate_methane` | Existing annual cohort methane solver | Explicit consecutive accepted-waste rows, decay, methane potential/fraction, final year and caller-declared volume basis |
 | `explain_parameter` | Actual parameter register or direct-model schema | Explain supported units/ranges and return `suggestedValue: null`; never invent a field value |
-| `validate_scenario` | Original V1–V5 parsers and replayers | Distinguish schema validity from numerical readiness |
+| `validate_scenario` | Canonical V1–V6 parsers and replayers | Distinguish schema validity from numerical readiness |
 | `inspect_project` | Original document/archive readers | Expose input, model, scope, source declarations and fresh replay |
 | `replay_project` | Original project engines | Recalculate supplied inputs; reject stale or forged archived results |
 | `compare_scenarios` | Compatible replayed projects | Explicit baseline and numeric deltas with units; preserve incompatibility |
 | `generate_report` | Same project inputs and replay | Structured JSON or escaped, self-contained HTML in English, Turkish or German |
-| `export_project` | Original canonical archive encoders | Preserve the appropriate V1–V5 format and original model identity |
+| `export_project` | Original canonical archive encoders | Preserve the appropriate V1–V6 format and original model identity |
 
 See [project tool contracts](connect-projects.md) for archive scope, compatibility rules, provenance and exact project bounds. Scenario comparison does not optimize, rank or silently interpolate scenarios. Unrelated model scopes, calendars, material streams or units do not become comparable merely because labels match.
 
@@ -79,7 +79,7 @@ Select exactly one of `--input`, `--project` or `--archive`. JSON results go to 
 
 `dist/mcp.mjs` starts a local stdio server using the official TypeScript SDK 2.5.0. The server supports protocol revisions `2026-07-28` and `2025-11-25` through the official compatibility transport. Both are tested using real subprocesses and the official SDK client. There is no HTTP listener, account requirement, telemetry integration or remote service.
 
-The server exposes only the eleven calculation tools. Tool arguments contain JSON project data or canonical archive base64, not arbitrary filesystem paths. It does not offer shell execution, arbitrary file writes, URL fetching or registry installation. Computation failures use the common result envelope with MCP error signaling; unknown protocol methods and tools remain protocol errors.
+The server exposes only the fourteen calculation tools. Tool arguments contain JSON project data or canonical archive base64, not arbitrary filesystem paths. It does not offer shell execution, arbitrary file writes, URL fetching or registry installation. Computation failures use the common result envelope with MCP error signaling; unknown protocol methods and tools remain protocol errors.
 
 Client configuration is host specific. A compatible host should launch the chosen absolute Node executable with the absolute installed `dist/mcp.mjs` path. PR11 does not modify personal client configuration. Official-client protocol tests do not establish registration or live product acceptance for every commercial AI client.
 
@@ -122,3 +122,9 @@ This delivery covers the shared local tool contract, CLI, package, repository Sk
 - [Official SDK stdio serving](https://ts.sdk.modelcontextprotocol.io/v2/serving/stdio)
 - [Official protocol compatibility migration](https://github.com/modelcontextprotocol/typescript-sdk/blob/main/docs/migration/support-2026-07-28.md)
 - [Official TypeScript SDK releases](https://github.com/modelcontextprotocol/typescript-sdk/releases)
+
+## Explicit water extension in PR12
+
+The three added direct tools are `calculate_water_balance`, `calculate_leachate_loads` and `screen_leachate_treatment`. They reuse the actual conceptual leachate engine and require all physical inputs. The versioned local result includes complete per-period and annual data, dimensioned unit paths, source identity and `CONCEPTUAL_NOT_HELP`. Water, concentrations and pollutant mass use m3, mg/L and kg; annual aggregates of incomplete calendars remain labelled. There is no HELP or treatment-performance certification. See [the V6 water project](water-project.md) for phase/source bindings, nullable missing inputs and disabled-stage semantics.
+
+The standalone acceptance gate adds source and installed water contracts, real Python SDK comparisons and official modern/legacy MCP execution. V1–V5 encoders and numerical identities remain unchanged. The full E01 scientific/reference and external acceptance work remains separately tracked.
