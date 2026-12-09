@@ -1,0 +1,48 @@
+/** Original synthetic cases; no field observations. All models are real. */
+import {readFileSync} from 'node:fs';
+import {createAdProject,replayAdProject} from '../../packages/core/src/adProject.ts';
+const read=(name)=>JSON.parse(readFileSync(new URL('../../data/'+name+'.json',import.meta.url),'utf8'));
+const provenance={ad:{status:'SYNTHETIC',note:'Original synthetic screening case; not plant data.'}};
+export function adProjectVectors(){
+ const base=read('mrf/mrf-teaching'),manualInput=read('ad/glucose-synthetic'),link=read('ad/mrf-linked-synthetic');
+ const manual=(b=base,input=manualInput)=>createAdProject(b,{kind:'manual',input},provenance);
+ const linkedBase=structuredClone(base);Object.assign(linkedBase.mrf,{periodDays:link.process.periodDays,source:{kind:'manual',components:link.process.components},stages:link.process.stages});
+ for(const p of Object.values(linkedBase.mrf.metadata))p.periodOfRecord='Ten explicitly represented synthetic days';
+ const {process,...linkFields}=link;const linked=(b=linkedBase,settings=linkFields)=>createAdProject(b,{kind:'mrf-terminal',...settings},provenance);
+ const cases=[];const add=(id,status,document)=>cases.push({id,status,document});
+ const edit=(doc,fn)=>{const x=structuredClone(doc);fn(x);return x;};
+ const m=manual(),l=linked();add('manual','READY',m);add('linked-reject','READY',l);
+ add('included-water','READY',manual(read('mrf/mrf-with-water')));add('annual-base-manual','READY',manual(read('mrf/mrf-annual')));
+ add('cysteine','READY',manual(base,read('ad/cysteine-synthetic')));
+ add('zero-route','READY',edit(l,x=>x.ad.declarations[0].routeFraction=0));
+ add('full-route','READY',edit(l,x=>x.ad.declarations[0].routeFraction=1));
+ add('half-conversion','READY',edit(l,x=>x.ad.declarations[0].conversionFraction=0.25));
+ add('thermophilic','READY',edit(m,x=>{x.ad.input.regime='THERMOPHILIC';x.ad.input.reactorTempC=55;}));
+ add('zero-conversion','READY',edit(m,x=>x.ad.input.feeds[0].conversionFraction=0));
+ add('zero-manual-feed','READY',edit(m,x=>x.ad.input.feeds[0].wetKgPerDay=0));
+ add('missing-ad','MISSING_INPUT',edit(m,x=>x.ad=null));
+ add('missing-base-period','MISSING_INPUT',edit(l,x=>x.mrf.mrf.periodDays=null));
+ add('invalid-base-period','INVALID',edit(l,x=>x.mrf.mrf.periodDays=-1));
+ add('unknown-stream','INVALID',edit(l,x=>x.ad.streamKey='unknown'));
+ add('bad-fraction','INVALID',edit(l,x=>x.ad.declarations[0].routeFraction=1.01));
+ add('bad-component-order','INVALID',edit(l,x=>x.ad.declarations[0].id='wrong'));
+ add('missing-chemistry','INVALID',edit(l,x=>delete x.ad.declarations[0].substrate));
+ add('extra-settings','INVALID',edit(l,x=>x.ad.settings.feeds=[]));
+ add('bad-heat-efficiency','INVALID',edit(m,x=>x.ad.input.chpHeatEfficiency=0.99));
+ add('invalid-manual-missing','INVALID',edit(m,x=>delete x.ad.input.feeds[0].wetKgPerDay));
+ add('bad-biodegradable-inventory','INVALID',edit(l,x=>{const c=x.mrf.mrf.source.components[0];c.biodegradableDryMass=0;c.remainingDryMass=c.dryMass;}));
+ const sold=edit(l,x=>{x.ad.streamKey=JSON.stringify(['product','screen','recovery']);x.mrf.mrf.pricing={currency:'TRY',priceDate:'2026-12-09',source:{kind:'SYNTHETIC',citation:'Synthetic unit price, not a quote'},products:[{productId:'recovery',marketedFraction:0.5,pricePerTonne:1}]};});
+ add('sold-product-conflict','INVALID',sold);add('sold-product-zero-route','READY',edit(sold,x=>x.ad.declarations[0].routeFraction=0));
+ add('unsold-product','READY',edit(sold,x=>x.mrf.mrf.pricing.products[0].marketedFraction=0));
+ const annual=read('mrf/mrf-annual'),fresh=replayAdProject(manual(annual));
+ if(fresh.status!=='READY')throw new Error('Original annual MRF fixture not ready');
+ const key=annual.mrf.landfill.routes.find(x=>x.key.includes('final-reject')).key;
+ const stream=fresh.result.mrf.process.terminalStreams.find(x=>x.key===key);
+ const decls=stream.components.map(c=>({...linkFields.declarations[0],id:c.id,routeFraction:0.2,degradableFractionOfVs:0}));
+ const material=linked(annual,{streamKey:key,declarations:decls,settings:linkFields.settings});
+ add('landfill-route-conflict','INVALID',material);
+ add('landfill-zero-route','READY',edit(material,x=>x.ad.declarations.forEach(d=>d.routeFraction=0)));
+ add('material-linked-external','READY',edit(material,x=>x.mrf.mrf.landfill.routes.find(r=>r.key===key).destination='external'));
+ add('inert-provenance','READY',edit(m,x=>x.provenance.ad.note='Synthetic <script>ignored</script> Türkçe 🌱'));
+ return cases;
+}

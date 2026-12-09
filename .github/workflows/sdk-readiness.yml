@@ -94,6 +94,14 @@ jobs:
         run: python tools/projects/verify_mrf_archive.py --out "$RUNNER_TEMP/oe-projects/mrf-archive.json"
       - name: Verify independent MRF and revenue vectors in both engines
         run: python tools/science/mrf_parity.py --report "$RUNNER_TEMP/oe-projects/mrf-parity.json"
+      - name: Verify V8 AD project archives and independent CLI replay
+        run: python tools/projects/verify_ad_project.py --out "$RUNNER_TEMP/oe-projects/ad-project-archive.json"
+      - name: Verify portable AD workbench controller
+        run: node --test tools/ad/project-workbench.test.mjs
+      - name: Compile and verify embedded AD V8 workbench engine
+        run: |
+          node tools/ad/build_project_workbench.mjs . "$RUNNER_TEMP/oe-projects/OpenEnviro_AD_V8.html"
+          node --experimental-vm-modules tools/ad/verify_embedded_workbench.mjs "$RUNNER_TEMP/oe-projects/OpenEnviro_AD_V8.html"
       - name: Preserve project archive interoperability evidence
         uses: actions/upload-artifact@v7
         with:
@@ -108,6 +116,8 @@ jobs:
             ${{ runner.temp }}/oe-projects/leachate-parity.json
             ${{ runner.temp }}/oe-projects/mrf-archive.json
             ${{ runner.temp }}/oe-projects/mrf-parity.json
+            ${{ runner.temp }}/oe-projects/ad-project-archive.json
+            ${{ runner.temp }}/oe-projects/OpenEnviro_AD_V8.html
           if-no-files-found: error
           retention-days: 14
       - name: Run full scientific parity

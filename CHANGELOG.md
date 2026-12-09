@@ -2,6 +2,13 @@
 
 Public releases and their immutable source tags are the publication record. SDK and web versions evolve independently.
 
+## Unreleased — Portable AD project replay (PR15)
+
+- Added a strict V8 project wrapper retaining all prior V7 scopes and a fresh manual or explicit terminal MRF-to-AD calculation. Positive routing that conflicts with declared landfill allocation or product sales is rejected; no annual AD credit or automatic municipal write-back.
+- Added independent TypeScript/Python archive readers and writers, a V1–V8 inspection dispatcher, bounded local CLIs with explicit attachment/export, and independent replay/forgery/route-conflict checks.
+- Added a separate TR/EN/DE portable V8 workbench with explicit archive inspection, draft settings, one-step undo and local exports. Its embedded engine, controller and native browser gates are separate from the main PWA.
+- Main PWA, Connect tool catalog, published SDKs and external scientific acceptance remain unchanged. Main AD workspace and broader plant integration remain open.
+
 ## Unreleased — Independent anaerobic digestion screening (PR14)
 
 - Added explicit CHONS stoichiometric AD screening with independent TypeScript and Python implementations, reaction-water and mass closure, HRT/OLR sizing, CHP and digestate partitions.

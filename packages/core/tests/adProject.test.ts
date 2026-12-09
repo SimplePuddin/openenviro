@@ -1,0 +1,32 @@
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import {readFileSync} from 'node:fs';
+import {adProjectVectors} from '../../../tools/projects/ad_project_vectors.mjs';
+import {parseAdProject,replayAdProject,AD_PROJECT_SCOPE} from '../src/adProject.ts';
+import {encodeAdArchive,inspectAdArchive,inspectAdConnectedArchive} from '../src/adArchive.ts';
+import {projectJsonBytes,projectResultsAgree,decodeProjectZip,encodeProjectZip,readProjectJson} from '../src/projectArchiveFormat.ts';
+import {encodeProjectArchiveEnvelope} from '../src/projectArchiveEnvelope.ts';
+const vectors=adProjectVectors();
+const fixture=(id:string)=>structuredClone(vectors.find(x=>x.id===id)!.document);
+const near=(a:number,b:number)=>assert.ok(Math.abs(a-b)<=1e-7+Math.abs(b)*1e-10,`${a} vs ${b}`);
+for(const {id,status,document} of vectors)test('V8 '+id,async()=>{
+ const before=projectJsonBytes(document),fresh=replayAdProject(document);assert.equal(fresh.status,status);assert.deepEqual(projectJsonBytes(document),before);
+ const bytes=await encodeAdArchive(document),loaded=await inspectAdArchive(bytes);assert.equal(loaded.resultStatus,'REPRODUCED');assert.ok(projectResultsAgree(loaded.replay,fresh));assert.ok(projectResultsAgree(loaded.document,parseAdProject(document)));assert.deepEqual(await encodeAdArchive(loaded.document),bytes);
+});
+test('Independent 10-day MRF to AD mass and methane oracle',()=>{
+ const r=replayAdProject(fixture('linked-reject')).result!;const a=r.ad.result,l=r.ad.link!;
+ near(l.periodDays,10);near(l.allocations[0].availableWetKgPerDay,7500);near(l.allocations[0].routedWetKgPerDay,3000);near(l.allocations[0].remainingWetKgPerDay,4500);near(a.gas.methaneNm3PerDay,100.863);near(a.feedTotals.slurryKgPerDay,3000);near(a.balances.massErrorKgPerDay,0);near(a.balances.methaneErrorNm3PerDay,0);
+ assert.ok(r.warnings.includes('NO_AD_ANNUALIZATION_OR_MUNICIPAL_DIVERSION_CREDIT'));
+});
+test('Manual AD is not claimed as city diversion',()=>{const r=replayAdProject(fixture('manual'));assert.equal(r.result!.ad.link,null);near(r.result!.ad.result.gas.methaneNm3PerDay,336.21);assert.ok(r.result!.warnings.includes('AD_MANUAL_FEED_NOT_CONNECTED_TO_CITY_MASS'));});
+test('Fresh V7 ledger is the sole feed authority',()=>{const p=fixture('linked-reject');p.mrf.mrf.periodDays=20;const r=replayAdProject(p);assert.equal(r.status,'READY');near(r.result!.ad.link!.allocations[0].routedWetKgPerDay,1500);near(r.result!.ad.result.gas.methaneNm3PerDay,50.4315);});
+test('Conflict codes distinguish routing, missing input and calculation',()=>{for(const id of ['sold-product-conflict','landfill-route-conflict'])assert.equal(replayAdProject(fixture(id)).issues.at(-1)!.code,'ROUTING_CONFLICT');assert.equal(replayAdProject(fixture('unknown-stream')).issues.at(-1)!.code,'SOURCE_UNAVAILABLE');assert.equal(replayAdProject(fixture('missing-base-period')).scopes.ad,'BLOCKED');});
+test('Reject model identity and extra input snapshot',()=>{const a=fixture('manual');a.model.fingerprint='bad';assert.throws(()=>parseAdProject(a));const b=fixture('linked-reject');(b.ad as Record<string,unknown>).process={};assert.throws(()=>parseAdProject(b));});
+test('Reject blank terminal selection and oversized provenance',()=>{const a=fixture('linked-reject');if(a.ad?.kind!=='mrf-terminal')throw Error();a.ad.streamKey='  ';assert.throws(()=>parseAdProject(a));const b=fixture('manual');b.provenance.ad.note='x'.repeat(2001);assert.throws(()=>parseAdProject(b));});
+test('Reject accessors without executing',()=>{let called=false;const a=fixture('manual');Object.defineProperty(a,'ad',{enumerable:true,get(){called=true;return null;}});assert.throws(()=>parseAdProject(a));assert.equal(called,false);});
+test('Reject unsupported prototypes, duplicate keys and unsafe property names',()=>{const a=fixture('manual');Object.setPrototypeOf(a,{hidden:true});assert.throws(()=>parseAdProject(a));assert.throws(()=>readProjectJson(new TextEncoder().encode('{"ad":1,"ad":2}')));assert.throws(()=>readProjectJson(new TextEncoder().encode('{"__proto__":1}')));});
+test('Reject CRC tampering',async()=>{const b=await encodeAdArchive(fixture('manual'));b[100]^=1;await assert.rejects(inspectAdArchive(b));});
+test('Reject rehashed false numerical results',async()=>{const p=fixture('manual'),r=replayAdProject(p);r.result!.ad.result.gas.methaneNm3PerDay+=1;const b=await encodeProjectArchiveEnvelope(projectJsonBytes(p),projectJsonBytes(r),8,AD_PROJECT_SCOPE);await assert.rejects(inspectAdArchive(b),/stored results/);});
+test('Reject altered manifest scope',async()=>{const b=decodeProjectZip(await encodeAdArchive(fixture('manual')));const m=readProjectJson(b['manifest.json']) as Record<string,unknown>;m.scope='fake';b['manifest.json']=projectJsonBytes(m);await assert.rejects(inspectAdArchive(encodeProjectZip(b)));});
+test('Reject truncated and oversized archives',async()=>{const b=await encodeAdArchive(fixture('manual'));await assert.rejects(inspectAdArchive(b.subarray(0,b.length-1)));await assert.rejects(inspectAdArchive(new Uint8Array(1024*1024+1)));});
+for(const [file,kind] of [['projects/synthetic-medium','project'],['engineering/connected-teaching','engineering'],['operations/operations-teaching','operations'],['transport/transport-teaching','transport'],['material/material-teaching','material'],['water/water-teaching','water'],['mrf/mrf-teaching','mrf']])test('Previous archive remains readable: '+kind,async()=>{const data=readFileSync(new URL('../../../data/'+file+'.openenviro',import.meta.url));const loaded=await inspectAdConnectedArchive(new Uint8Array(data));assert.equal(loaded.kind,kind);assert.equal(loaded.resultStatus,'REPRODUCED');});
