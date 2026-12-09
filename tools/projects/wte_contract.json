@@ -1,0 +1,19 @@
+{
+  "model": {
+    "id": "connected-wte-v1",
+    "fingerprint": "sha256:b3083ea80edae1275f0a4f92f6f9a124963c390adf4d7759ca5b3ea3a9bcfd1c"
+  },
+  "scope": "connected-city-wte-v1",
+  "sourcePins": {
+    "packages/core/src/wteProject.ts": "ad8bf13c262d8195a3ac7991b9c88dab70bac3ac1cfd7bc7d49d2ae4d549c914",
+    "packages/core/src/wteArchive.ts": "44b296355cdd18bd75ca52ee02b598092b41aa237ff7c73f0cc32087061a473f",
+    "tools/projects/wte_archive.py": "25a23edafb44b5bfa7b19fa365b78974fe01975722e635a771603692a24caa23",
+    "packages/core/src/wteIdentity.ts": "68e6c9d12fe89df40d76ac1d9fe1459d99d62bd865d61bf2000deb17062bc5dd",
+    "packages/core/src/adProjectIdentity.ts": "eb2ed6a856026bd874cefac4386629678895b91cd6cc048f1ee5594da0039198",
+    "packages/core/src/mrfProjectIdentity.ts": "e888bd94b921eb8959473dcc911663d20e1400e2a2c9326c734d5ee78df5ef3d",
+    "packages/core/src/projectArchiveEnvelope.ts": "e4011553e7b61d9fa1640ba8803d1728a2150eca351554c0098af09b4cb1d806",
+    "packages/core/src/projectArchiveFormat.ts": "a7ba6dfcd1f912817ac88942bcd16bda05fe4d2ccf8ad05d8b33cac90c36c693",
+    "tools/projects/ad_contract.json": "47db6e60fed543229c8bbd1bfdef1c3d60ef5db3da2ba582a8744a7826c0c1ac",
+    "tools/projects/mrf_contract.json": "4645783549ec76785bc7b96d1315b4e0bfa44c2a3517eb4784becb95105a6829"
+  }
+}

@@ -1,5 +1,11 @@
 # Changelog
 
+### PR19 — Detached V9 WtE project and shared terminal routing
+
+- Add explicit V7 or V8 base, manual and single MRF terminal WtE settings, AD reservation and capacity-limited WtE routing ledger, dry composition reconciliation and conservative sale/landfill conflict rejection.
+- Add independent TypeScript and Python V9 envelope, strict replay and V1–V9 inspection, bounded file CLI with explicit draft handling, cross-language archives and independent routing checks.
+- Keep all previous solvers, main PWA, SDK exports and 17-tool Connect catalog unchanged. No annual allocation, digestate routing, plant-level financial/energy totals or external scientific approval.
+
 ### PR18 — Independent waste-to-energy screening candidate
 
 - Add explicit daily complete-oxidation, capacity/bypass, three heating-value bases, direct fossil/biogenic CO2, ash and conceptual dry acid-gas capture with reagent mass closure, and signed net energy.

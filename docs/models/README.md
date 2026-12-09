@@ -76,3 +76,7 @@ The equations here are an implementation-oriented summary. Check the linked sour
 See [AD model contract, equations and limitations](anaerobic-digestion.md) and [independent reference vectors](ad-reference-vectors.json). This separate conceptual model does not imply a complete connected plant or biological validation.
 
 PR15 adds a [V8 portable AD project replay contract](../architecture/ad-project.md): explicit source attachment, conflict checks and independent TypeScript/Python replay. It does not change the AD scientific formulas or imply external validation.
+
+### E04 V9 waste-to-energy project replay
+
+See the [WtE model and scientific limits](waste-to-energy.md) and [V9 project contract](../architecture/wte-project.md). V9 combines detached daily screenings only; previous archive and model identities remain unchanged.
