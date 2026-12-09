@@ -167,11 +167,13 @@ def npm_package(root,out):
         # Test actual installed tarball, not the repository's TypeScript sources.
         specs=[metadata['name']+(k[1:] if k!='.' else '') for k in metadata['exports']]
         shutil.copyfile(root/'docs/models/mrf-reference-vectors.json',consumer/'mrf-reference-vectors.json')
+        shutil.copyfile(root/'docs/models/ad-reference-vectors.json',consumer/'ad-reference-vectors.json')
         (consumer/'smoke.mjs').write_text('''import assert from 'node:assert/strict';
 import {readFileSync} from 'node:fs';
 import {dailyWaste, projectPopulation} from '@simplepuddin/openenviro-core';
 import {calculateLandfillYear} from '@simplepuddin/openenviro-core/landfillWaste';
 import {calculateMrf, estimateMrfRevenue} from '@simplepuddin/openenviro-core/mrf';
+import {makeAdRecord,replayAdRecord} from '@simplepuddin/openenviro-core/adRecord';
 assert.equal(dailyWaste(1000000,1.1),1100);
 const r=projectPopulation(2010,500000,2020,600000,2030);
 assert.ok(Math.abs(r.arithmetic-700000)<1e-6&&Math.abs(r.geometric-720000)<1e-6);
@@ -191,6 +193,18 @@ for(const vector of references.vectors){
   }
 }
 console.log('Installed MRF reference vectors PASS: '+references.vectors.length);
+const ad=JSON.parse(readFileSync(new URL('./ad-reference-vectors.json',import.meta.url),'utf8'));
+assert.equal(ad.schemaVersion,'openenviro-ad-reference-vectors-v1');assert.equal(ad.vectors.length,3);
+for(const v of ad.vectors){
+  const record=makeAdRecord(v.operation,v.input);const result=record.result;
+  for(const [path,expected] of Object.entries(v.expected)){
+    const actual=path.split('.').reduce((value,key)=>value[key],result);
+    if(typeof expected==='number')assert.ok(Number.isFinite(actual)&&Math.abs(actual-expected)<=1e-7+1e-10*Math.abs(expected),v.id+': '+path);
+    else assert.deepEqual(actual,expected,v.id+': '+path);
+  }
+  assert.equal(replayAdRecord(record).status,'REPLAY_VERIFIED');
+}
+console.log('Installed AD reference vectors PASS: '+ad.vectors.length);
 for (const spec of '''+json.dumps(specs)+''') await import(spec);
 console.log('Installed ESM package PASS; '+'''+str(len(specs))+'''+' entry points');\n''',encoding='utf-8')
         run(['node','smoke.mjs'],consumer,log=out/'npm-consumer-runtime.log')
@@ -198,7 +212,7 @@ console.log('Installed ESM package PASS; '+'''+str(len(specs))+'''+' entry point
         run(['node',root/'apps/web/node_modules/typescript/bin/tsc','--noEmit','--strict','--target','es2023','--module','nodenext','--moduleResolution','nodenext','smoke.ts'],consumer,log=out/'npm-consumer-types.log')
         shutil.copyfile(pkg/'API.json',dest/'API.json')
         shutil.copyfile(pkg/'package.json',dest/'package-metadata.json')
-    return {'name':metadata['name'],'version':metadata['version'],'entry_points':len(specs),'sha256':sha(artifact.read_bytes()),'mrf_reference_vectors':10}
+    return {'name':metadata['name'],'version':metadata['version'],'entry_points':len(specs),'sha256':sha(artifact.read_bytes()),'mrf_reference_vectors':10,'ad_reference_vectors':3}
 
 def web_gate(root,out,*,browser):
     p=run(['node','--test','--test-reporter=tap','--experimental-test-coverage','packages/core/tests/*.test.ts'],root,log=out/'typescript-coverage.tap',timeout=1200)

@@ -1,0 +1,51 @@
+{
+  "feeds": [
+    {
+      "id": "cysteine model",
+      "wetKgPerDay": 1000,
+      "totalSolidsFraction": 0.121156,
+      "volatileFractionOfSolids": 1,
+      "degradableFractionOfVs": 1,
+      "conversionFraction": 1,
+      "substrate": {
+        "C": 0.29738518934266567,
+        "H": 0.05823896464062861,
+        "O": 0.2641222886196309,
+        "N": 0.11563603948628214,
+        "S": 0.2646175179107927
+      },
+      "source": {
+        "kind": "SYNTHETIC",
+        "citation": "Original stoichiometric teaching scenario; not measured plant data"
+      }
+    }
+  ],
+  "addedWaterKgPerDay": 100,
+  "slurryDensityKgPerM3": 1000,
+  "minHrtDays": 20,
+  "maxOlrKgVsPerM3Day": 3,
+  "workingVolumeFraction": 0.8,
+  "regime": "THERMOPHILIC",
+  "inletTempC": 15,
+  "reactorTempC": 55,
+  "slurryHeatCapacityKjPerKgK": 4.18,
+  "heatLossKwhPerDay": 40,
+  "auxElectricKwhPerDay": 80,
+  "gasCaptureFraction": 0.9,
+  "chpFractionOfCaptured": 0.8,
+  "flareFractionOfCaptured": 0.2,
+  "chpDestructionFraction": 0.98,
+  "flareDestructionFraction": 0.99,
+  "methaneLhvKwhPerNm3": 9.94,
+  "chpElectricEfficiency": 0.35,
+  "chpHeatEfficiency": 0.45,
+  "ammoniaRetainedFraction": 0.7,
+  "sulfideRetainedFraction": 0.25,
+  "cakeSolidsFraction": 0.8,
+  "cakeWaterFraction": 0.2,
+  "cakeSolutesFraction": 0.2,
+  "source": {
+    "kind": "SYNTHETIC",
+    "citation": "Original stoichiometric teaching scenario; not measured plant data"
+  }
+}

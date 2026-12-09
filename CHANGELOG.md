@@ -2,6 +2,13 @@
 
 Public releases and their immutable source tags are the publication record. SDK and web versions evolve independently.
 
+## Unreleased — Independent anaerobic digestion screening (PR14)
+
+- Added explicit CHONS stoichiometric AD screening with independent TypeScript and Python implementations, reaction-water and mass closure, HRT/OLR sizing, CHP and digestate partitions.
+- Added an explicit single-terminal-stream MRF adapter, bounded standalone JSON replay, two offline CLI commands surfaces and a buildable Turkish single-file laboratory.
+- Added local SDK candidate exports and installed-package reference checks. No registry publication, automatic municipal reallocation, V8 archive, main web UI or Connect tool-catalog change.
+- External validation, BMP measurements, biological kinetics and site design remain open.
+
 ## Unreleased — Academic evidence foundation
 
 - Updated the public documentation, citation metadata and model traceability register.

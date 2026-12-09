@@ -109,3 +109,9 @@ __all__ += ['LEACHATE_LIMITS', 'calculate_water_balance', 'calculate_leachate_lo
 
 from .mrf import MRF_LIMITS, MRF_ELEMENTS, calculate_mrf, estimate_mrf_revenue
 __all__ += ['MRF_LIMITS', 'MRF_ELEMENTS', 'calculate_mrf', 'estimate_mrf_revenue']
+
+from .anaerobic_digestion import calculate_anaerobic_digestion
+from .ad_mrf_link import calculate_ad_from_mrf
+from .ad_record import make_ad_record, replay_ad_record, parse_ad_json
+__all__ += ['calculate_anaerobic_digestion', 'calculate_ad_from_mrf',
+            'make_ad_record', 'replay_ad_record', 'parse_ad_json']

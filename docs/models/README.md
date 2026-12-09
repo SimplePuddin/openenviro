@@ -69,3 +69,7 @@ The new period bucket uses explicit precipitation, rainfall-runoff fraction, sup
 ## Review requirement
 
 The equations here are an implementation-oriented summary. Check the linked source for exact validation, field names and boundary conditions. Source inputs, units and applicability need independent review before use in a real engineering decision. Do not infer that every calculation in a group is validated by one published constant or case. See [review checklist](review-and-archive.md).
+
+### E03 independent anaerobic digestion screening
+
+See [AD model contract, equations and limitations](anaerobic-digestion.md) and [independent reference vectors](ad-reference-vectors.json). This separate conceptual model does not imply a complete connected plant or biological validation.

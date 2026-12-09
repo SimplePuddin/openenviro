@@ -1,0 +1,106 @@
+{
+  "process": {
+    "periodDays": 10,
+    "components": [
+      {
+        "id": "organic",
+        "wetMass": 100,
+        "waterMass": 81.9844,
+        "dryMass": 18.0156,
+        "elementMasses": {
+          "C": 7.2059999999999995,
+          "H": 1.2096,
+          "O": 9.6,
+          "N": 0.0,
+          "S": 0.0,
+          "P": 0
+        },
+        "uncharacterizedDryMass": 0,
+        "biodegradableDryMass": 18.0156,
+        "remainingDryMass": 0
+      }
+    ],
+    "stages": [
+      {
+        "id": "screen",
+        "capacityTonnesPerHour": 10,
+        "operatingHours": 20,
+        "availabilityFraction": 1,
+        "products": [
+          {
+            "id": "recovery",
+            "targetComponentIds": [
+              "organic"
+            ],
+            "allocations": [
+              {
+                "componentId": "organic",
+                "fraction": 0.25
+              }
+            ]
+          }
+        ],
+        "otherOutflow": {
+          "id": "other",
+          "allocations": [
+            {
+              "componentId": "organic",
+              "fraction": 0
+            }
+          ]
+        }
+      }
+    ]
+  },
+  "streamKey": "[\"final-reject\",\"screen\",\"final-reject\"]",
+  "declarations": [
+    {
+      "id": "organic",
+      "volatileFractionOfSolids": 1,
+      "degradableFractionOfVs": 1,
+      "conversionFraction": 0.5,
+      "substrate": {
+        "C": 0.39998667821221606,
+        "H": 0.06714181043095983,
+        "O": 0.5328715113568241,
+        "N": 0.0,
+        "S": 0.0
+      },
+      "source": {
+        "kind": "SYNTHETIC",
+        "citation": "Original stoichiometric teaching scenario; not measured plant data"
+      },
+      "routeFraction": 0.4
+    }
+  ],
+  "settings": {
+    "addedWaterKgPerDay": 0,
+    "slurryDensityKgPerM3": 1000,
+    "minHrtDays": 20,
+    "maxOlrKgVsPerM3Day": 3,
+    "workingVolumeFraction": 0.8,
+    "regime": "MESOPHILIC",
+    "inletTempC": 15,
+    "reactorTempC": 35,
+    "slurryHeatCapacityKjPerKgK": 4.18,
+    "heatLossKwhPerDay": 40,
+    "auxElectricKwhPerDay": 80,
+    "gasCaptureFraction": 0.9,
+    "chpFractionOfCaptured": 0.8,
+    "flareFractionOfCaptured": 0.2,
+    "chpDestructionFraction": 0.98,
+    "flareDestructionFraction": 0.99,
+    "methaneLhvKwhPerNm3": 9.94,
+    "chpElectricEfficiency": 0.35,
+    "chpHeatEfficiency": 0.45,
+    "ammoniaRetainedFraction": 1,
+    "sulfideRetainedFraction": 0.5,
+    "cakeSolidsFraction": 0.8,
+    "cakeWaterFraction": 0.2,
+    "cakeSolutesFraction": 0.2,
+    "source": {
+      "kind": "SYNTHETIC",
+      "citation": "Original stoichiometric teaching scenario; not measured plant data"
+    }
+  }
+}
