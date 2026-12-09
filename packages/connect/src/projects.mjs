@@ -1,5 +1,5 @@
 /**
- * Read-only project tools. The seven parsers, replayers and archive
+ * Read-only project tools. The eight parsers, replayers and archive
  * readers remain the numerical and portable-format authorities. No filesystem,
  * network, example defaults, imported result cache or application state is used.
  */
@@ -20,6 +20,9 @@ import { encodeWaterArchive, inspectWaterArchive, WATER_ARCHIVE_SCOPE } from '..
 import { parseMrfProject, replayMrfProject } from '../../core/src/mrfProject.ts';
 import { encodeMrfArchive, inspectMrfArchive, MRF_ARCHIVE_SCOPE } from '../../core/src/mrfArchive.ts';
 import { MRF_AMOUNT_FIELDS, MRF_ELEMENT_FIELDS } from './mrfModels.mjs';
+import { parseAdProject, replayAdProject } from '../../core/src/adProject.ts';
+import { encodeAdArchive, inspectAdArchive, AD_ARCHIVE_SCOPE } from '../../core/src/adArchive.ts';
+import { AD_FIELD_UNITS } from './adModels.mjs';
 import { WATER_AMOUNT_FIELDS, TREATMENT_WATER_FIELDS, TREATMENT_LOAD_FIELDS, TREATMENT_CONCENTRATION_FIELDS } from './waterModels.mjs';
 import { decodeProjectZip, readProjectJson, projectSha256, PROJECT_ARCHIVE_MAX_BYTES } from '../../core/src/projectArchiveFormat.ts';
 
@@ -43,6 +46,7 @@ const FORMATS = [
   { version: 5, kind: 'openenviro-material-project', scope: MATERIAL_ARCHIVE_SCOPE, parse: parseMaterialProject, replay: replayMaterialProject, inspect: inspectMaterialArchive, encode: encodeMaterialArchive },
   { version: 6, kind: 'openenviro-water-project', scope: WATER_ARCHIVE_SCOPE, parse: parseWaterProject, replay: replayWaterProject, inspect: inspectWaterArchive, encode: encodeWaterArchive },
   { version: 7, kind: 'openenviro-mrf-project', scope: MRF_ARCHIVE_SCOPE, parse: parseMrfProject, replay: replayMrfProject, inspect: inspectMrfArchive, encode: encodeMrfArchive },
+  { version: 8, kind: 'openenviro-ad-project', scope: AD_ARCHIVE_SCOPE, parse: parseAdProject, replay: replayAdProject, inspect: inspectAdArchive, encode: encodeAdArchive },
 ];
 
 function fail(code, message) {
@@ -148,8 +152,8 @@ function projectLayers(document) {
     layers.push({ document: current, format, path: path || '$' });
     // V7 has an explicit optional water branch sharing the exact material base.
     // Record its identity/provenance once, then traverse the common material chain.
-    if (format.version === 7 && current.water) layers.push({ document: current.water, format: FORMATS[5], path: 'water' });
-    const child = ({ 2: 'project', 3: 'engineering', 4: 'operations', 5: 'transport', 6: 'material', 7: 'material' })[format.version];
+    if (format.version === 7 && current.water) layers.push({ document: current.water, format: FORMATS[5], path: path ? `${path}.water` : 'water' });
+    const child = ({ 2: 'project', 3: 'engineering', 4: 'operations', 5: 'transport', 6: 'material', 7: 'material', 8: 'mrf' })[format.version];
     if (!child) break;
     path = path ? `${path}.${child}` : child;
     current = current[child];
@@ -163,9 +167,9 @@ function resultLayers(item) {
   for (const layer of item.layers) {
     const version = layer.format.version;
     if (version === 1) break;
-    if (item.format.version === 7 && version === 6) { results.set(6, item.replay.result?.water ?? null); continue; }
+    if (item.format.version >= 7 && version === 6) { results.set(6, results.get(7)?.water ?? null); continue; }
     results.set(version, result);
-    const child = ({ 3: 'engineering', 4: 'operations', 5: 'transport', 6: 'material', 7: 'material' })[version];
+    const child = ({ 3: 'engineering', 4: 'operations', 5: 'transport', 6: 'material', 7: 'material', 8: 'mrf' })[version];
     if (!child) break;
     result = result?.[child] ?? null;
   }
@@ -174,6 +178,8 @@ function resultLayers(item) {
 
 function metadataFor(item) {
   const city = item.layers.at(-1).document;
+  const mrfDocument = item.layers.find(layer => layer.format.version === 7)?.document;
+  const mrfReplay = item.format.version === 8 ? replayMrfProject(item.document.mrf) : item.format.version === 7 ? item.replay : null;
   const declaredLayers = item.layers.filter(layer => layer.format.version > 1).map(layer => ({
     path: layer.path, scope: layer.format.scope, declarations: layer.document.provenance,
     ...(layer.format.version === 6 ? { declaredInputMetadata: layer.document.metadata } : {}),
@@ -198,7 +204,8 @@ function metadataFor(item) {
       referenceStatus: item.format.version >= 2 ? 'OPEN_REFERENCE_DISCREPANCY' : 'NOT_APPLICABLE_TO_SHARED_CITY_SCOPE',
       stableAcceptance: 'BLOCKED_EXTERNAL_ACCEPTANCE',
       integrityIsScientificCertification: false,
-      ...(item.format.version === 7 ? { mrf: 'CONCEPTUAL_MRF', includedScopeStatus: item.replay.scopes, revenue: item.document.mrf.pricing === null ? 'EXCLUDED' : 'POTENTIAL_GROSS_REVENUE_ONLY', landfillAlternative: item.document.mrf.landfill === null ? 'EXCLUDED' : 'EXPLICIT_REPEATED_ASSUMPTIONS', optionalWater: item.document.water === null ? 'EXCLUDED' : 'CONCEPTUAL_NOT_HELP' } : {}),
+      ...(mrfDocument ? { mrf: 'CONCEPTUAL_MRF', includedScopeStatus: mrfReplay.scopes, revenue: mrfDocument.mrf.pricing === null ? 'EXCLUDED' : 'POTENTIAL_GROSS_REVENUE_ONLY', landfillAlternative: mrfDocument.mrf.landfill === null ? 'EXCLUDED' : 'EXPLICIT_REPEATED_ASSUMPTIONS', optionalWater: mrfDocument.water === null ? 'EXCLUDED' : 'CONCEPTUAL_NOT_HELP' } : {}),
+      ...(item.format.version === 8 ? { ad: 'CONCEPTUAL_STEADY_DAILY_AD', adScopeStatus: item.replay.scopes, annualAd: 'NOT_MODELED', diversionCredit: 'NOT_MODELED', downstreamDigestate: 'NOT_MODELED' } : {}),
     },
   };
 }
@@ -289,6 +296,7 @@ function comparisonBasis(item) {
       annual: mrf.landfill ? { startYear: mrf.landfill.startYear, endYear: mrf.landfill.endYear, assumption: mrf.landfill.assumption, terminalKeys: mrf.landfill.routes.map(r => r.key) } : null,
       waterIncluded: Boolean(water),
     } } : {}),
+    ...(item.format.version === 8 ? { ad: { sourceKind: item.document.ad?.kind ?? null, streamKey: item.document.ad?.kind === 'mrf-terminal' ? item.document.ad.streamKey : null, feedIds: item.document.ad?.kind === 'manual' ? Array.isArray(item.document.ad.input.feeds) ? item.document.ad.input.feeds.map(f => f?.id ?? null) : null : item.document.ad?.declarations.map(d => d?.id ?? null) ?? null, timeBasis: 'steady daily', gasVolumeBasis: 'dry ideal gas at 0 C and 101.325 kPa; CH4 and CO2 only' } } : {}),
   };
 }
 
@@ -372,6 +380,11 @@ function comparisonMetrics(item) {
       for (const [field, value] of Object.entries(mrf.landfill.totals)) add(`mrf.annual.${field}`, 'tonnes over city schedule', value);
       for (const [field, unit] of Object.entries({landfillMass:'tonnes over city schedule',occupiedVolume:'m3',targetAirspace:'m3',siteArea:'m2'})) add(`mrf.annual.delta.${field}`, unit, mrf.landfill.delta[field]);
     }
+  }
+  const ad = results.get(8)?.ad?.result;
+  if (ad) for (const branch of ['feedTotals','reactor','gas','digestate','digestate.cake','digestate.liquid','methaneManagement','energy','balances']) {
+    const values = branch.split('.').reduce((value, key) => value[key], ad);
+    for (const [field, unit] of Object.entries(AD_FIELD_UNITS[branch])) add(`ad.${branch}.${field}`, unit, values[field]);
   }
   return metrics;
 }
@@ -470,9 +483,10 @@ const documentProperties = [
   { transport: { type: 'object' }, physical: { type: 'object' }, elemental: { type: 'object' }, biodegradability: { type: 'object' }, provenance: { type: 'object' } },
   { material: { type: 'object' }, hydrology: { type: ['object','null'] }, quality: { type: ['object','null'] }, treatment: { type: ['object','null'] }, metadata: { type: 'object' }, provenance: { type: 'object' } },
   { material: { type: 'object' }, water: { type: ['object','null'] }, mrf: { type: 'object' }, provenance: { type: 'object' } },
+  { mrf: { type: 'object' }, ad: { type: ['object','null'] }, provenance: { type: 'object' } },
 ];
 const documentSchema = {
-  description: 'An explicit canonical V1–V7 project document. Nested model-specific sections and exact model fingerprints are validated by the original core parser; no example inputs are filled in.',
+  description: 'An explicit canonical V1–V8 project document. Nested model-specific sections and exact model fingerprints are validated by the original core parser; no example inputs are filled in.',
   oneOf: FORMATS.map((format, index) => ({ type: 'object', additionalProperties: false, required: ['kind', 'schemaVersion', 'model', ...Object.keys(documentProperties[index])], properties: { kind: { const: format.kind }, schemaVersion: { const: 1 }, model: modelSchema, ...documentProperties[index] } })),
 };
 function sourceSchema(extra = {}) {
@@ -492,7 +506,7 @@ function sourceSchema(extra = {}) {
 
 export const projectTools = {
   validate_scenario: {
-    description: 'Validate and freshly replay an explicit V1–V7 project or archive. Missing active inputs remain MISSING_INPUT; declarations are not independent source verification.',
+    description: 'Validate and freshly replay an explicit V1–V8 project or archive. Missing active inputs remain MISSING_INPUT; declarations are not independent source verification.',
     inputSchema: sourceSchema(),
     async run(args) {
       const item = await resolveProject(args);
@@ -508,7 +522,7 @@ export const projectTools = {
     },
   },
   replay_project: {
-    description: 'Run the actual deterministic solvers for a supplied V1–V7 project. Missing or invalid inputs return no numerical result; imported stored results are never used as a cache.',
+    description: 'Run the actual deterministic solvers for a supplied V1–V8 project. Missing or invalid inputs return no numerical result; imported stored results are never used as a cache.',
     inputSchema: sourceSchema(),
     async run(args) {
       const item = await resolveProject(args);
@@ -526,7 +540,7 @@ export const projectTools = {
     run: generateReport,
   },
   export_project: {
-    description: 'Produce canonical .openenviro archive bytes as base64 plus SHA-256, using the original encoder for the supplied V1–V7 scope. This returns data and never writes a file.',
+    description: 'Produce canonical .openenviro archive bytes as base64 plus SHA-256, using the original encoder for the supplied V1–V8 scope. This returns data and never writes a file.',
     inputSchema: sourceSchema(),
     async run(args) {
       const item = await resolveProject(args);

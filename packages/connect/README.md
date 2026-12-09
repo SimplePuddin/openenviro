@@ -1,6 +1,6 @@
 # OpenEnviro Connect
 
-Local application tools for the existing OpenEnviro calculation engines and all seven portable project archive versions. Version `0.1.0-alpha.3`; Node 24+. This package is a local distribution candidate, separate from the already published calculation SDKs. No registry publication is performed by its build or tests.
+Local application tools for the existing OpenEnviro calculation engines and all eight portable project archive versions. Version `0.1.0-alpha.4`; Node 24+. This package is a local distribution candidate, separate from the already published calculation SDKs. No registry publication is performed by its build or tests.
 
 ## Use the local package
 
@@ -14,7 +14,7 @@ From an OpenEnviro source checkout after `npm --prefix packages/connect ci --ign
 
 Saving a valid unfinished project requires `export --allow-draft --output NEW.openenviro`. The archive preserves missing inputs; its result remains `MISSING_INPUT` with exit code 2 and an explicit draft-written diagnostic. Invalid models and execution errors cannot bypass the ordinary output rule.
 
-The sixteen tools are `project_population`, `calculate_waste`, `design_landfill`, `simulate_methane`, `calculate_water_balance`, `calculate_leachate_loads`, `screen_leachate_treatment`, `calculate_mrf`, `estimate_mrf_revenue`, `explain_parameter`, `validate_scenario`, `inspect_project`, `replay_project`, `compare_scenarios`, `generate_report` and `export_project`. Read `TOOL_CATALOG.json` in the built package or use `schema` for exact schemas, limits and units.
+The seventeen tools are `project_population`, `calculate_waste`, `design_landfill`, `simulate_methane`, `calculate_water_balance`, `calculate_leachate_loads`, `screen_leachate_treatment`, `calculate_mrf`, `estimate_mrf_revenue`, `calculate_anaerobic_digestion`, `explain_parameter`, `validate_scenario`, `inspect_project`, `replay_project`, `compare_scenarios`, `generate_report` and `export_project`. Read `TOOL_CATALOG.json` in the built package or use `schema` for exact schemas, limits and units.
 
 The MRF tools require complete component ledgers, represented days, capacity/hours/availability and explicit product/other-outflow matrices. Mass units are tonnes over the supplied period. Capacity bypass is terminal; only processed reject feeds the next stage. Revenue is potential gross product revenue from supplied marketed fractions, signed wet-tonne prices, currency/date/source; costs and DCF are excluded. V7 adds optional unchanged water and an explicit yearly direct-landfill replacement alternative without modifying the baseline. All archive limits remain enforced; maximal valid engine results may be too large to export. No equipment, market, external destination or scientific acceptance is inferred.
 
@@ -43,3 +43,7 @@ All numeric results come from the original engines. All scientifically meaningfu
 - [Official SDK 2.5.0 releases](https://github.com/modelcontextprotocol/typescript-sdk/releases)
 
 MIT. Bundled dependencies retain their own license files. The core SDK versions and web application budgets are unchanged.
+
+## PR16: AD and V8
+
+`calculate_anaerobic_digestion` runs the accepted independent AD engine. Supply all feed, chemistry, conversion, HRT/OLR, energy and digestate parameters explicitly. The six project tools now support V8, including optional water inside V7; the original V1–V7 formats are unchanged. AD metrics are daily, not annual diversion, revenue, or site certification. Use the existing V8 workbench to edit projects; the main web app is not changed by this release.

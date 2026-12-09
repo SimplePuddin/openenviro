@@ -1,5 +1,12 @@
 # Changelog
 
+### PR16 — Connect AD and V8
+
+- Add the explicit daily AD tool to the existing local Connect facade and extend all six project tools to V8, preserving V1–V7.
+- Keep model limits, provenance, signed energy, optional water and daily/annual distinctions explicit.
+- Add source/installed AD tests, official client/CLI/Skill checks and independent Python parity; no registry publication or main PWA change.
+- PR16 FIX1: verify all eight explicit project-schema branches and all six project tools, including comparison inputs; preserve every earlier branch and bound terminal failure details while retaining full logs.
+
 Public releases and their immutable source tags are the publication record. SDK and web versions evolve independently.
 
 ## Unreleased — Portable AD project replay (PR15)

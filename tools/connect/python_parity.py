@@ -20,7 +20,8 @@ ABSOLUTE_TOLERANCE = 1e-7
 RELATIVE_TOLERANCE = 1e-10
 WATER_TOOLS = ("calculate_water_balance", "calculate_leachate_loads", "screen_leachate_treatment")
 MRF_TOOLS = ("calculate_mrf", "estimate_mrf_revenue")
-TOOLS = ("project_population", "calculate_waste", "design_landfill", "simulate_methane", *WATER_TOOLS, *MRF_TOOLS)
+AD_TOOLS = ("calculate_anaerobic_digestion",)
+TOOLS = ("project_population", "calculate_waste", "design_landfill", "simulate_methane", *WATER_TOOLS, *MRF_TOOLS, *AD_TOOLS)
 GEOMETRY_UNITS = {
     "baseLength": "m", "baseWidth": "m", "height": "m", "sideSlope": "m/m",
     "supportAreaFraction": "fraction", "setback": "m", "topLength": "m", "topWidth": "m",
@@ -125,6 +126,9 @@ UNITS['estimate_mrf_revenue'] = {
 }
 
 
+# Explicit unit contract for the accepted camelCase AD SDK.
+UNITS["calculate_anaerobic_digestion"] = {'values.feeds[].wetKgPerDay': 'kg/day', 'values.feeds[].solidsKgPerDay': 'kg/day', 'values.feeds[].waterKgPerDay': 'kg/day', 'values.feeds[].vsKgPerDay': 'kg/day', 'values.feeds[].eligibleVsKgPerDay': 'kg/day', 'values.feeds[].convertedVsKgPerDay': 'kg/day', 'values.feeds[].theoreticalMethaneNm3PerKgVs': 'Nm3 CH4/kg VS', 'values.feeds[].actualMethaneNm3PerKgVs': 'Nm3 CH4/kg VS', 'values.feeds[].theoretical.methaneNm3PerDay': 'Nm3 CH4/day', 'values.feeds[].theoretical.carbonDioxideNm3PerDay': 'Nm3 CO2/day', 'values.feeds[].theoretical.methaneKgPerDay': 'kg/day', 'values.feeds[].theoretical.carbonDioxideKgPerDay': 'kg/day', 'values.feeds[].theoretical.ammoniaEquivalentKgPerDay': 'kg/day', 'values.feeds[].theoretical.sulfideEquivalentKgPerDay': 'kg/day', 'values.feeds[].theoretical.reactionWaterKgPerDay': 'kg/day', 'values.feeds[].theoretical.reactionErrorKgPerDay': 'kg/day', 'values.feeds[].actual.methaneNm3PerDay': 'Nm3 CH4/day', 'values.feeds[].actual.carbonDioxideNm3PerDay': 'Nm3 CO2/day', 'values.feeds[].actual.methaneKgPerDay': 'kg/day', 'values.feeds[].actual.carbonDioxideKgPerDay': 'kg/day', 'values.feeds[].actual.ammoniaEquivalentKgPerDay': 'kg/day', 'values.feeds[].actual.sulfideEquivalentKgPerDay': 'kg/day', 'values.feeds[].actual.reactionWaterKgPerDay': 'kg/day', 'values.feeds[].actual.reactionErrorKgPerDay': 'kg/day', 'values.feeds[].theoretical.atomErrorsKmolPerDay.C': 'kmol atoms/day', 'values.feeds[].theoretical.atomErrorsKmolPerDay.H': 'kmol atoms/day', 'values.feeds[].theoretical.atomErrorsKmolPerDay.O': 'kmol atoms/day', 'values.feeds[].theoretical.atomErrorsKmolPerDay.N': 'kmol atoms/day', 'values.feeds[].theoretical.atomErrorsKmolPerDay.S': 'kmol atoms/day', 'values.feeds[].actual.atomErrorsKmolPerDay.C': 'kmol atoms/day', 'values.feeds[].actual.atomErrorsKmolPerDay.H': 'kmol atoms/day', 'values.feeds[].actual.atomErrorsKmolPerDay.O': 'kmol atoms/day', 'values.feeds[].actual.atomErrorsKmolPerDay.N': 'kmol atoms/day', 'values.feeds[].actual.atomErrorsKmolPerDay.S': 'kmol atoms/day', 'values.feedTotals.wetKgPerDay': 'kg/day', 'values.feedTotals.addedWaterKgPerDay': 'kg/day', 'values.feedTotals.slurryKgPerDay': 'kg/day', 'values.feedTotals.structuralSolidsKgPerDay': 'kg/day', 'values.feedTotals.freeWaterKgPerDay': 'kg/day', 'values.feedTotals.vsKgPerDay': 'kg/day', 'values.feedTotals.eligibleVsKgPerDay': 'kg/day', 'values.feedTotals.convertedVsKgPerDay': 'kg/day', 'values.feedTotals.slurrySolidsFraction': 'fraction', 'values.reactor.flowM3PerDay': 'm3/day', 'values.reactor.hrtVolumeM3': 'm3', 'values.reactor.olrVolumeM3': 'm3', 'values.reactor.workingVolumeM3': 'm3', 'values.reactor.grossVolumeM3': 'm3', 'values.reactor.achievedHrtDays': 'day', 'values.reactor.achievedOlrKgVsPerM3Day': 'kg VS/m3/day', 'values.gas.theoreticalMethaneNm3PerDay': 'Nm3 CH4/day', 'values.gas.methaneNm3PerDay': 'Nm3 CH4/day', 'values.gas.carbonDioxideNm3PerDay': 'Nm3 CO2/day', 'values.gas.totalDryCh4Co2Nm3PerDay': 'Nm3 dry CH4+CO2/day', 'values.gas.methaneFraction': 'fraction', 'values.gas.theoreticalMethaneNm3PerKgVs': 'Nm3 CH4/kg VS', 'values.gas.actualMethaneNm3PerKgVs': 'Nm3 CH4/kg VS', 'values.gas.methaneKgPerDay': 'kg/day', 'values.gas.carbonDioxideKgPerDay': 'kg/day', 'values.gas.ammoniaEquivalentKgPerDay': 'kg/day', 'values.gas.sulfideEquivalentKgPerDay': 'kg/day', 'values.gas.reactionWaterKgPerDay': 'kg/day', 'values.digestate.wetKgPerDay': 'kg/day', 'values.digestate.structuralSolidsKgPerDay': 'kg/day', 'values.digestate.residualVsKgPerDay': 'kg/day', 'values.digestate.freeWaterKgPerDay': 'kg/day', 'values.digestate.retainedAmmoniaEquivalentKgPerDay': 'kg/day', 'values.digestate.retainedSulfideEquivalentKgPerDay': 'kg/day', 'values.digestate.separateAmmoniaEquivalentKgPerDay': 'kg/day', 'values.digestate.separateSulfideEquivalentKgPerDay': 'kg/day', 'values.digestate.cake.structuralSolidsKgPerDay': 'kg/day', 'values.digestate.cake.residualVsKgPerDay': 'kg/day', 'values.digestate.cake.freeWaterKgPerDay': 'kg/day', 'values.digestate.cake.ammoniaEquivalentKgPerDay': 'kg/day', 'values.digestate.cake.sulfideEquivalentKgPerDay': 'kg/day', 'values.digestate.cake.wetKgPerDay': 'kg/day', 'values.digestate.liquid.structuralSolidsKgPerDay': 'kg/day', 'values.digestate.liquid.residualVsKgPerDay': 'kg/day', 'values.digestate.liquid.freeWaterKgPerDay': 'kg/day', 'values.digestate.liquid.ammoniaEquivalentKgPerDay': 'kg/day', 'values.digestate.liquid.sulfideEquivalentKgPerDay': 'kg/day', 'values.digestate.liquid.wetKgPerDay': 'kg/day', 'values.methaneManagement.capturedNm3PerDay': 'Nm3 CH4/day', 'values.methaneManagement.fugitiveNm3PerDay': 'Nm3 CH4/day', 'values.methaneManagement.chpFeedNm3PerDay': 'Nm3 CH4/day', 'values.methaneManagement.flareFeedNm3PerDay': 'Nm3 CH4/day', 'values.methaneManagement.otherCapturedNm3PerDay': 'Nm3 CH4/day', 'values.methaneManagement.chpOxidizedNm3PerDay': 'Nm3 CH4/day', 'values.methaneManagement.flareOxidizedNm3PerDay': 'Nm3 CH4/day', 'values.methaneManagement.slipNm3PerDay': 'Nm3 CH4/day', 'values.methaneManagement.emittedNm3PerDay': 'Nm3 CH4/day', 'values.methaneManagement.emittedKgPerDay': 'kg CH4/day', 'values.energy.chpFuelKwhPerDay': 'kWh/day', 'values.energy.grossElectricKwhPerDay': 'kWh/day', 'values.energy.grossHeatKwhPerDay': 'kWh/day', 'values.energy.unrecoveredChpKwhPerDay': 'kWh/day', 'values.energy.auxElectricKwhPerDay': 'kWh/day', 'values.energy.sensibleHeatKwhPerDay': 'kWh/day', 'values.energy.heatLossKwhPerDay': 'kWh/day', 'values.energy.totalHeatDemandKwhPerDay': 'kWh/day', 'values.energy.netElectricKwhPerDay': 'kWh/day', 'values.energy.netHeatKwhPerDay': 'kWh/day', 'values.balances.massErrorKgPerDay': 'kg/day', 'values.balances.waterErrorKgPerDay': 'kg/day', 'values.balances.digestateErrorKgPerDay': 'kg/day', 'values.balances.methaneErrorNm3PerDay': 'Nm3 CH4/day'}
+
 def fail(message: str) -> None:
     raise ValueError(message)
 
@@ -170,6 +174,8 @@ def compare(actual: Any, expected: Any, path: str = "$") -> int:
 
 
 def invoke(tool: str, args: dict[str, Any], sdk: Any) -> Any:
+    if tool in AD_TOOLS:
+        return sdk.calculate_anaerobic_digestion({key: value for key, value in args.items() if key not in ("locale", "sourceDeclarations")})
     if tool in (*WATER_TOOLS, *MRF_TOOLS):
         def snake_keys(value):
             if isinstance(value, dict):
@@ -223,7 +229,7 @@ def main() -> int:
     if bundle.get("schemaVersion") != "openenviro-connect-parity-input-v1" or not isinstance(cases, list) or not 19 <= len(cases) <= 64:
         fail("Expected 19..64 explicit direct-model parity cases")
     if set(item["tool"] for item in cases) != set(TOOLS):
-        fail("All nine direct models must be exercised")
+        fail("All ten direct models must be exercised")
     ids: set[str] = set()
     rows = []
     scalars = 0
@@ -249,6 +255,8 @@ def main() -> int:
             fail(f"Conceptual water-model limitation was lost in {case_id}")
         if tool in MRF_TOOLS and result["data"].get("scientificStatus") != "CONCEPTUAL_MRF":
             fail(f"Conceptual MRF-model limitation was lost in {case_id}")
+        if tool in AD_TOOLS and result["data"].get("scientificStatus") != "CONCEPTUAL_STEADY_DAILY_AD":
+            fail(f"Conceptual AD limitation was lost in {case_id}")
         scalars += compared
         rows.append({"id": case_id, "tool": tool, "status": "PASS", "scalars": compared})
     report = {

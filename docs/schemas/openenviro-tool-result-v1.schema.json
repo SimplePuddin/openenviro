@@ -97,7 +97,7 @@
           "const": "@simplepuddin/openenviro-connect"
         },
         "packageVersion": {
-          "const": "0.1.0-alpha.3"
+          "const": "0.1.0-alpha.4"
         },
         "id": {
           "type": "string"

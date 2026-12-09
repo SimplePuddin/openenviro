@@ -6,6 +6,7 @@ import {PROJECT_PARAMETERS,MODEL_CONTRACTS} from '../../core/src/projectContract
 import {fail} from './safety.mjs';
 import {waterTools} from './waterModels.mjs';
 import {mrfTools} from './mrfModels.mjs';
+import {adTools} from './adModels.mjs';
 
 const number=(description,minimum=0,extra={})=>({type:'number',minimum,description,...extra});
 const year={type:'integer',minimum:1,maximum:9999,description:'Calendar year, integer 1–9999.'};
@@ -58,6 +59,7 @@ const units={
 };
 const scientific='Screening and education model. Inputs and source declarations are not independently verified; no field, regulatory or professional approval.';
 export const modelTools={
+  ...adTools,
   ...mrfTools,
   ...waterTools,
   project_population:{description:'Project arithmetic and geometric population from two explicit observations. No historical city defaults.',inputSchema:population,modelId:'population-two-observation-v1',modelVersion:1,run:a=>({values:projectPopulation(a.firstYear,a.firstPopulation,a.baseYear,a.basePopulation,a.targetYear),units:units.population,limitations:[MODEL_CONTRACTS.find(m=>m.id==='population-two-observation-v1').limitations,scientific]})},

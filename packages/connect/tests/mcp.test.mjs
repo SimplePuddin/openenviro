@@ -136,9 +136,12 @@ for (const era of ['modern', 'legacy']) {
       const missing = await client.callTool({ name: tool, arguments: args });assert.equal(missing.isError,true);assert.equal(missing.structuredContent.status,'MISSING_INPUT');assert.equal(missing.structuredContent.data,null);
     }
   });
-  test(`official ${era} client inspects all seven actual archives and exports/reports V6/V7 without file IO`, async (t) => {
+  test(`official ${era} client calls AD and rejects missing input`,async(t)=>{
+    const {client}=await connect(t,era);const c=modelCases.find(x=>x.id==='ad-glucose');const r=await client.callTool({name:c.tool,arguments:c.args});assert.equal(r.isError,false);assert.deepEqual(r.structuredContent,await executeTool(c.tool,c.args));const missing=await client.callTool({name:c.tool,arguments:{}});assert.equal(missing.isError,true);assert.equal(missing.structuredContent.status,'MISSING_INPUT');assert.equal(missing.structuredContent.data,null);
+  });
+  test(`official ${era} client inspects all eight actual archives and exports/reports V6/V7/V8 without file IO`, async (t) => {
     const { client } = await connect(t, era);
-    const stems = ['projects/synthetic-medium', 'engineering/connected-analytic', 'operations/operations-analytic', 'transport/transport-analytic', 'material/material-analytic', 'water/water-analytic', 'mrf/mrf-annual'];
+    const stems = ['projects/synthetic-medium', 'engineering/connected-analytic', 'operations/operations-analytic', 'transport/transport-analytic', 'material/material-analytic', 'water/water-analytic', 'mrf/mrf-annual', 'ad/v8-manual'];
     for (const [index, stem] of stems.entries()) {
       const archiveBase64 = (await readFile(new URL('../../../data/'+stem+'.openenviro', import.meta.url))).toString('base64');
       const inspected = await client.callTool({name:'inspect_project',arguments:{archiveBase64}});
@@ -151,6 +154,10 @@ for (const era of ['modern', 'legacy']) {
         const exported=await client.callTool({name:'export_project',arguments:{archiveBase64}});assert.equal(exported.structuredContent.data.archiveBase64,archiveBase64);
         const report=await client.callTool({name:'generate_report',arguments:{archiveBase64,format:'html',locale:'de'}});assert.equal(report.isError,false);assert.ok(report.structuredContent.data.html.includes("default-src 'none'"));assert.ok(report.structuredContent.data.report.metrics.some(m=>m.id==='mrf.annual.alternativeLandfill'&&m.unit==='tonnes over city schedule'));
         assert.equal(report.structuredContent.data.metadata.scientificStatus.mrf,'CONCEPTUAL_MRF');
+      }
+      if(index===7){
+        const exported=await client.callTool({name:'export_project',arguments:{archiveBase64}});assert.equal(exported.isError,false);assert.deepEqual(exported.structuredContent,await executeTool('export_project',{archiveBase64}));const reopened=await client.callTool({name:'inspect_project',arguments:{archiveBase64:exported.structuredContent.data.archiveBase64}});assert.equal(reopened.isError,false);assert.equal(reopened.structuredContent.data.metadata.integrity.resultStatus,'REPRODUCED');assert.deepEqual(reopened.structuredContent.data.project,inspected.structuredContent.data.project);
+        const report=await client.callTool({name:'generate_report',arguments:{archiveBase64,format:'html',locale:'tr'}});assert.equal(report.isError,false);assert.ok(report.structuredContent.data.report.metrics.some(m=>m.id==='ad.gas.methaneNm3PerDay'&&m.unit==='Nm3 CH4/day'));assert.equal(report.structuredContent.data.metadata.scientificStatus.annualAd,'NOT_MODELED');
       }
     }
   });

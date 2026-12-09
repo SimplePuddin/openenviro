@@ -294,12 +294,35 @@ test('Structurally valid finite overflow produces INVALID rather than serialized
 
 test('Project schemas expose bounded exclusive sources and additionalProperties:false', () => {
   assert.deepEqual(Object.keys(projectTools).sort(), ['validate_scenario', 'inspect_project', 'replay_project', 'compare_scenarios', 'generate_report', 'export_project'].sort());
+  // Independently pin every accepted archive kind and the fields that identify
+  // its scope. V8 adds AD around V7; it must not replace any older branch.
+  const expected = [
+    ['openenviro-project', ['id','title','location','revision','parameters','sources']],
+    ['openenviro-engineering-project', ['project','landfill','gas','provenance']],
+    ['openenviro-operations-project', ['engineering','fleet','economics','compost','provenance']],
+    ['openenviro-transport-project', ['operations','routes','provenance']],
+    ['openenviro-material-project', ['transport','physical','elemental','biodegradability','provenance']],
+    ['openenviro-water-project', ['material','hydrology','quality','treatment','metadata','provenance']],
+    ['openenviro-mrf-project', ['material','water','mrf','provenance']],
+    ['openenviro-ad-project', ['mrf','ad','provenance']],
+  ];
   for (const [name, tool] of Object.entries(projectTools)) {
     assert.equal(tool.inputSchema.type, 'object'); assert.equal(tool.inputSchema.additionalProperties, false);
-    if (name !== 'compare_scenarios') {
-      assert.deepEqual(tool.inputSchema.oneOf, [{ properties: { project: {} }, required: ['project'] }, { properties: { archiveBase64: {} }, required: ['archiveBase64'] }]);
-      assert.equal(tool.inputSchema.properties.archiveBase64.maxLength, 1398104);
-      assert.equal(tool.inputSchema.properties.project.oneOf.length, 7);
+    const source = name === 'compare_scenarios' ? tool.inputSchema.properties.scenarios.items : tool.inputSchema;
+    assert.equal(source.type, 'object'); assert.equal(source.additionalProperties, false);
+    assert.deepEqual(source.oneOf, [{ properties: { project: {} }, required: ['project'] }, { properties: { archiveBase64: {} }, required: ['archiveBase64'] }]);
+    assert.equal(source.properties.archiveBase64.maxLength, 1398104);
+    const branches = source.properties.project.oneOf;
+    assert.equal(branches.length, 8);
+    assert.deepEqual(branches.map(branch => branch.properties.kind.const), expected.map(([kind]) => kind));
+    for (const [index, branch] of branches.entries()) {
+      assert.equal(branch.type, 'object'); assert.equal(branch.additionalProperties, false);
+      assert.deepEqual(branch.required, ['kind', 'schemaVersion', 'model', ...expected[index][1]]);
+      assert.deepEqual(Object.keys(branch.properties), branch.required);
+      assert.equal(branch.properties.schemaVersion.const, 1);
     }
+    assert.deepEqual(branches[7].properties.mrf, { type: 'object' });
+    assert.deepEqual(branches[7].properties.ad, { type: ['object','null'] });
+    assert.deepEqual(branches[7].properties.provenance, { type: 'object' });
   }
 });

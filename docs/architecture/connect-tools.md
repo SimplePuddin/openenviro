@@ -128,3 +128,7 @@ This delivery covers the shared local tool contract, CLI, package, repository Sk
 The three added direct tools are `calculate_water_balance`, `calculate_leachate_loads` and `screen_leachate_treatment`. They reuse the actual conceptual leachate engine and require all physical inputs. The versioned local result includes complete per-period and annual data, dimensioned unit paths, source identity and `CONCEPTUAL_NOT_HELP`. Water, concentrations and pollutant mass use m3, mg/L and kg; annual aggregates of incomplete calendars remain labelled. There is no HELP or treatment-performance certification. See [the V6 water project](water-project.md) for phase/source bindings, nullable missing inputs and disabled-stage semantics.
 
 The standalone acceptance gate adds source and installed water contracts, real Python SDK comparisons and official modern/legacy MCP execution. V1–V5 encoders and numerical identities remain unchanged. The full E01 scientific/reference and external acceptance work remains separately tracked.
+
+## PR16 (alpha.4)
+
+Connect now exposes seventeen tools. The new `calculate_anaerobic_digestion` input schema calls the original AD model, with explicit CHONS and conversion, HRT/OLR, gas routing, digestate and energy inputs. The V8 dispatcher extends all six project tools. Exact output fields and units, model identities, both MCP protocols, independent Python parity and installed execution are acceptance requirements. Main PWA, public SDKs, network-free runtime and prior scientific status are unchanged.

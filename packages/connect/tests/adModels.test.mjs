@@ -1,0 +1,31 @@
+/** Run the same AD facade checks against source and the installed package. */
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import {readFileSync} from 'node:fs';
+import {join} from 'node:path';
+import {pathToFileURL} from 'node:url';
+import Ajv2020 from 'ajv/dist/2020.js';
+const facade=process.env.OE_CONNECT_PACKAGE_ROOT?pathToFileURL(join(process.env.OE_CONNECT_PACKAGE_ROOT,'dist/facade.mjs')):new URL('../src/facade.mjs',import.meta.url);
+const {executeTool,listTools}=await import(facade.href);
+const tool='calculate_anaerobic_digestion';
+const cases=JSON.parse(readFileSync(new URL('../../../data/connect/model-cases.json',import.meta.url),'utf8')).cases.filter(c=>c.tool===tool);
+const fresh=()=>structuredClone(cases[0].args);
+const close=(a,b)=>assert.ok(Math.abs(a-b)<=1e-7+1e-10*Math.abs(b),`${a} != ${b}`);
+const def=listTools().find(t=>t.name===tool),ajv=new Ajv2020({strict:true,allErrors:true,allowUnionTypes:true});
+const check=ajv.compile(def.outputSchema);
+for(const c of cases)test(`AD analytic ${c.id}`,async()=>{const before=structuredClone(c.args),r=await executeTool(tool,c.args);assert.equal(r.status,'READY',JSON.stringify(r.issues));assert.ok(check(r),JSON.stringify(check.errors));assert.deepEqual(c.args,before);for(const [path,v] of Object.entries(c.expectedSubset))close(path.split('.').reduce((x,k)=>x[k],r.data.values),v);assert.equal(r.data.scientificStatus,'CONCEPTUAL_STEADY_DAILY_AD');assert.equal(r.provenance.verification,'USER_SUPPLIED_UNVERIFIED');assert.match(r.model.fingerprint,/^sha256:[a-f0-9]{64}$/);});
+function paths(value,path='',out=new Set()){
+ if(typeof value==='number'){assert.ok(Number.isFinite(value));out.add(path);}
+ else if(Array.isArray(value))for(const item of value)paths(item,path+'[]',out);
+ else if(value&&typeof value==='object')for(const [key,item] of Object.entries(value))paths(item,path?path+'.'+key:key,out);
+ return out;
+}
+test('AD exact units cover all numerical fields across positive and zero inputs',async()=>{const observed=new Set();let units;for(const c of cases){const r=await executeTool(tool,c.args);assert.equal(r.status,'READY');units??=r.data.units;assert.deepEqual(r.data.units,units);for(const key of paths(r.data.values,'values'))observed.add(key);}assert.deepEqual([...observed].sort(),Object.keys(units).sort());assert.equal(units['values.reactor.achievedOlrKgVsPerM3Day'],'kg VS/m3/day');assert.equal(units['values.gas.methaneNm3PerDay'],'Nm3 CH4/day');assert.equal(units['values.feeds[].actual.atomErrorsKmolPerDay.C'],'kmol atoms/day');assert.equal(units['values.energy.netHeatKwhPerDay'],'kWh/day');});
+for(const field of ['feeds','gasCaptureFraction','source','regime','addedWaterKgPerDay','minHrtDays','maxOlrKgVsPerM3Day','methaneLhvKwhPerNm3'])test(`AD missing ${field} is not supplied`,async()=>{const a=fresh();delete a[field];const r=await executeTool(tool,a);assert.equal(r.status,'MISSING_INPUT');assert.equal(r.data,null);assert.ok(check(r));});
+for(const [name,change,status] of [
+ ['missing nested chemistry',a=>delete a.feeds[0].substrate.S,'MISSING_INPUT'],['missing realized conversion',a=>delete a.feeds[0].conversionFraction,'MISSING_INPUT'],['fraction out of range',a=>a.feeds[0].conversionFraction=1.01,'INVALID'],['wrong CHONS total',a=>a.feeds[0].substrate.S=.2,'INVALID'],['unknown key',a=>a.extra=1,'INVALID'],['duplicate feed ID',a=>a.feeds.push(structuredClone(a.feeds[0])),'INVALID'],['negative daily mass',a=>a.feeds[0].wetKgPerDay=-1,'INVALID'],['too many feeds',a=>a.feeds=Array.from({length:31},(_,i)=>({...a.feeds[0],id:String(i)})),'INVALID'],['inconsistent heat efficiency',a=>a.chpHeatEfficiency=.99,'INVALID'],['inconsistent capture allocations',a=>a.flareFractionOfCaptured=.99,'INVALID'],['incorrect regime temperature',a=>a.regime='THERMOPHILIC','INVALID'],['empty citation',a=>a.source.citation='','INVALID'],['nonfinite mass',a=>a.feeds[0].wetKgPerDay=Infinity,'INVALID'],['not a number',a=>a.minHrtDays='20','INVALID'],['invalid CHONS carbon',a=>a.feeds[0].substrate.C=0,'INVALID'],['unsafe file field',a=>a.path='test.json','INVALID']])test(`AD rejects ${name}`,async()=>{const a=fresh();change(a);const r=await executeTool(tool,a);assert.equal(r.status,status,JSON.stringify(r.issues));assert.equal(r.data,null);assert.ok(check(r));});
+test('AD zero mass leaves ratios unavailable rather than Infinity',async()=>{const r=await executeTool(tool,cases.find(c=>c.id==='ad-zero-feed').args);assert.equal(r.status,'READY');assert.equal(r.data.values.gas.methaneFraction,null);assert.equal(r.data.values.reactor.achievedHrtDays,null);assert.equal(r.data.values.reactor.achievedOlrKgVsPerM3Day,null);});
+test('AD negative net energy is signed, not clipped or a sale',async()=>{const a=fresh();a.auxElectricKwhPerDay=1e6;a.heatLossKwhPerDay=1e6;const r=await executeTool(tool,a);assert.equal(r.status,'READY');assert.ok(r.data.values.energy.netElectricKwhPerDay<0);assert.ok(r.data.values.energy.netHeatKwhPerDay<0);assert.ok(r.data.values.warnings.includes('NET_HEAT_DEFICIT'));});
+test('AD provenance and locale do not change scientific values',async()=>{const a=fresh(),original=await executeTool(tool,a);a.source.citation='<script>do not execute</script>';for(const locale of ['tr','de']){const r=await executeTool(tool,{...a,locale,sourceDeclarations:[{field:'feeds',kind:'assumed',citation:'unverified'}]});assert.equal(r.status,'READY');assert.equal(r.locale,locale);assert.deepEqual(r.data.values,original.data.values);assert.equal(r.provenance.verification,'USER_SUPPLIED_UNVERIFIED');}});
+test('AD explain uses the actual parameter schema and no suggested values',async()=>{const r=await executeTool('explain_parameter',{parameter:tool+'.minHrtDays',locale:'tr'});assert.equal(r.status,'READY');assert.equal(r.data.suggestedValue,null);assert.match(r.data.specification.description,/days/);});
+test('AD output schema rejects absent numerical fields and forged unit/status',async()=>{const r=await executeTool(tool,fresh());assert.ok(check(r));for(const mutate of [x=>delete x.data.values.gas.methaneNm3PerDay,x=>x.data.units['values.gas.methaneNm3PerDay']='t/year',x=>x.data.scientificStatus='CERTIFIED']){const b=structuredClone(r);mutate(b);assert.equal(check(b),false);}});
