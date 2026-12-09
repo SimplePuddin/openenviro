@@ -295,7 +295,7 @@ test('Structurally valid finite overflow produces INVALID rather than serialized
 test('Project schemas expose bounded exclusive sources and additionalProperties:false', () => {
   assert.deepEqual(Object.keys(projectTools).sort(), ['validate_scenario', 'inspect_project', 'replay_project', 'compare_scenarios', 'generate_report', 'export_project'].sort());
   // Independently pin every accepted archive kind and the fields that identify
-  // its scope. V8 adds AD around V7; it must not replace any older branch.
+  // its scope. V9 adds WtE around V7 or V8; all older branches stay intact.
   const expected = [
     ['openenviro-project', ['id','title','location','revision','parameters','sources']],
     ['openenviro-engineering-project', ['project','landfill','gas','provenance']],
@@ -305,6 +305,7 @@ test('Project schemas expose bounded exclusive sources and additionalProperties:
     ['openenviro-water-project', ['material','hydrology','quality','treatment','metadata','provenance']],
     ['openenviro-mrf-project', ['material','water','mrf','provenance']],
     ['openenviro-ad-project', ['mrf','ad','provenance']],
+    ['openenviro-wte-project', ['base','wte','provenance']],
   ];
   for (const [name, tool] of Object.entries(projectTools)) {
     assert.equal(tool.inputSchema.type, 'object'); assert.equal(tool.inputSchema.additionalProperties, false);
@@ -313,7 +314,7 @@ test('Project schemas expose bounded exclusive sources and additionalProperties:
     assert.deepEqual(source.oneOf, [{ properties: { project: {} }, required: ['project'] }, { properties: { archiveBase64: {} }, required: ['archiveBase64'] }]);
     assert.equal(source.properties.archiveBase64.maxLength, 1398104);
     const branches = source.properties.project.oneOf;
-    assert.equal(branches.length, 8);
+    assert.equal(branches.length, 9);
     assert.deepEqual(branches.map(branch => branch.properties.kind.const), expected.map(([kind]) => kind));
     for (const [index, branch] of branches.entries()) {
       assert.equal(branch.type, 'object'); assert.equal(branch.additionalProperties, false);
@@ -324,5 +325,9 @@ test('Project schemas expose bounded exclusive sources and additionalProperties:
     assert.deepEqual(branches[7].properties.mrf, { type: 'object' });
     assert.deepEqual(branches[7].properties.ad, { type: ['object','null'] });
     assert.deepEqual(branches[7].properties.provenance, { type: 'object' });
+    assert.deepEqual(branches[8].properties.base.required, ['kind','document']);
+    assert.equal(branches[8].properties.base.additionalProperties,false);
+    assert.deepEqual(branches[8].properties.base.properties.kind.enum,['mrf','ad']);
+    assert.deepEqual(branches[8].properties.wte,{type:['object','null']});
   }
 });

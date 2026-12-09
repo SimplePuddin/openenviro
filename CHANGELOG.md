@@ -1,5 +1,11 @@
 # Changelog
 
+### PR20 candidate — Connect alpha.5
+
+- Add explicit conceptual WtE tool and detached V9 validation, inspection, replay, comparison, reporting and export across Connect, CLI, local MCP and the repository Skill.
+- Preserve previous numerical models, V1–V8 archives, daily scopes and production PWA. Add source/installed contract, independent Python and protocol tests; native acceptance is required.
+
+
 ### PR19 — Detached V9 WtE project and shared terminal routing
 
 - Add explicit V7 or V8 base, manual and single MRF terminal WtE settings, AD reservation and capacity-limited WtE routing ledger, dry composition reconciliation and conservative sale/landfill conflict rejection.

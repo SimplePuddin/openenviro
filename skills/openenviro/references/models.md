@@ -29,3 +29,5 @@ MRF requests allow 1–30 components, 1–8 serial stages and 1–8 products per
 ## Anaerobic digestion
 
 The direct AD tool uses the accepted CHONS model at dry normal gas conditions (0 C, 101.325 kPa). Input is kg/day, with explicit eligible VS composition and realized conversion. Report HRT/OLR volumes, daily methane and energy, structural solids and water separately; net electric and heat can be negative. Null ratios are unavailable, not zero. NH3/H2S equivalent partitions are assumptions, not measured speciation. No kinetics, hygienization, process safety, annualization or field approval is implied.
+
+`calculate_waste_to_energy`: explicit complete-oxidation screening, wet kg/calendar day, heating-value basis, dry CHONSCl plus inert ash, fossil carbon fraction, capacity, energy partition and ideal cleaning assumptions. No implicit values, equipment design, regulatory predictions or combined annual credits.

@@ -1,5 +1,5 @@
 /**
- * Read-only project tools. The eight parsers, replayers and archive
+ * Read-only project tools. The nine parsers, replayers and archive
  * readers remain the numerical and portable-format authorities. No filesystem,
  * network, example defaults, imported result cache or application state is used.
  */
@@ -23,6 +23,9 @@ import { MRF_AMOUNT_FIELDS, MRF_ELEMENT_FIELDS } from './mrfModels.mjs';
 import { parseAdProject, replayAdProject } from '../../core/src/adProject.ts';
 import { encodeAdArchive, inspectAdArchive, AD_ARCHIVE_SCOPE } from '../../core/src/adArchive.ts';
 import { AD_FIELD_UNITS } from './adModels.mjs';
+import { parseWteProject, replayWteProject } from '../../core/src/wteProject.ts';
+import { encodeWteArchive, inspectWteArchive, WTE_ARCHIVE_SCOPE } from '../../core/src/wteArchive.ts';
+import { WTE_FIELD_UNITS } from './wteModels.mjs';
 import { WATER_AMOUNT_FIELDS, TREATMENT_WATER_FIELDS, TREATMENT_LOAD_FIELDS, TREATMENT_CONCENTRATION_FIELDS } from './waterModels.mjs';
 import { decodeProjectZip, readProjectJson, projectSha256, PROJECT_ARCHIVE_MAX_BYTES } from '../../core/src/projectArchiveFormat.ts';
 
@@ -47,6 +50,7 @@ const FORMATS = [
   { version: 6, kind: 'openenviro-water-project', scope: WATER_ARCHIVE_SCOPE, parse: parseWaterProject, replay: replayWaterProject, inspect: inspectWaterArchive, encode: encodeWaterArchive },
   { version: 7, kind: 'openenviro-mrf-project', scope: MRF_ARCHIVE_SCOPE, parse: parseMrfProject, replay: replayMrfProject, inspect: inspectMrfArchive, encode: encodeMrfArchive },
   { version: 8, kind: 'openenviro-ad-project', scope: AD_ARCHIVE_SCOPE, parse: parseAdProject, replay: replayAdProject, inspect: inspectAdArchive, encode: encodeAdArchive },
+  { version: 9, kind: 'openenviro-wte-project', scope: WTE_ARCHIVE_SCOPE, parse: parseWteProject, replay: replayWteProject, inspect: inspectWteArchive, encode: encodeWteArchive },
 ];
 
 function fail(code, message) {
@@ -153,6 +157,7 @@ function projectLayers(document) {
     // V7 has an explicit optional water branch sharing the exact material base.
     // Record its identity/provenance once, then traverse the common material chain.
     if (format.version === 7 && current.water) layers.push({ document: current.water, format: FORMATS[5], path: path ? `${path}.water` : 'water' });
+    if (format.version === 9) { path = path ? `${path}.base.document` : 'base.document'; current = current.base.document; continue; }
     const child = ({ 2: 'project', 3: 'engineering', 4: 'operations', 5: 'transport', 6: 'material', 7: 'material', 8: 'mrf' })[format.version];
     if (!child) break;
     path = path ? `${path}.${child}` : child;
@@ -169,6 +174,8 @@ function resultLayers(item) {
     if (version === 1) break;
     if (item.format.version >= 7 && version === 6) { results.set(6, results.get(7)?.water ?? null); continue; }
     results.set(version, result);
+    // V9 has a tagged V7/V8 input but flattens mrf and optional ad results.
+    if (version === 9) { if (item.document.base.kind === 'ad') { result = result ? {mrf:result.mrf,ad:result.ad} : null; } else result = result?.mrf ?? null; continue; }
     const child = ({ 3: 'engineering', 4: 'operations', 5: 'transport', 6: 'material', 7: 'material', 8: 'mrf' })[version];
     if (!child) break;
     result = result?.[child] ?? null;
@@ -179,7 +186,9 @@ function resultLayers(item) {
 function metadataFor(item) {
   const city = item.layers.at(-1).document;
   const mrfDocument = item.layers.find(layer => layer.format.version === 7)?.document;
-  const mrfReplay = item.format.version === 8 ? replayMrfProject(item.document.mrf) : item.format.version === 7 ? item.replay : null;
+  const adDocument = item.layers.find(layer => layer.format.version === 8)?.document;
+  const mrfReplay = mrfDocument ? (item.format.version === 7 ? item.replay : replayMrfProject(mrfDocument)) : null;
+  const adReplay = adDocument ? (item.format.version === 8 ? item.replay : replayAdProject(adDocument)) : null;
   const declaredLayers = item.layers.filter(layer => layer.format.version > 1).map(layer => ({
     path: layer.path, scope: layer.format.scope, declarations: layer.document.provenance,
     ...(layer.format.version === 6 ? { declaredInputMetadata: layer.document.metadata } : {}),
@@ -205,7 +214,8 @@ function metadataFor(item) {
       stableAcceptance: 'BLOCKED_EXTERNAL_ACCEPTANCE',
       integrityIsScientificCertification: false,
       ...(mrfDocument ? { mrf: 'CONCEPTUAL_MRF', includedScopeStatus: mrfReplay.scopes, revenue: mrfDocument.mrf.pricing === null ? 'EXCLUDED' : 'POTENTIAL_GROSS_REVENUE_ONLY', landfillAlternative: mrfDocument.mrf.landfill === null ? 'EXCLUDED' : 'EXPLICIT_REPEATED_ASSUMPTIONS', optionalWater: mrfDocument.water === null ? 'EXCLUDED' : 'CONCEPTUAL_NOT_HELP' } : {}),
-      ...(item.format.version === 8 ? { ad: 'CONCEPTUAL_STEADY_DAILY_AD', adScopeStatus: item.replay.scopes, annualAd: 'NOT_MODELED', diversionCredit: 'NOT_MODELED', downstreamDigestate: 'NOT_MODELED' } : {}),
+      ...(adReplay ? { ad: 'CONCEPTUAL_STEADY_DAILY_AD', adScopeStatus: adReplay.scopes, annualAd: 'NOT_MODELED', diversionCredit: 'NOT_MODELED', downstreamDigestate: 'NOT_MODELED' } : {}),
+      ...(item.format.version === 9 ? { wte: 'CONCEPTUAL_COMPLETE_OXIDATION', wteScopeStatus: item.replay.scopes, annualWte: 'NOT_MODELED', diversionCredit: 'NOT_MODELED', residueDestination: 'NOT_MODELED', combinedPlantTotals: 'NOT_MODELED', compliance: 'NOT_MODELED' } : {}),
     },
   };
 }
@@ -265,6 +275,9 @@ function comparisonBasis(item) {
   const layers = new Map(item.layers.map(layer => [layer.format.version, layer.document]));
   const engineering = layers.get(2), operations = layers.get(3), transport = layers.get(4), material = layers.get(5), water = layers.get(6), mrf = layers.get(7)?.mrf;
   const results = resultLayers(item);
+  const adDocument = layers.get(8);
+  const wte = layers.get(9)?.wte;
+  const wteResult = results.get(9)?.wte;
   return {
     scope: item.format.scope,
     models: item.metadata.modelChain,
@@ -296,7 +309,8 @@ function comparisonBasis(item) {
       annual: mrf.landfill ? { startYear: mrf.landfill.startYear, endYear: mrf.landfill.endYear, assumption: mrf.landfill.assumption, terminalKeys: mrf.landfill.routes.map(r => r.key) } : null,
       waterIncluded: Boolean(water),
     } } : {}),
-    ...(item.format.version === 8 ? { ad: { sourceKind: item.document.ad?.kind ?? null, streamKey: item.document.ad?.kind === 'mrf-terminal' ? item.document.ad.streamKey : null, feedIds: item.document.ad?.kind === 'manual' ? Array.isArray(item.document.ad.input.feeds) ? item.document.ad.input.feeds.map(f => f?.id ?? null) : null : item.document.ad?.declarations.map(d => d?.id ?? null) ?? null, timeBasis: 'steady daily', gasVolumeBasis: 'dry ideal gas at 0 C and 101.325 kPa; CH4 and CO2 only' } } : {}),
+    ...(adDocument ? { ad: { sourceKind: adDocument.ad?.kind ?? null, streamKey: adDocument.ad?.kind === 'mrf-terminal' ? adDocument.ad.streamKey : null, feedIds: adDocument.ad?.kind === 'manual' ? Array.isArray(adDocument.ad.input.feeds) ? adDocument.ad.input.feeds.map(f => f?.id ?? null) : null : adDocument.ad?.declarations.map(d => d?.id ?? null) ?? null, timeBasis: 'steady daily', gasVolumeBasis: 'dry ideal gas at 0 C and 101.325 kPa; CH4 and CO2 only' } } : {}),
+    ...(item.format.version === 9 ? { wte: { baseKind: item.document.base.kind, sourceKind: wte?.kind ?? null, streamKey: wte?.kind === 'mrf-terminal' ? wte.streamKey : null, periodDays: wteResult?.link?.periodDays ?? null, feedIds: wteResult?.result.feeds.map(f=>f.id) ?? null, heatingValueBases: wteResult ? (wte.kind === 'manual' ? wte.input.feeds : wte.declarations).map(f=>f.heatingValue.basis) : null, auxiliaryFuel: wteResult?.result.auxiliaryFuel ? {id:wteResult.result.auxiliaryFuel.id,basis:(wte.kind === 'manual' ? wte.input.auxiliaryFuel : wte.settings.auxiliaryFuel).heatingValue.basis} : null, timeBasis: 'calendar day', gasVolumeBasis: 'dry ideal normal gas; no regulatory correction' } } : {}),
   };
 }
 
@@ -385,6 +399,16 @@ function comparisonMetrics(item) {
   if (ad) for (const branch of ['feedTotals','reactor','gas','digestate','digestate.cake','digestate.liquid','methaneManagement','energy','balances']) {
     const values = branch.split('.').reduce((value, key) => value[key], ad);
     for (const [field, unit] of Object.entries(AD_FIELD_UNITS[branch])) add(`ad.${branch}.${field}`, unit, values[field]);
+  }
+  const wte = results.get(9)?.wte;
+  if (wte) {
+    for (const branch of ['throughput','energy','combustion','combustion.rawGas','cleaning','cleaning.stackGas','balances']) {
+      const values=branch.split('.').reduce((value,key)=>value[key],wte.result);
+      for(const [field,unit] of Object.entries(WTE_FIELD_UNITS[branch])) add(`wte.${branch}.${field}`,unit,values[field]);
+    }
+    for(const [index,feed] of wte.result.feeds.entries()) for(const [field,unit] of Object.entries(WTE_FIELD_UNITS['feeds[]'])) add(`wte.feeds[${index}].${field}`,unit,feed[field]);
+    if(wte.result.auxiliaryFuel) for(const [field,unit] of Object.entries(WTE_FIELD_UNITS.auxiliaryFuel)) add(`wte.auxiliaryFuel.${field}`,unit,wte.result.auxiliaryFuel[field]);
+    if(wte.link) for(const [index,row] of wte.link.allocations.entries()) for(const field of ['availableWetKgPerDay','adReservedWetKgPerDay','wteReservedWetKgPerDay','wteProcessedWetKgPerDay','wteUnprocessedWetKgPerDay','unassignedWetKgPerDay','balanceErrorKgPerDay','adRouteFraction','wteRouteFraction']) add(`wte.allocations[${index}].${field}`,field.endsWith('Fraction')?'fraction':'kg/day',row[field]);
   }
   return metrics;
 }
@@ -484,9 +508,10 @@ const documentProperties = [
   { material: { type: 'object' }, hydrology: { type: ['object','null'] }, quality: { type: ['object','null'] }, treatment: { type: ['object','null'] }, metadata: { type: 'object' }, provenance: { type: 'object' } },
   { material: { type: 'object' }, water: { type: ['object','null'] }, mrf: { type: 'object' }, provenance: { type: 'object' } },
   { mrf: { type: 'object' }, ad: { type: ['object','null'] }, provenance: { type: 'object' } },
+  { base: { type:'object',additionalProperties:false,required:['kind','document'],properties:{kind:{enum:['mrf','ad']},document:{type:'object'}} }, wte: { type: ['object','null'] }, provenance: { type: 'object' } },
 ];
 const documentSchema = {
-  description: 'An explicit canonical V1–V8 project document. Nested model-specific sections and exact model fingerprints are validated by the original core parser; no example inputs are filled in.',
+  description: 'An explicit canonical V1–V9 project document. Nested model-specific sections and exact model fingerprints are validated by the original core parser; no example inputs are filled in.',
   oneOf: FORMATS.map((format, index) => ({ type: 'object', additionalProperties: false, required: ['kind', 'schemaVersion', 'model', ...Object.keys(documentProperties[index])], properties: { kind: { const: format.kind }, schemaVersion: { const: 1 }, model: modelSchema, ...documentProperties[index] } })),
 };
 function sourceSchema(extra = {}) {
@@ -506,7 +531,7 @@ function sourceSchema(extra = {}) {
 
 export const projectTools = {
   validate_scenario: {
-    description: 'Validate and freshly replay an explicit V1–V8 project or archive. Missing active inputs remain MISSING_INPUT; declarations are not independent source verification.',
+    description: 'Validate and freshly replay an explicit V1–V9 project or archive. Missing active inputs remain MISSING_INPUT; declarations are not independent source verification.',
     inputSchema: sourceSchema(),
     async run(args) {
       const item = await resolveProject(args);
@@ -522,7 +547,7 @@ export const projectTools = {
     },
   },
   replay_project: {
-    description: 'Run the actual deterministic solvers for a supplied V1–V8 project. Missing or invalid inputs return no numerical result; imported stored results are never used as a cache.',
+    description: 'Run the actual deterministic solvers for a supplied V1–V9 project. Missing or invalid inputs return no numerical result; imported stored results are never used as a cache.',
     inputSchema: sourceSchema(),
     async run(args) {
       const item = await resolveProject(args);
@@ -540,7 +565,7 @@ export const projectTools = {
     run: generateReport,
   },
   export_project: {
-    description: 'Produce canonical .openenviro archive bytes as base64 plus SHA-256, using the original encoder for the supplied V1–V8 scope. This returns data and never writes a file.',
+    description: 'Produce canonical .openenviro archive bytes as base64 plus SHA-256, using the original encoder for the supplied V1–V9 scope. This returns data and never writes a file.',
     inputSchema: sourceSchema(),
     async run(args) {
       const item = await resolveProject(args);

@@ -5,6 +5,8 @@ import { copyFile, mkdtemp, readFile, rm, writeFile } from 'node:fs/promises';
 import { dirname, join, resolve } from 'node:path';
 import { fileURLToPath, pathToFileURL } from 'node:url';
 import { Client } from '@modelcontextprotocol/client';
+import {wteProjectVectors} from '../../../tools/projects/wte_project_vectors.mjs';
+import {encodeWteArchive} from '../../core/src/wteArchive.ts';
 import { StdioClientTransport, getDefaultEnvironment } from '@modelcontextprotocol/client/stdio';
 
 const packageRoot = fileURLToPath(new URL('..', import.meta.url));
@@ -138,6 +140,15 @@ for (const era of ['modern', 'legacy']) {
   });
   test(`official ${era} client calls AD and rejects missing input`,async(t)=>{
     const {client}=await connect(t,era);const c=modelCases.find(x=>x.id==='ad-glucose');const r=await client.callTool({name:c.tool,arguments:c.args});assert.equal(r.isError,false);assert.deepEqual(r.structuredContent,await executeTool(c.tool,c.args));const missing=await client.callTool({name:c.tool,arguments:{}});assert.equal(missing.isError,true);assert.equal(missing.structuredContent.status,'MISSING_INPUT');assert.equal(missing.structuredContent.data,null);
+  });
+  test(`official ${era} client WtE direct and V9 archive replay use shared facade`,async(t)=>{
+    const {client}=await connect(t,era);const args=JSON.parse(await readFile(new URL('../../../data/wte/carbon-synthetic.json',import.meta.url),'utf8'));
+    const result=await client.callTool({name:'calculate_waste_to_energy',arguments:args});assert.equal(result.isError,false);assert.deepEqual(result.structuredContent,await executeTool('calculate_waste_to_energy',args));
+    const missing=await client.callTool({name:'calculate_waste_to_energy',arguments:{}});assert.equal(missing.isError,true);assert.equal(missing.structuredContent.status,'MISSING_INPUT');assert.equal(missing.structuredContent.data,null);
+    const document=wteProjectVectors().find(x=>x.id==='capacity-limited').document;const archiveBase64=Buffer.from(await encodeWteArchive(document)).toString('base64');
+    const inspected=await client.callTool({name:'inspect_project',arguments:{archiveBase64}});assert.equal(inspected.isError,false);assert.deepEqual(inspected.structuredContent,await executeTool('inspect_project',{archiveBase64}));assert.equal(inspected.structuredContent.data.metadata.archiveVersion,9);
+    const report=await client.callTool({name:'generate_report',arguments:{archiveBase64,format:'html',locale:'tr'}});assert.equal(report.isError,false);assert.ok(report.structuredContent.data.report.metrics.some(m=>m.id==='wte.energy.netElectricKwhPerDay'&&m.unit==='kWh/day'));assert.equal(report.structuredContent.data.metadata.scientificStatus.compliance,'NOT_MODELED');
+    const exported=await client.callTool({name:'export_project',arguments:{archiveBase64}});assert.equal(exported.isError,false);assert.equal(exported.structuredContent.data.archiveBase64,archiveBase64);
   });
   test(`official ${era} client inspects all eight actual archives and exports/reports V6/V7/V8 without file IO`, async (t) => {
     const { client } = await connect(t, era);

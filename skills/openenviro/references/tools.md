@@ -1,10 +1,10 @@
 # Tool usage
 
-Use Node 24+. The wrapper pins Connect `0.1.0-alpha.4`; run its `--version` and `catalog` before calculation. It invokes an existing local engine and never downloads one.
+Use Node 24+. The wrapper pins Connect `0.1.0-alpha.5`; run its `--version` and `catalog` before calculation. It invokes an existing local engine and never downloads one.
 
 ## Discover and explain
 
-`node scripts/openenviro.mjs catalog` returns the seventeen tool definitions and input/output JSON Schemas.
+`node scripts/openenviro.mjs catalog` returns the eighteen tool definitions and input/output JSON Schemas.
 
 `node scripts/openenviro.mjs schema calculate_waste` returns one contract.
 
@@ -39,3 +39,5 @@ Input/output limits are part of `catalog.limits`. Calculations have a bounded wo
 `sourceDeclarations` optionally records `{field,kind,citation}` entries. A declaration is caller data and is never fetched or independently endorsed by the tools. Project-specific provenance is additionally retained in the project result.
 
 `run calculate_anaerobic_digestion --input AD.json` accepts explicit daily feed/operating inputs; `schema calculate_anaerobic_digestion` exposes the exact contract. V8 uses the existing inspect/replay/report/export/compare commands without file paths in MCP arguments.
+
+`run calculate_waste_to_energy --input WTE.json` runs the original explicit daily model. Use `schema calculate_waste_to_energy` before collecting inputs. `inspect`, `replay`, `compare`, `report` and `export` accept V9 with the same bounded archive semantics.

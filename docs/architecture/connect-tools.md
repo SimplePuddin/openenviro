@@ -132,3 +132,7 @@ The standalone acceptance gate adds source and installed water contracts, real P
 ## PR16 (alpha.4)
 
 Connect now exposes seventeen tools. The new `calculate_anaerobic_digestion` input schema calls the original AD model, with explicit CHONS and conversion, HRT/OLR, gas routing, digestate and energy inputs. The V8 dispatcher extends all six project tools. Exact output fields and units, model identities, both MCP protocols, independent Python parity and installed execution are acceptance requirements. Main PWA, public SDKs, network-free runtime and prior scientific status are unchanged.
+
+## PR20 (alpha.5 candidate)
+
+Adds `calculate_waste_to_energy` as tool 18 and V9 support in all six project tools. Source and installed contracts, six reference cases in independent Python parity, official MCP modern/legacy and version-pinned Skill checks are additive. V9 preserves the actual V7/V8/water model chain and independent daily WtE results; compare only identical inherited and WtE source/basis boundaries. No scientific status change, registry publication or main web changes.

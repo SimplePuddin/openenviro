@@ -1,7 +1,8 @@
 /** Canonical LF source-set hashes; identity is not scientific certification. */
-export const PACKAGE_VERSION = '0.1.0-alpha.4';
+export const PACKAGE_VERSION = '0.1.0-alpha.5';
 export const BASE_COMMIT = '605cdbf202bc4d34adc406cd7e6b15ce60fd3fb84d3277ecbdf653dbc888e310';
 export const MODEL_SOURCES = {
+  "calculate_waste_to_energy": {"wasteToEnergy.ts": "703091a0a41b274c963b814d1e901243124480a21bd0ced211c620d380d27f81"},
   "calculate_anaerobic_digestion": {"anaerobicDigestion.ts": "969ca537624c995fd86b4dadaede44f9bf70258f239abd2fc61daa7192c558c2"},
   "project_population": {
     "population.ts": "3ce6a23f5632645ddf9bac4ce68f49a5cfffb2d56e3676612ade5e46430ecd4e"
@@ -36,6 +37,7 @@ export const MODEL_SOURCES = {
   }
 };
 export const MODEL_FINGERPRINTS = {
+  "calculate_waste_to_energy": "sha256:f13b755a5e6816103853ec6254506be2ee90d25378646a3c636aa07121ac35a2",
   "calculate_anaerobic_digestion": "sha256:2068dacf04eb5c534af0dde92d3dcdcb79ca8ebdc685c9969c7e37dd376e2a04",
   "project_population": "sha256:14c722b62d8b4330abddcccb5107e626ffd5ab4a4ca563d29ebdce10072846d3",
   "calculate_waste": "sha256:d7de68d9406f174a3d442220a2a6c7982ba0fbb12347b6138680e8c8523fcd53",
