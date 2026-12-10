@@ -19,7 +19,7 @@ PR23 is deployed and verified in the native receipt and all three exact-commit w
 
 ## Next sequence
 
-Complete the evidence-driven development review and adaptive preflight increment. Next deliver a focused, neutral city/waste form and provenance pilot with real screenshots and regression evidence; then integrate thermal models into Connect and the web while building common project dependency and routing foundations. Deliver an early useful guided workflow and visual design improvements in parallel with the connected engineering slice. Finish decision support, international data and real AI workflows through coherent increments. Final product polish, external validation, controlled brand migration and actual publication are separate acceptance gates. No fixed PR count or promised scientific outcome.
+Complete the evidence-driven development review and adaptive preflight increment, including candidate-branch CI before main promotion and the portable clean-source gate. Next deliver a focused, neutral city/waste form and provenance pilot with real screenshots and regression evidence; then integrate thermal models into Connect and the web while building common project dependency and routing foundations. Deliver an early useful guided workflow and visual design improvements in parallel with the connected engineering slice. Finish decision support, international data and real AI workflows through coherent increments. Final product polish, external validation, controlled brand migration and actual publication are separate acceptance gates. No fixed PR count or promised scientific outcome.
 
 ## Quality program
 

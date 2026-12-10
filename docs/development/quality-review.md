@@ -33,3 +33,7 @@ The update kit and GitHub Actions run the commands automatically. The `quality-r
 ## Next product slice
 
 Prioritize neutral project entry, common parameter components and a focused waste/city pilot. Inventory each input's unit, source, applicability, validation, missing value and dependencies. Place historical Sakarya examples behind clearly named optional examples, not primary reset actions, while preserving historical replay and data rights. Use actual desktop and mobile screenshots and independent calculation checks. Integrate thermal and common facility routing after the form/provenance foundation is established; do not delay a meaningful product slice to build a larger agent platform.
+
+## CI source hygiene and portability
+
+Development tests run in a pinned Python 3.13 environment with `-B` and inherited `PYTHONDONTWRITEBYTECODE=1`. `ci_preflight.py` verifies a clean checkout before and after test discovery; it rejects generated or other untracked source instead of ignoring or deleting it. Both Linux and Windows exercise the same development gate. The independent exact-tree source audit remains strict. Candidate branch runs collect real review and source evidence without deploying Pages; both exact-branch workflows must pass before main promotion, followed by fresh main acceptance.

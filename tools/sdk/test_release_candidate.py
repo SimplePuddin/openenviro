@@ -42,6 +42,30 @@ class CommitTests(unittest.TestCase):
         with patch('remote_gate.fetch',return_value=json.dumps(self.runs('b'*64)).encode()):
             self.assertEqual(wait_ci('a'*64,seconds=0)['status'],'PENDING')
 
+    def test_candidate_and_main_are_never_interchangeable(self):
+        from remote_gate import evaluate_runs
+        commit = 'a'*64
+        branch = 'candidate/pr24-fix3-' + commit
+        main = self.runs(commit)['workflow_runs']
+        candidate = [{**r, 'head_branch': branch, 'id': r['id']+100} for r in main]
+        self.assertEqual({x['status'] for x in evaluate_runs(candidate,commit).values()}, {'MISSING'})
+        self.assertEqual({x['status'] for x in evaluate_runs(main,commit,branch).values()}, {'MISSING'})
+        mixed = [main[0],candidate[1]]
+        self.assertEqual({x['status'] for x in evaluate_runs(mixed,commit,branch).values()}, {'MISSING','PASS'})
+        self.assertEqual({x['status'] for x in evaluate_runs(candidate+main,commit,branch).values()}, {'PASS'})
+        with patch('remote_gate.fetch',return_value=json.dumps({'workflow_runs':main+candidate}).encode()) as f:
+            self.assertEqual(wait_ci(commit,seconds=0,branch=branch)['status'],'PASS')
+            from urllib.parse import parse_qs, urlsplit
+            self.assertEqual(parse_qs(urlsplit(f.call_args.args[0]).query)['branch'],[branch])
+        failed = [{**r,'conclusion':'failure'} for r in candidate]
+        self.assertEqual({x['status'] for x in evaluate_runs(main+failed,commit,branch).values()}, {'FAIL'})
+
+    def test_candidate_invalid_branches_rejected_before_network(self):
+        for branch in ('validation','feature/foo','candidate/../main','candidate/','candidate/a/b','candidate/a\n','candidate/A',None):
+            with patch('remote_gate.fetch') as f, self.assertRaises(ValueError):
+                wait_ci('a'*64,seconds=0,branch=branch)
+            f.assert_not_called()
+
 class CandidateTests(unittest.TestCase):
     def setUp(self):
         self.tmp=tempfile.TemporaryDirectory(); self.out=Path(self.tmp.name)

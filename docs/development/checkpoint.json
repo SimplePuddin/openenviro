@@ -29,9 +29,18 @@
       "AST UX and data-source inventory",
       "scripted real browser audit",
       "evidence-linked role selection and repository skill",
-      "optional read-only provider adapter disabled by default"
+      "optional read-only provider adapter disabled by default",
+      "CI bytecode isolation and clean-source preflight",
+      "isolated exact-commit candidate push gates before main promotion",
+      "Windows development tooling gate"
     ],
-    "next": "Neutral city/waste form and data provenance pilot; historical reference separation; then thermal integration and facility graph"
+    "next": "Neutral city/waste form and data provenance pilot; historical reference separation; then thermal integration and facility graph",
+    "repairOf": {
+      "commit": "f813dc3858e550528b15dd2caa60981f5dfbc916f9ee8f560c4168730bb9b71f",
+      "webRun": 48457453821,
+      "sdkRun": 48457453839,
+      "status": "CI_FAILED_UNTRACKED_PYTHON_BYTECODE"
+    }
   },
   "scientific": {
     "reference": "OPEN_REFERENCE_DISCREPANCY",

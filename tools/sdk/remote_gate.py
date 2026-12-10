@@ -18,23 +18,31 @@ def fetch(url, limit, timeout=12):
         if len(data)>limit: raise ValueError('Remote response exceeds size bound')
         return data
 
-def evaluate_runs(runs, commit):
+def validate_branch(branch):
+    if branch != 'main' and (not isinstance(branch, str) or not re.fullmatch(r'candidate/[a-z0-9][a-z0-9-]{0,159}', branch)):
+        raise ValueError('Invalid CI branch')
+    return branch
+
+
+def evaluate_runs(runs, commit, branch='main'):
+    validate_branch(branch)
     result={}
     for name in EXPECTED_WORKFLOWS:
-        candidates=[r for r in runs if r.get('name')==name and r.get('head_sha')==commit and r.get('event')=='push' and r.get('head_branch')=='main']
+        candidates=[r for r in runs if r.get('name')==name and r.get('head_sha')==commit and r.get('event')=='push' and r.get('head_branch')==branch]
         if not candidates: result[name]={'status':'MISSING'}; continue
         run=max(candidates,key=lambda r:(r.get('run_number',0),r.get('run_attempt',0),r.get('id',0)))
         status='PASS' if run.get('status')=='completed' and run.get('conclusion')=='success' else 'FAIL' if run.get('status')=='completed' else 'PENDING'
         result[name]={'status':status,'id':run.get('id'),'conclusion':run.get('conclusion')}
     return result
 
-def wait_ci(commit, seconds=600):
+def wait_ci(commit, seconds=600, branch='main'):
+    validate_branch(branch)
     if not re.fullmatch(r'(?:[0-9a-f]{40}|[0-9a-f]{64})',commit): raise ValueError('Invalid commit')
-    query=urlencode({'head_sha':commit,'branch':'main','event':'push','per_page':100})
+    query=urlencode({'head_sha':commit,'branch':branch,'event':'push','per_page':100})
     deadline=time.monotonic()+seconds; states={}; failures=0
     while True:
         try:
-            response=json.loads(fetch(API+'?'+query,2*1024*1024)); states=evaluate_runs(response['workflow_runs'],commit); failures=0
+            response=json.loads(fetch(API+'?'+query,2*1024*1024)); states=evaluate_runs(response['workflow_runs'],commit,branch); failures=0
         except (ValueError,KeyError,TypeError,OSError,URLError) as e:
             failures+=1
             if failures>=3 or time.monotonic()>=deadline:
@@ -43,11 +51,11 @@ def wait_ci(commit, seconds=600):
             time.sleep(min(15,max(0,deadline-time.monotonic())))
             continue
         statuses={r['status'] for r in states.values()}
-        print('CI exact commit:',', '.join(k+'='+v['status'] for k,v in states.items()),flush=True)
+        print('CI exact commit ['+branch+']:',', '.join(k+'='+v['status'] for k,v in states.items()),flush=True)
         if statuses=={'PASS'}: return {'status':'PASS','workflows':states}
         if 'FAIL' in statuses and statuses <= {'PASS','FAIL'}: return {'status':'FAIL','workflows':states}
         if time.monotonic()>=deadline: return {'status':'FAIL' if 'FAIL' in statuses else 'PENDING','workflows':states}
-        time.sleep(min(20,max(0,deadline-time.monotonic())))
+        time.sleep(min(60,max(0,deadline-time.monotonic())))
 
 def check_pages(dist, commit, attempts=4):
     # CI success identifies the commit. Cross-platform line endings may produce a different local shell hash.
