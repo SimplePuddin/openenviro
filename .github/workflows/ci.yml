@@ -28,6 +28,7 @@ jobs:
         uses: actions/checkout@v7
         with:
           persist-credentials: false
+          fetch-depth: 2
 
       - name: Setup Node.js
         uses: actions/setup-node@v7
@@ -41,6 +42,9 @@ jobs:
 
       - name: Test development evidence tooling
         run: python3 -m unittest discover -s tools/development
+
+      - name: Test usability observation contracts
+        run: node --test tools/development/ux_contract.test.mjs
 
       - name: Run scientific calculation tests
         run: |
@@ -62,6 +66,35 @@ jobs:
         run: |
           set -o pipefail
           node tools/verify_web_release.mjs | tee "$RUNNER_TEMP/oe-browser.log"
+
+      - name: Collect exact-source product quality review
+        timeout-minutes: 4
+        run: |
+          set -euo pipefail
+          mkdir "$RUNNER_TEMP/oe-review"
+          TREE=$(git rev-parse HEAD^{tree})
+          node tools/development/source_audit.mjs --root . --tree "$TREE" --out "$RUNNER_TEMP/oe-review/source.json"
+          node tools/development/browser_audit.mjs --dist apps/web/dist --tree "$TREE" --out "$RUNNER_TEMP/oe-review/browser"
+          git diff --name-only HEAD^ HEAD > "$RUNNER_TEMP/oe-review-changed.txt"
+          mapfile -t changed < "$RUNNER_TEMP/oe-review-changed.txt"
+          python3 -B tools/development/review.py --source "$RUNNER_TEMP/oe-review/source.json" --browser "$RUNNER_TEMP/oe-review/browser/report.json" --out "$RUNNER_TEMP/oe-review/review.json" --changed "${changed[@]}"
+
+      - name: Preserve synthetic product quality evidence
+        uses: actions/upload-artifact@v7
+        with:
+          name: quality-review
+          path: ${{ runner.temp }}/oe-review
+          if-no-files-found: error
+          retention-days: 30
+
+      - name: Preserve failed synthetic review evidence
+        if: failure()
+        uses: actions/upload-artifact@v7
+        with:
+          name: quality-review-failure
+          path: ${{ runner.temp }}/oe-review
+          if-no-files-found: warn
+          retention-days: 7
 
       - name: Create exact-commit development handoff
         if: github.ref == 'refs/heads/main' && github.event_name != 'pull_request'

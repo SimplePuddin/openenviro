@@ -1,34 +1,37 @@
 {
   "schemaVersion": 1,
   "acceptedBaseline": {
-    "commit": "afd7bd2f24f290abc51a4cee8a3d51da89a6c4067b106ba5937d38335bc4aad8",
-    "tree": "2f4a0f8b3bc549c596e6203d24a597cc867a8f18d4c43cf6ef925ec11a1fa40e",
-    "sourceCount": 864,
+    "commit": "8039bc6c914e18ff197bd3de1463008204b7149b11e2bc3d5729c29b793877cc",
+    "tree": "d5dd919f6ce6c156c77667f312ebe736e70832689c00555188e4221b93f28adb",
+    "sourceCount": 871,
     "nativeStatus": "DEPLOYED_VERIFIED",
-    "sourceZipSha256": "43bc837670539867e2fcc08c5b49c7dac437abdbdeba74dc3d31b6aa58c77b63",
+    "sourceZipSha256": "cfc6b0ca91fdec483ccd2f74f8c872b6015225c064af39f34ec0eb1b6f0e4d29",
     "ciRuns": {
-      "web": 48438571991,
-      "sdk": 48438571974,
-      "python": 48438572042
+      "web": 48448896997,
+      "sdk": 48448897118,
+      "python": 48448897060
     },
     "typescriptTests": 3639,
     "pythonTests": 436,
     "browserChecks": 227,
     "connectTools": 18,
-    "shell": "8084dd08ee78c0265f78908e84203844"
+    "shell": "8084dd08ee78c0265f78908e84203844",
+    "sourceZipScope": "CI_DEVELOPMENT_HANDOFF",
+    "sourceArtifactId": 16356117038,
+    "nativeReceiptPublished": true
   },
   "increment": {
-    "name": "Development continuity and maintainer attribution",
+    "name": "Evidence-driven development review and bounded preflight scheduling",
     "status": "CANDIDATE_UNTIL_EXACT_COMMIT_EVIDENCE",
     "scope": [
-      "handoff documents",
-      "allowlisted CI source receipt",
-      "private local backup",
-      "sanitized native receipt branch",
-      "README and citation attribution",
-      "SDK candidate author metadata"
+      "adaptive independent preflight scheduling",
+      "batched source archive",
+      "AST UX and data-source inventory",
+      "scripted real browser audit",
+      "evidence-linked role selection and repository skill",
+      "optional read-only provider adapter disabled by default"
     ],
-    "next": "Thermal model Connect/UI integration and common project dependency/routing foundation"
+    "next": "Neutral city/waste form and data provenance pilot; historical reference separation; then thermal integration and facility graph"
   },
   "scientific": {
     "reference": "OPEN_REFERENCE_DISCREPANCY",

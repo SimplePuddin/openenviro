@@ -21,3 +21,5 @@ If the connector cannot materialize the source artifact, use the exact commit ar
 - Scientific: external reference reconciliation, rights, independent review and user pilots remain distinct. No DOI or stable certification is implied.
 
 New public changes must update the checkpoint and roadmap, preserve prior contracts, and use concise conventional commit messages. The current source cannot contain its own commit/tree hash without circularity: write its parent baseline and intended changes in the committed checkpoint; record actual current commit/tree in the post-commit receipt. This prevents stale or self-referential handoff claims.
+
+For the review increment and later, also read [quality review](quality-review.md) and [development-review](../../skills/development-review/SKILL.md). Fetch the exact commit's `quality-review` Actions artifact. A source-only audit, synthetic browser report, optional model proposal, and native release receipt are distinct scopes. Do not assume provider activation or human research. The immediate product priority is neutral, source-aware city/waste forms and historical-reference separation.

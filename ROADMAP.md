@@ -15,8 +15,12 @@ OpenEnviro is a research and education platform for transparent environmental en
 
 ## Current baseline (December 2026)
 
-PR22 is deployed and verified in the supplied native record; the main web distribution includes AD and WtE. Piroliz/pyrolysis and gasification are separate declared-yield TypeScript/Python candidate SDK models, not yet connected to the main web or Connect. Existing archives cover V1–V9; Connect alpha.5 has 18 tools. The [model register](docs/models/README.md) distinguishes demonstrated software results from open scientific validation.
+PR23 is deployed and verified in the native receipt and all three exact-commit workflows; the main web distribution includes AD and WtE. Piroliz/pyrolysis and gasification are separate declared-yield TypeScript/Python candidate SDK models, not yet connected to the main web or Connect. Existing archives cover V1–V9; Connect alpha.5 has 18 tools. The [model register](docs/models/README.md) distinguishes demonstrated software results from open scientific validation.
 
 ## Next sequence
 
-Complete the development handoff increment; then integrate thermal models into Connect and the web while building the common project dependency and routing foundations. Deliver an early useful guided workflow and visual design improvements in parallel with the connected engineering slice. Finish decision support, international data and real AI workflows through coherent increments. Final product polish, external validation, controlled brand migration and actual publication are separate acceptance gates. No fixed PR count or promised scientific outcome.
+Complete the evidence-driven development review and adaptive preflight increment. Next deliver a focused, neutral city/waste form and provenance pilot with real screenshots and regression evidence; then integrate thermal models into Connect and the web while building common project dependency and routing foundations. Deliver an early useful guided workflow and visual design improvements in parallel with the connected engineering slice. Finish decision support, international data and real AI workflows through coherent increments. Final product polish, external validation, controlled brand migration and actual publication are separate acceptance gates. No fixed PR count or promised scientific outcome.
+
+## Quality program
+
+See [development quality review](docs/development/quality-review.md). Risk-based advanced tests (property, mutation, fuzz, architecture, fault recovery), reproducible independent science, calculation inspection and data lineage, secure supply chain, bounded performance measurement, accessibility, end-to-end task benchmarks, evidence-linked agent review and opt-in AI evaluation are cross-cutting acceptance work, not a separate endless project. Preserve the original 140 technical work items; no fixed PR count. External human research, independent scientific review and actual adoption remain separate evidence.

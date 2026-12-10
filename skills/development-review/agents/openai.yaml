@@ -1,0 +1,4 @@
+interface:
+  display_name: "Development Review"
+  short_description: "Evidence-based review of OpenEnviro changes and releases"
+  default_prompt: "Review the accepted source and candidate using the repository's quality contracts."
