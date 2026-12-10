@@ -1,0 +1,19 @@
+# Compiler lab and early asset preflight
+
+## Scope and motivation
+
+PR26's first candidate exceeded the unchanged 270,000-byte initial gzip budget. Its first repair removed live form controls on an archive restoration path. The accepted repair preserved both budget and state contracts. This increment does not alter web source, model equations, SDK interfaces, storage, rights, or offline content. It adds earlier detection and exact-source build-replay evidence.
+
+## Cheap production preflight
+
+The static preflight parses the generated `index.html` and reuses `checkProductAssets` (the existing production browser gate's asset contract). It also verifies every shell file and its SHA-256, the service worker, full output inventory and manifest. It reports an additional 90% headroom warning without changing the four hard budgets (270000 initial gzip, 800000 initial raw, 500000 largest JS, 1200000 offline bytes). The report is explicitly static, not browser evidence. Real browser, offline, archive, SDK, safety and responsive gates remain mandatory. Static parsing of the generated index is not a replacement for browser DOM interpretation. The installer first builds and runs this gate before expensive tests and may submit the identical isolated candidate for hosted CI before completing local checks. No promotion occurs until all native and exact-branch CI gates succeed. The final full build is checked against the early build fingerprint and metrics.
+
+## Actual locked-dependency experiment
+
+The `compiler-lab` job runs on an isolated Linux x64 runner for main and candidate pushes, with read-only repository permission and no deployment or registry permission. It records actual Node 24 patch and npm versions, exact commit/tree, lockfile digest, and the online and offline build fingerprints. In a new temporary directory, an authenticated or private registry is not allowed. It uses the public lockfile, fresh npm cache and ordinary locked installation, then exports only SRI-addressed registry tarballs present in that cache. A second fresh cache is seeded from the verified capsule. The normal `npm ci --offline` and build must succeed and the entire distribution must match. The output of this experiment is evidence of npm offline resolution and matching build bytes on this specific runner; lifecycle scripts are not OS-network-sandboxed by npm's offline flag. Missing platform-specific lockfile tarballs are reported as missing, not automatically marked optional. Actual fresh offline installation is the completeness check.
+
+No third-party tarballs, npm cache metadata, npm configuration, authentication, Node runtime binaries or raw logs are uploaded. Only the allowlisted structured replay report is retained. Compiler capsule is a temporary CI experiment, not a downloadable toolchain. The dependency/runtime redistribution review remains open (including corresponding-source availability for MPL-licensed native dependencies); any future artifact transport must have separately verified rights. The model-side full Node 24 build remains unverified until the actual runtime and dependencies are available in that environment and a representative build succeeds. Do not claim external scientific acceptance or a speedup from this single replay. A candidate job does not deploy Pages. Required native and hosted gates must still pass.
+
+## Operator
+
+The usual single ZIP/CMD flow runs the existing gates and preserves source, logs and failure backup. `production-preflight` and `compiler-lab-report` are sanitized GitHub artifacts for this exact revision, not raw caches. If the lab fails, inspect its phase and exact workflow job log; do not promote or relax the original limits. Review recurring cost/benefit after the first accepted runs before expanding the lab. Reuse proven artifacts only for their exact source/runtime/lock scope, never cached test PASS results.

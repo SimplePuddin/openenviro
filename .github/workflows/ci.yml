@@ -55,6 +55,24 @@ jobs:
       - name: Test usability observation contracts
         run: node --test tools/development/ux_contract.test.mjs
 
+      - name: Check code quality
+        run: npm --prefix apps/web run lint
+
+      - name: Build production application
+        run: npm --prefix apps/web run build
+
+      - name: Check production asset budgets before lengthy tests
+        run: python -B tools/development/product_preflight.py --out "$RUNNER_TEMP/oe-preflight/report.json"
+
+      - name: Preserve static production preflight evidence
+        if: always()
+        uses: actions/upload-artifact@v7
+        with:
+          name: production-preflight
+          path: ${{ runner.temp }}/oe-preflight/report.json
+          if-no-files-found: warn
+          retention-days: 14
+
       - name: Run scientific calculation tests
         run: |
           set -o pipefail
@@ -62,12 +80,6 @@ jobs:
 
       - name: Run product acceptance unit tests
         run: node --test tools/product_audit.test.mjs tools/product_assets.test.mjs
-
-      - name: Check code quality
-        run: npm --prefix apps/web run lint
-
-      - name: Build production application
-        run: npm --prefix apps/web run build
 
       # Permanent engineering, accessibility, startup and offline acceptance gate.
       - name: Verify production browser and offline application
@@ -143,9 +155,38 @@ jobs:
       - name: Test usability observation contracts
         run: node --test --test-reporter=tap tools/development/ux_contract.test.mjs
 
+  compiler-lab:
+    name: Linux locked npm replay (no redistribution)
+    if: github.event_name != 'pull_request' && (github.ref == 'refs/heads/main' || startsWith(github.ref, 'refs/heads/candidate/'))
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v7
+        with:
+          node-version: '24'
+          package-manager-cache: false
+      - uses: actions/setup-python@v7
+        with:
+          python-version: '3.13'
+      - name: Test capsule transport and integrity failures
+        run: python -B -m unittest discover -s tools/compiler -p 'test_*.py'
+      - name: Compare fresh online and offline production builds
+        run: python -B tools/compiler/compiler_lab.py --out "$RUNNER_TEMP/oe-compiler-report/report.json"
+      - name: Preserve only sanitized compiler replay evidence
+        if: always()
+        uses: actions/upload-artifact@v7
+        with:
+          name: compiler-lab-report
+          path: ${{ runner.temp }}/oe-compiler-report/report.json
+          if-no-files-found: warn
+          retention-days: 14
+
   deploy:
     name: Deploy to GitHub Pages
-    needs: [quality-check, development-portability]
+    needs: [quality-check, development-portability, compiler-lab]
 
     if: github.ref == 'refs/heads/main' && github.event_name != 'pull_request'
 

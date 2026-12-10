@@ -194,6 +194,7 @@ jobs:
             ${{ runner.temp }}/oe-web/quality-report.json
             ${{ runner.temp }}/oe-web/SHA256SUMS.txt
             ${{ runner.temp }}/oe-web/web-dependency-inventory.json
+            ${{ runner.temp }}/oe-web/production-preflight.json
           if-no-files-found: error
           retention-days: 14
   connect:

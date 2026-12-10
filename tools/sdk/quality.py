@@ -243,12 +243,15 @@ console.log('Installed ESM package PASS; '+'''+str(len(specs))+'''+' entry point
     return {'name':metadata['name'],'version':metadata['version'],'entry_points':len(specs),'sha256':sha(artifact.read_bytes()),'mrf_reference_vectors':10,'ad_reference_vectors':3,'wte_reference_vectors':6,'thermal_reference_vectors':7}
 
 def web_gate(root,out,*,browser):
-    p=run(['node','--test','--test-reporter=tap','--experimental-test-coverage','packages/core/tests/*.test.ts'],root,log=out/'typescript-coverage.tap',timeout=1200)
-    count=node_count(p.stdout)
     run(['npm','--prefix','apps/web','run','lint'],root,log=out/'web-lint.log')
     run(['npm','--prefix','apps/web','run','build'],root,log=out/'web-build.log')
     dist=root/'apps/web/dist'; shell=check_shell(dist,root/'apps/web/build/openenviro-sw.txt')
     require((dist/'license.txt').read_bytes()==(root/'LICENSE').read_bytes().replace(b'\r\n',b'\n'),'Public rights notice differs from root')
+    run([sys.executable,'-B',root/'tools/development/product_preflight.py','--out',out/'production-preflight.json'],root,log=out/'production-preflight.log',timeout=120)
+    preflight=read_json(out/'production-preflight.json');require(preflight['status']=='PASS' and preflight['shell']==shell,'Static production preflight mismatch')
+    require(preflight['commit']==run(['git','rev-parse','HEAD'],root).stdout.strip() and preflight['tree']==run(['git','rev-parse','HEAD^{tree}'],root).stdout.strip(),'Static preflight source identity differs')
+    p=run(['node','--test','--test-reporter=tap','--experimental-test-coverage','packages/core/tests/*.test.ts'],root,log=out/'typescript-coverage.tap',timeout=1200)
+    count=node_count(p.stdout)
     browser_checks=0
     if browser:
         browser_result=run(['node',root/'tools/verify_web_release.mjs'],root,log=out/'browser.log',timeout=1200)
@@ -270,7 +273,7 @@ def web_gate(root,out,*,browser):
         vulnerabilities=result.get('metadata',{}).get('vulnerabilities')
         audit_status={'status':'REPORTED' if vulnerabilities is not None else 'UNAVAILABLE','vulnerabilities':vulnerabilities,'exit_code':audit.returncode}
     except (ValueError,OSError,subprocess.SubprocessError): audit_status={'status':'UNAVAILABLE'}
-    return {'typescript_tests':count,'shell':shell,'browser':'PASS' if browser else 'NOT_RUN_IN_THIS_JOB','browser_checks':browser_checks,'web_zip_sha256':sha(archive.read_bytes()),'dependency_audit':audit_status}
+    return {'typescript_tests':count,'shell':shell,'browser':'PASS' if browser else 'NOT_RUN_IN_THIS_JOB','browser_checks':browser_checks,'static_asset_preflight':preflight,'web_zip_sha256':sha(archive.read_bytes()),'dependency_audit':audit_status}
 
 def registry_probe():
     from urllib.request import Request, urlopen
@@ -307,7 +310,7 @@ def main():
         report['status']='FAIL'; report['failure']={'type':type(exc).__name__,'message':str(exc)}; raise
     finally: json_write(out/'quality-report.json',report)
     # Distribute evidence, not raw console logs (which may include local paths).
-    files=[p for p in out.rglob('*') if p.is_file() and (p.suffix in ('.whl','.tgz','.zip') or p.name.endswith('.tar.gz') or p.name in ('quality-report.json','numerical-parity.json','m1408-release-report.json','API.json','package-metadata.json','web-dependency-inventory.json','registry-readiness.json'))]
+    files=[p for p in out.rglob('*') if p.is_file() and (p.suffix in ('.whl','.tgz','.zip') or p.name.endswith('.tar.gz') or p.name in ('quality-report.json','numerical-parity.json','m1408-release-report.json','API.json','package-metadata.json','web-dependency-inventory.json','registry-readiness.json','production-preflight.json'))]
     (out/'SHA256SUMS.txt').write_text(''.join(f'{sha(p.read_bytes())}  {p.relative_to(out).as_posix()}\n' for p in sorted(files)),encoding='ascii')
     print('QUALITY GATE PASS:',args.mode,flush=True)
     print('EVIDENCE:',out,flush=True)
