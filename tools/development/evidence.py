@@ -141,8 +141,14 @@ def tap_count(log):
 
 
 def browser_count(log):
+    # Native Windows log writes may use CRLF; callers need not pre-normalize.
+    # Do not strip whitespace or discard duplicate/malformed success markers.
+    log = log.replace('\r\n', '\n')
+    markers = [line for line in log.split('\n') if line.startswith('OPENENVIRO BROWSER GATE PASS:')]
     found = re.findall(r'^OPENENVIRO BROWSER GATE PASS: (\d+) checks; (\d+) responsive audit warning\(s\)\.$', log, re.M)
-    require(len(found) == 1 and int(found[0][0]) > 0 and int(found[0][1]) == 0, 'Browser receipt missing, ambiguous or warnings present')
+    require(len(markers) == 1 and len(found) == 1 and int(found[0][0]) > 0 and int(found[0][1]) == 0
+            and not any(line.startswith('OPENENVIRO BROWSER GATE FAILED:') for line in log.split('\n')),
+            'Browser receipt missing, ambiguous or warnings present')
     return int(found[0][0])
 
 

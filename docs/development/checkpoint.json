@@ -1,34 +1,34 @@
 {
   "schemaVersion": 1,
   "acceptedBaseline": {
-    "commit": "cd8c7304f9db11055a3a1cf5b691fbecc8680f247feaec5741556b7b8bdf9180",
-    "tree": "98398d2971adb0313e970a33d225dd82b9eceae2994de73262d2a3c717fe8ced",
-    "sourceCount": 908,
+    "commit": "64805d0f612e8f2b3ab68b51dc910d0b04ff86ac639c4d68678dca6b2a09c303",
+    "tree": "7205ad60f239cd056532f3c72d16099d1cc9bee9c2f9a2d432261cf09f18ea76",
+    "sourceCount": 914,
     "nativeStatus": "DEPLOYED_VERIFIED",
-    "sourceZipSha256": "12e4ee263b9fec0d61c2769706abb2b259fd0624676d03ed686780f9143d0fe2",
+    "sourceZipSha256": "4d84d43084d3777d68e03af6e321a3aa353a94cd61bee5f829416da1dfb9d4ee",
     "ciRuns": {
-      "web": 48560420474,
-      "sdk": 48560420595
+      "web": 48572796141,
+      "sdk": 48572795960
     },
-    "typescriptTests": 3647,
+    "typescriptTests": 3654,
     "pythonTests": 436,
-    "browserChecks": 234,
+    "browserChecks": 236,
     "connectTools": 18,
-    "shell": "445b78b292e4bc3b6dbf7aa1026de4ea",
+    "shell": "b85d95fb40373ef67209e17f0b8d93b4",
     "sourceZipScope": "CI_DEVELOPMENT_HANDOFF",
-    "sourceArtifactId": 16413476242,
+    "sourceArtifactId": 16419830129,
     "nativeReceiptPublished": true
   },
   "increment": {
-    "name": "Modular runtime and lossless offline metadata",
+    "name": "Deployment verification and native log compatibility",
     "status": "CANDIDATE_UNTIL_EXACT_COMMIT_EVIDENCE",
     "scope": [
-      "defer saved scenario comparison results and export engine; preserve selections and reference basis",
-      "static bundle graph guard for advanced runtimes; no claim about total browser network activity",
-      "lossless compact full SHA-256 worker metadata and unchanged public manifest schema",
-      "maintain every legacy scientific and offline gate; add online and offline comparison regression checks"
+      "support legacy object and compact full SHA-256 worker metadata",
+      "verify all local and live files including both metadata files with bounded retries",
+      "exercise deployment decoder during static production preflight",
+      "normalize CRLF browser receipts without weakening failure and ambiguity checks"
     ],
-    "next": "Inspect exact PR27B budget and real browser results; integrate detached thermal models and common facility routing in the next bounded increment. Do not redistribute third-party compiler capsule until rights and availability are verified."
+    "next": "After exact acceptance, integrate detached thermal models as a bounded slice with existing offline budgets; then extend common facility routing. Preserve scientific and licensing blockers."
   },
   "scientific": {
     "reference": "OPEN_REFERENCE_DISCREPANCY",

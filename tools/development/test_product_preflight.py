@@ -60,10 +60,16 @@ class ProductPreflightTests(unittest.TestCase):
         self.assertEqual(r['metrics']['initialRaw'],len(self.files['assets/main.js'])+len(self.files['assets/react-vendor-test.js']))
         self.assertEqual(r['metrics']['offlineBytes'],sum(p.stat().st_size for p in self.dist.rglob('*') if p.is_file()))
         self.assertEqual(r['warningKeys'],[])
+        self.assertEqual(r['deploymentDecoder'],{'status':'PASS','files':len(self.files)+2,'liveAcceptance':'NOT_ASSERTED'})
         target=self.base/'receipt.json';result=report_file(ROOT,self.dist,target)
         self.assertEqual(result,json.loads(target.read_text(encoding='utf-8')));self.assertEqual(result['browserAcceptance'],'NOT_ASSERTED')
         with self.assertRaisesRegex(ValueError,'new report'):report_file(ROOT,self.dist,target)
 
+    def test_deployment_decoder_rejection_is_blocking(self):
+        from unittest.mock import patch
+        with patch('product_preflight.inspect_dist',side_effect=ValueError('Deployment decoder rejects valid build')):
+            with self.assertRaisesRegex(ValueError,'Deployment decoder rejects'):
+                measure(ROOT,self.dist)
     def test_changed_asset_bytes(self):
         (self.dist/'assets/main.js').write_bytes(b'changed')
         with self.assertRaisesRegex(ValueError,'Shell hash or size mismatch'):measure(ROOT,self.dist)

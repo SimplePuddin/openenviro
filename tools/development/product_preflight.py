@@ -12,6 +12,7 @@ import sys
 ROOT = Path(__file__).resolve().parents[2]
 sys.path.insert(0, str(ROOT / 'tools/sdk'))
 from quality import check_shell, clean_env  # noqa: E402
+from remote_gate import inspect_dist  # noqa: E402
 
 
 class Index(HTMLParser):
@@ -71,6 +72,11 @@ def measure(root, dist):
     dist=Path(dist).resolve(strict=True)
     if not dist.is_dir(): raise ValueError('Distribution must be a directory')
     shell=check_shell(dist,root/'apps/web/build/openenviro-sw.txt')
+    # Exercise the actual deployment decoder before starting expensive gates.
+    # This is local validation only; live acceptance still requires check_pages.
+    manifest, files = inspect_dist(dist)
+    if manifest['version'] != shell['version'] or len(files) != shell['files'] + 2:
+        raise ValueError('Deployment decoder and build verifier disagree')
     index=parse_index((dist/'index.html').read_text(encoding='utf-8'))
     cmd=['node',str(root/'tools/development/product_preflight.mjs'),str(dist)]
     p=subprocess.run(cmd,input=json.dumps(index).encode(),stdout=subprocess.PIPE,stderr=subprocess.PIPE,
@@ -79,7 +85,7 @@ def measure(root, dist):
         print(p.stderr.decode('utf-8','replace')[-3000:],file=sys.stderr)
         raise ValueError('Product asset contract failed')
     result=json.loads(p.stdout)
-    return {'shell':shell,'distSha256':fingerprint(dist),**result}
+    return {'shell':shell,'distSha256':fingerprint(dist),'deploymentDecoder':{'status':'PASS','files':len(files),'liveAcceptance':'NOT_ASSERTED'},**result}
 
 
 def report_file(root,dist,out):

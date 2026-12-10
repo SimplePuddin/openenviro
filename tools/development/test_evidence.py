@@ -33,6 +33,14 @@ class ProtocolTests(unittest.TestCase):
         self.assertEqual(browser_count(line),227)
         for bad in ('',line+'\n'+line,line.replace('0 responsive','1 responsive'),line.replace('227 checks','0 checks')):
             with self.assertRaises(ValueError):browser_count(bad)
+    def test_browser_raw_windows_and_mixed_newlines(self):
+        line='OPENENVIRO BROWSER GATE PASS: 236 checks; 0 responsive audit warning(s).'
+        for raw in (line+'\r\n', 'PASS: earlier\r\n'+line+'\n', 'PASS: earlier\n'+line+'\r\n'):
+            self.assertEqual(browser_count(raw.encode('utf-8').decode('utf-8')),236)
+    def test_browser_ambiguous_windows_and_failure(self):
+        line='OPENENVIRO BROWSER GATE PASS: 236 checks; 0 responsive audit warning(s).'
+        for raw in (line+'\r\n'+line+'\r\n',line+'\r\nOPENENVIRO BROWSER GATE PASS: malformed',line.replace('0 responsive','1 responsive')+'\r\n',line+'\r\nOPENENVIRO BROWSER GATE FAILED: later failure',line+'\r',line+'  \r\n'):
+            with self.assertRaises(ValueError):browser_count(raw)
     def test_paths_and_ids(self):
         for name in ('../bad','/abs','x/../y','.git/config','a\\b','C:bad','a//b','a/./b','a\x00b',''):
             with self.assertRaises(ValueError):safe_path(name)
