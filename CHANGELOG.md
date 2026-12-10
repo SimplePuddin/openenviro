@@ -1,5 +1,11 @@
 # Changelog
 
+## Unreleased — Development continuity and attribution
+
+- Add repository-local roadmap, development guide, exact-commit source/evidence handoff, and preserved technical task register.
+- Publish only allowlisted CI evidence; keep native raw logs and personal plans in private local backups. Record native acceptance separately from CI and external scientific validation.
+- Clarify maintainer attribution, candidate SDK metadata and published release scope; preserve prior tags, scientific engines and production web assets.
+
 ### PR22 candidate - Separate thermal conversion models
 
 - Add independent declared-yield pyrolysis and gasification screenings in TypeScript and Python, explicit product/agent inventories, seven-element closure, capacity and LHV consistency checks, and declared raw gas species accounting. No inferred plant performance or reactor conditions.

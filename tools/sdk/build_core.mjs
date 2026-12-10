@@ -66,7 +66,7 @@ for(const name of compiled){
 if(existsSync(join(dest,'index.js'))) throw new Error('Existing index module conflicts with SDK facade');
 const facade="export { projectPopulation } from './population.js';\nexport { dailyWaste } from './waste.js';\n";
 writeFileSync(join(dest,'index.js'),facade);writeFileSync(join(dest,'index.d.ts'),facade);
-const packageJson={name:'@simplepuddin/openenviro-core',version:'0.1.0-alpha.1',description:'OpenEnviro environmental engineering calculation SDK (alpha)',type:'module',license:'MIT',engines:{node:'>=24'},exports:exportsMap,types:'./dist/index.d.ts',files:['dist','LICENSE','README.md','API.json'],repository:{type:'git',url:'git+https://github.com/SimplePuddin/openenviro.git',directory:'packages/core'},homepage:'https://simplepuddin.github.io/openenviro/',bugs:{url:'https://github.com/SimplePuddin/openenviro/issues'}};
+const packageJson={name:'@simplepuddin/openenviro-core',version:'0.1.0-alpha.1',description:'OpenEnviro environmental engineering calculation SDK (alpha)',type:'module',license:'MIT',author:{name:'Hikmet Emre Kurtbay',url:'https://github.com/SimplePuddin'},engines:{node:'>=24'},exports:exportsMap,types:'./dist/index.d.ts',files:['dist','LICENSE','README.md','API.json'],repository:{type:'git',url:'git+https://github.com/SimplePuddin/openenviro.git',directory:'packages/core'},homepage:'https://simplepuddin.github.io/openenviro/',bugs:{url:'https://github.com/SimplePuddin/openenviro/issues'}};
 writeFileSync(join(output,'package.json'),JSON.stringify(packageJson,null,2)+'\n');
 copyFileSync(join(root,'LICENSE'),join(output,'LICENSE'));
 writeFileSync(join(output,'API.json'),JSON.stringify(docs,null,2)+'\n');

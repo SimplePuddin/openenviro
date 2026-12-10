@@ -2,7 +2,7 @@
 
 Start with the [project overview](../README.md), [release history](../CHANGELOG.md), [SDK guide](SDK_USAGE.md) and [scientific model register](models/README.md). Historical milestone files are retained for reproducibility; their test counts and feature status refer to their original development stage.
 
-## Masterpiece architecture
+## Project architecture
 
 - [Foundation inventory and project-start contracts](architecture/foundation-contracts.md) — static review leads, first shared model metadata and independent synthetic examples.
 
@@ -21,6 +21,11 @@ Start with the [project overview](../README.md), [release history](../CHANGELOG.
 - [Sourced municipal reference](architecture/municipal-reference.md) — preserved Defra Table 6 rounded-indicator record, normalized basis and explicit hypothetical screening.
 
 - [Verified municipal workbook case](architecture/municipal-observed.md) — original Defra ODS, exact cells and source digest, separate household and all-local-authority scopes, reported annual tonnes and unadjusted rounding differences.
+
+## Development continuity
+
+- [Roadmap](../ROADMAP.md), [handoff protocol](development/handoff.md), [current checkpoint](development/checkpoint.json) and [technical backlog](development/technical-backlog.md).
+- [Development guide](../AGENTS.md) for source and acceptance contracts.
 
 ## Academic evidence
 

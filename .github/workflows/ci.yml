@@ -39,8 +39,13 @@ jobs:
       - name: Install dependencies
         run: npm --prefix apps/web ci
 
+      - name: Test development evidence tooling
+        run: python3 -m unittest discover -s tools/development
+
       - name: Run scientific calculation tests
-        run: node --test "packages/core/tests/*.test.ts"
+        run: |
+          set -o pipefail
+          node --test --test-reporter=tap "packages/core/tests/*.test.ts" | tee "$RUNNER_TEMP/oe-typescript.tap"
 
       - name: Run product acceptance unit tests
         run: node --test tools/product_audit.test.mjs tools/product_assets.test.mjs
@@ -54,7 +59,22 @@ jobs:
       # Permanent engineering, accessibility, startup and offline acceptance gate.
       - name: Verify production browser and offline application
         timeout-minutes: 6
-        run: node tools/verify_web_release.mjs
+        run: |
+          set -o pipefail
+          node tools/verify_web_release.mjs | tee "$RUNNER_TEMP/oe-browser.log"
+
+      - name: Create exact-commit development handoff
+        if: github.ref == 'refs/heads/main' && github.event_name != 'pull_request'
+        run: python3 tools/development/evidence.py --root . --commit "$GITHUB_SHA" --ts-log "$RUNNER_TEMP/oe-typescript.tap" --browser-log "$RUNNER_TEMP/oe-browser.log" --out "$RUNNER_TEMP/oe-handoff"
+
+      - name: Preserve source and web acceptance evidence
+        if: github.ref == 'refs/heads/main' && github.event_name != 'pull_request'
+        uses: actions/upload-artifact@v7
+        with:
+          name: development-handoff
+          path: ${{ runner.temp }}/oe-handoff
+          if-no-files-found: error
+          retention-days: 30
 
       - name: Upload website artifact
         if: github.ref == 'refs/heads/main' && github.event_name != 'pull_request'

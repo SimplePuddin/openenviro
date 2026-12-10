@@ -1,0 +1,22 @@
+# Roadmap
+
+OpenEnviro is a research and education platform for transparent environmental engineering screening. The roadmap prioritizes a usable, reproducible product rather than the number of commits or tests. The [checkpoint](docs/development/checkpoint.json) records the accepted baseline and next increment; the [technical backlog](docs/development/technical-backlog.md) preserves original work-item identities and details. Historical items are not necessarily still open in their entirety.
+
+| Track | Scope and next work | Acceptance |
+| --- | --- | --- |
+| Development continuity | Durable handoff, concise release evidence, automatic private backups, reproducible source retrieval | Exact-commit source and evidence, tested rollback and restart |
+| Connected engineering | Thermal UI/CLI/MCP integration, common parameter registry and dependency graph, explicit annual flows, MRF/AD/compost/thermal/landfill and residue routing | Independent balances, no duplicate allocation, replayable projects |
+| Decision support | CAPEX/OPEX, dated prices/currency, cash flow, uncertainty, sensitivity, optimization and scenario comparison | Independent financial examples and constrained feasible alternatives |
+| Global data and geography | Neutral project defaults, source provenance, regional profiles, GIS and geometry, data licensing | Explicit applicability and permissions, no inferred measured inputs |
+| Guided and AI workflows | Early end-to-end beginner slice; deterministic tools, optional LLM, safe proposal/review/undo, local/offline fallback, compatible MCP clients | Real tool calls, honest limitations, novice task completion and privacy |
+| Product experience | Shared design system and navigation early; guided/project/expert views, charts, accessible reports, learning and responsive layouts | Actual browser, keyboard, offline and performance evidence; independent usability feedback |
+| Scientific quality | Published model reference comparisons, LandGEM discrepancy, water/HELP boundaries, data rights, external review and pilots | Documented sources and real independent evidence; no implied certification |
+| Release and attribution | Maintainer attribution, versioned documentation, stable release criteria, optional research publication/DOI, planned final brand migration | Approved metadata, compatible migrations, verified publication; no fabricated impact |
+
+## Current baseline (December 2026)
+
+PR22 is deployed and verified in the supplied native record; the main web distribution includes AD and WtE. Piroliz/pyrolysis and gasification are separate declared-yield TypeScript/Python candidate SDK models, not yet connected to the main web or Connect. Existing archives cover V1–V9; Connect alpha.5 has 18 tools. The [model register](docs/models/README.md) distinguishes demonstrated software results from open scientific validation.
+
+## Next sequence
+
+Complete the development handoff increment; then integrate thermal models into Connect and the web while building the common project dependency and routing foundations. Deliver an early useful guided workflow and visual design improvements in parallel with the connected engineering slice. Finish decision support, international data and real AI workflows through coherent increments. Final product polish, external validation, controlled brand migration and actual publication are separate acceptance gates. No fixed PR count or promised scientific outcome.

@@ -2,7 +2,9 @@ cff-version: 1.2.0
 message: "If you use OpenEnviro, cite the released software version and specify the model assumptions and input data. This alpha is not independently certified."
 title: "OpenEnviro: Environmental Engineering Simulation and Education Platform"
 authors:
-  - name: "OpenEnviro contributors"
+  - family-names: Kurtbay
+    given-names: Hikmet Emre
+    website: "https://github.com/SimplePuddin"
 version: "0.5.0-alpha.2"
 date-released: 2026-12-07
 license: MIT
