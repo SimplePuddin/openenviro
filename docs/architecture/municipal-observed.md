@@ -11,7 +11,7 @@ The original Defra local-authority workbook supplies published annual tonnes for
 - File length: 2,141,218 bytes. SHA-256: `81884b926434a1064f127b93aec466b9bb1017c892e5ddafb2f951dd8a36bf86`.
 - [Canonical extraction and cell provenance](../../data/municipal/defra-milton-keynes-2024-25.json), [offline verification tool](../../tools/municipal/verify_defra_source.py) and [verification tests](../../tools/municipal/test_verify_defra_source.py).
 
-Contains public sector information from Defra (WasteDataFlow), licensed under the [Open Government Licence v3.0](https://www.nationalarchives.gov.uk/doc/open-government-licence/version/3/). The repository's MIT licence applies to the code; source data retains this OGL attribution. No official endorsement is implied.
+Contains public sector information from Defra (WasteDataFlow), licensed under the [Open Government Licence v3.0](https://www.nationalarchives.gov.uk/doc/open-government-licence/version/3/). The historical MIT grant applies to the code; source data retains this OGL attribution. No official endorsement is implied.
 
 The [methodological summary](https://www.gov.uk/government/statistics/local-authority-collected-waste-management-annual-results/local-authority-collected-waste-management-in-england-methodological-summary-202425) distinguishes primary weighbridge records from later treatment fractions that may be apportioned among authorities. The interface therefore calls these published reported tonnes, rather than claiming that every downstream quantity was directly measured. The source's own notes remain part of the extraction evidence.
 

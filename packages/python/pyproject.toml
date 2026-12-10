@@ -11,7 +11,7 @@ authors = [{name = "Hikmet Emre Kurtbay"}]
 maintainers = [{name = "Hikmet Emre Kurtbay"}]
 requires-python = ">=3.11"
 dependencies = []
-license = "MIT"
+license = "MIT AND LicenseRef-OpenEnviro-Interim"
 license-files = ["LICENSE"]
 keywords = ["environmental engineering", "solid waste", "landfill", "compost", "simulation"]
 classifiers = [

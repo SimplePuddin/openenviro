@@ -10,7 +10,7 @@ teaching inputs. The factories are in
 `packages/core/src/syntheticExpertDefaults.ts`. They do not call Sakarya factories,
 copy a municipal observation, or claim a national average. The common material
 categories are a teaching taxonomy; their new fractions and chemistry are stated
-assumptions. The synthetic source is distributed under the repository's MIT licence.
+assumptions. The synthetic source is distributed under its original MIT licence, which remains unchanged.
 It has no geographic identity or observation year. Calendar years in a projection
 are scenario inputs, not a dataset observation date.
 

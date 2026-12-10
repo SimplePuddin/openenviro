@@ -4,7 +4,7 @@ import { Buffer } from 'node:buffer'
 
 // Only these generated HTML and copied public text assets depend on checkout EOL.
 // Never canonicalize arbitrary assets, application code, or workbook/binary files.
-const known = ['favicon.svg', 'templates/population.csv', 'index.html', 'icons.svg', 'manifest.webmanifest'] as const
+const known = ['favicon.svg', 'templates/population.csv', 'index.html', 'icons.svg', 'manifest.webmanifest', 'license.txt'] as const
 export function canonicalWorkerTemplate(text: string): string { return text.replace(/\r\n/g, '\n') }
 
 export async function canonicalizeShellTextAssets(root: string): Promise<void> {

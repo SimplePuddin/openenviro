@@ -4,7 +4,7 @@
   "description": "OpenEnviro local JSON tools, CLI and MCP adapter",
   "private": true,
   "type": "module",
-  "license": "MIT",
+  "license": "SEE LICENSE IN LICENSE",
   "engines": { "node": ">=24" },
   "bin": {
     "openenviro-connect": "dist/cli.mjs",

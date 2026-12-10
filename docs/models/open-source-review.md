@@ -1,4 +1,4 @@
-# Open-source review and reproducible participation
+# Reproducible review and participation
 
 OpenEnviro welcomes independent scientific reviewers, students and software contributors. See the [contribution guide](../../CONTRIBUTING.md), [security policy](../../SECURITY.md), [code of conduct](../../CODE_OF_CONDUCT.md), [citation file](../../CITATION.cff), and [scientific acceptance checklist](review-and-archive.md).
 

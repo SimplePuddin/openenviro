@@ -26,4 +26,4 @@ State the units, formula, applicable domain, assumptions, reference source and e
 
 Keep changes focused; explain any changed numerical outputs or schema/API compatibility. Do not update reference expected values merely to make failing tests pass. CI must pass. Accessibility, documentation and translations should be included when relevant. Avoid disclosing private scenario data in issues or test fixtures.
 
-By contributing, you agree your contribution is licensed under the repository MIT license.
+The earlier MIT grants remain unchanged. For new contributions, do not assume a blanket MIT grant or automatic transfer of copyright. Before merging new protected material, document its origin, applicable license and permission for project use and redistribution, including the intended final licensing flexibility. Contributors retain their own rights unless a separate explicit agreement provides otherwise. Feedback and reproducible issue reports remain welcome. See the [interim rights notice](LICENSE) and [licensing procedure](docs/development/licensing.md).

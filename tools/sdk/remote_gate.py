@@ -24,10 +24,11 @@ def validate_branch(branch):
     return branch
 
 
-def evaluate_runs(runs, commit, branch='main'):
+def evaluate_runs(runs, commit, branch='main', *, workflows=EXPECTED_WORKFLOWS):
     validate_branch(branch)
     result={}
-    for name in EXPECTED_WORKFLOWS:
+    if tuple(workflows) not in (EXPECTED_WORKFLOWS, ('Python SDK',)): raise ValueError('Invalid workflow scope')
+    for name in workflows:
         candidates=[r for r in runs if r.get('name')==name and r.get('head_sha')==commit and r.get('event')=='push' and r.get('head_branch')==branch]
         if not candidates: result[name]={'status':'MISSING'}; continue
         run=max(candidates,key=lambda r:(r.get('run_number',0),r.get('run_attempt',0),r.get('id',0)))
@@ -35,14 +36,15 @@ def evaluate_runs(runs, commit, branch='main'):
         result[name]={'status':status,'id':run.get('id'),'conclusion':run.get('conclusion')}
     return result
 
-def wait_ci(commit, seconds=600, branch='main'):
+def wait_ci(commit, seconds=600, branch='main', *, workflows=EXPECTED_WORKFLOWS):
     validate_branch(branch)
+    if tuple(workflows) not in (EXPECTED_WORKFLOWS, ('Python SDK',)): raise ValueError('Invalid workflow scope')
     if not re.fullmatch(r'(?:[0-9a-f]{40}|[0-9a-f]{64})',commit): raise ValueError('Invalid commit')
     query=urlencode({'head_sha':commit,'branch':branch,'event':'push','per_page':100})
     deadline=time.monotonic()+seconds; states={}; failures=0
     while True:
         try:
-            response=json.loads(fetch(API+'?'+query,2*1024*1024)); states=evaluate_runs(response['workflow_runs'],commit,branch); failures=0
+            response=json.loads(fetch(API+'?'+query,2*1024*1024)); states=evaluate_runs(response['workflow_runs'],commit,branch,workflows=workflows); failures=0
         except (ValueError,KeyError,TypeError,OSError,URLError) as e:
             failures+=1
             if failures>=3 or time.monotonic()>=deadline:
@@ -73,7 +75,7 @@ def check_pages(dist, commit, attempts=4):
                 if not isinstance(name,str) or not re.fullmatch(r'[A-Za-z0-9_@.-]+(?:/[A-Za-z0-9_@.-]+)*',name) or any(part.startswith('.') for part in name.split('/')) or name in ('sw.js','openenviro-shell.json') or type(size) is not int or size<0 or not isinstance(digest,str) or not re.fullmatch('[a-f0-9]{64}',digest):
                     raise ValueError('Unsafe live shell entry')
                 names.append(name);total+=size
-            if names!=sorted(set(names)) or total>30*1024*1024 or not {'index.html','manifest.webmanifest','icons/icon-192.png','icons/icon-512.png','templates/population.csv','templates/population.xlsx'}<=set(names): raise ValueError('Incomplete live shell')
+            if names!=sorted(set(names)) or total>30*1024*1024 or not {'index.html','manifest.webmanifest','icons/icon-192.png','icons/icon-512.png','templates/population.csv','templates/population.xlsx','license.txt'}<=set(names): raise ValueError('Incomplete live shell')
             if live!=local and i+1<attempts:
                 # Give Pages propagation a chance, but do not call a different platform build a false failure.
                 time.sleep(15);continue

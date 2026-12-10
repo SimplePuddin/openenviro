@@ -2,7 +2,7 @@
   "id": "./",
   "name": "OpenEnviro – Environmental Engineering Lab",
   "short_name": "OpenEnviro",
-  "description": "Open-source environmental engineering simulations, education and reports.",
+  "description": "Free-to-use environmental engineering simulations, education and reports.",
   "start_url": "./",
   "scope": "./",
   "display": "standalone",

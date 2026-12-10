@@ -255,7 +255,7 @@ function AppContent() {
       <WorkspacePage page="water" hidden={view.hidden("water")}><WaterLabEntry /></WorkspacePage>
       <WorkspacePage page="academy" hidden={view.hidden("academy")}><Suspense fallback={<section className="oe-ac-loading" id="engineering-academy" role="status">{oeText("Loading…")}</section>}><EngineeringAcademy /></Suspense></WorkspacePage>
 
-      <footer><span>{oeText("OpenEnviro · Open-source environmental engineering")}</span><a href="#oe-workspace-top">{t.back} ↑</a></footer>
+      <footer><span>OpenEnviro · {language === "tr" ? "Ücretsiz mühendislik yazılımı" : language === "de" ? "Kostenlose Ingenieursoftware" : "Free-to-use engineering software"} · <a href={`${import.meta.env.BASE_URL}license.txt`}>{language === "tr" ? "Kullanım ve haklar" : language === "de" ? "Nutzung und Rechte" : "Use and rights"}</a></span><a href="#oe-workspace-top">{t.back} ↑</a></footer>
       </div>
     </main>
   )

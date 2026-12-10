@@ -39,7 +39,7 @@ import {join, resolve, extname, sep} from 'node:path'
 import {fileURLToPath} from 'node:url'
 const dist = fileURLToPath(new URL('../apps/web/dist/',import.meta.url))
 const shell = JSON.parse(await readFile(join(dist,'openenviro-shell.json'),'utf8'))
-const mime = {'.html':'text/html; charset=utf-8','.js':'text/javascript; charset=utf-8','.css':'text/css; charset=utf-8','.json':'application/json','.webmanifest':'application/manifest+json','.svg':'image/svg+xml','.png':'image/png','.csv':'text/csv; charset=utf-8','.xlsx':'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet','.ico':'image/x-icon','.woff2':'font/woff2'}
+const mime = {'.html':'text/html; charset=utf-8','.js':'text/javascript; charset=utf-8','.css':'text/css; charset=utf-8','.json':'application/json','.webmanifest':'application/manifest+json','.svg':'image/svg+xml','.png':'image/png','.txt':'text/plain; charset=utf-8','.csv':'text/csv; charset=utf-8','.xlsx':'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet','.ico':'image/x-icon','.woff2':'font/woff2'}
 const delay = ms => new Promise(r=>setTimeout(r,ms))
 let passed=0
 const pass = message => {passed++;console.log('PASS:',message)}
@@ -66,7 +66,9 @@ for(const name of ['index.html','manifest.webmanifest','icons/icon-192.png','ico
 assert.ok([...expected].some(p=>p.startsWith('assets/')&&/EngineeringAcademy.*\.js$/.test(p)), 'Academy lazy chunk not included')
 const manifest=JSON.parse(await readFile(join(dist,'manifest.webmanifest'),'utf8'))
 assert.equal(manifest.start_url,'./');assert.equal(manifest.scope,'./');assert.equal(manifest.display,'standalone')
-pass('All production shell hashes, templates, lazy Academy chunk and manifest verified')
+assert.ok(shell.entries.some(e=>e.path==='license.txt'),'Missing public rights notice')
+assert.equal((await readFile(join(dist,'license.txt'),'utf8')), (await readFile(new URL('../LICENSE',import.meta.url),'utf8')).replace(/\r\n/g,'\n'),'Public rights notice differs')
+pass('All production shell hashes, templates, lazy Academy chunk, rights notice and manifest verified')
 verifyChunkBudget(shell.entries, pass)
 const profile=await mkdtemp(join(tmpdir(),'openenviro-browser-'))
 const server=createServer(async(req,res)=>{
@@ -109,7 +111,8 @@ try {
   await viewport(1280)
   const nav=await cdp.send('Page.navigate',{url});if(nav.errorText)throw Error('Page navigation failed: '+nav.errorText)
   await until(()=>cdp.eval('!!document.querySelector("#oe-engineering-labs") && !!document.querySelector("#oe-language-select")'),'OpenEnviro main interface')
-  pass('Production React app mounted')
+  assert.equal(await cdp.eval(`document.querySelector('footer a[href$="license.txt"]')?.getAttribute('href')`),'/openenviro/license.txt')
+  pass('Production React app mounted with public rights notice link')
   // Choose independent labs in a fresh test profile. Existing real profiles are never opened.
   await cdp.eval(`(()=>{const b=[...document.querySelectorAll('#city-scenario button')].find(b=>b.textContent.trim()==='Independent Labs');if(b)b.click();return true})()`)
   await until(()=>cdp.eval(`!!document.querySelector('.population-chart') && document.querySelector('.population-chart').getClientRects().length>0 && !!document.querySelector('#waste-rate') && document.querySelector('#waste-rate').type==='text'`),'independent labs and localized decimal input')
@@ -194,9 +197,10 @@ try {
   await cdp.send('Page.reload',{ignoreCache:false})
   await until(()=>cdp.eval(`!window.__oeAuditReloadMarker && !navigator.onLine && !!navigator.serviceWorker.controller && !!document.querySelector('#oe-engineering-labs') && document.documentElement.lang==='de' && document.documentElement.dataset.oeTheme==='light'`),'offline reload with saved language and theme',45000)
   await until(()=>cdp.eval(`!!document.querySelector('#engineering-academy.oe-academy') || !!document.querySelector('#engineering-academy .oe-academy') || !!document.querySelector('.oe-academy')`),'offline lazy Academy')
-  const downloaded=await cdp.eval(`(async()=>{const paths=['templates/population.csv','templates/population.xlsx'];const out=[];for(const path of paths){const r=await fetch(new URL(path,location.href));out.push([path,r.ok,(await r.arrayBuffer()).byteLength])}return out})()`)
+  const downloaded=await cdp.eval(`(async()=>{const paths=['templates/population.csv','templates/population.xlsx','license.txt'];const out=[];for(const path of paths){const r=await fetch(new URL(path,location.href));out.push([path,r.ok,(await r.arrayBuffer()).byteLength])}return out})()`)
   for(const [path,ok,size] of downloaded){assert.ok(ok);assert.equal(size,shell.entries.find(e=>e.path===path).size)}
-  pass('Offline reload, saved language and theme, lazy Academy and CSV/XLSX template access')
+  assert.equal(await cdp.eval(`(async()=>await (await fetch('/openenviro/license.txt')).text())()`),(await readFile(new URL('../LICENSE',import.meta.url),'utf8')).replace(/\r\n/g,'\n'))
+  pass('Offline reload, saved language and theme, lazy Academy, templates and rights notice access')
   await verifyStudioOffline({cdp,until,pass})
   await verifyAcademyOffline({cdp,until,pass})
   await verifyFocusedOffline({cdp,until,pass})

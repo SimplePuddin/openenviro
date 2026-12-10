@@ -234,8 +234,8 @@ remain available and are required for a fuller model regression.
 ## Distribution and release checks (M14.08)
 
 Version 0.1.0 is a local release candidate; publication to a package index is
-not implied. From the repository root on Windows, copy the unchanged root MIT
-license into the package, install development-only release tools, then build
+not implied. From the repository root on Windows, copy the current root interim rights notice
+into the package, install development-only release tools, then build
 and verify the archives:
 
 ```cmd

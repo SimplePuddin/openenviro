@@ -42,7 +42,7 @@ All numeric results come from the original engines. All scientifically meaningfu
 - [MCP protocol migration](https://ts.sdk.modelcontextprotocol.io/v2/migration/support-2026-07-28)
 - [Official SDK 2.5.0 releases](https://github.com/modelcontextprotocol/typescript-sdk/releases)
 
-MIT. Bundled dependencies retain their own license files. The core SDK versions and web application budgets are unchanged.
+See the bundled LICENSE for the interim rights notice and preserved prior MIT grant. Bundled dependencies retain their own license files. The core SDK versions and web application budgets are unchanged.
 
 ## PR16: AD and V8
 

@@ -70,7 +70,7 @@ def check_shell(dist, template):
         require(not p.is_symlink(),'Unexpected symlink in web output')
         if p.is_file(): actual.append(p.relative_to(dist).as_posix())
     require(set(actual)==set(paths)|{'sw.js','openenviro-shell.json'},'Shell does not cover complete web build')
-    for needed in ('index.html','manifest.webmanifest','icons/icon-192.png','icons/icon-512.png','templates/population.csv','templates/population.xlsx'):
+    for needed in ('index.html','manifest.webmanifest','icons/icon-192.png','icons/icon-512.png','templates/population.csv','templates/population.xlsx','license.txt'):
         require(needed in paths,'Missing distribution asset: '+needed)
     # Match the build plugin's exact serialization, including checked-out worker line endings.
     raw=template.read_bytes().decode('utf-8'); token='/*__OE_SHELL__*/null'
@@ -146,7 +146,7 @@ def check_npm_archive(path, expected_license):
             require(m.name in ('package/package.json','package/LICENSE','package/README.md','package/API.json') or re.fullmatch(r'package/dist/[A-Za-z0-9_/]+(?:\.d\.ts|\.js)',m.name),'Unexpected npm archive entry: '+m.name)
         require(len(names)==len(set(names)),'Duplicate npm archive members')
         data=json.load(t.extractfile('package/package.json'))
-        require(data['name']=='@simplepuddin/openenviro-core' and data['version']=='0.1.0-alpha.1' and data['type']=='module' and data['license']=='MIT','Unexpected npm metadata')
+        require(data['name']=='@simplepuddin/openenviro-core' and data['version']=='0.1.0-alpha.1' and data['type']=='module' and data['license']=='SEE LICENSE IN LICENSE' and data.get('private') is True,'Unexpected npm metadata')
         require(not any(data.get(k) for k in ('dependencies','devDependencies','optionalDependencies','peerDependencies','scripts','bin')),'Unexpected package dependency or script')
         require(t.extractfile('package/LICENSE').read()==expected_license,'npm license mismatch')
         for spec,targets in data['exports'].items():
@@ -248,6 +248,7 @@ def web_gate(root,out,*,browser):
     run(['npm','--prefix','apps/web','run','lint'],root,log=out/'web-lint.log')
     run(['npm','--prefix','apps/web','run','build'],root,log=out/'web-build.log')
     dist=root/'apps/web/dist'; shell=check_shell(dist,root/'apps/web/build/openenviro-sw.txt')
+    require((dist/'license.txt').read_bytes()==(root/'LICENSE').read_bytes().replace(b'\r\n',b'\n'),'Public rights notice differs from root')
     browser_checks=0
     if browser:
         browser_result=run(['node',root/'tools/verify_web_release.mjs'],root,log=out/'browser.log',timeout=1200)

@@ -7,7 +7,7 @@ class GateTests(unittest.TestCase):
     def setUp(self):
         self.tmp=tempfile.TemporaryDirectory(); self.root=Path(self.tmp.name); self.dist=self.root/'dist'; self.dist.mkdir()
         self.template=self.root/'worker.txt'; self.template.write_bytes(b'const SHELL = /*__OE_SHELL__*/null;\r\n')
-        self.files={'index.html':b'<link rel="manifest" href="/openenviro/manifest.webmanifest"><script src="/openenviro/assets/app.js"></script>', 'manifest.webmanifest':b'{}','icons/icon-192.png':b'icon1','icons/icon-512.png':b'icon2','templates/population.csv':b'year,population','templates/population.xlsx':b'xlsx','assets/app.js':b'export {}'}
+        self.files={'index.html':b'<link rel="manifest" href="/openenviro/manifest.webmanifest"><script src="/openenviro/assets/app.js"></script>', 'manifest.webmanifest':b'{}','icons/icon-192.png':b'icon1','icons/icon-512.png':b'icon2','templates/population.csv':b'year,population','templates/population.xlsx':b'xlsx','license.txt':b'Interim rights notice','assets/app.js':b'export {}'}
         self.make_shell()
     def tearDown(self): self.tmp.cleanup()
     def make_shell(self):
@@ -26,6 +26,9 @@ class GateTests(unittest.TestCase):
     def test_missing_file(self):
         (self.dist/'assets/app.js').unlink()
         with self.assertRaisesRegex(ValueError,'Missing'): check_shell(self.dist,self.template)
+    def test_missing_rights_notice(self):
+        self.files.pop('license.txt'); (self.dist/'license.txt').unlink(); self.make_shell()
+        with self.assertRaisesRegex(ValueError,'Missing distribution asset: license.txt'): check_shell(self.dist,self.template)
     def test_wrong_base(self):
         self.files['index.html']=b'<script src="/assets/app.js"></script>'; self.make_shell()
         with self.assertRaisesRegex(ValueError,'base path'): check_shell(self.dist,self.template)
@@ -49,7 +52,7 @@ class GateTests(unittest.TestCase):
     def test_duplicate_tap_summary(self):
         with self.assertRaises(ValueError): node_count(self.tap()*2)
     def archive(self, *, extra=None, meta=None, license=b'MIT'):
-        d={'name':'@simplepuddin/openenviro-core','version':'0.1.0-alpha.1','type':'module','license':'MIT','exports':{'.':{'types':'./dist/index.d.ts','import':'./dist/index.js'}}}
+        d={'name':'@simplepuddin/openenviro-core','version':'0.1.0-alpha.1','type':'module','private':True,'license':'SEE LICENSE IN LICENSE','exports':{'.':{'types':'./dist/index.d.ts','import':'./dist/index.js'}}}
         d.update(meta or {})
         files={'package/package.json':json.dumps(d).encode(),'package/LICENSE':license,'package/README.md':b'# Test','package/API.json':b'[]','package/dist/index.d.ts':b'export {}','package/dist/index.js':b'export {}'}
         files.update(extra or {}); path=self.root/'test.tgz'
@@ -65,6 +68,10 @@ class GateTests(unittest.TestCase):
         with self.assertRaisesRegex(ValueError,'dependency or script'): check_npm_archive(self.archive(meta={'scripts':{'postinstall':'echo x'}}),b'MIT')
     def test_npm_missing_export(self):
         with self.assertRaisesRegex(ValueError,'Missing exported'): check_npm_archive(self.archive(meta={'exports':{'.':{'import':'./dist/missing.js'}}}),b'MIT')
+    def test_npm_legacy_metadata_rejected(self):
+        with self.assertRaisesRegex(ValueError,'npm metadata'): check_npm_archive(self.archive(meta={'license':'MIT'}),b'MIT')
+    def test_npm_nonprivate_metadata_rejected(self):
+        with self.assertRaisesRegex(ValueError,'npm metadata'): check_npm_archive(self.archive(meta={'private':False}),b'MIT')
     def test_npm_license(self):
         with self.assertRaisesRegex(ValueError,'license mismatch'): check_npm_archive(self.archive(license=b'wrong'),b'MIT')
 
@@ -76,6 +83,14 @@ class RemoteGateTests(unittest.TestCase):
         runs.append({**runs[0],'head_sha':'b'*40,'conclusion':'failure','run_number':2})
         runs.append({**runs[0],'event':'pull_request','conclusion':'failure','run_number':3})
         self.assertEqual({v['status'] for v in evaluate_runs(runs,sha).values()},{'PASS'})
+    def test_triggered_python_is_separate_exact_branch_gate(self):
+        from remote_gate import evaluate_runs
+        sha='a'*64; branch='candidate/pr25-rights'
+        python={'name':'Python SDK','head_sha':sha,'event':'push','head_branch':branch,'status':'completed','conclusion':'success','run_number':1,'id':7}
+        self.assertEqual(evaluate_runs([python],sha,branch,workflows=('Python SDK',))['Python SDK']['status'],'PASS')
+        self.assertEqual(evaluate_runs([python],sha,'main',workflows=('Python SDK',))['Python SDK']['status'],'MISSING')
+        self.assertEqual(evaluate_runs([{**python,'conclusion':'failure'}],sha,branch,workflows=('Python SDK',))['Python SDK']['status'],'FAIL')
+        with self.assertRaises(ValueError): evaluate_runs([python],sha,branch,workflows=('untrusted',))
     def test_newer_failed_attempt_wins(self):
         from remote_gate import evaluate_runs, EXPECTED_WORKFLOWS
         sha='a'*40

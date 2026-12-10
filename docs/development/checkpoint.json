@@ -1,15 +1,14 @@
 {
   "schemaVersion": 1,
   "acceptedBaseline": {
-    "commit": "8039bc6c914e18ff197bd3de1463008204b7149b11e2bc3d5729c29b793877cc",
-    "tree": "d5dd919f6ce6c156c77667f312ebe736e70832689c00555188e4221b93f28adb",
-    "sourceCount": 871,
+    "commit": "5423ca04409aaed48588cc9cbaa9c978713c297d8aad3bf72725b176992b89a3",
+    "tree": "18d894b6cfdadae298273cc56c6b309b9810e75b86c60ae0d37fc017a21881eb",
+    "sourceCount": 885,
     "nativeStatus": "DEPLOYED_VERIFIED",
-    "sourceZipSha256": "cfc6b0ca91fdec483ccd2f74f8c872b6015225c064af39f34ec0eb1b6f0e4d29",
+    "sourceZipSha256": "21b4afbb04525b17abe907fa79d07bc745afca9e6f3b76d1d63345bc8cd90e04",
     "ciRuns": {
-      "web": 48448896997,
-      "sdk": 48448897118,
-      "python": 48448897060
+      "web": 48471027981,
+      "sdk": 48471027809
     },
     "typescriptTests": 3639,
     "pythonTests": 436,
@@ -17,30 +16,21 @@
     "connectTools": 18,
     "shell": "8084dd08ee78c0265f78908e84203844",
     "sourceZipScope": "CI_DEVELOPMENT_HANDOFF",
-    "sourceArtifactId": 16356117038,
+    "sourceArtifactId": 16365847227,
     "nativeReceiptPublished": true
   },
   "increment": {
-    "name": "Evidence-driven development review and bounded preflight scheduling",
+    "name": "Interim public-source rights transition",
     "status": "CANDIDATE_UNTIL_EXACT_COMMIT_EVIDENCE",
     "scope": [
-      "adaptive independent preflight scheduling",
-      "batched source archive",
-      "AST UX and data-source inventory",
-      "scripted real browser audit",
-      "evidence-linked role selection and repository skill",
-      "optional read-only provider adapter disabled by default",
-      "CI bytecode isolation and clean-source preflight",
-      "isolated exact-commit candidate push gates before main promotion",
-      "Windows development tooling gate"
+      "preserve previously granted MIT and third-party rights",
+      "free official application and local use",
+      "explicit interim reserved-rights policy for new protected project material",
+      "align candidate packaging and public offline notice",
+      "retain candidate-first CI and add triggered Python SDK matrix to candidate gate",
+      "document comparative scientific capability acceptance"
     ],
-    "next": "Neutral city/waste form and data provenance pilot; historical reference separation; then thermal integration and facility graph",
-    "repairOf": {
-      "commit": "f813dc3858e550528b15dd2caa60981f5dfbc916f9ee8f560c4168730bb9b71f",
-      "webRun": 48457453821,
-      "sdkRun": 48457453839,
-      "status": "CI_FAILED_UNTRACKED_PYTHON_BYTECODE"
-    }
+    "next": "Neutral city/waste form and source-provenance pilot; historical reference separation; then thermal integration and facility graph"
   },
   "scientific": {
     "reference": "OPEN_REFERENCE_DISCREPANCY",
@@ -48,10 +38,11 @@
     "stable": "BLOCKED_EXTERNAL_ACCEPTANCE"
   },
   "compatibility": {
-    "webBytesFrozen": true,
+    "webBytesFrozen": false,
     "archives": "V1-V9",
     "connect": "0.1.0-alpha.5",
     "publishedTagsUnchanged": true,
-    "rename": "deferred until approved final migration"
+    "rename": "deferred until approved final migration",
+    "license": "INTERIM_PUBLIC_SOURCE_NEW_RIGHTS_RESERVED_PRIOR_MIT_PRESERVED"
   }
 }

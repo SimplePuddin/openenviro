@@ -7,14 +7,14 @@ The engineering models and existing 261 tests are unchanged.
 ## Windows CMD, repository root
 
 1. Check `git status --short` and back up custom changes to Python packaging files.
-2. Copy the existing root MIT license verbatim: `copy /Y LICENSE packages\python\LICENSE`.
+2. Copy the current scoped root rights notice verbatim: `copy /Y LICENSE packages\python\LICENSE`.
 3. Install development tools: `packages\python\.venv\Scripts\python.exe -m pip install build twine`.
 4. Build into a new output directory: `packages\python\.venv\Scripts\python.exe -m build --outdir packages/python/dist/m1408 packages/python`.
 5. Check metadata: `packages\python\.venv\Scripts\python.exe -m twine check --strict packages/python/dist/m1408/openenviro-0.1.0-py3-none-any.whl packages/python/dist/m1408/openenviro-0.1.0.tar.gz`.
 6. Verify: `packages\python\.venv\Scripts\python.exe packages/python/tools/verify_m1408_release.py`.
 
 The verifier expects a single wheel and sdist, checks archive paths, source
-coverage, metadata, exact MIT license and RECORD integrity; it installs the
+coverage, metadata, exact scoped rights notice, license expression and RECORD integrity; it installs the
 wheel offline in a temporary virtual environment and executes the original
 unit tests from outside the checkout. It generates SHA-256 hashes and the
 installed test count in `packages/python/dist/m1408/m1408-release-report.json`.

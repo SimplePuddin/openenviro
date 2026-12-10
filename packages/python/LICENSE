@@ -1,3 +1,45 @@
+OpenEnviro - Interim rights notice
+Copyright (c) 2026 Hikmet Emre Kurtbay, to the extent of rights held.
+
+1. Prior releases and material
+The project-owned material previously released under MIT through commit
+5423ca04409aaed48588cc9cbaa9c978713c297d8aad3bf72725b176992b89a3
+remains available under its original MIT terms. Existing grants, attribution
+requirements and third-party rights are not revoked, narrowed or replaced.
+The full original MIT notice follows below. It applies to previously MIT-
+licensed material, including that material when incorporated in later copies;
+it does not grant MIT rights in new, protected contributions by default.
+
+2. New project-owned material
+For protected additions and modifications first made available after that
+commit, all rights held by their respective rights holders are reserved unless
+an explicit applicable license states otherwise. No new general permission to
+redistribute, sublicense, sell, or offer a paid hosted version incorporating
+such new material is granted by publication of this repository. Separate
+written permission from the relevant rights holder is needed where the law
+requires permission. Publication here does not claim rights in unprotectable
+ideas, scientific facts, independent implementations or third-party material.
+
+3. Free use and evaluation
+Anyone may access and run the official OpenEnviro application and official
+local builds at no charge for lawful use, including education, research and
+internal professional use, and make copies necessary to install, run, inspect
+and evaluate them locally. Users retain rights in their own input data and
+results. This permission is not a new general redistribution or commercial
+resale license. Applicable statutory rights and rights granted under GitHub's
+Terms of Service, including viewing and forking through GitHub, are preserved.
+
+4. Other material and future policy
+Third-party code, data, dependencies, notices and previously licensed material
+retain their applicable terms. This notice grants only rights the relevant
+rights holder is entitled to grant. New third-party contributions require
+clear documented permission before incorporation. This is an interim rights
+policy, not an OSI-approved open-source license for new material. A final
+license decision is deferred. No published registry version or immutable tag
+is changed by this notice.
+
+--- Original MIT notice for previously MIT-licensed material ---
+
 MIT License
 
 Copyright (c) 2026 Hikmet Emre Kurtbay

@@ -9,7 +9,7 @@ const fixture = async (crlf=false) => {
   const root=await mkdtemp(join(tmpdir(),'oe-eol-'))
   for (const d of ['assets','icons','templates']) await mkdir(join(root,d))
   const text = (s:string) => crlf?s.replace(/\n/g,'\r\n'):s
-  for (const [p,s] of Object.entries({'index.html':text('<html>\n<body>Su · Wasser</body>\n</html>\n'),'manifest.webmanifest':text('{\n"name":"OpenEnviro"\n}\n'),'icons.svg':text('<svg>\n<symbol id="water"/>\n</svg>\n'),'assets/main.js':'app','icons/icon-192.png':'x','icons/icon-512.png':'y','favicon.svg':text('<svg>\n<!-- Ö -->\n</svg>\n'),'templates/population.csv':text('year,population\n2020,1000\n'),'templates/population.xlsx':'PK\r\n\u0000','assets/unrelated.txt':'unchanged\r\n'})) await writeFile(join(root,p),s)
+  for (const [p,s] of Object.entries({'index.html':text('<html>\n<body>Su · Wasser</body>\n</html>\n'),'manifest.webmanifest':text('{\n"name":"OpenEnviro"\n}\n'),'license.txt':text('Interim rights\nPrior MIT preserved\n'),'icons.svg':text('<svg>\n<symbol id="water"/>\n</svg>\n'),'assets/main.js':'app','icons/icon-192.png':'x','icons/icon-512.png':'y','favicon.svg':text('<svg>\n<!-- Ö -->\n</svg>\n'),'templates/population.csv':text('year,population\n2020,1000\n'),'templates/population.xlsx':'PK\r\n\u0000','assets/unrelated.txt':'unchanged\r\n'})) await writeFile(join(root,p),s)
   return root
 }
 const template='const SHELL = /*__OE_SHELL__*/null;\n// test\n'
@@ -18,7 +18,7 @@ test('LF and CRLF public assets produce byte-identical manifests and worker',asy
   try {await canonicalizeShellTextAssets(a);await canonicalizeShellTextAssets(b)
     const ta=canonicalWorkerTemplate(template),tb=canonicalWorkerTemplate(template.replace(/\n/g,'\r\n'))
     const x=await collectShell(a,ta),y=await collectShell(b,tb);assert.deepEqual(x,y);assert.equal(renderWorker(ta,x),renderWorker(tb,y))
-    for(const name of ['favicon.svg','templates/population.csv','index.html','icons.svg','manifest.webmanifest']) assert.deepEqual(await readFile(join(a,name)),await readFile(join(b,name)))
+    for(const name of ['favicon.svg','templates/population.csv','index.html','icons.svg','manifest.webmanifest','license.txt']) assert.deepEqual(await readFile(join(a,name)),await readFile(join(b,name)))
   }finally{await rm(a,{recursive:true,force:true});await rm(b,{recursive:true,force:true})}
 })
 test('Canonicalization preserves every non-allowlisted byte and Unicode',async()=>{
@@ -41,7 +41,7 @@ test('Late emitted HTML and copied sprite and web manifest retain every semantic
     if(!hook||typeof hook==='function'||!('handler' in hook))throw Error('Missing early HTML hook')
     assert.equal(hook.order,'pre');assert.equal(Reflect.apply(hook.handler,undefined,['<html>\r\n</html>\r\n']),'<html>\n</html>\n')
     assert.equal(Reflect.apply(hook.handler,undefined,['a\rb\r\nc']),'a\rb\nc')
-    const names=['index.html','icons.svg','manifest.webmanifest'],expected=new Map<string,Buffer>()
+    const names=['index.html','icons.svg','manifest.webmanifest','license.txt'],expected=new Map<string,Buffer>()
     for(const name of names){const bytes=await readFile(join(dist,name));expected.set(name,bytes);await writeFile(join(dist,name),bytes.toString('utf8').replace(/\n/g,'\r\n'))}
     await canonicalizeShellTextAssets(dist)
     for(const name of names)assert.deepEqual(await readFile(join(dist,name)),expected.get(name))

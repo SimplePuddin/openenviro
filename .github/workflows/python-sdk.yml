@@ -1,7 +1,7 @@
 name: Python SDK
 on:
   push:
-    branches: [main]
+    branches: [main, "candidate/**"]
     paths: ['packages/python/**', 'LICENSE', '.github/workflows/python-sdk.yml']
   pull_request:
     paths: ['packages/python/**', 'LICENSE', '.github/workflows/python-sdk.yml']

@@ -1,8 +1,8 @@
 # OpenEnviro
 
-Open-source environmental engineering simulation and education software.
+Public-source environmental engineering simulation and education software. Free to use.
 
-[![Web CI](https://github.com/SimplePuddin/openenviro/actions/workflows/ci.yml/badge.svg)](https://github.com/SimplePuddin/openenviro/actions/workflows/ci.yml) [![SDK CI](https://github.com/SimplePuddin/openenviro/actions/workflows/sdk-readiness.yml/badge.svg)](https://github.com/SimplePuddin/openenviro/actions/workflows/sdk-readiness.yml) [![MIT](https://img.shields.io/badge/license-MIT-blue)](LICENSE)
+[![Web CI](https://github.com/SimplePuddin/openenviro/actions/workflows/ci.yml/badge.svg)](https://github.com/SimplePuddin/openenviro/actions/workflows/ci.yml) [![SDK CI](https://github.com/SimplePuddin/openenviro/actions/workflows/sdk-readiness.yml/badge.svg)](https://github.com/SimplePuddin/openenviro/actions/workflows/sdk-readiness.yml) [![Rights](https://img.shields.io/badge/rights-interim-blue)](LICENSE)
 
 **[Launch the application](https://simplepuddin.github.io/openenviro/)** · [Documentation](docs/README.md) · [Releases](https://github.com/SimplePuddin/openenviro/releases) · [Roadmap](ROADMAP.md)
 
@@ -57,4 +57,4 @@ Use [CITATION.cff](CITATION.cff) when citing the released software, and specify 
 
 **Scope:** Alpha research, education and preliminary screening, not certified design, regulatory approval, calibrated field prediction or carbon-credit methodology. The [LandGEM benchmark](docs/models/landgem-reference.md) records an unresolved reference difference. External data retain their own rights; permission and independent scientific review remain open.
 
-Code is available under the [MIT License](LICENSE). Report issues through the [repository](https://github.com/SimplePuddin/openenviro/issues); do not include private data or credentials. See the [security policy](SECURITY.md).
+[Interim rights notice](LICENSE): previously MIT-licensed material retains its original rights; new protected project-owned material is rights-reserved except for the stated permissions. The official application remains free to use. The published releases listed above retain their original licenses. See [licensing and provenance](docs/development/licensing.md). Report issues through the [repository](https://github.com/SimplePuddin/openenviro/issues); do not include private data or credentials. See the [security policy](SECURITY.md).

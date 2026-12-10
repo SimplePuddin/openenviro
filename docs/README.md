@@ -38,7 +38,7 @@ Start with the [project overview](../README.md), [release history](../CHANGELOG.
 - [XLSX browser-level XML checks](models/xlsx-xml-validation.md) — literal workbook acceptance and adversarial fixtures.
 - [Scientific review and archival checklist](models/review-and-archive.md) — independent review, data permissions and DOI.
 - [LandGEM age-grid audit](models/landgem-age-audit.md) — independent numerical diagnosis; external reference remains open.
-- [Open-source review and reproducible participation](models/open-source-review.md) — contribution and release workflow.
+- [Reproducible review and participation](models/open-source-review.md) — contribution and release workflow.
 
 ## Engineering engines and SDK
 
