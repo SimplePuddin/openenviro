@@ -7,7 +7,7 @@ import {fileURLToPath} from 'node:url';
 import {compilePresentationCatalog} from './presentationCatalogCodec.mjs';
 
 export const PRESENTATION_KEYS_MODULE='virtual:openenviro-presentation-label-keys';
-export const PRESENTATION_LABEL_COMPONENTS=Object.freeze(['BiodegradabilityPanel','CityDashboard','CityLabGate','CompostLab','DataExportPanel','ElementalCompositionPanel','EngineeringAcademy','FleetComparisonPanel','FleetEconomicsPanel','FleetManager','GasLab','LandfillLab','PopulationLab','ScenarioComparison','ScenarioManager','WasteAllocationPanel','WasteCharacterizationPanel']);
+export const PRESENTATION_LABEL_COMPONENTS=Object.freeze(['BiodegradabilityPanel','CityDashboard','CityLabGate','CompostLab','DataExportPanel','ElementalCompositionPanel','EngineeringAcademy','FleetComparisonPanel','FleetEconomicsPanel','FleetManager','GasLab','LandfillLab','PopulationLab','ScenarioComparison','ScenarioComparisonResults','ScenarioManager','WasteAllocationPanel','WasteCharacterizationPanel']);
 const catalogUrl=new URL('../../../packages/core/src/presentationLabels.ts',import.meta.url);
 const source=readFileSync(catalogUrl,'utf8');
 compilePresentationCatalog(source); // The existing strict JSON-only grammar validates this authored file.

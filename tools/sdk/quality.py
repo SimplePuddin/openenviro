@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """Build/test local SDK candidates and evidence. No publish, tag or remote mutations."""
 from __future__ import annotations
-import argparse, hashlib, json, os, re, shutil, subprocess, sys, tarfile, tempfile, zipfile
+import argparse, base64, hashlib, json, os, re, shutil, subprocess, sys, tarfile, tempfile, zipfile
 from datetime import datetime, timezone
 from pathlib import Path, PurePosixPath
 from html.parser import HTMLParser
@@ -77,7 +77,9 @@ def check_shell(dist, template):
     compact=lambda obj:json.dumps(obj,separators=(',',':'),ensure_ascii=False)
     require(raw.count(token)==1,'Unexpected worker template')
     require(sha((compact(entries)+'\n'+raw).encode())[:32]==version,'Offline version mismatch')
-    require((dist/'sw.js').read_bytes().decode('utf-8')==raw.replace(token,compact(manifest)),'Worker contents differ from manifest')
+    # Independent Python encoder: the full 256-bit digest is preserved, not truncated.
+    wire=[version, [[e['path'],base64.b64encode(bytes.fromhex(e['sha256'])).decode('ascii'),e['size']] for e in entries]]
+    require((dist/'sw.js').read_bytes().decode('utf-8')==raw.replace(token,compact(wire)),'Worker contents differ from manifest')
     refs=HtmlRefs(); refs.feed((dist/'index.html').read_text(encoding='utf-8'))
     require(any(v.endswith('.js') for v in refs.refs),'No application script in index')
     for value in refs.refs:

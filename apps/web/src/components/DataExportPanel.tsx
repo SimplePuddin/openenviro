@@ -2,7 +2,6 @@
 import { oeText, useOpenEnviroLanguage } from "../i18n/languageStore"
 import { useRef, useState } from "react"
 import type { CityScenario } from "../../../../packages/core/src/cityScenario"
-import { createEngineeringExport, encodeCsv, encodeEngineeringJson, exportFilename } from "../../../../packages/core/src/dataExport"
 import DeferredToolDisclosure from "./DeferredToolDisclosure"
 import "./dataExport.css"
 
@@ -28,6 +27,7 @@ export default function DataExportPanel({scenario,dirty,records}:Props){
     exportLock.current=true;setBusy(true);setStatus("");setError("")
     try{
       if(!available)throw Error("Selected record is no longer available. Choose a scenario.")
+      const {createEngineeringExport,encodeCsv,encodeEngineeringJson,exportFilename}=await import("../../../../packages/core/src/dataExport")
       if(format==="formula"){
         const {encodeFormulaWorkbook}=await import("../../../../packages/core/src/formulaWorkbook")
         download(encodeFormulaWorkbook(selected?.scenario??scenario,label),"application/vnd.openxmlformats-officedocument.spreadsheetml.sheet",exportFilename(label,"formula.xlsx"))

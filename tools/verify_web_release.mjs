@@ -230,7 +230,7 @@ try {
   await verifyWteWorkspaceOffline({cdp,viewport,language,until,pass,profile})
   assert.equal(exceptions.length,0,exceptions.join('\n'))
   pass('No uncaught browser runtime exception')
-  assert.equal(passed,126+PR06_BROWSER_CHECK_COUNT+PR07_BROWSER_CHECK_COUNT+PR08_BROWSER_CHECK_COUNT+PR09_BROWSER_CHECK_COUNT+PR10_BROWSER_CHECK_COUNT+PR12_BROWSER_CHECK_COUNT+PR13_BROWSER_CHECK_COUNT+PR17_BROWSER_CHECK_COUNT+PR21_BROWSER_CHECK_COUNT+PR26_BROWSER_CHECK_COUNT+4,'All 227 existing checks, city form, three deferred tool checks and gas remount regression must run')
+  assert.equal(passed,126+PR06_BROWSER_CHECK_COUNT+PR07_BROWSER_CHECK_COUNT+PR08_BROWSER_CHECK_COUNT+PR09_BROWSER_CHECK_COUNT+PR10_BROWSER_CHECK_COUNT+PR12_BROWSER_CHECK_COUNT+PR13_BROWSER_CHECK_COUNT+PR17_BROWSER_CHECK_COUNT+PR21_BROWSER_CHECK_COUNT+PR26_BROWSER_CHECK_COUNT+6,'All 227 existing checks, city form, three deferred tool checks gas remount regression and two deferred comparison checks must run')
   console.log(`OPENENVIRO BROWSER GATE PASS: ${passed} checks; ${warnings.length} responsive audit warning(s).`)
 } catch(error) {
   console.error('OPENENVIRO BROWSER GATE FAILED:',error.message)

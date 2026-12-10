@@ -1,14 +1,14 @@
 {
   "schemaVersion": 1,
   "acceptedBaseline": {
-    "commit": "2439eb68802b1c28a0d9210375e48ff1481591717e88b6d624feac60cf5c3782",
-    "tree": "daed3d24ab5dbad7ecc5ddcd9630ce5e55058bf62d98d54d718e47138bd5d616",
-    "sourceCount": 900,
+    "commit": "cd8c7304f9db11055a3a1cf5b691fbecc8680f247feaec5741556b7b8bdf9180",
+    "tree": "98398d2971adb0313e970a33d225dd82b9eceae2994de73262d2a3c717fe8ced",
+    "sourceCount": 908,
     "nativeStatus": "DEPLOYED_VERIFIED",
-    "sourceZipSha256": "86b24bcbd2bbde197eddd9b42881ef48bbe76bb5492285ece19f010de966428a",
+    "sourceZipSha256": "12e4ee263b9fec0d61c2769706abb2b259fd0624676d03ed686780f9143d0fe2",
     "ciRuns": {
-      "web": 48493914756,
-      "sdk": 48493914686
+      "web": 48560420474,
+      "sdk": 48560420595
     },
     "typescriptTests": 3647,
     "pythonTests": 436,
@@ -16,20 +16,19 @@
     "connectTools": 18,
     "shell": "445b78b292e4bc3b6dbf7aa1026de4ea",
     "sourceZipScope": "CI_DEVELOPMENT_HANDOFF",
-    "sourceArtifactId": 16377135020,
+    "sourceArtifactId": 16413476242,
     "nativeReceiptPublished": true
   },
   "increment": {
-    "name": "Early static production preflight and hosted compiler replay lab",
+    "name": "Modular runtime and lossless offline metadata",
     "status": "CANDIDATE_UNTIL_EXACT_COMMIT_EVIDENCE",
     "scope": [
-      "unchanged product asset limits and shared static/browser budget contract",
-      "90 percent headroom warnings and full shell hash preflight before costly tests",
-      "exact-commit isolated Linux Node 24 npm offline replay; public sanitized metrics only",
-      "no third-party capsule or runtime redistribution before license and source availability review",
-      "safe candidate-first scheduling after cheap native preflight; full native and hosted gates before promotion"
+      "defer saved scenario comparison results and export engine; preserve selections and reference basis",
+      "static bundle graph guard for advanced runtimes; no claim about total browser network activity",
+      "lossless compact full SHA-256 worker metadata and unchanged public manifest schema",
+      "maintain every legacy scientific and offline gate; add online and offline comparison regression checks"
     ],
-    "next": "Measured modular-runtime headroom and thermal model integration, with common facility graph; inspect actual compiler lab evidence first"
+    "next": "Inspect exact PR27B budget and real browser results; integrate detached thermal models and common facility routing in the next bounded increment. Do not redistribute third-party compiler capsule until rights and availability are verified."
   },
   "scientific": {
     "reference": "OPEN_REFERENCE_DISCREPANCY",
@@ -37,7 +36,7 @@
     "stable": "BLOCKED_EXTERNAL_ACCEPTANCE"
   },
   "compatibility": {
-    "webBytesFrozen": true,
+    "webBytesFrozen": false,
     "archives": "V1-V9",
     "connect": "0.1.0-alpha.5",
     "publishedTagsUnchanged": true,

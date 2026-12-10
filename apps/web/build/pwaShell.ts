@@ -1,3 +1,4 @@
+import { Buffer } from 'node:buffer'
 import { createHash } from 'node:crypto'
 import { readdir, readFile } from 'node:fs/promises'
 import { join } from 'node:path'
@@ -38,5 +39,7 @@ export async function collectShell(root: string, workerTemplate: string): Promis
 export function renderWorker(template: string, shell: Shell): string {
   const token = '/*__OE_SHELL__*/null'
   if (template.split(token).length !== 2) throw new Error('Invalid offline worker template.')
-  return template.replace(token, JSON.stringify(shell))
+  // Compact internal wire representation; the public manifest keeps its full schema.
+  const rows = shell.entries.map(entry => [entry.path, Buffer.from(entry.sha256, 'hex').toString('base64'), entry.size])
+  return template.replace(token, JSON.stringify([shell.version, rows]))
 }

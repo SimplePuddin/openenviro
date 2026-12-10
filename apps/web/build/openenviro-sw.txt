@@ -3,10 +3,10 @@
 const SHELL = /*__OE_SHELL__*/null;
 const SCOPE = new URL(self.registration.scope);
 const PREFIX = 'openenviro-shell-v1:' + SCOPE.href + ':';
-const CACHE = PREFIX + SHELL.version;
+const CACHE = PREFIX + SHELL[0];
 const INDEX = new URL('index.html', SCOPE).href;
-const ASSETS = new Map(SHELL.entries.map(entry => [new URL(entry.path, SCOPE).href, entry]));
-const digest = async bytes => Array.from(new Uint8Array(await crypto.subtle.digest('SHA-256', bytes)), n => n.toString(16).padStart(2, '0')).join('');
+const ASSETS = new Map(SHELL[1].map(([path, sha256, size]) => [new URL(path, SCOPE).href, {path, sha256, size}]));
+const digest = async bytes => btoa(String.fromCharCode(...new Uint8Array(await crypto.subtle.digest('SHA-256', bytes))));
 self.addEventListener('install', event => {
   event.waitUntil((async () => {
     const cache = await caches.open(CACHE);

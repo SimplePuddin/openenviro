@@ -33,3 +33,7 @@ For the interim rights transition, the Python SDK workflow also runs on candidat
 ## Compiler lab
 
 See [compiler lab](compiler-lab.md). Retrieve the exact candidate/main `production-preflight` and `compiler-lab-report` artifacts when present. Require actual online/offline build byte match and matching commit/tree/lock/runtime; static preflight is not browser acceptance. Do not expose temporary dependency capsules or toolchain binaries in public artifacts. Native full checks still gate promotion; early candidate CI may run concurrently after native asset preflight.
+
+## Modular runtime
+
+PR27A hosted compiler replay evidence is available in artifact 16412541673 from main run 48560420474. The exact Linux Node 24.23.0 build matched normal and offline npm resolution; this is not network isolation, local assistant compiler access, or browser acceptance. Preserve full offline coverage and all prior hard limits. The next [modular runtime candidate](modular-runtime.md) keeps the common basis and form state separate from heavier calculation and rendering code. Confirm candidate static graph, asset metrics, SDK API and fresh online/offline comparison browser checks before thermal integration.

@@ -43,7 +43,7 @@ class ProductPreflightTests(unittest.TestCase):
         template=(ROOT/'apps/web/build/openenviro-sw.txt').read_bytes().decode('utf-8')
         manifest={'version':digest((compact(entries)+'\n'+template).encode())[:32],'entries':entries}
         (self.dist/'openenviro-shell.json').write_bytes(compact(manifest).encode())
-        (self.dist/'sw.js').write_bytes(template.replace('/*__OE_SHELL__*/null',compact(manifest)).encode())
+        (self.dist/'sw.js').write_bytes(template.replace('/*__OE_SHELL__*/null',compact([manifest['version'],[[e['path'],base64.b64encode(bytes.fromhex(e['sha256'])).decode('ascii'),e['size']] for e in entries]])).encode())
 
     def test_index_contract(self):
         p=parse_index(HTML);self.assertEqual(p['roots'],1);self.assertTrue(p['noscript']);self.assertEqual(p['title'],'OpenEnviro test')

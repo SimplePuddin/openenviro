@@ -1,5 +1,5 @@
 """Standard-library regression for the new evidence and artifact checks."""
-import io, json, tarfile, tempfile, unittest
+import base64, io, json, tarfile, tempfile, unittest
 from pathlib import Path
 from quality import check_shell, check_npm_archive, node_count, safe_name, sha, BASE_TS
 
@@ -15,7 +15,7 @@ class GateTests(unittest.TestCase):
         entries=[{'path':n,'sha256':sha(b),'size':len(b)} for n,b in sorted(self.files.items())]
         compact=lambda v:json.dumps(v,separators=(',',':'),ensure_ascii=False)
         raw=self.template.read_bytes().decode(); manifest={'version':sha((compact(entries)+'\n'+raw).encode())[:32],'entries':entries}
-        (self.dist/'openenviro-shell.json').write_text(json.dumps(manifest));(self.dist/'sw.js').write_bytes(raw.replace('/*__OE_SHELL__*/null',compact(manifest)).encode())
+        (self.dist/'openenviro-shell.json').write_text(json.dumps(manifest));(self.dist/'sw.js').write_bytes(raw.replace('/*__OE_SHELL__*/null',compact([manifest['version'],[[e['path'],base64.b64encode(bytes.fromhex(e['sha256'])).decode('ascii'),e['size']] for e in entries]])).encode())
     def test_valid_shell(self): self.assertEqual(check_shell(self.dist,self.template)['files'],len(self.files))
     def test_tamper(self):
         (self.dist/'assets/app.js').write_bytes(b'tampered')
@@ -37,6 +37,9 @@ class GateTests(unittest.TestCase):
         with self.assertRaisesRegex(ValueError,'Remote index asset'): check_shell(self.dist,self.template)
     def test_worker_drift(self):
         (self.dist/'sw.js').write_text('tamper')
+        with self.assertRaisesRegex(ValueError,'Worker contents'): check_shell(self.dist,self.template)
+    def test_worker_digest_drift(self):
+        manifest=json.loads((self.dist/'openenviro-shell.json').read_text());digest=base64.b64encode(bytes.fromhex(manifest['entries'][0]['sha256'])).decode('ascii');p=self.dist/'sw.js';old=p.read_bytes();replacement=('A' if digest[0]!='A' else 'B')+digest[1:];self.assertIn(digest.encode(),old);p.write_bytes(old.replace(digest.encode(),replacement.encode(),1))
         with self.assertRaisesRegex(ValueError,'Worker contents'): check_shell(self.dist,self.template)
     def test_duplicate(self):
         p=self.dist/'openenviro-shell.json'; m=json.loads(p.read_text()); m['entries'].append(m['entries'][0]);p.write_text(json.dumps(m))

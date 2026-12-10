@@ -16,9 +16,11 @@ export async function verifyStudio({cdp,viewport,language,setInput,until,pass,de
   const q=async text=>{await setInput('oe-library-query',text);await until(()=>cdp.eval(`document.getElementById('oe-library-query')?.value===${literal(text)}`),'library query')}
   const ids=()=>cdp.eval(`Array.from(document.querySelectorAll('[data-oe-library-record]'),e=>e.dataset.oeLibraryRecord)`)
   assert.equal((await store()).records.length,0,'Scenario QA requires an empty disposable browser profile')
+  await until(()=>cdp.eval(`document.querySelector('[data-oe-comparison-runtime]')?.dataset.oeComparisonRuntime==='idle'`),'idle comparison on empty library');
   const labels=await cdp.eval(`(()=>{const a=document.getElementById('oe-city-scenario-name'),b=document.getElementById('city-name');return {a:document.querySelectorAll('#oe-city-scenario-name').length,b:document.querySelectorAll('#city-name').length,cityLabel:document.querySelector('label[for="oe-city-scenario-name"]')?.control===a,populationLabel:document.querySelector('label[for="city-name"]')?.control===b}})()`)
   assert.deepEqual(labels,{a:1,b:1,cityLabel:true,populationLabel:true});pass('Scenario name and population city fields have separate accessible labels')
   await setInput('oe-library-label','İstanbul QA A');await click('save');const initial=(await waitCount(1)).records[0]
+  await until(()=>cdp.eval(`document.querySelector('[data-oe-comparison-runtime]')?.dataset.oeComparisonRuntime==='idle'&&document.querySelectorAll('[data-oe-comparison-row]').length===0`),'one scenario retains idle comparison');
   const baselineActive=await getActive()
   const originalRate=String(initial.scenario.projection.recyclingFraction*100)
   const nextRate=initial.scenario.projection.recyclingFraction===0.45?'25':'45'
@@ -44,6 +46,8 @@ export async function verifyStudio({cdp,viewport,language,setInput,until,pass,de
   pass('Localized library search, safe visible selection, sorting and label-only rename')
   await select('oe-compare-a',initial.id);await select('oe-compare-b',alternative.id)
   await until(()=>cdp.eval(`document.querySelectorAll('[data-oe-comparison-row]').length>=16`),'complete numeric scenario comparison')
+  await until(()=>cdp.eval(`document.querySelector('[data-oe-comparison-runtime]')?.dataset.oeComparisonRuntime==='ready'`),'deferred comparison ready');
+  assert.equal(await getActive(),baselineActive);pass('PR27B comparison runtime waits for a valid pair and preserves the active scenario');
   const all=await cdp.eval(`document.querySelectorAll('[data-oe-comparison-row]').length`)
   await select('oe-compare-filter','changed');await until(()=>cdp.eval(`(()=>{const n=document.querySelectorAll('[data-oe-comparison-row]').length;return n>0&&n<${all}})()`),'changed metric filter')
   await select('oe-compare-filter','unavailable');await until(()=>cdp.eval(`document.querySelectorAll('[data-oe-comparison-row]').length<${all}`),'unavailable metric filter')
@@ -101,6 +105,8 @@ export async function verifyStudioOffline({cdp,until,pass}){
   assert.equal(await cdp.eval(`!!document.querySelector('#oe-library-query')`),true)
   pass('All six saved scenarios and library controls remain available after offline reload')
   assert.equal(await cdp.eval('navigator.onLine'),false);
+  await until(()=>cdp.eval(`document.querySelector('[data-oe-comparison-runtime]')?.dataset.oeComparisonRuntime==='ready'&&document.querySelectorAll('[data-oe-comparison-row]').length>=16`),'offline deferred comparison ready');
+  pass('PR27B cached deferred comparison recalculates saved scenarios after offline reload');
   assert.equal(await cdp.eval(`!!document.getElementById('oe-report-detail')`),false,'Offline reload must not eagerly mount report');
   await cdp.eval(`document.getElementById('oe-report-entry').open=true;true`);
   await until(()=>cdp.eval(`!!document.getElementById('oe-report-detail')`),'offline first load of report studio');
