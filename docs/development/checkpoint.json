@@ -1,35 +1,34 @@
 {
   "schemaVersion": 1,
   "acceptedBaseline": {
-    "commit": "fc333de7f5d49b5c97831f363eefd74a206ce5b69741d63acd9d6e5d7caab1a3",
-    "tree": "916a82271ec3970675c6dd2242a33f6ae5567a75f76bf307322989e22209ff4b",
-    "sourceCount": 916,
+    "commit": "25bb07cf0062e4450d479ba2f1d457e4670972924ba16728a0a2fa5b241eb235",
+    "tree": "a3816640c5f5d0fc148a63a8e7ad9cdaa3defb80c7e8dc69a75015c02c7b64aa",
+    "sourceCount": 924,
     "nativeStatus": "DEPLOYED_VERIFIED",
-    "sourceZipSha256": "f8bce6e1ece1296d83d69ac0f762c308605364d0628f3801c97f55e6e0cd54b0",
+    "sourceZipSha256": "d4dc7276ee0d142df21fdd955f69a98b19865a1d88933649db696d505e944b04",
     "ciRuns": {
-      "web": 48600562377,
-      "sdk": 48600562995
+      "web": 48610934837,
+      "sdk": 48610934635
     },
-    "typescriptTests": 3654,
+    "typescriptTests": 3667,
     "pythonTests": 436,
-    "browserChecks": 236,
+    "browserChecks": 242,
     "connectTools": 18,
-    "shell": "b85d95fb40373ef67209e17f0b8d93b4",
+    "shell": "00a2d387f685e940904de094a905df25",
     "sourceZipScope": "CI_DEVELOPMENT_HANDOFF",
-    "sourceArtifactId": 16432256054,
+    "sourceArtifactId": 16435398753,
     "nativeReceiptPublished": true
   },
   "increment": {
-    "name": "Detached thermal screening workspace and icon budget repair",
+    "name": "Common facility network V1: explicit daily gross-mass routing and thermal record adapter",
     "status": "CANDIDATE_UNTIL_EXACT_COMMIT_EVIDENCE",
     "scope": [
-      "lazy web UI for existing pyrolysis and gasification records",
-      "blank localized drafts, explicit synthetic examples, validated detached record exchange",
-      "explicit read-only city design-year landfill quantity reference without allocation",
-      "preserve existing archive versions and budgets, additive browser and model gates",
-      "retain both PNG icons at original dimensions and primary colors; bounded palette optimization, additive integrity and payload checks"
+      "bounded typed directed acyclic network; unique external stream IDs, explicit ports, route quantities and terminals",
+      "capacity and separate provenance declarations; port, node and global gross-mass balance",
+      "replayed pyrolysis/gasification record adapter, explicit bypass and external agents",
+      "TypeScript/Python parity and installed SDK entry points; no web imports, archive format or solver changes"
     ],
-    "next": "After exact acceptance, extend common facility routing and thermal Connect integration with explicit source ownership and no duplicate allocation. Preserve scientific and licensing blockers."
+    "next": "After exact acceptance, connect thermal and facility network to CLI/MCP with explicit tool contracts. Measure and design optional offline module packs without changing full offline coverage or hard limits. Expand wet/dry/element/energy ledgers and shared project ownership before routing live city scenarios."
   },
   "scientific": {
     "reference": "OPEN_REFERENCE_DISCREPANCY",
@@ -37,7 +36,7 @@
     "stable": "BLOCKED_EXTERNAL_ACCEPTANCE"
   },
   "compatibility": {
-    "webBytesFrozen": false,
+    "webBytesFrozen": true,
     "archives": "V1-V9",
     "connect": "0.1.0-alpha.5",
     "publishedTagsUnchanged": true,
