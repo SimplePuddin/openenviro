@@ -124,3 +124,6 @@ from .thermal_conversion import calculate_pyrolysis, calculate_gasification
 __all__ += ['calculate_pyrolysis', 'calculate_gasification']
 from .thermal_record import make_thermal_record, replay_thermal_record, parse_thermal_json
 __all__ += ['make_thermal_record', 'replay_thermal_record', 'parse_thermal_json']
+
+from .facility_network import FACILITY_NETWORK_VERSION, validate_facility_network, make_thermal_facility_network
+__all__ += ['FACILITY_NETWORK_VERSION', 'validate_facility_network', 'make_thermal_facility_network']

@@ -60,6 +60,24 @@ class CleanPreflightTests(unittest.TestCase):
         self.assertFalse(list(self.root.rglob('*.pyc')))
         self.assertEqual(self.git('status', '--porcelain'), b'')
 
+    def test_sdk_workflow_prevents_cross_step_bytecode(self):
+        # Read the actual committed workflow's global environment, not a
+        # separately hard-coded test environment. Simulate separate Python
+        # steps plus a nested interpreter that does not receive -B.
+        workflow = (Path(__file__).resolve().parents[2] / '.github/workflows/sdk-readiness.yml').read_text(encoding='utf-8')
+        import re
+        matches = re.findall(r'^env:\n  PYTHONDONTWRITEBYTECODE: "(1)"$', workflow, re.M)
+        self.assertEqual(matches, ['1'])
+        env = os.environ.copy()
+        env.pop('PYTHONPYCACHEPREFIX', None)
+        env['PYTHONDONTWRITEBYTECODE'] = matches[0]
+        self.fixture('import helper, subprocess, sys, unittest\nclass Test(unittest.TestCase):\n    def test_ok(self):\n        self.assertEqual(helper.VALUE, 3)\n        subprocess.run([sys.executable, "-c", "import helper"],cwd="tests",check=True)\n')
+        result = subprocess.run([sys.executable, '-m', 'unittest', 'discover', '-s', 'tests'],cwd=self.root,env=env,capture_output=True,timeout=30)
+        self.assertEqual(result.returncode, 0, result.stderr)
+        subprocess.run([sys.executable, '-B', '-c', 'import helper'],cwd=self.root/'tests',env=env,check=True,timeout=30)
+        self.assertEqual(self.git('status','--porcelain=v1','--untracked-files=all'), b'')
+        self.assertFalse(list(self.root.rglob('*.pyc')))
+
     def test_unexpected_generated_file_is_not_deleted_or_ignored(self):
         self.fixture('from pathlib import Path\nimport unittest\nclass Test(unittest.TestCase):\n    def test_ok(self): Path("unexpected.txt").write_text("keep me")\n')
         with self.assertRaisesRegex(RuntimeError, 'Unexpected checkout changes'):

@@ -37,3 +37,7 @@ See [compiler lab](compiler-lab.md). Retrieve the exact candidate/main `producti
 ## Modular runtime
 
 PR27A hosted compiler replay evidence is available in artifact 16412541673 from main run 48560420474. The exact Linux Node 24.23.0 build matched normal and offline npm resolution; this is not network isolation, local assistant compiler access, or browser acceptance. Preserve full offline coverage and all prior hard limits. The next [modular runtime candidate](modular-runtime.md) keeps the common basis and form state separate from heavier calculation and rendering code. Confirm candidate static graph, asset metrics, SDK API and fresh online/offline comparison browser checks before thermal integration.
+
+## SDK parity source hygiene
+
+The PR28C candidate SDK job [149404744216](https://github.com/SimplePuddin/openenviro/actions/runs/48617054579/job/149404744216) stopped at the exact-source facility receipt, after earlier checks passed. The previous SDK workflow did not inherit bytecode suppression; running its tooling tests in a clean reconstruction reproduced untracked `tools/sdk` and `tools/science` bytecode and the same rejection. Keep `PYTHONDONTWRITEBYTECODE=1` at workflow scope (including child interpreters), and use `-B` for verification. The facility receipt requires clean identical source before and after comparison and reports unexpected paths without deleting or ignoring them. The failed candidate was not promoted.

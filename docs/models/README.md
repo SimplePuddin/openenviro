@@ -84,3 +84,5 @@ See the [WtE model and scientific limits](waste-to-energy.md) and [V9 project co
 ### E04.03 distinct thermal conversion screenings
 
 See [separate pyrolysis and gasification model contracts](thermal-conversion.md) and [synthetic reference vectors](thermal-reference-vectors.json). These explicitly declared product and agent ledgers are separate from the complete-oxidation model. They do not predict yields, equipment performance or operating conditions. Detached thermal JSON replay does not add a new project archive version or annual allocation.
+
+- [Common facility network V1](facility-network.md): detached daily gross-mass routing and explicit thermal record adapter, candidate SDK; not full material/energy network or external scientific acceptance.

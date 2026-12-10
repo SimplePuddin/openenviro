@@ -7,6 +7,10 @@ on:
   workflow_dispatch:
 permissions:
   contents: read
+# Match CI/CD: prevent bytecode from earlier steps and their child interpreters
+# contaminating the exact-source parity receipt. Do not hide generated files.
+env:
+  PYTHONDONTWRITEBYTECODE: "1"
 concurrency:
   group: sdk-readiness-${{ github.ref }}
   cancel-in-progress: true
@@ -69,7 +73,7 @@ jobs:
       - name: Install locked web dependencies for full TypeScript regression
         run: npm --prefix apps/web ci
       - name: Run verification tooling tests
-        run: python -m unittest discover -s tools/sdk -p 'test_*.py'
+        run: python -B -m unittest discover -s tools/sdk -p 'test_*.py'
       - name: Run reproducibility replay tests
         run: node --test tools/science/replay_sensitivity.test.mjs
       - name: Test foundation inventory tooling
@@ -96,6 +100,8 @@ jobs:
         run: python tools/science/mrf_parity.py --report "$RUNNER_TEMP/oe-projects/mrf-parity.json"
       - name: Verify declared-yield pyrolysis and gasification models
         run: python -B tools/thermal/verify_thermal.py --out "$RUNNER_TEMP/oe-projects/thermal-parity.json"
+      - name: Verify explicit thermal facility routing parity
+        run: python -B tools/facility/verify_network.py --out "$RUNNER_TEMP/oe-projects/facility-network-parity.json"
       - name: Verify V8 AD project archives and independent CLI replay
         run: python tools/projects/verify_ad_project.py --out "$RUNNER_TEMP/oe-projects/ad-project-archive.json"
       - name: Verify portable AD workbench controller
@@ -127,6 +133,7 @@ jobs:
             ${{ runner.temp }}/oe-projects/ad-project-archive.json
             ${{ runner.temp }}/oe-projects/wte-parity.json
             ${{ runner.temp }}/oe-projects/thermal-parity.json
+            ${{ runner.temp }}/oe-projects/facility-network-parity.json
             ${{ runner.temp }}/oe-projects/wte-project-archive.json
             ${{ runner.temp }}/oe-projects/OpenEnviro_AD_V8.html
           if-no-files-found: error

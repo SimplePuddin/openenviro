@@ -1,4 +1,4 @@
-# Detached thermal screening workspace (PR28B candidate)
+# Detached thermal screening workspace (PR28B)
 
 The existing thermal SDK and record equations are unchanged. The waste-to-energy navigation offers a separate lazily loaded pyrolysis/gasification workspace; EN/TR/DE inputs start empty. Synthetic examples are explicit copies of two existing reference vectors, not inferred operating values. Invalid and missing numeric inputs are distinguished from zero. Results become stale after edits and cannot be exported until recalculated. A bounded UTF-8 JSON import verifies the complete detached record before replacing the draft. Undo restores the prior draft; it does not modify the city or project archive.
 
@@ -10,3 +10,7 @@ The connected-city action copies only the design-year landfill wet mass (kg/day)
 - Additive real-browser checks cover both examples, invalid/zero/localized input, export/import, city nonmutation, 24 theme/language/viewport combinations, and offline use. These require exact candidate acceptance; source-level tests are not browser evidence.
 - Preparation: focused Node/TypeScript tests, existing Python/TypeScript thermal parity and independent balance checks, development and SDK tool tests, and UX source checks. Target Node 24 production build, Windows browser suite and exact deployment acceptance remain mandatory.
 - Future integration requires a common facility routing/ownership contract, explicit residue routing, and Connect/MCP/Skill tools. No new package publication or external scientific acceptance is implied.
+
+## Accepted PR28B FIX1
+
+Exact commit `25bb07cf0062e4450d479ba2f1d457e4670972924ba16728a0a2fa5b241eb235` passed both candidate/main CI workflows and the native acceptance receipt. The production preflight reported 260,331 startup gzip bytes and 1,190,961 offline bytes, leaving 9,039 bytes of offline headroom. The native receipt records 3,667 TypeScript tests, 436 Python tests, 242 browser checks and zero responsive warnings. No external scientific validation is asserted. The next SDK candidate introduces a detached [facility network](../models/facility-network.md); it does not modify the live city allocation.

@@ -180,6 +180,7 @@ import {calculateMrf, estimateMrfRevenue} from '@simplepuddin/openenviro-core/mr
 import {makeAdRecord,replayAdRecord} from '@simplepuddin/openenviro-core/adRecord';
 import {makeWteRecord,replayWteRecord} from '@simplepuddin/openenviro-core/wteRecord';
 import {makeThermalRecord,replayThermalRecord} from '@simplepuddin/openenviro-core/thermalRecord';
+import {makeThermalFacilityNetwork,validateFacilityNetwork} from '@simplepuddin/openenviro-core/facilityNetwork';
 assert.equal(dailyWaste(1000000,1.1),1100);
 const r=projectPopulation(2010,500000,2020,600000,2030);
 assert.ok(Math.abs(r.arithmetic-700000)<1e-6&&Math.abs(r.geometric-720000)<1e-6);
@@ -233,12 +234,18 @@ for(const v of thermal.vectors){
     else assert.deepEqual(actual,expected,v.id+': '+path);
   }
   assert.equal(replayThermalRecord(JSON.stringify(record)).status,'REPLAY_VERIFIED');
+  const targets=Object.fromEntries([...Object.keys(record.result.products).map(p=>[p,'terminal-'+p]),['bypass','bypass-store']]);
+  const facility=makeThermalFacilityNetwork(JSON.stringify(record),targets);
+  const t=record.result.throughput;
+  assert.ok(Math.abs(facility.ledger.terminalKgPerDay-(t.requestedWetKgPerDay+t.agentKgPerDay))<=1e-7+1e-10*Math.abs(t.requestedWetKgPerDay+t.agentKgPerDay));
+  assert.deepEqual(validateFacilityNetwork(facility.network),facility.ledger);
+  assert.equal(facility.authenticity,'NOT_ESTABLISHED');
 }
 console.log('Installed thermal reference vectors PASS: '+thermal.vectors.length);
 for (const spec of '''+json.dumps(specs)+''') await import(spec);
 console.log('Installed ESM package PASS; '+'''+str(len(specs))+'''+' entry points');\n''',encoding='utf-8')
         run(['node','smoke.mjs'],consumer,log=out/'npm-consumer-runtime.log')
-        (consumer/'smoke.ts').write_text("import { dailyWaste, projectPopulation } from '@simplepuddin/openenviro-core';\nimport type { CityScenario } from '@simplepuddin/openenviro-core/cityScenario';\nimport { calculateWasteToEnergy, type WteInput, type WteResult } from '@simplepuddin/openenviro-core/wasteToEnergy';\nexport function wte(input: WteInput): WteResult { return calculateWasteToEnergy(input); }\nimport { calculatePyrolysis, calculateGasification, type PyrolysisInput, type GasificationInput, type PyrolysisResult, type GasificationResult } from '@simplepuddin/openenviro-core/thermalConversion';\nexport function pyrolysis(input: PyrolysisInput): PyrolysisResult { return calculatePyrolysis(input); }\nexport function gasification(input: GasificationInput): GasificationResult { return calculateGasification(input); }\nconst t: number = dailyWaste(100,1);\nconst v: number = projectPopulation(2000,100,2010,110,2020).geometric;\nexport type Scenario = CityScenario;\nexport {t,v};\n",encoding='utf-8')
+        (consumer/'smoke.ts').write_text("import { dailyWaste, projectPopulation } from '@simplepuddin/openenviro-core';\nimport type { CityScenario } from '@simplepuddin/openenviro-core/cityScenario';\nimport { calculateWasteToEnergy, type WteInput, type WteResult } from '@simplepuddin/openenviro-core/wasteToEnergy';\nexport function wte(input: WteInput): WteResult { return calculateWasteToEnergy(input); }\nimport { calculatePyrolysis, calculateGasification, type PyrolysisInput, type GasificationInput, type PyrolysisResult, type GasificationResult } from '@simplepuddin/openenviro-core/thermalConversion';\nexport function pyrolysis(input: PyrolysisInput): PyrolysisResult { return calculatePyrolysis(input); }\nexport function gasification(input: GasificationInput): GasificationResult { return calculateGasification(input); }\nimport { validateFacilityNetwork, type FacilityNetwork } from '@simplepuddin/openenviro-core/facilityNetwork';\nexport function checkNetwork(input: FacilityNetwork) { return validateFacilityNetwork(input); }\nconst t: number = dailyWaste(100,1);\nconst v: number = projectPopulation(2000,100,2010,110,2020).geometric;\nexport type Scenario = CityScenario;\nexport {t,v};\n",encoding='utf-8')
         run(['node',root/'apps/web/node_modules/typescript/bin/tsc','--noEmit','--strict','--target','es2023','--module','nodenext','--moduleResolution','nodenext','smoke.ts'],consumer,log=out/'npm-consumer-types.log')
         shutil.copyfile(pkg/'API.json',dest/'API.json')
         shutil.copyfile(pkg/'package.json',dest/'package-metadata.json')
