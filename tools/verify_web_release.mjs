@@ -30,6 +30,7 @@ import {verifyWaterWorkspace,verifyWaterWorkspaceOffline,PR12_BROWSER_CHECK_COUN
 import {verifyMrfWorkspace,verifyMrfWorkspaceOffline,PR13_BROWSER_CHECK_COUNT} from './mrf_workspace_browser_checks.mjs'
 import {verifyAdWorkspace,verifyAdWorkspaceOffline,PR17_BROWSER_CHECK_COUNT} from './ad_workspace_browser_checks.mjs'
 import {verifyWteWorkspace,verifyWteWorkspaceOffline,PR21_BROWSER_CHECK_COUNT} from './wte_workspace_browser_checks.mjs'
+import {verifyThermalWorkspace,verifyThermalWorkspaceOffline,PR28B_BROWSER_CHECK_COUNT} from './thermal_workspace_browser_checks.mjs'
 import {createHash} from 'node:crypto'
 import {spawn} from 'node:child_process'
 import {existsSync} from 'node:fs'
@@ -115,6 +116,8 @@ try {
   assert.equal(await cdp.eval(`document.querySelector('footer a[href$="license.txt"]')?.getAttribute('href')`),'/openenviro/license.txt')
   pass('Production React app mounted with public rights notice link')
   await verifyProductAssets({cdp,dist,shell,pass})
+  const decodedIcons=await cdp.eval(`(async()=>Promise.all([192,512].map(async size=>{const response=await fetch('/openenviro/icons/icon-'+size+'.png');if(!response.ok)throw Error('Missing install icon');const bitmap=await createImageBitmap(await response.blob());const dims=[bitmap.width,bitmap.height];bitmap.close();return dims})))()`)
+  assert.deepEqual(decodedIcons,[[192,192],[512,512]])
   // Choose independent labs in a fresh test profile. Existing real profiles are never opened.
   await cdp.eval(`(()=>{const b=[...document.querySelectorAll('#city-scenario button')].find(b=>b.textContent.trim()==='Independent Labs');if(b)b.click();return true})()`)
   await until(()=>cdp.eval(`!!document.querySelector('.population-chart') && document.querySelector('.population-chart').getClientRects().length>0 && !!document.querySelector('#waste-rate') && document.querySelector('#waste-rate').type==='text'`),'independent labs and localized decimal input')
@@ -177,6 +180,7 @@ try {
   await verifyMrfWorkspace({cdp,viewport,language,setInput,until,pass,delay,profile})
   await verifyAdWorkspace({cdp,viewport,language,setInput,until,pass,delay,profile})
   await verifyWteWorkspace({cdp,viewport,language,setInput,until,pass,delay,profile})
+  await verifyThermalWorkspace({cdp,viewport,language,setInput,until,pass,delay,profile})
   const warnings=[]
   for(const width of [320,360,768,1280]){
     await viewport(width);await delay(150)
@@ -228,9 +232,10 @@ try {
   await verifyMrfWorkspaceOffline({cdp,viewport,language,until,pass,profile})
   await verifyAdWorkspaceOffline({cdp,viewport,language,until,pass,profile})
   await verifyWteWorkspaceOffline({cdp,viewport,language,until,pass,profile})
+  await verifyThermalWorkspaceOffline({cdp,viewport,language,until,pass,profile})
   assert.equal(exceptions.length,0,exceptions.join('\n'))
   pass('No uncaught browser runtime exception')
-  assert.equal(passed,126+PR06_BROWSER_CHECK_COUNT+PR07_BROWSER_CHECK_COUNT+PR08_BROWSER_CHECK_COUNT+PR09_BROWSER_CHECK_COUNT+PR10_BROWSER_CHECK_COUNT+PR12_BROWSER_CHECK_COUNT+PR13_BROWSER_CHECK_COUNT+PR17_BROWSER_CHECK_COUNT+PR21_BROWSER_CHECK_COUNT+PR26_BROWSER_CHECK_COUNT+6,'All 227 existing checks, city form, three deferred tool checks gas remount regression and two deferred comparison checks must run')
+  assert.equal(passed,126+PR06_BROWSER_CHECK_COUNT+PR07_BROWSER_CHECK_COUNT+PR08_BROWSER_CHECK_COUNT+PR09_BROWSER_CHECK_COUNT+PR10_BROWSER_CHECK_COUNT+PR12_BROWSER_CHECK_COUNT+PR13_BROWSER_CHECK_COUNT+PR17_BROWSER_CHECK_COUNT+PR21_BROWSER_CHECK_COUNT+PR26_BROWSER_CHECK_COUNT+6+PR28B_BROWSER_CHECK_COUNT,'All accepted browser checks and the six additive thermal checks must run')
   console.log(`OPENENVIRO BROWSER GATE PASS: ${passed} checks; ${warnings.length} responsive audit warning(s).`)
 } catch(error) {
   console.error('OPENENVIRO BROWSER GATE FAILED:',error.message)

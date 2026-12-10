@@ -17,7 +17,7 @@ const items: readonly Item[] = [
   { id:'gas', group:'models', icon:'gas', target:'gas-lab', title:{en:'Gas, energy & climate',tr:'Gaz, enerji ve iklim',de:'Gas, Energie & Klima'},keywords:'methane buswell fod emissions electricity heat co2 metan elektrik ısı methan strom wärme' },
   { id:'mrf', group:'models', icon:'mrf', target:'mrf-lab', title:{en:'Material recovery (MRF)',tr:'Malzeme geri kazanımı (MRF)',de:'Materialrückgewinnung (MRF)'},keywords:'separation sorting purity reject bypass revenue capacity ayrıştırma saflık kapasite gelir sortierung reinheit' },
   { id:'ad', group:'models', icon:'ad', target:'ad-lab', title:{en:'Anaerobic digestion (AD)',tr:'Anaerobik çürütme (AD)',de:'Anaerobe Vergärung (AD)'},keywords:'biogas digestate hrt olr biogaz anaerobik gärrest vergärung' },
-  { id:'wte', group:'models', icon:'gas', target:'wte-lab', title:{en:'Waste to energy (WtE)',tr:'Atıktan enerji (WtE)',de:'Abfallenergie (WtE)'},keywords:'incineration yakma verbrennung'},
+  { id:'wte', group:'models', icon:'gas', target:'wte-lab', title:{en:'Waste to energy (WtE)',tr:'Atıktan enerji (WtE)',de:'Abfallenergie (WtE)'},keywords:'incineration yakma verbrennung thermal pyrolysis piroliz pyrolyse gasification gazifikasyon vergasung'},
   { id:'water', group:'models', icon:'water', target:'water-lab', title:{en:'Water & leachate',tr:'Su ve sızıntı suyu',de:'Wasser & Sickerwasser'},keywords:'water balance runoff precipitation leachate treatment su yağış arıtma sızıntı wasserbilanz niederschlag behandlung' },
   { id:'academy', group:'learning', icon:'academy', target:'engineering-academy', title:{en:'Engineering Academy',tr:'Mühendislik Akademisi',de:'Ingenieurakademie'},keywords:'learn missions education training course eğitim görev lernen' },
 ]
@@ -40,6 +40,7 @@ export function workspaceLinks(language: WorkspaceLanguage, connected: boolean, 
 }
 export function activeWorkspaceLink(hash: string, connected: boolean): string | undefined {
   // An independent-mode deep link can still identify the corresponding connected lab.
+  if(hash==='#thermal-lab')return 'wte'
   return items.find(item => hash === '#'+item.target || (item.connectedTarget && hash === '#'+item.connectedTarget))?.id
     ?? workspaceLinks('en',connected).find(item => item.href === hash)?.id
 }

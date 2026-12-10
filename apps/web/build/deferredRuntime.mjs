@@ -5,6 +5,9 @@ const required = [
   'packages/core/src/scenarioComparison.ts',
   'packages/core/src/dataExport.ts',
   'apps/web/src/components/EngineeringReportPanel.tsx',
+  'apps/web/src/components/ThermalLab.tsx',
+  'packages/core/src/thermalConversion.ts',
+  'packages/core/src/thermalRecord.ts',
 ];
 export function assertDeferredRuntime(bundle, targets = required) {
   const chunks = new Map(Object.values(bundle).filter(c => c.type === 'chunk').map(c => [c.fileName, c]));

@@ -1,14 +1,14 @@
 {
   "schemaVersion": 1,
   "acceptedBaseline": {
-    "commit": "64805d0f612e8f2b3ab68b51dc910d0b04ff86ac639c4d68678dca6b2a09c303",
-    "tree": "7205ad60f239cd056532f3c72d16099d1cc9bee9c2f9a2d432261cf09f18ea76",
-    "sourceCount": 914,
+    "commit": "fc333de7f5d49b5c97831f363eefd74a206ce5b69741d63acd9d6e5d7caab1a3",
+    "tree": "916a82271ec3970675c6dd2242a33f6ae5567a75f76bf307322989e22209ff4b",
+    "sourceCount": 916,
     "nativeStatus": "DEPLOYED_VERIFIED",
-    "sourceZipSha256": "4d84d43084d3777d68e03af6e321a3aa353a94cd61bee5f829416da1dfb9d4ee",
+    "sourceZipSha256": "f8bce6e1ece1296d83d69ac0f762c308605364d0628f3801c97f55e6e0cd54b0",
     "ciRuns": {
-      "web": 48572796141,
-      "sdk": 48572795960
+      "web": 48600562377,
+      "sdk": 48600562995
     },
     "typescriptTests": 3654,
     "pythonTests": 436,
@@ -16,19 +16,20 @@
     "connectTools": 18,
     "shell": "b85d95fb40373ef67209e17f0b8d93b4",
     "sourceZipScope": "CI_DEVELOPMENT_HANDOFF",
-    "sourceArtifactId": 16419830129,
+    "sourceArtifactId": 16432256054,
     "nativeReceiptPublished": true
   },
   "increment": {
-    "name": "Deployment verification and native log compatibility",
+    "name": "Detached thermal screening workspace and icon budget repair",
     "status": "CANDIDATE_UNTIL_EXACT_COMMIT_EVIDENCE",
     "scope": [
-      "support legacy object and compact full SHA-256 worker metadata",
-      "verify all local and live files including both metadata files with bounded retries",
-      "exercise deployment decoder during static production preflight",
-      "normalize CRLF browser receipts without weakening failure and ambiguity checks"
+      "lazy web UI for existing pyrolysis and gasification records",
+      "blank localized drafts, explicit synthetic examples, validated detached record exchange",
+      "explicit read-only city design-year landfill quantity reference without allocation",
+      "preserve existing archive versions and budgets, additive browser and model gates",
+      "retain both PNG icons at original dimensions and primary colors; bounded palette optimization, additive integrity and payload checks"
     ],
-    "next": "After exact acceptance, integrate detached thermal models as a bounded slice with existing offline budgets; then extend common facility routing. Preserve scientific and licensing blockers."
+    "next": "After exact acceptance, extend common facility routing and thermal Connect integration with explicit source ownership and no duplicate allocation. Preserve scientific and licensing blockers."
   },
   "scientific": {
     "reference": "OPEN_REFERENCE_DISCREPANCY",

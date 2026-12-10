@@ -92,7 +92,8 @@ test('all packed inline EN/TR/DE arguments equal the originals at every current 
 test('startup and lazy presentation groups are distinct and introduce only the existing decoder dependency',()=>{
   assert.equal(new Set(allPaths).size,allPaths.length);
   assert.deepEqual(Object.keys(PRESENTATION_COPY_GROUPS),['startup','engineering','policy','academy','water','mrf','ad','wte','report','sensitivity']);
-  assert.deepEqual(PRESENTATION_COPY_GROUPS.wte,['apps/web/src/wteCopy.ts']);
+  assert.deepEqual(PRESENTATION_COPY_GROUPS.wte,['apps/web/src/wteCopy.ts','apps/web/src/thermalCopy.ts']);
+  assert.ok(!PRESENTATION_COPY_GROUPS.startup.includes('apps/web/src/thermalCopy.ts'));
   assert.ok(!PRESENTATION_COPY_GROUPS.startup.includes('apps/web/src/wteCopy.ts'));
   assert.ok(PRESENTATION_COPY_GROUPS.ad.includes('apps/web/src/adWorkspaceCopy.ts'));
   assert.ok(!PRESENTATION_COPY_GROUPS.startup.includes('apps/web/src/adWorkspaceCopy.ts'));

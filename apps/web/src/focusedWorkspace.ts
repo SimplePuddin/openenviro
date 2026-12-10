@@ -5,7 +5,7 @@ const fragments:Record<string,PageId>={
  'oe-workspace-top':'overview','oe-policy-comparison':'overview','oe-workspace-title':'overview','city-dashboard':'overview','oe-engineering-labs':'overview','oe-material-flow':'overview',
  'city-scenario':'scenario','scenario-manager':'scenario','scenario-comparison':'scenario','data-export':'scenario','oe-report-title':'scenario',
  'population-lab':'population','city-population-lab':'population','waste-lab':'waste','city-waste-lab':'waste',
- 'waste-characterization':'composition','fleet-lab':'fleet','fleet-comparison':'fleet','compost-lab':'compost','landfill-lab':'landfill','oe-live-landfill-report':'landfill','gas-lab':'gas','water-lab':'water','mrf-lab':'mrf','ad-lab':'ad','wte-lab':'wte',
+ 'waste-characterization':'composition','fleet-lab':'fleet','fleet-comparison':'fleet','compost-lab':'compost','landfill-lab':'landfill','oe-live-landfill-report':'landfill','gas-lab':'gas','water-lab':'water','mrf-lab':'mrf','ad-lab':'ad','wte-lab':'wte','thermal-lab':'wte',
  'engineering-academy':'academy','oe-ac-catalog':'academy','oe-ac-mission':'academy','oe-ac-profile':'academy',
 }
 export function fragmentId(hash:string):string|null {
