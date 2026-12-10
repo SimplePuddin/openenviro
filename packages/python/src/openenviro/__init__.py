@@ -119,3 +119,8 @@ __all__ += ['calculate_anaerobic_digestion', 'calculate_ad_from_mrf',
 from .waste_to_energy import calculate_waste_to_energy
 from .wte_record import make_wte_record, replay_wte_record, parse_wte_json
 __all__ += ['calculate_waste_to_energy', 'make_wte_record', 'replay_wte_record', 'parse_wte_json']
+
+from .thermal_conversion import calculate_pyrolysis, calculate_gasification
+__all__ += ['calculate_pyrolysis', 'calculate_gasification']
+from .thermal_record import make_thermal_record, replay_thermal_record, parse_thermal_json
+__all__ += ['make_thermal_record', 'replay_thermal_record', 'parse_thermal_json']

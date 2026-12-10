@@ -169,6 +169,7 @@ def npm_package(root,out):
         shutil.copyfile(root/'docs/models/mrf-reference-vectors.json',consumer/'mrf-reference-vectors.json')
         shutil.copyfile(root/'docs/models/ad-reference-vectors.json',consumer/'ad-reference-vectors.json')
         shutil.copyfile(root/'docs/models/wte-reference-vectors.json',consumer/'wte-reference-vectors.json')
+        shutil.copyfile(root/'docs/models/thermal-reference-vectors.json',consumer/'thermal-reference-vectors.json')
         (consumer/'smoke.mjs').write_text('''import assert from 'node:assert/strict';
 import {readFileSync} from 'node:fs';
 import {dailyWaste, projectPopulation} from '@simplepuddin/openenviro-core';
@@ -176,6 +177,7 @@ import {calculateLandfillYear} from '@simplepuddin/openenviro-core/landfillWaste
 import {calculateMrf, estimateMrfRevenue} from '@simplepuddin/openenviro-core/mrf';
 import {makeAdRecord,replayAdRecord} from '@simplepuddin/openenviro-core/adRecord';
 import {makeWteRecord,replayWteRecord} from '@simplepuddin/openenviro-core/wteRecord';
+import {makeThermalRecord,replayThermalRecord} from '@simplepuddin/openenviro-core/thermalRecord';
 assert.equal(dailyWaste(1000000,1.1),1100);
 const r=projectPopulation(2010,500000,2020,600000,2030);
 assert.ok(Math.abs(r.arithmetic-700000)<1e-6&&Math.abs(r.geometric-720000)<1e-6);
@@ -219,14 +221,26 @@ for(const v of wte.vectors){
   assert.equal(replayWteRecord(record).status,'REPLAY_VERIFIED');
 }
 console.log('Installed WtE reference vectors PASS: '+wte.vectors.length);
+const thermal=JSON.parse(readFileSync(new URL('./thermal-reference-vectors.json',import.meta.url),'utf8'));
+assert.equal(thermal.schemaVersion,'openenviro-thermal-reference-vectors-v1');assert.equal(thermal.vectors.length,7);
+for(const v of thermal.vectors){
+  const record=makeThermalRecord(v.operation,v.input);
+  for(const [path,expected] of Object.entries(v.expected)){
+    const actual=path.split('.').reduce((value,key)=>value[key],record.result);
+    if(typeof expected==='number')assert.ok(Number.isFinite(actual)&&Math.abs(actual-expected)<=1e-7+1e-10*Math.abs(expected),v.id+': '+path);
+    else assert.deepEqual(actual,expected,v.id+': '+path);
+  }
+  assert.equal(replayThermalRecord(JSON.stringify(record)).status,'REPLAY_VERIFIED');
+}
+console.log('Installed thermal reference vectors PASS: '+thermal.vectors.length);
 for (const spec of '''+json.dumps(specs)+''') await import(spec);
 console.log('Installed ESM package PASS; '+'''+str(len(specs))+'''+' entry points');\n''',encoding='utf-8')
         run(['node','smoke.mjs'],consumer,log=out/'npm-consumer-runtime.log')
-        (consumer/'smoke.ts').write_text("import { dailyWaste, projectPopulation } from '@simplepuddin/openenviro-core';\nimport type { CityScenario } from '@simplepuddin/openenviro-core/cityScenario';\nimport { calculateWasteToEnergy, type WteInput, type WteResult } from '@simplepuddin/openenviro-core/wasteToEnergy';\nexport function wte(input: WteInput): WteResult { return calculateWasteToEnergy(input); }\nconst t: number = dailyWaste(100,1);\nconst v: number = projectPopulation(2000,100,2010,110,2020).geometric;\nexport type Scenario = CityScenario;\nexport {t,v};\n",encoding='utf-8')
+        (consumer/'smoke.ts').write_text("import { dailyWaste, projectPopulation } from '@simplepuddin/openenviro-core';\nimport type { CityScenario } from '@simplepuddin/openenviro-core/cityScenario';\nimport { calculateWasteToEnergy, type WteInput, type WteResult } from '@simplepuddin/openenviro-core/wasteToEnergy';\nexport function wte(input: WteInput): WteResult { return calculateWasteToEnergy(input); }\nimport { calculatePyrolysis, calculateGasification, type PyrolysisInput, type GasificationInput, type PyrolysisResult, type GasificationResult } from '@simplepuddin/openenviro-core/thermalConversion';\nexport function pyrolysis(input: PyrolysisInput): PyrolysisResult { return calculatePyrolysis(input); }\nexport function gasification(input: GasificationInput): GasificationResult { return calculateGasification(input); }\nconst t: number = dailyWaste(100,1);\nconst v: number = projectPopulation(2000,100,2010,110,2020).geometric;\nexport type Scenario = CityScenario;\nexport {t,v};\n",encoding='utf-8')
         run(['node',root/'apps/web/node_modules/typescript/bin/tsc','--noEmit','--strict','--target','es2023','--module','nodenext','--moduleResolution','nodenext','smoke.ts'],consumer,log=out/'npm-consumer-types.log')
         shutil.copyfile(pkg/'API.json',dest/'API.json')
         shutil.copyfile(pkg/'package.json',dest/'package-metadata.json')
-    return {'name':metadata['name'],'version':metadata['version'],'entry_points':len(specs),'sha256':sha(artifact.read_bytes()),'mrf_reference_vectors':10,'ad_reference_vectors':3,'wte_reference_vectors':6}
+    return {'name':metadata['name'],'version':metadata['version'],'entry_points':len(specs),'sha256':sha(artifact.read_bytes()),'mrf_reference_vectors':10,'ad_reference_vectors':3,'wte_reference_vectors':6,'thermal_reference_vectors':7}
 
 def web_gate(root,out,*,browser):
     p=run(['node','--test','--test-reporter=tap','--experimental-test-coverage','packages/core/tests/*.test.ts'],root,log=out/'typescript-coverage.tap',timeout=1200)

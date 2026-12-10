@@ -1,5 +1,10 @@
 # Changelog
 
+### PR22 candidate - Separate thermal conversion models
+
+- Add independent declared-yield pyrolysis and gasification screenings in TypeScript and Python, explicit product/agent inventories, seven-element closure, capacity and LHV consistency checks, and declared raw gas species accounting. No inferred plant performance or reactor conditions.
+- Add detached fingerprinted thermal JSON records, strict replay and bounded stdin/stdout CLIs, seven synthetic reference cases, public SDK candidates and cross-language verification in CI. Preserve all earlier models, project archives, the 18-tool Connect contract and the main PWA.
+
 ### PR21 candidate — Main WtE workspace
 
 - Add lazy EN/TR/DE WtE route, explicit feed and plant editor, independent replayable records, guarded live V7 capture and V7/V8/V9 file review with detached routing ledger and verified export.

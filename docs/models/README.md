@@ -80,3 +80,7 @@ PR15 adds a [V8 portable AD project replay contract](../architecture/ad-project.
 ### E04 V9 waste-to-energy project replay
 
 See the [WtE model and scientific limits](waste-to-energy.md) and [V9 project contract](../architecture/wte-project.md). V9 combines detached daily screenings only; previous archive and model identities remain unchanged.
+
+### E04.03 distinct thermal conversion screenings
+
+See [separate pyrolysis and gasification model contracts](thermal-conversion.md) and [synthetic reference vectors](thermal-reference-vectors.json). These explicitly declared product and agent ledgers are separate from the complete-oxidation model. They do not predict yields, equipment performance or operating conditions. Detached thermal JSON replay does not add a new project archive version or annual allocation.
