@@ -96,3 +96,5 @@ Start with the [project overview](../README.md), [release history](../CHANGELOG.
 - [Focused workspaces](D10_D11_FOCUSED_WORKSPACES.md)
 - [Geometry studio](D12_D14_GEOMETRY_STUDIO.md)
 - [Permanent product acceptance](D17_D18_PRODUCT_ACCEPTANCE.md)
+
+- [Comparative capability program (APEX V2)](development/competitive-capability.md)

@@ -1,6 +1,7 @@
 /* OE_M19_M20_BATCH */
 import AccessibleChartTable from "./AccessibleChartTable"
-import GasSensitivityPanel from "./GasSensitivityPanel"
+import GasSensitivityDisclosure from "./GasSensitivityDisclosure"
+import "./gasSensitivity.css"
 import { chartCopy, chartPattern } from "../../../../packages/core/src/chartAccessibility"
 /* OE_LOCALIZED_NUMBER_M1903 */
 import LocalizedNumberInput, { LocalizedNumberHint } from "./LocalizedNumberInput"
@@ -91,6 +92,7 @@ function Flow({row}:{row:Scenario["rows"][number]}){
     {[{x:5,label:"Engine feed",v:m.energyFeedMethane},{x:165,label:"Flare feed",v:m.flareFeedMethane},{x:325,label:"Oxidation",v:m.oxidizedMethane},{x:485,label:"Fugitive",v:m.fugitiveMethane}].map(z=><g key={z.label}><rect x={z.x} y="156" width="150" height="44" rx="4" fill="var(--oe-c-19271e,#19271e)" stroke="var(--oe-c-537565,#537565)"/><text x={z.x+75} y="173" textAnchor="middle" fontSize="10" fill="currentColor">{oeEngineeringMessage(z.label)}</text><text x={z.x+75} y="190" textAnchor="middle" fontSize="12" fill="currentColor">{mm(z.v)}</text></g>)}
   </svg><div style={{display:"flex",height:24,background:"var(--oe-c-304639,#304639)",borderRadius:6,overflow:"hidden"}}>{pieces.map(p=><div key={p.label} style={{width:`${total>0?p.v/total*100:0}%`,background:p.color}}/>)}</div>{pieces.map(p=><p key={p.label} style={{margin:"8px 0"}}><span style={{color:p.color}}>● </span>{oeEngineeringMessage(p.label)}: {mm(p.v)} ({total>0?pct(p.v/total):"—"})</p>)}<p className="lab-description">{oeText("Device slip is included in atmospheric methane, not in destroyed methane.")}</p></>
 }
+
 export default function GasLab({landfillSnapshot}:{landfillSnapshot:GasWasteSnapshot|null}){
   useOpenEnviroLanguage();
 
@@ -163,7 +165,7 @@ export default function GasLab({landfillSnapshot}:{landfillSnapshot:GasWasteSnap
       {r.warnings.map(w=><p key={w} className="formula-note">{oeEngineeringMessage(w)}</p>)}
       <div className="result" aria-live="polite"><small>{oeText("Peak generated landfill gas · ")}{r.gas.peak?.year??oeEngineeringMessage("No generation")}</small><h2>{mm(r.gas.peak?.totalGasVolume??0)}{oeText("/year")}</h2><p>{fmt(r.gas.totalAcceptedMass)}{oeText(" tonnes accepted · ")}{r.gas.startYear}–{r.gas.closureYear}</p></div>
       <Stats items={[{label:"FOD methane potential",value:fmt(r.gas.methanePotential),unit:"m³/t wet"},{label:"FOD methane fraction",value:pct(r.gas.methaneFraction)},{label:"Ultimate CH₄ potential",value:mm(r.gas.ultimateMethanePotential)},{label:"Modeled cumulative CH₄",value:mm(r.gas.cumulativeMethaneVolume)}]}/>
-      {sensitivityInput&&<GasSensitivityPanel input={sensitivityInput} year={selected}/>}
+      {sensitivityInput&&<GasSensitivityDisclosure input={sensitivityInput} year={selected}/>}
       <h3>{oeText("Annual generation and emissions")}</h3><label htmlFor="gas-simulation-year">{oeText("Simulation year: ")}{selected}</label><input id="gas-simulation-year" type="range" min={r.gas.startYear} max={r.gas.endYear} step="1" value={selected} onChange={e=>setYear(Number(e.target.value))}/>
       <Trend rows={r.rows} selected={selected} closure={r.gas.closureYear} unit={oeText("Million m³/year")} series={[{label:"Total generated gas",color:"var(--oe-c-60a5fa,#60a5fa)",values:r.rows.map(z=>z.gas.totalGasVolume/1e6)},{label:"Generated methane",color:"var(--oe-c-83dba0,#83dba0)",values:r.rows.map(z=>z.gas.methaneVolume/1e6)},{label:"Emitted methane",color:"var(--oe-c-d6a477,#d6a477)",values:r.rows.map(z=>z.management.emittedMethane/1e6)}]}/>
       <Stats items={[{label:"Accepted waste",value:fmt(row.gas.acceptedMass),unit:"t/year"},{label:"Generated methane",value:mm(row.gas.methaneVolume)+"/year"},{label:"Generated CO₂",value:mm(row.gas.carbonDioxideVolume)+"/year"},{label:"Equivalent total gas flow",value:fmt(row.gas.totalGasVolumePerHour),unit:"m³/hour"}]}/>

@@ -17,7 +17,7 @@ export function checkExpertStatuses(rows,status){
 /** Fixture setup only: no old numerical assertion or pass is replaced. */
 export async function restoreExpertReferences({cdp,until},labs=EXPERT_LABS){
  for(const id of labs){
-  await cdp.eval(`(()=>{const b=document.querySelector('[data-oe-expert-reference="'+${lit(id)}+'"]');if(!b||b.disabled)throw Error('Missing historical expert action: '+${lit(id)});b.click();return true})()`)
+  await cdp.eval(`(()=>{const b=document.querySelector('[data-oe-expert-reference="'+${lit(id)}+'"]');if(!b||b.disabled)throw Error('Missing historical expert action: '+${lit(id)});const details=b.closest('details[data-oe-waste-history]');if(details)details.open=true;b.click();if(details)details.open=false;return true})()`)
   await until(()=>cdp.eval(`document.querySelector('[data-oe-expert-provenance="'+${lit(id)}+'"]')?.dataset.status==='HISTORICAL_REFERENCE'`),'explicit historical '+id)
  }
 }

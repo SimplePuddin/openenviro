@@ -5,7 +5,7 @@
 .oe-sensitivity-note,.oe-sensitivity-warning{font-size:.82rem;line-height:1.55;overflow-wrap:anywhere;color:var(--oe-muted)}
 .oe-sensitivity-warning{border-inline-start:3px solid var(--oe-control-border);padding-inline-start:9px;color:var(--oe-text)}
 .oe-sensitivity-warning a{color:var(--oe-accent);overflow-wrap:anywhere}
-.oe-sensitivity-controls{display:grid;grid-template-columns:repeat(2,minmax(0,1fr)) auto;gap:10px;align-items:end;margin:12px 0}
+.oe-sensitivity-controls{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;align-items:end;margin:12px 0}
 .oe-sensitivity-controls>div{min-width:0}
 .oe-workspace #gas-sensitivity select,.oe-workspace #gas-sensitivity button{box-sizing:border-box;min-height:44px;max-width:100%;font:inherit;white-space:normal;overflow-wrap:anywhere}
 .oe-workspace .oe-sensitivity select{width:100%;background:var(--oe-inset);color:var(--oe-text);border:1px solid var(--oe-control-border);border-radius:8px;padding:8px}

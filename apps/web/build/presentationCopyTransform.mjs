@@ -8,7 +8,9 @@ import {CATALOG_DECODER_MODULE,encodeCatalogPayload,decodeCatalogPayload} from '
 export const PRESENTATION_COPY_TABLES=Object.freeze({
   'apps/web/src/engineeringWorkspaceCopy.ts':['text','labels'],
   'apps/web/src/operationsWorkspaceCopy.ts':['text','labels'],
-  'apps/web/src/guidedProjectCopy.ts':['fields','en','tr','de','units'],
+  'apps/web/src/guidedProjectCopy.ts':['en','tr','de'],
+  'apps/web/src/parameterFieldCopy.ts':['parameterFields','units'],
+  'apps/web/src/cityFormCopy.ts':['en','tr','de'],
   'apps/web/src/projectWorkspaceCopy.ts':['en','tr','de'],
   'apps/web/src/projectEntryCopy.ts':['copy'],
   'apps/web/src/academyStudio.ts':['copy'],

@@ -71,7 +71,12 @@ export async function verifyStudio({cdp,viewport,language,setInput,until,pass,de
   await until(()=>cdp.eval(`!!document.querySelector('[data-oe-library-stale]')&&document.querySelector('[data-oe-library-action="save"]').disabled&&document.querySelector('#oe-library-import').disabled`),'stale notification locks mutations')
   await click('refresh');await until(()=>cdp.eval(`!document.querySelector('[data-oe-library-stale]')&&[...document.querySelectorAll('[data-oe-library-record]')].some(e=>e.textContent.includes('External QA label'))`),'refresh external update')
   pass('Storage-change notification blocks stale edits until explicit refresh')
-  await select('oe-export-source','saved:'+alternative.id);await select('oe-report-detail','full')
+  assert.equal(await cdp.eval(`!!document.getElementById('oe-report-detail')`),false,'Report tool must not mount at startup');
+  await select('oe-export-source','saved:'+alternative.id);
+  await cdp.eval(`document.getElementById('oe-report-entry').open=true;true`);
+  await until(()=>cdp.eval(`!!document.getElementById('oe-report-detail')`),'report tool loaded on demand');
+  pass('PR26 repair: advanced report studio loads only on opening its disclosure');
+  await select('oe-report-detail','full')
   await cdp.eval(`document.querySelector('[data-oe-report-action="preview"]').click();true`)
   const preview=await until(()=>cdp.eval(`(()=>{const f=document.querySelector('#oe-report-preview iframe');return f?.srcdoc?.length>1000?{html:f.srcdoc,sandbox:f.getAttribute('sandbox'),referrer:f.referrerPolicy}:false})()`),'sandboxed technical report preview')
   assert.equal(preview.sandbox,'');assert.equal(preview.referrer,'no-referrer');assert.ok(preview.html.includes('Berlin QA B'))
@@ -80,6 +85,10 @@ export async function verifyStudio({cdp,viewport,language,setInput,until,pass,de
   assert.equal(createHash('sha256').update(report).digest('hex'),createHash('sha256').update(preview.html).digest('hex'))
   await cdp.eval(`document.querySelector('[data-oe-report-action="preview"]').click();true`)
   await until(()=>cdp.eval(`document.getElementById('oe-report-preview').hidden&&!document.querySelector('#oe-report-preview iframe')`),'close report preview')
+  await cdp.eval(`document.getElementById('oe-report-entry').open=false;true`);
+  await until(()=>cdp.eval(`!document.getElementById('oe-report-entry').open&&document.getElementById('oe-report-detail')?.value==='full'`),'report selection retained while closed');
+  await cdp.eval(`document.getElementById('oe-report-entry').open=true;true`);
+  assert.equal(await cdp.eval(`document.getElementById('oe-report-detail').value`),'full');
   await select('oe-export-source','active');pass('Selected report source, sandboxed full preview and byte-identical HTML download')
   // Localized visible toolbars with actual populated scenario cards and comparison rows.
   for(const theme of ['dark','light']){await select('oe-theme-select',theme);await until(()=>cdp.eval(`document.documentElement.dataset.oeTheme===${literal(theme)}`),'studio theme '+theme);for(const lang of ['en','tr','de']){await language(lang);for(const width of [320,390,768,1440]){await viewport(width);await delay(90);const m=await cdp.eval(`(()=>{const e=document.documentElement;return {width:e.clientWidth,scroll:e.scrollWidth,controls:[...document.querySelectorAll('.oe-studio-toolbar,.oe-studio-rename')].map(x=>({width:x.clientWidth,scroll:x.scrollWidth}))}})()`);assert.ok(m.scroll<=m.width+2&&m.controls.every(x=>x.scroll<=x.width+2),theme+'/'+lang+'/'+width+': '+JSON.stringify(m))}}}
@@ -91,4 +100,12 @@ export async function verifyStudioOffline({cdp,until,pass}){
   await until(()=>cdp.eval(`(()=>{const s=JSON.parse(localStorage.getItem(${literal(libraryKey)})||'null');return s?.records.length===6&&s.records[0].label==='External QA label'&&document.querySelectorAll('[data-oe-library-record]').length===6})()`),'saved scenario library restored after offline reload')
   assert.equal(await cdp.eval(`!!document.querySelector('#oe-library-query')`),true)
   pass('All six saved scenarios and library controls remain available after offline reload')
+  assert.equal(await cdp.eval('navigator.onLine'),false);
+  assert.equal(await cdp.eval(`!!document.getElementById('oe-report-detail')`),false,'Offline reload must not eagerly mount report');
+  await cdp.eval(`document.getElementById('oe-report-entry').open=true;true`);
+  await until(()=>cdp.eval(`!!document.getElementById('oe-report-detail')`),'offline first load of report studio');
+  await cdp.eval(`document.querySelector('[data-oe-report-action="preview"]').click();true`);
+  await until(()=>cdp.eval(`(document.querySelector('#oe-report-preview iframe')?.srcdoc?.length??0)>1000`),'offline real report generation');
+  await cdp.eval(`document.getElementById('oe-report-entry').open=false;true`);
+  pass('PR26 repair: first offline disclosure can generate an actual local engineering report');
 }

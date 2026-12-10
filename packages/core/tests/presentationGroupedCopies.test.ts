@@ -91,7 +91,7 @@ test('all packed inline EN/TR/DE arguments equal the originals at every current 
 
 test('startup and lazy presentation groups are distinct and introduce only the existing decoder dependency',()=>{
   assert.equal(new Set(allPaths).size,allPaths.length);
-  assert.deepEqual(Object.keys(PRESENTATION_COPY_GROUPS),['startup','engineering','policy','academy','water','mrf','ad','wte']);
+  assert.deepEqual(Object.keys(PRESENTATION_COPY_GROUPS),['startup','engineering','policy','academy','water','mrf','ad','wte','report','sensitivity']);
   assert.deepEqual(PRESENTATION_COPY_GROUPS.wte,['apps/web/src/wteCopy.ts']);
   assert.ok(!PRESENTATION_COPY_GROUPS.startup.includes('apps/web/src/wteCopy.ts'));
   assert.ok(PRESENTATION_COPY_GROUPS.ad.includes('apps/web/src/adWorkspaceCopy.ts'));
@@ -110,6 +110,7 @@ test('startup and lazy presentation groups are distinct and introduce only the e
   assert.ok(!PRESENTATION_COPY_GROUPS.startup.includes('apps/web/src/materialsWorkspaceCopy.ts'));
   assert.ok(PRESENTATION_COPY_GROUPS.academy.includes('packages/core/src/academyCatalog.ts'));
   assert.ok(!PRESENTATION_COPY_GROUPS.startup.includes('apps/web/src/operationsWorkspaceCopy.ts'));
+  for(const name of [...PRESENTATION_COPY_GROUPS.report,...PRESENTATION_COPY_GROUPS.sensitivity])assert.ok(!PRESENTATION_COPY_GROUPS.startup.includes(name),name);
   for(const [group,paths] of Object.entries(PRESENTATION_COPY_GROUPS)){
     const id=PRESENTATION_GROUP_PREFIX+group;assert.ok(groups.has(id));
     const file=fileFor(groups.load(id)!,group+'.ts');

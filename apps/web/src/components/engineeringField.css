@@ -1,0 +1,21 @@
+/* Restrained engineering forms: grouped decisions, not a card around every input. */
+.oe-workspace .oe-parameter-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:20px 24px;min-width:0;align-items:start}
+.oe-workspace .oe-parameter-group{min-inline-size:0;max-inline-size:100%;margin:0 0 22px;padding:18px 0 2px;border:0;border-top:1px solid var(--oe-control-border);}
+.oe-workspace .oe-parameter-group>legend{font-size:1rem;font-weight:650;color:var(--oe-text);padding:0 10px 0 0;max-inline-size:100%;overflow-wrap:anywhere;}
+.oe-workspace .oe-parameter-field{display:grid;gap:7px;min-width:0;align-content:start;overflow-wrap:anywhere}
+.oe-workspace .calculator .oe-parameter-field label{font-size:.9rem;margin:0;color:var(--oe-text);line-height:1.4}
+.oe-workspace .oe-parameter-field .oe-parameter-unit{font-weight:500;color:var(--oe-muted);white-space:normal}
+.oe-workspace .calculator .oe-parameter-field input{box-sizing:border-box;min-width:0;width:100%;margin:0;}
+.oe-workspace .oe-parameter-field :is(.oe-parameter-help,.oe-parameter-source){margin:0;font-size:.83rem;line-height:1.45;color:var(--oe-muted);}
+.oe-workspace .oe-parameter-field .oe-parameter-source{font-weight:600;}
+.oe-workspace .oe-parameter-field:is([data-oe-field-state="invalid"],[data-oe-field-state="missing"]) .oe-parameter-source{color:var(--oe-c-fca5a5,#fca5a5);}
+.oe-workspace .oe-parameter-field[data-oe-field-state="draft"] .oe-parameter-source{color:var(--oe-accent);}
+.oe-workspace .oe-parameter-context{margin:14px 0 22px;padding:12px 0;border-block:1px solid var(--oe-control-border);color:var(--oe-muted);font-size:.9rem;line-height:1.5;}
+.oe-workspace .oe-parameter-context>p{margin:0 0 5px;}
+.oe-workspace .oe-parameter-context>p:last-child{margin-bottom:0;}
+.oe-workspace .calculator .oe-parameter-history{margin:16px 0;padding:8px 0;border-top:1px solid var(--oe-control-border);}
+.oe-workspace .calculator .oe-parameter-history summary{min-height:44px;display:flex;align-items:center;gap:8px;color:var(--oe-muted);cursor:pointer;overflow-wrap:anywhere;}
+.oe-workspace .calculator .oe-parameter-history summary::before{content:'+';font-size:1.2rem;line-height:1;}
+.oe-workspace .calculator .oe-parameter-history[open] summary::before{content:'−';}
+.oe-workspace .calculator .oe-parameter-history button{background:var(--oe-inset);color:var(--oe-text);border-color:var(--oe-control-border);}
+@media(max-width:850px){.oe-workspace .oe-parameter-grid{grid-template-columns:minmax(0,1fr);gap:18px;}.oe-workspace .oe-parameter-group{margin-bottom:18px;}}

@@ -83,12 +83,12 @@ test('every allowlisted authored copy table retains all nested strings, array or
       else assert.deepEqual(packed[name],original[name],relative+' export '+name);
     }
     for(const language of languages){
-      for(const name of ['engineeringCopy','operationsCopy','guidedCopy','projectEntryCopy','projectWorkspaceCopy','academyText','studioText']){
+      for(const name of ['engineeringCopy','operationsCopy','guidedCopy','cityFormCopy','projectEntryCopy','projectWorkspaceCopy','academyText','studioText']){
         if(typeof original[name]==='function')assert.deepEqual(packed[name](language),original[name](language),relative+' '+name+' '+language);
       }
       if(original.engineeringLabel)for(const key of [...Object.keys(original.__copyTables.labels),'untranslated user text'])assert.equal(packed.engineeringLabel(language,key),original.engineeringLabel(language,key));
       if(original.operationsLabel)for(const key of [...Object.keys(original.__copyTables.labels),'0','001','125'])assert.equal(packed.operationsLabel(language,key),original.operationsLabel(language,key));
-      if(original.guidedUnitLabel)for(const key of [...Object.keys(original.__copyTables.units[language]),'unknown-unit'])assert.equal(packed.guidedUnitLabel(language,key),original.guidedUnitLabel(language,key));
+      if(original.guidedUnitLabel&&original.__copyTables.units)for(const key of [...Object.keys(original.__copyTables.units[language]),'unknown-unit'])assert.equal(packed.guidedUnitLabel(language,key),original.guidedUnitLabel(language,key));
       if(original.workspaceLinks)for(const connected of [false,true])for(const query of ['','gas','çöp'])assert.deepEqual(packed.workspaceLinks(language,connected,query),original.workspaceLinks(language,connected,query));
     }
   }

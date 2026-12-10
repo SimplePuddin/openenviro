@@ -9,14 +9,29 @@ const click=(cdp,s)=>cdp.eval(`(()=>{const e=document.querySelector(${lit(s)});i
 const select=(cdp,id,value)=>cdp.eval(`(()=>{const e=document.getElementById(${lit(id)});if(!e)throw Error('Missing select');e.value=${lit(value)};e.dispatchEvent(new Event('change',{bubbles:true}));return true})()`);
 const read=cdp=>cdp.eval(`(()=>{const e=document.querySelector('[data-oe-sensitivity-results]');if(!e)return null;return {baseline:Number(e.dataset.baseline),year:Number(e.dataset.year),metric:e.dataset.metric,rows:[...e.querySelectorAll('[data-oe-sensitivity-parameter]')].map(r=>({parameter:r.dataset.oeSensitivityParameter,low:r.dataset.low===''?null:Number(r.dataset.low),high:r.dataset.high===''?null:Number(r.dataset.high)}))}})()`);
 const ready=(cdp,until)=>until(()=>read(cdp),'current sensitivity results');
-const open=(cdp,until)=>until(()=>cdp.eval(`(()=>{const e=document.getElementById('gas-sensitivity');if(!e)return false;e.open=true;return !!e.getClientRects().length})()`),'visible gas sensitivity panel');
+const open=(cdp,until)=>until(()=>cdp.eval(`(()=>{const e=document.getElementById('gas-sensitivity');if(!e)return false;e.open=true;return !!e.getClientRects().length&&!!document.getElementById('gas-sensitivity-run')})()`),'visible and loaded gas sensitivity panel');
 const near=(a,b)=>assert.ok(Number.isFinite(a)&&Number.isFinite(b)&&Math.abs(a-b)<=Math.max(1e-7,Math.abs(b)*1e-12),`${a} != ${b}`);
 const stale=(cdp,until)=>until(()=>cdp.eval(`!!document.querySelector('[data-oe-sensitivity-stale]')&&!document.querySelector('[data-oe-sensitivity-results]')&&!document.getElementById('gas-sensitivity-csv')&&!document.getElementById('gas-sensitivity-json')`),'stale results and export hidden');
 async function run(cdp,until){await click(cdp,'#gas-sensitivity-run');await ready(cdp,until);return read(cdp)}
+/** Fail fast on the exact FIX1 state/DOM regression before expensive archive checks. */
+export async function verifySensitivityInputContract({cdp,setInput,until,pass}) {
+  await until(()=>cdp.eval(`!!document.getElementById('gas-sensitivity')&&document.getElementById('gas-potential-source')?.value==='manual'`),'valid initial manual gas scenario');
+  const formContract=()=>cdp.eval(`['gas-sensitivity-metric','gas-sensitivity-range'].map(id=>document.getElementById(id)?.value??null)`);
+  assert.deepEqual(await formContract(),['annualMethane','20'],'Persistent input contract before first load');
+  const originalL0=await cdp.eval(`document.getElementById('gas-l0').value`);
+  await setInput('gas-l0','');await until(()=>cdp.eval(`!document.getElementById('gas-sensitivity')`),'invalid gas removes result disclosure');
+  await setInput('gas-l0',originalL0);await until(()=>cdp.eval(`!!document.getElementById('gas-sensitivity')`),'valid gas remount');
+  assert.deepEqual(await formContract(),['annualMethane','20'],'Restored inputs must exist even while disclosure stays closed');
+  assert.equal(await cdp.eval(`document.getElementById('gas-sensitivity').open||!!document.getElementById('gas-sensitivity-run')`),false);
+  pass('PR26 FIX2: invalid-to-valid gas remount restores exact input controls without loading calculation');
+}
 export async function verifySensitivity({cdp,viewport,language,setInput,until,pass,delay,profile}) {
   await language('en');await viewport(1440);await click(cdp,'[data-oe-view="all"]');
   const saved=await cdp.eval(`({mode:document.getElementById('gas-potential-source').value,year:document.getElementById('gas-simulation-year').value,theme:document.getElementById('oe-theme-select').value,library:localStorage.getItem('openenviro.city-scenarios.v1'),drafts:[...document.querySelectorAll('#gas-lab input')].map(e=>[e.id,e.value]),open:document.getElementById('gas-sensitivity').open})`);
-  await select(cdp,'gas-potential-source','manual');await open(cdp,until);
+  assert.equal(await cdp.eval(`!!document.getElementById('gas-sensitivity-run')`),false,'Advanced gas computation must not mount at startup');
+  await select(cdp,'gas-potential-source','manual');
+  await open(cdp,until);
+  pass('PR26 repair: opening the gas disclosure loads the advanced controls on demand');
   await select(cdp,'gas-sensitivity-metric','annualMethane');await select(cdp,'gas-sensitivity-range','20');
   const first=await run(cdp,until);assert.equal(first.rows.length,4);assert.ok(first.baseline>0);
   for(const key of ['methanePotential','wasteMass']){const r=first.rows.find(x=>x.parameter===key);assert.ok(r);near(r.low,first.baseline*.8);near(r.high,first.baseline*1.2)}
@@ -59,6 +74,8 @@ export async function verifySensitivity({cdp,viewport,language,setInput,until,pa
 }
 export async function verifySensitivityOffline({cdp,until,pass}) {
   assert.equal(await cdp.eval('navigator.onLine'),false);
+  assert.equal(await cdp.eval(`!!document.getElementById('gas-sensitivity-run')`),false,'Offline reload must not eagerly mount sensitivity');
+  assert.deepEqual(await cdp.eval(`['gas-sensitivity-metric','gas-sensitivity-range'].map(id=>document.getElementById(id)?.value??null)`),['annualMethane','20'],'Offline cold start has its exact input contract');
   await open(cdp,until);const r=await run(cdp,until);assert.ok(Number.isFinite(r.baseline)&&r.rows.length>=4);await cdp.eval(`document.getElementById('gas-sensitivity').open=false;true`);
   pass('A04 real offline reload supports local sensitivity calculations without network access');
 }

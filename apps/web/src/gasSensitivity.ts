@@ -3,8 +3,8 @@
  */
 import { calculateGasScenario, type GasScenarioInput } from '../../../packages/core/src/gasScenario.ts';
 
-export const sensitivityMetrics = ['annualMethane', 'peakMethane', 'cumulativeMethane', 'annualElectricity', 'annualClimate'] as const;
-export type SensitivityMetric = typeof sensitivityMetrics[number];
+import {sensitivityMetrics, type SensitivityMetric} from './gasSensitivityContract.ts';
+export {sensitivityMetrics, type SensitivityMetric} from './gasSensitivityContract.ts';
 export type SensitivityParameter = 'decayRate' | 'methanePotential' | 'wasteMass' | 'collection' | 'moisture' | 'biodegradation';
 export type SensitivityPoint = { value: number | null; clipped: boolean };
 export type SensitivityRow = { parameter: SensitivityParameter; low: SensitivityPoint; high: SensitivityPoint; impact: number | null };

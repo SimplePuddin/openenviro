@@ -9,7 +9,7 @@ import {verifyGeometry,verifyGeometryOffline} from './geometry_browser_checks.mj
 import {auditProduct} from './product_audit.mjs'
 import {verifyProductAssets} from './product_assets.mjs'
 import {verifyLauncher,verifyLauncherOffline} from './launcher_browser_checks.mjs'
-import {verifySensitivity,verifySensitivityOffline} from './sensitivity_browser_checks.mjs'
+import {verifySensitivityInputContract,verifySensitivity,verifySensitivityOffline} from './sensitivity_browser_checks.mjs'
 import {verifyScenarioSharing,verifyScenarioSharingOffline} from './scenario_share_browser_checks.mjs'
 import {verifyXlsxXml,verifyXlsxOffline} from './xlsx_browser_checks.mjs'
 import {verifyGuidedProject,verifyGuidedProjectOffline} from './guided_project_browser_checks.mjs'
@@ -20,6 +20,7 @@ import {verifyPolicyReports,verifyPolicyReportsOffline} from './policy_reports_b
 import {verifyMunicipalReference,verifyMunicipalReferenceOffline} from './municipal_reference_browser_checks.mjs'
 import {verifyMunicipalObserved,verifyMunicipalObservedOffline} from './municipal_observed_browser_checks.mjs'
 import {verifyExpertDefaults} from './expert_defaults_browser_checks.mjs'
+import {verifyCityForm,PR26_BROWSER_CHECK_COUNT} from './city_form_browser_checks.mjs'
 import {verifyProjectWorkspace,verifyProjectWorkspaceOffline,PR06_BROWSER_CHECK_COUNT} from './project_workspace_browser_checks.mjs'
 import {verifyEngineeringWorkspace,verifyEngineeringWorkspaceOffline,PR07_BROWSER_CHECK_COUNT} from './engineering_workspace_browser_checks.mjs'
 import {verifyOperationsWorkspace,verifyOperationsWorkspaceOffline,PR08_BROWSER_CHECK_COUNT} from './operations_workspace_browser_checks.mjs'
@@ -113,6 +114,7 @@ try {
   await until(()=>cdp.eval('!!document.querySelector("#oe-engineering-labs") && !!document.querySelector("#oe-language-select")'),'OpenEnviro main interface')
   assert.equal(await cdp.eval(`document.querySelector('footer a[href$="license.txt"]')?.getAttribute('href')`),'/openenviro/license.txt')
   pass('Production React app mounted with public rights notice link')
+  await verifyProductAssets({cdp,dist,shell,pass})
   // Choose independent labs in a fresh test profile. Existing real profiles are never opened.
   await cdp.eval(`(()=>{const b=[...document.querySelectorAll('#city-scenario button')].find(b=>b.textContent.trim()==='Independent Labs');if(b)b.click();return true})()`)
   await until(()=>cdp.eval(`!!document.querySelector('.population-chart') && document.querySelector('.population-chart').getClientRects().length>0 && !!document.querySelector('#waste-rate') && document.querySelector('#waste-rate').type==='text'`),'independent labs and localized decimal input')
@@ -126,6 +128,8 @@ try {
     await until(()=>cdp.eval(`document.documentElement.lang===${JSON.stringify(value)}`),'language '+value)
   }
   const setInput=async(id,value)=>cdp.eval(`(()=>{const e=document.getElementById(${JSON.stringify(id)});Object.getOwnPropertyDescriptor(HTMLInputElement.prototype,'value').set.call(e,${JSON.stringify(value)});e.dispatchEvent(new Event('input',{bubbles:true}));return true})()`)
+  await verifySensitivityInputContract({cdp,setInput,until,pass})
+  await verifyCityForm({cdp,viewport,language,setInput,until,pass,delay})
   await verifyExpertDefaults({cdp,language,setInput,until,pass})
   await language('tr');await setInput('waste-rate','1,25')
   await until(()=>cdp.eval(`(()=>{const e=document.getElementById('waste-rate'),p=Number(document.getElementById('population').value),r=document.querySelector('#oe-waste-result h2');const expected=(p*1.25/1000).toLocaleString('tr-TR',{minimumFractionDigits:2,maximumFractionDigits:2});return e.value==='1,25'&&e.getAttribute('aria-invalid')==='false'&&r.textContent.includes(expected)})()`),'Turkish decimal calculation')
@@ -147,7 +151,6 @@ try {
   await verifyPolicyReports({cdp,viewport,language,setInput,until,pass,delay,profile})
   await verifyMunicipalReference({cdp,viewport,language,setInput,until,pass,delay,profile})
   await verifyMunicipalObserved({cdp,viewport,language,until,pass,delay,profile})
-  await verifyProductAssets({cdp,dist,shell,pass})
   await auditProduct({cdp,viewport,language,until,pass,delay})
   await verifyWorkspace({cdp,viewport,language,setInput,until,pass,delay})
   await cdp.eval(`(()=>{const d=document.querySelector('.population-chart .oe-chart-data');d.open=true;return true})()`)
@@ -227,7 +230,7 @@ try {
   await verifyWteWorkspaceOffline({cdp,viewport,language,until,pass,profile})
   assert.equal(exceptions.length,0,exceptions.join('\n'))
   pass('No uncaught browser runtime exception')
-  assert.equal(passed,126+PR06_BROWSER_CHECK_COUNT+PR07_BROWSER_CHECK_COUNT+PR08_BROWSER_CHECK_COUNT+PR09_BROWSER_CHECK_COUNT+PR10_BROWSER_CHECK_COUNT+PR12_BROWSER_CHECK_COUNT+PR13_BROWSER_CHECK_COUNT+PR17_BROWSER_CHECK_COUNT+PR21_BROWSER_CHECK_COUNT,'All 216 existing checks and additive PR21 WtE checks must run')
+  assert.equal(passed,126+PR06_BROWSER_CHECK_COUNT+PR07_BROWSER_CHECK_COUNT+PR08_BROWSER_CHECK_COUNT+PR09_BROWSER_CHECK_COUNT+PR10_BROWSER_CHECK_COUNT+PR12_BROWSER_CHECK_COUNT+PR13_BROWSER_CHECK_COUNT+PR17_BROWSER_CHECK_COUNT+PR21_BROWSER_CHECK_COUNT+PR26_BROWSER_CHECK_COUNT+4,'All 227 existing checks, city form, three deferred tool checks and gas remount regression must run')
   console.log(`OPENENVIRO BROWSER GATE PASS: ${passed} checks; ${warnings.length} responsive audit warning(s).`)
 } catch(error) {
   console.error('OPENENVIRO BROWSER GATE FAILED:',error.message)

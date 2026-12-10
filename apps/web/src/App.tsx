@@ -28,6 +28,9 @@ import { allocateWaste } from "../../../packages/core/src/wasteAllocation"
 import { syntheticWasteDraft } from "../../../packages/core/src/syntheticExpertDefaults"
 import ExpertProvenance from "./components/ExpertProvenance"
 import { useExpertProvenance } from "./components/useExpertProvenance"
+import EngineeringField from './components/EngineeringField'
+import { fieldDescriptionId } from './cityFormPresentation'
+import { cityFormCopy } from './cityFormCopy'
 
 import PopulationLab from "./components/PopulationLab"
 import WasteAllocationPanel from "./components/WasteAllocationPanel"
@@ -62,6 +65,7 @@ const modules = [
 function AppContent() {
   const language = useOpenEnviroLanguage();
   const t = workspaceCopy[language]
+  const formCopy = cityFormCopy(language)
 
   const {state}=useCityWorkspace()
   const connected=state.mode==="connected"
@@ -171,28 +175,15 @@ function AppContent() {
         <p className="eyebrow">{oeText("LAB 02")}</p>
         <h2>{oeText("Waste Generation Calculator")}</h2>
 
-        <label htmlFor="population">{oeText("Population (persons)")}</label>
-
-        <input
-          id="population"
-          aria-invalid={!populationValid}
-          aria-describedby={!populationValid ? "oe-waste-result" : undefined}
-          type="number"
-          min="0"
-          step="1"
-          value={population}
-          onChange={e => setPopulation(e.target.value)}
-        />
-
-        <label htmlFor="waste-rate">{oeText("Waste generation rate (kg/person/day)")}</label>
-
-        <LocalizedNumberInput
-          id="waste-rate"
-          aria-invalid={!wasteRateValid}
-          aria-describedby={!wasteRateValid ? "oe-waste-result" : undefined}
-          value={wasteRate}
-          onValueChange={setWasteRate}
-        />
+        <ExpertProvenance id="waste" basis={wasteBasis}/>
+        <div className="oe-parameter-grid">
+          <EngineeringField id="population" label={oeText("Population (persons)")} help={formCopy.wastePopulation} state={populationValid?undefined:population.trim()?'invalid':'missing'}>
+            <input id="population" aria-invalid={!populationValid} aria-describedby={populationValid?fieldDescriptionId('population'):fieldDescriptionId('population','invalid')+' oe-waste-result'} type="number" min="0" step="1" value={population} onChange={e=>setPopulation(e.target.value)}/>
+          </EngineeringField>
+          <EngineeringField id="waste-rate" label={oeText("Waste generation rate (kg/person/day)")} help={formCopy.wasteRate} state={wasteRateValid?undefined:wasteRate.trim()?'invalid':'missing'}>
+            <LocalizedNumberInput id="waste-rate" aria-invalid={!wasteRateValid} aria-describedby={wasteRateValid?fieldDescriptionId('waste-rate'):fieldDescriptionId('waste-rate','invalid')+' oe-waste-result'} value={wasteRate} onValueChange={setWasteRate}/>
+          </EngineeringField>
+        </div>
         <LocalizedNumberHint />
 
         <div className="result" id="oe-waste-result" aria-live="polite">
@@ -210,8 +201,9 @@ function AppContent() {
           <p>{oeText("Q = Population × Waste Rate / 1000")}</p>
         </div>
 
-        <ExpertProvenance id="waste" basis={wasteBasis}/>
-        <button data-oe-expert-reference="waste"
+        <details className="oe-parameter-history" data-oe-waste-history><summary>{formCopy.historical}</summary>
+        <p className="lab-description">{formCopy.states.legacy}</p>
+        <button type="button" data-oe-expert-reference="waste"
           onClick={() => {
             setPopulation("1990578")
             setWasteRate("1.1")
@@ -219,7 +211,7 @@ function AppContent() {
             setComposting(50)
             wasteBasis.select('historical',{population:'1990578',wasteRate:'1.1',recycling:30,composting:50})
           }}
-        >{oeText("Load Sakarya 2060")}</button>
+        >{oeText("Load Sakarya 2060")}</button></details>
 
         <WasteAllocationPanel
           allocation={allocation}

@@ -3,7 +3,7 @@ import { oeText, useOpenEnviroLanguage } from "../i18n/languageStore"
 import { useRef, useState } from "react"
 import type { CityScenario } from "../../../../packages/core/src/cityScenario"
 import { createEngineeringExport, encodeCsv, encodeEngineeringJson, exportFilename } from "../../../../packages/core/src/dataExport"
-import EngineeringReportPanel from "./EngineeringReportPanel"
+import DeferredToolDisclosure from "./DeferredToolDisclosure"
 import "./dataExport.css"
 
 type Props={scenario:CityScenario;dirty:boolean;records:readonly {id:string;label:string;scenario:CityScenario}[]}
@@ -12,6 +12,7 @@ function download(content:string|Uint8Array,mime:string,filename:string){
   const url=URL.createObjectURL(blob),a=document.createElement("a")
   try{a.href=url;a.download=filename;document.body.appendChild(a);a.click()}finally{a.remove();window.setTimeout(()=>URL.revokeObjectURL(url),1000)}
 }
+const loadEngineeringReport=()=>import("./EngineeringReportPanel")
 const datasets=["Summary","Inputs","Annual waste","Airspace","Gas energy climate","Notes and warnings"]
 export default function DataExportPanel({scenario,dirty,records}:Props){
   const language=useOpenEnviroLanguage();
@@ -56,7 +57,7 @@ export default function DataExportPanel({scenario,dirty,records}:Props){
     <article><h4>{oeText("CSV dataset (.csv)")}</h4><label htmlFor="oe-export-table">{oeText("Dataset")}</label><select id="oe-export-table" disabled={busy} value={table} onChange={e=>setTable(e.target.value)}>{datasets.map(d=><option key={d} value={d}>{oeText(d)}</option>)}</select><button type="button" disabled={!available||busy} onClick={()=>{void run("csv")}}>{oeText("Download CSV")}</button></article>
       <article><h4>{oeText("Results JSON (.json)")}</h4><p>{oeText("Versioned scenario, reference assumptions, metrics, warnings and all tables. Not a scenario import file.")}</p><button type="button" disabled={!available||busy} onClick={()=>{void run("json")}}>{oeText("Download results JSON")}</button></article>
     </div>
-    <EngineeringReportPanel key={source} scenario={selected?.scenario??scenario} label={label} available={available} language={language} onDownload={download}/>
+    <DeferredToolDisclosure id="oe-report-entry" className="oe-report-disclosure" label={t("Engineering Report Studio","Mühendislik Rapor Stüdyosu","Technisches Berichtsstudio")} load={loadEngineeringReport} panelKey={source} panelProps={{scenario:selected?.scenario??scenario,label,available,language,onDownload:download}}/>
     <p className="oe-export-note">{oeText("CSV: UTF-8 with BOM, comma-delimited, decimal point. Text that could be interpreted as a formula is escaped. Use the scenario library's JSON export to restore editable city inputs.")}</p>
     {busy&&<p role="status">{t("Preparing requested export…","İstenen çıktı hazırlanıyor…","Angeforderter Export wird vorbereitet…")}</p>}
     {status&&<p role="status">{status}</p>}{error&&<p role="alert" className="oe-export-error">{oeText("Export failed: ")}{error}</p>}

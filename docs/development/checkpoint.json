@@ -1,36 +1,52 @@
 {
   "schemaVersion": 1,
   "acceptedBaseline": {
-    "commit": "5423ca04409aaed48588cc9cbaa9c978713c297d8aad3bf72725b176992b89a3",
-    "tree": "18d894b6cfdadae298273cc56c6b309b9810e75b86c60ae0d37fc017a21881eb",
-    "sourceCount": 885,
+    "commit": "d42f66d7d9d4d51c423c13e421075d7861f03c67f0d0e23520b8165259cc441f",
+    "tree": "22254024120a4c826604a64d4e9409efb1a04fb5142aeec6cbfad47239a0853c",
+    "sourceCount": 888,
     "nativeStatus": "DEPLOYED_VERIFIED",
-    "sourceZipSha256": "21b4afbb04525b17abe907fa79d07bc745afca9e6f3b76d1d63345bc8cd90e04",
+    "sourceZipSha256": "fa683b51d43df96f295dad8415571e0f885e4a255a1b8e098c881399a6214eab",
     "ciRuns": {
-      "web": 48471027981,
-      "sdk": 48471027809
+      "web": 48482321405,
+      "sdk": 48482321472,
+      "python": 48482321453
     },
     "typescriptTests": 3639,
     "pythonTests": 436,
     "browserChecks": 227,
     "connectTools": 18,
-    "shell": "8084dd08ee78c0265f78908e84203844",
+    "shell": "a34351b4c4f07d02876b03b191569b2d",
     "sourceZipScope": "CI_DEVELOPMENT_HANDOFF",
-    "sourceArtifactId": 16365847227,
+    "sourceArtifactId": 16371565605,
     "nativeReceiptPublished": true
   },
   "increment": {
-    "name": "Interim public-source rights transition",
+    "name": "Source-aware city and waste form pilot",
     "status": "CANDIDATE_UNTIL_EXACT_COMMIT_EVIDENCE",
     "scope": [
-      "preserve previously granted MIT and third-party rights",
-      "free official application and local use",
-      "explicit interim reserved-rights policy for new protected project material",
-      "align candidate packaging and public offline notice",
-      "retain candidate-first CI and add triggered Python SDK matrix to candidate gate",
-      "document comparative scientific capability acceptance"
+      "grouped city identity, planning period and waste parameters",
+      "shared localized field descriptions and provenance declarations",
+      "explicit unapplied draft and invalid/missing states",
+      "optional historical example actions",
+      "additive city form acceptance tests",
+      "comparative capability roadmap gates A00–A11",
+      "load advanced gas sensitivity and report studio on demand; retain state and offline precache",
+      "keep all startup/offline budget limits; run the unchanged asset gate immediately after application mount; add real online/offline disclosure checks",
+      "lossless PNG compression of both unchanged application icons; reduce complete offline bytes",
+      "persistent gas sensitivity input shell across invalid/valid and archive apply/undo; defer only compute and report rendering; retain exact existing water restoration check"
     ],
-    "next": "Neutral city/waste form and source-provenance pilot; historical reference separation; then thermal integration and facility graph"
+    "next": "Thermal model integration and universal facility graph; extend the shared field contracts across the connected workspace after browser acceptance",
+    "repairOf": {
+      "candidateTree": "c26ae0ab13d18e1445802b7bac9811fdc5107f218e28f00e03344e8f418b6d6a",
+      "status": "NATIVE_BROWSER_RESTORE_FAILED",
+      "reportedFailure": "PR12 exact water project restoration: missing gas sensitivity metric/range after remount",
+      "earlierFailure": {
+        "candidateTree": "ee0d47c6c606bbbefd902a61cda58b18e85d8b31600f2a04b3be6922679c9fd1",
+        "status": "NATIVE_INITIAL_GZIP_BUDGET_FAILED",
+        "observedBytes": 273951,
+        "limitBytes": 270000
+      }
+    }
   },
   "scientific": {
     "reference": "OPEN_REFERENCE_DISCREPANCY",

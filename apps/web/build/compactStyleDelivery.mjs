@@ -14,12 +14,13 @@ export const PACKED_STYLE_GROUPS=Object.freeze({
     'responsiveAccessibility.css','tableReadability.css','accessibility.css',
     'workspace.css','designTheme.css','focusedWorkspace.css','scenarioStudio.css',
     'i18n/presentation.css',
-    ...['dataExport','projectEntry','workspaceLauncher','PopulationCsvImport','cityDashboard','scenarioShare','scenarioManager','geometryStudio','gasSensitivity','scenarioComparison','engineeringReport'].map(n=>'components/'+n+'.css'),
+    ...['dataExport','projectEntry','workspaceLauncher','PopulationCsvImport','cityDashboard','scenarioShare','scenarioManager','geometryStudio','gasSensitivity','scenarioComparison'].map(n=>'components/'+n+'.css'),
   ],
   project:['components/guidedProject.css','components/projectWorkspace.css','components/engineeringWorkspace.css'],
   policy:['components/policyComparison.css'],
   academy:['components/engineeringAcademy.css','academyStudio.css'],
   transfer:['components/landfillTransfer.css'],
+  report:['components/engineeringReport.css'],
 });
 
 /** A separate asset remains CSS data, never executable source. The same bounded

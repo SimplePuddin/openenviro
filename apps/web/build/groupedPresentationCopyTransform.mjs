@@ -14,7 +14,8 @@ export const PRESENTATION_GROUP_PREFIX='virtual:openenviro-presentation-copy-gro
 export const PRESENTATION_EXTRA_COPY_TABLES=Object.freeze({
   'apps/web/src/components/GeometryStudio.tsx':['copy'],
   'apps/web/src/components/WorkspaceLauncher.tsx':['copy'],
-  'apps/web/src/components/GasSensitivityPanel.tsx':['copy','parameters','metrics'],
+  'apps/web/src/components/GasSensitivityPanel.tsx':['copy','parameters'],
+  'apps/web/src/components/GasSensitivityDisclosure.tsx':['controlCopy','metrics'],
   'apps/web/src/components/ScenarioSharePanel.tsx':['copy'],
   'apps/web/src/components/MaterialFlowExplorer.tsx':['copy'],
   'apps/web/src/components/OfflineStatus.tsx':['copy'],
@@ -44,13 +45,14 @@ export const PRESENTATION_COPY_GROUPS=Object.freeze({
     'apps/web/src/chartInspector.ts','packages/core/src/chartAccessibility.ts',
     'packages/core/src/engineeringLocalization.ts',
     'apps/web/src/projectEntryCopy.ts','apps/web/src/scenarioStudio.ts',
-    'packages/core/src/engineeringReport.ts','packages/core/src/engineeringReportPrint.ts',
+    'apps/web/src/parameterFieldCopy.ts','apps/web/src/cityFormCopy.ts',
+    'apps/web/src/components/GasSensitivityDisclosure.tsx',
     'apps/web/src/workspaceNavigation.ts','apps/web/src/themePreference.ts',
     'apps/web/src/components/MrfLabEntry.tsx',
     'apps/web/src/components/AdLabEntry.tsx',
     // FleetManager also imports these route-control translations eagerly.
     'apps/web/src/transportWorkspaceCopy.ts','apps/web/src/materialsLabCopy.ts',
-    ...['OfflineStatus','EngineeringReportPanel','ScenarioSharePanel','WorkspaceView','MaterialFlowExplorer','ExpertProvenance','PopulationXlsxImport','PopulationCsvImport','GeometryStudio','LiveLandfillReport','GasSensitivityPanel','WorkspaceLauncher'].map(name=>'apps/web/src/components/'+name+'.tsx'),
+    ...['OfflineStatus','ScenarioSharePanel','WorkspaceView','MaterialFlowExplorer','ExpertProvenance','PopulationXlsxImport','PopulationCsvImport','GeometryStudio','LiveLandfillReport','WorkspaceLauncher'].map(name=>'apps/web/src/components/'+name+'.tsx'),
   ],
   engineering:['apps/web/src/engineeringWorkspaceCopy.ts','apps/web/src/operationsWorkspaceCopy.ts','apps/web/src/engineeringReview.ts','apps/web/src/operationsReview.ts','apps/web/src/transportReview.ts','apps/web/src/materialsWorkspaceCopy.ts','apps/web/src/materialsReview.ts'],
   policy:['MunicipalObserved','MunicipalReference','PolicyComparison'].map(name=>'apps/web/src/components/'+name+'.tsx'),
@@ -59,6 +61,8 @@ export const PRESENTATION_COPY_GROUPS=Object.freeze({
   mrf:['apps/web/src/mrfCopy.ts'],
   ad:['apps/web/src/adWorkspaceCopy.ts'],
   wte:['apps/web/src/wteCopy.ts'],
+  report:['packages/core/src/engineeringReport.ts','packages/core/src/engineeringReportPrint.ts','apps/web/src/components/EngineeringReportPanel.tsx'],
+  sensitivity:['apps/web/src/components/GasSensitivityPanel.tsx'],
 });
 
 export function createGroupedPresentationCopies(options={}){
