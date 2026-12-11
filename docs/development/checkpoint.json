@@ -1,35 +1,35 @@
 {
   "schemaVersion": 1,
   "acceptedBaseline": {
-    "commit": "3d71a448e69530724e9f75090d84097db2ff144c764f5e11cb5e88eef9eb2823",
-    "tree": "f0ccb469cb51d990dae2bc0e630c020204d99bef2a2654d3d48b5ac9eeb9c363",
-    "sourceCount": 934,
+    "commit": "67e3aca0eee039cfbca2611a80f9bd97785badce990157e1a697bdcc58f9fed6",
+    "tree": "cb73e832a00d15ac5ece680bc04138d4806058b46e60702ec849a8263de0e1db",
+    "sourceCount": 937,
     "nativeStatus": "DEPLOYED_VERIFIED",
-    "sourceZipSha256": "a63b84f24dcdc184bc9e2c13f1a124cc35b21253a187ab208d5b15121b9e9828",
+    "sourceZipSha256": "b48599e9de439dc0bc87c3314498c0519703779e0a89200285bb1205a57b40c2",
     "ciRuns": {
-      "web": 48702909727,
-      "sdk": 48702909833
+      "web": 48714046697,
+      "sdk": 48714046776
     },
     "typescriptTests": 3732,
     "pythonTests": 440,
     "browserChecks": 247,
-    "connectTools": 22,
+    "connectTools": 23,
     "shell": "79634b9340099976ae1b0ee8ed9c6038",
     "sourceZipScope": "CI_DEVELOPMENT_HANDOFF",
-    "sourceArtifactId": 16481174238,
+    "sourceArtifactId": 16488375119,
     "nativeReceiptPublished": true
   },
   "increment": {
-    "name": "Shared-city thermal alternative: explicit design-day residual ownership (Connect alpha.7)",
+    "name": "PR30A FIX1 optional offline city thermal decision studio",
     "status": "CANDIDATE_UNTIL_EXACT_COMMIT_EVIDENCE",
     "scope": [
-      "replay complete V1 shared-city document; bind one design-day final landfill source with project hash/revision and explicit capacity-limited thermal record",
-      "explicit bypass, unallocated residual and terminal dispositions; reject over-allocation and suppress disposal difference for positive unresolved mass",
-      "source and installed 23-tool Connect catalog; actual CLI, MCP and Skill acceptance; unchanged original engines and web production bytes",
-      "no V2-V9 mutation, annualization, physical destination verification or registry publication",
-      "PR29C FIX1: case-sensitive relative path-component order for cross-platform production fingerprint; preserve historical Linux digest, actual file bytes and all acceptance gates"
+      "Reuse the accepted standalone AD compiler; separately downloadable single HTML with a 1 MiB file limit, no main PWA changes.",
+      "Shared city thermal computation extracted from Connect; preserve tool schema and equations, record updated source fingerprint.",
+      "Explicit V1 and verified thermal file import, opt-in synthetic teaching inputs and dispositions, read-only design-day alternative, localized display and reproducible JSON export.",
+      "Separate source, embedded and real offline browser gates on Windows and Linux; unchanged main PWA distribution, previous 247 browser checks and 23 Connect tools.",
+      "FIX1: Linux Chromium CDP pipe first, bounded clean-profile loopback fallback only before application tests; retain Windows WebSocket and preserve startup diagnostics. No browser acceptance bypass."
     ],
-    "next": "After exact acceptance, decide measured separate offline capacity strategy before expanding the connected facility workflow in the browser; preserve current core offline contract unless a migration is approved. Real LLM client access and field validation remain distinct."
+    "next": "After exact acceptance, assess hosted discovery and optional module installation without removing existing offline functionality or silently changing budgets. Extend user-facing decision tasks and actual AI provider access separately."
   },
   "scientific": {
     "reference": "OPEN_REFERENCE_DISCREPANCY",

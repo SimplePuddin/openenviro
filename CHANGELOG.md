@@ -6,6 +6,12 @@
 - Publish only allowlisted CI evidence; keep native raw logs and personal plans in private local backups. Record native acceptance separately from CI and external scientific validation.
 - Clarify maintainer attribution, candidate SDK metadata and published release scope; preserve prior tags, scientific engines and production web assets.
 
+### PR30A FIX1 candidate - Optional offline city thermal studio
+
+- Add a separate single-file browser decision studio using the existing offline workbench renderer. Preserve the current PWA bytes and all accepted offline functions and budgets.
+- Share the existing city thermal alternative calculation between the studio and Connect; retain all tool schemas and model equations, update the source fingerprint to cover the extracted adapter. Explicit V1 and thermal record import, declared terminal fates, EN/TR/DE, no automatic application and replayable JSON export.
+- Add source and embedded-module acceptance plus real file-based offline browser checks on Windows and Linux. FIX1 uses private CDP pipe startup on Linux with bounded loopback fallback and preserves failure diagnostics; all existing browser and scientific checks remain required. This is not in-site AI or external scientific validation.
+
 ### PR22 candidate - Separate thermal conversion models
 
 - Add independent declared-yield pyrolysis and gasification screenings in TypeScript and Python, explicit product/agent inventories, seven-element closure, capacity and LHV consistency checks, and declared raw gas species accounting. No inferred plant performance or reactor conditions.

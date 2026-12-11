@@ -1,6 +1,6 @@
-# Shared-city thermal alternative (PR29C candidate)
+# Shared-city thermal alternative (accepted PR29C FIX1)
 
-Connect alpha.7 adds the read-only `screen_city_thermal_alternative` tool. It accepts a complete existing shared-city V1 project, not a nested V2-V9 archive. The original replay supplies the design-day final landfill mass; the original thermal record is verified and recalculated by the existing thermal and facility engines. No new scientific equations, web imports, archive format or public core/Python SDK exports are introduced. The tool's exact input and output schemas are in the generated executable catalog.
+Connect alpha.7 adds the read-only `screen_city_thermal_alternative` tool. It accepts a complete existing shared-city V1 project, not a nested V2-V9 archive. The original replay supplies the design-day final landfill mass; the original thermal record is verified and recalculated by the existing thermal and facility engines. No new scientific equations, main PWA imports, archive format or public core/Python SDK exports are introduced. PR30A extracts the same adapter into a shared TypeScript implementation and records its additional source hash; the existing result schema stays unchanged. The tool's exact input and output schemas are in the generated executable catalog.
 
 1. Inspect a V1 project and pass its document with `alternative: null`. Read the design year, represented days, wet municipal baseline, project revision and canonical project digest.
 2. Run the appropriate thermal calculation using declared feed chemistry, yields, capacity and operating assumptions; preserve its record text. Do not infer that a separate record represents the city's composition.
