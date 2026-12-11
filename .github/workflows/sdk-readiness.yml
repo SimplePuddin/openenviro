@@ -269,6 +269,8 @@ jobs:
           retention-days: 7
       - name: Verify portable material routing editor controller
         run: node --import ./tools/connect/deny_net.mjs --test --test-reporter=tap tools/studios/material-routing.test.mjs
+      - name: Verify same-project alternative comparison and strict replay
+        run: node --import ./tools/connect/deny_net.mjs --test --test-reporter=tap tools/studios/material-decision.test.mjs
       - name: Build optional offline material routing studio
         run: node tools/studios/build_material_routing.mjs . "${{ runner.temp }}/OpenEnviro_Material_Routing_Studio.html"
       - name: Verify embedded material routing engine
@@ -285,6 +287,9 @@ jobs:
             ${{ runner.temp }}/oe-material-routing-browser/browser-startup.json
             ${{ runner.temp }}/oe-material-routing-browser/material-routing-desktop.png
             ${{ runner.temp }}/oe-material-routing-browser/material-routing-mobile-dark.png
+            ${{ runner.temp }}/oe-material-routing-browser/material-decision-desktop.png
+            ${{ runner.temp }}/oe-material-routing-browser/material-decision-mobile-dark.png
+            ${{ runner.temp }}/oe-material-routing-browser/downloads/openenviro-material-routing.decision.json
           if-no-files-found: error
           retention-days: 14
       - name: Preserve failed material routing browser diagnostics

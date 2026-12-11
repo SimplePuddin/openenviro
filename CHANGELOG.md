@@ -6,7 +6,12 @@
 - Publish only allowlisted CI evidence; keep native raw logs and personal plans in private local backups. Record native acceptance separately from CI and external scientific validation.
 - Clarify maintainer attribution, candidate SDK metadata and published release scope; preserve prior tags, scientific engines and production web assets.
 
-### PR31D candidate - Project-bound material routing through Connect
+### PR32A candidate - Same-project routing decisions
+
+- Compare two explicit V5 routing plans using the existing replay engine, signed boundary-vector differences and unresolved-mass warnings. Save/restore a reference, clear stale results, and export/import a strictly replayed decision record.
+- Extend the same material studio and its hosted catalog; retain original PWA bytes, thermal HTML, Connect alpha.8 tools and previous acceptance gates.
+
+### PR31D accepted - Project-bound material routing through Connect
 
 - Add two read-only V5 archive-bound tools: inspect a replayed source and preview a complete explicit routing plan, with exact byte identities and conserved vectors. Reuse the accepted shared controller and keep the portable studios and core PWA unchanged.
 - Build and test source and installed local Connect alpha.8 (25 tools), strict executable schema snapshots, CLI explicit `--archive`/`--plan`, modern and legacy MCP, and version-checked repository Skill. No new provider, external file authority, live project mutation or registry publication.

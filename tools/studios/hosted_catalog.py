@@ -19,9 +19,9 @@ import remote_gate
 # studio change must update this identity through real studio acceptance.
 STUDIO_SHA = '8236d33570ba76c4660e1f263d26bfaa2cd5ae54d343c979f14187eb3ce79ea5'
 STUDIO_BYTES = 251229
-# Exact HTML accepted on both SDK Readiness #105 OS jobs.
-MATERIAL_SHA = 'd487a1b26387aa08df5f93910241e8225056d4262cc0c4e8313ee675618896c9'
-MATERIAL_BYTES = 465396
+# PR32A candidate HTML pin; require exact build, browser and hosted verification on both OS jobs.
+MATERIAL_SHA = 'b2b908ef2e92db58ae88026106bf49365b49b7735b44b098d9e1f33e35b4b379'
+MATERIAL_BYTES = 480183
 EXTRAS = {'studios/index.html', 'studios/city-thermal.html', 'studios/material-routing.html', 'studios/manifest.json'}
 MAX_ANNEX = 1024 * 1024 + 32 * 1024
 

@@ -16,3 +16,7 @@ The synthetic hand-check is 100 t/day selected waste, 32 t/day water and 68 t/da
 ## Verification
 
 Use the locked TypeScript tooling and existing standalone import-map renderer. The new file has a separate 1 MiB cap; the accepted PWA and hosted annex retain exact byte gates. The source tests check explicit numeric grammar, invalid rows, destination identity, digest/replay and preserved vectors. Embedded-module verification checks the real generated HTML calculation against independent expected totals. Both SDK OS jobs and the native installer require real file-based offline Chromium browser interactions: explicit example, archive and plan import, manual editor, invalidation, invalid inputs, actual downloaded bytes and report replay, three languages/three viewport widths, 44 px visible controls and no HTTP requests or uncaught exceptions. Failure evidence includes startup diagnostics and layout measurements. Preparation evidence is not a CI or deployment receipt; the browser test is scripted, not an external human study.
+
+## PR32A candidate: reference and alternative
+
+See [same-project routing decisions](material-routing-decision.md). The existing material studio gains a reference slot and a replayable comparison; the accepted routing engine and individual plan/report downloads are unchanged. This candidate is not accepted until the exact OS/browser and deployment gates pass.

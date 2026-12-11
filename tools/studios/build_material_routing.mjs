@@ -14,7 +14,7 @@ try{
  const diagnostics=ts.getPreEmitDiagnostics(program);if(diagnostics.length)throw Error(ts.formatDiagnosticsWithColorAndContext(diagnostics,{getCurrentDirectory:()=>root,getCanonicalFileName:x=>x,getNewLine:()=> '\n'}));if(program.emit().emitSkipped)throw Error('Material routing compilation failed');
  const read=path=>readFileSync(join(root,path),'utf8').replaceAll('\r\n','\n');
  const examples={archive:readFileSync(join(root,'data/material/material-analytic.openenviro')).toString('base64'),plan:JSON.parse(read('data/material/routing-analytic.plan.json')),license:read('LICENSE')};
- const result=renderWorkbench({compiled:temp,template:read('tools/studios/material-routing.html'),controller:read('tools/studios/material-routing.mjs'),examples,ts});
+ const result=renderWorkbench({compiled:temp,template:read('tools/studios/material-routing.html'),controller:read('tools/studios/material-routing.mjs')+'\n'+read('tools/studios/material-decision.mjs'),examples,ts});
  const bytes=Buffer.byteLength(result.html);if(bytes>1024*1024)throw Error('Optional material routing studio exceeds separate 1 MiB file limit');
  writeFileSync(output,result.html,{encoding:'utf8',flag:'wx'});console.log(JSON.stringify({status:'PASS',scope:'MATERIAL_ROUTING_OPTIONAL_OFFLINE_HTML',modules:result.modules,bytes}));
 }finally{rmSync(temp,{recursive:true,force:true});}
