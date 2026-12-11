@@ -54,3 +54,18 @@ export function guidedProjectDraft(d:GuidedDraft):ProjectDraft {
  for(const key of PROJECT_PARAMETER_KEYS){const n=guidedNumber(d,key);if(n.code==='INVALID')throw new RangeError('Invalid guided field');parameters[key]=n.value===null?{value:null,source:'missing'}:{value:n.value,source:!d.edited[key]&&d.original.parameters[key].source==='synthetic'?'synthetic':'user'}}
  return {...d.original,...d.identity,name:d.identity.name.trim(),city:d.identity.city.trim(),country:d.identity.country.trim(),parameters}
 }
+
+/** Compare a declared recycling share against the current draft. No project writes. */
+export function guidedRecyclingTrial(draft:GuidedDraft,raw:string) {
+ const before=guidedPreview(draft)
+ if(before.status!=='READY')return {status:'INVALID'} as const
+ const alternative=changeGuidedNumber(draft,'recyclingFraction',raw),after=guidedPreview(alternative)
+ if(after.status!=='READY')return {status:after.status} as const
+ return {status:'READY',draft:alternative,changed:before.scenario.projection.recyclingFraction!==after.scenario.projection.recyclingFraction,annual:after.summary.annualLandfill,lifetime:after.summary.lifetimeLandfill,annualDelta:after.summary.annualLandfill-before.summary.annualLandfill,lifetimeDelta:after.summary.lifetimeLandfill-before.summary.lifetimeLandfill} as const
+}
+
+/** An explicitly requested teaching comparison, not a recommended target. */
+export function recyclingTrialExample(draft:GuidedDraft):string {
+ const current=guidedNumber(draft,'recyclingFraction')
+ return current.code===null&&current.value!==null?guidedRawValue('recyclingFraction',Math.min(1,current.value+0.1)):''
+}

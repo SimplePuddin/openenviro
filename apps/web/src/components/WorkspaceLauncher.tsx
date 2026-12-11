@@ -98,7 +98,7 @@ export function QuickStart({hidden}: {hidden: boolean}) {
   return <section className="oe-start" data-oe-page="overview" hidden={hidden} aria-labelledby="oe-start-title">
     <div className="oe-start-head"><div><p className="eyebrow">OPENENVIRO / START</p><h2 id="oe-start-title">{t.guide}</h2><p>{t.intro}</p></div></div>
     <div className="oe-start-grid">{[
-      [t.city,t.cityText,t.openCity,'#city-scenario'],[t.independent,t.independentText,t.openModels,'#city-scenario'],[t.academy,t.academyText,t.openAcademy,'#engineering-academy'],
+      [t.city,t.cityText,t.openCity,'#oe-guided-start'],[t.independent,t.independentText,t.openModels,'#city-scenario'],[t.academy,t.academyText,t.openAcademy,'#engineering-academy'],
     ].map(([title,description,action,href],i)=><article key={title}><span className="oe-start-number" aria-hidden="true">0{i+1}</span><h3>{title}</h3><p>{description}</p><a href={href}>{action} <span aria-hidden="true">↗</span></a></article>)}</div>
     <details className="oe-start-details"><summary>{t.safe}</summary><p>{t.safeText}</p><a href="#scenario-manager">{t.library} <span aria-hidden="true">↗</span></a></details>
     <div className="oe-start-links"><a href={repository}>{t.source}</a><a href={`${repository}/releases`}>{t.releases}</a><a href={`${repository}/issues`}>{t.issues}</a></div>

@@ -10,3 +10,6 @@
 @media(max-width:480px){.oe-guide-fields,.oe-guide-profiles,.oe-guide-results{grid-template-columns:minmax(0,1fr)}.oe-guide-actions>*{flex:1 1 100%}.oe-guide-header button,.oe-guide-entry button{width:100%}}
 /* Outrank the existing general workspace summary rule, which uses 36px. */
 .oe-workspace .calculator .oe-guide-dialog summary{min-height:44px;padding-block:8px}
+
+/* Decision preview is separate from the active project and shares existing tokens. */
+.oe-guide-trial{display:grid;gap:12px;border-block:1px solid var(--oe-c-385045,#385045);padding-block:14px;min-width:0}.oe-guide-trial>button{justify-self:start}.oe-guide-trial .oe-guide-actions{margin:0}.oe-guide-input-review{margin:0 0 12px;display:grid;gap:0}.oe-guide-input-review>div{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:8px;padding:8px 0;border-bottom:1px solid var(--oe-c-385045,#385045)}.oe-guide-input-review dd{margin:0;font-variant-numeric:tabular-nums}@media(max-width:480px){.oe-guide-input-review>div{grid-template-columns:minmax(0,1fr);gap:3px}}
