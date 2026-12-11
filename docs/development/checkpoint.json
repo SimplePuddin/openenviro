@@ -1,35 +1,36 @@
 {
   "schemaVersion": 1,
   "acceptedBaseline": {
-    "commit": "4fc082a82406f38ddb4f6f24bd0c4b0cc4390e002e945f65ad58f154808e8a63",
-    "tree": "a2060db9ac7d23249e9b0773c2625d6a6c1b4e3933e46c447ba58610af1b4001",
-    "sourceCount": 930,
+    "commit": "541fa8f39e892a30a2ddb94b4385e0f7b9f795b179020cbef29ec8f0e6986692",
+    "tree": "06118576eb896741b704fdff3fc53ba60f2e3a0533cf96ed35db8aec41355368",
+    "sourceCount": 932,
     "nativeStatus": "DEPLOYED_VERIFIED",
-    "sourceZipSha256": "543bf5d385eafd9f44cc0a1b145081dbc35c7b96eb1800f9c955b2ddb6779043",
+    "sourceZipSha256": "f4ba735d0f31ebf8f0cb1dc72eb449d3c70a7a2fc38f309245e5fa854015e586",
     "ciRuns": {
-      "web": 48628115087,
-      "sdk": 48628115869,
-      "python": 48628115184
+      "web": 48682380872,
+      "sdk": 48682380825
     },
     "typescriptTests": 3707,
     "pythonTests": 440,
     "browserChecks": 242,
-    "connectTools": 18,
+    "connectTools": 22,
     "shell": "00a2d387f685e940904de094a905df25",
     "sourceZipScope": "CI_DEVELOPMENT_HANDOFF",
-    "sourceArtifactId": 16447940319,
+    "sourceArtifactId": 16473076159,
     "nativeReceiptPublished": true
   },
   "increment": {
-    "name": "Connect alpha.6: explicit thermal screening and facility routing tools",
+    "name": "Guided decision preview: compare recycling alternatives before applying a project",
     "status": "CANDIDATE_UNTIL_EXACT_COMMIT_EVIDENCE",
     "scope": [
-      "four typed read-only tools through existing facade, CLI, MCP and local Skill wrapper",
-      "strict record replay, explicit destinations, gross mass validation, per-field units and model fingerprints",
-      "source and installed adapter tests, modern/legacy client tests, existing cross-language gates",
-      "no new numerical models, web imports, archive schema, provider or registry publication"
+      "primary landing and getting-started links reach the existing guided project entry",
+      "explicit synthetic quick review with twelve input values and origins",
+      "local alternative recycling share and annual/lifetime landfill differences, discard or explicit draft adoption",
+      "existing project, archive, scientific, offline and Connect contracts preserved; no provider or registry publication",
+      "repair CDP trial readiness predicate to return a serializable boolean; retain original browser and numerical assertions",
+      "retain all 242 previously accepted browser checks and count all five additive guided decision checks explicitly; fail early on missing or duplicated additive group"
     ],
-    "next": "After exact acceptance, prioritize a user-facing guided workflow and evidence-based separate initial/offline module budgets; integrate shared facility ownership and conserved material vectors. Real LLM provider access requires a separate authorized end-to-end demonstration."
+    "next": "After exact acceptance, continue a useful integrated guided project workflow with connected facility ownership. Approve a measured separate offline capacity strategy before large new web modules. Real LLM access remains a distinct authorized end-to-end task."
   },
   "scientific": {
     "reference": "OPEN_REFERENCE_DISCREPANCY",
@@ -37,7 +38,7 @@
     "stable": "BLOCKED_EXTERNAL_ACCEPTANCE"
   },
   "compatibility": {
-    "webBytesFrozen": true,
+    "webBytesFrozen": false,
     "archives": "V1-V9",
     "connect": "0.1.0-alpha.6",
     "publishedTagsUnchanged": true,

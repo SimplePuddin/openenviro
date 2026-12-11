@@ -1,5 +1,8 @@
 import test from 'node:test'
 import assert from 'node:assert/strict'
+import {runInNewContext} from 'node:vm'
+import {readFileSync,readdirSync} from 'node:fs'
+import {guidedTrialReadyExpression,PR29B_BROWSER_CHECK_COUNT} from '../guided_project_browser_checks.mjs'
 import {summarize,assessWaste,auditStatus} from './ux_contract.mjs'
 const ctrl={id:'x',kind:'number',numeric:true,label:'Mass (t)',described:true,ariaDescription:false,prefilled:true,disabled:false,width:100,height:44,inViewport:true,section:'Waste',sectionProvenanceMarker:true,invalid:false}
 const raw=(controls,legacyActions=[])=>({controls,legacyActions,viewport:{width:390,height:800,documentWidth:390},title:'OpenEnviro',syntheticTextSignal:true})
@@ -11,3 +14,47 @@ test('legacy controls counted separately from those in viewport',()=>assert.equa
 test('no label and small control are independent observations',()=>assert.deepEqual(summarize(raw([{...ctrl,label:'',height:19}])).warnings.map(w=>w.code),['NO_EXPLICIT_LABEL_SIGNAL','SMALL_CONTROL_SIGNAL']))
 test('expected results and decimal formatting',()=>{assert.equal(assessWaste('600.00 t/day','en').status,'PASS');assert.equal(assessWaste('625,00 t/day','tr').status,'PASS');assert.equal(assessWaste('625.00 t/day','tr').status,'FAIL');assert.equal(assessWaste('600.00 kg/day','en').status,'FAIL')})
 test('fail closed on missing, duplicate or invalid task receipts',()=>{const t=['waste-en','waste-tr','reject-ambiguous'].map(id=>({id,status:'PASS'}));assert.equal(auditStatus(t,[],0),'PASS');assert.equal(auditStatus(t.slice(1),[],0),'FAIL');assert.equal(auditStatus([t[0],t[0],t[2]],[],0),'FAIL');assert.equal(auditStatus(t,[{}],0),'FAIL');assert.equal(auditStatus(t,[],1),'FAIL')})
+
+// A React-owned result node can have cyclic properties. The exact CDP
+// predicate must return a JSON-safe boolean, not the DOM object.
+test('guided trial readiness predicates return serializable booleans for EN/TR/DE input',()=>{
+ const result={dataset:{value:'80592'}};result.owner=result;
+ for(const raw of ['35','42,5','42.5','40']){
+  const evaluate=(input,node)=>runInNewContext(guidedTrialReadyExpression(raw),{document:{
+   getElementById:id=>{assert.equal(id,'oe-guide-trial-share');return input},
+   querySelector:selector=>{assert.equal(selector,'[data-oe-guided-trial-result="lifetime"]');return node}
+  }});
+  assert.equal(evaluate({value:raw},result),true);
+  assert.equal(JSON.stringify(evaluate({value:raw},result)),'true');
+  assert.equal(evaluate({value:raw},null),false);
+  assert.equal(evaluate({value:'101'},result),false);
+  assert.equal(evaluate(null,result),false);
+ }
+})
+
+// Fail early when a browser group adds checks but the release total is stale.
+// This tests the count contract, not the browser behavior itself.
+test('browser release total includes every declared additive group and all five PR29B checks',async()=>{
+ const tools=new URL('../',import.meta.url);
+ const guided=readFileSync(new URL('guided_project_browser_checks.mjs',tools),'utf8');
+ assert.equal([...guided.matchAll(/\bpass\('PR29B /g)].length,5);
+ assert.equal(PR29B_BROWSER_CHECK_COUNT,5);
+ const release=readFileSync(new URL('verify_web_release.mjs',tools),'utf8');
+ const formula=release.match(/assert\.equal\(passed,([A-Z0-9_+]+),/);
+ assert.ok(formula,'Missing exact browser release count assertion');
+ const terms=formula[1].split('+');
+ const counts=new Map();
+ for(const file of readdirSync(tools).filter(name=>name.endsWith('_browser_checks.mjs'))){
+  const source=readFileSync(new URL(file,tools),'utf8');
+  for(const [,name] of source.matchAll(/^export const (PR[0-9]+[A-Z]*_BROWSER_CHECK_COUNT)=/gm)){
+   assert.ok(!counts.has(name),'Duplicate browser group: '+name);
+   const count=(await import(new URL(file,tools)))[name];
+   assert.ok(Number.isSafeInteger(count)&&count>0,'Invalid group count: '+name);
+   counts.set(name,count);
+  }
+ }
+ assert.deepEqual(terms.filter(term=>!/^\d+$/.test(term)).sort(),[...counts.keys()].sort(),'Missing or duplicate additive browser group');
+ assert.ok(release.includes("verifyGuidedProjectOffline,PR29B_BROWSER_CHECK_COUNT} from './guided_project_browser_checks.mjs'"),'Guided count must be imported into the actual gate');
+ const total=terms.reduce((sum,term)=>sum+(/^\d+$/.test(term)?Number(term):counts.get(term)),0);
+ assert.equal(total,242+PR29B_BROWSER_CHECK_COUNT,'All accepted and five new browser checks must run');
+});

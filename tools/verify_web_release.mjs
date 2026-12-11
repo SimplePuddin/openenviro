@@ -12,7 +12,7 @@ import {verifyLauncher,verifyLauncherOffline} from './launcher_browser_checks.mj
 import {verifySensitivityInputContract,verifySensitivity,verifySensitivityOffline} from './sensitivity_browser_checks.mjs'
 import {verifyScenarioSharing,verifyScenarioSharingOffline} from './scenario_share_browser_checks.mjs'
 import {verifyXlsxXml,verifyXlsxOffline} from './xlsx_browser_checks.mjs'
-import {verifyGuidedProject,verifyGuidedProjectOffline} from './guided_project_browser_checks.mjs'
+import {verifyGuidedProject,verifyGuidedProjectOffline,PR29B_BROWSER_CHECK_COUNT} from './guided_project_browser_checks.mjs'
 import {verifyProductReliability,verifyProductReliabilityOffline} from './product_reliability_browser_checks.mjs'
 import {verifyLandfillReplay,verifyLandfillReplayOffline} from './landfill_replay_browser_checks.mjs'
 import {verifyPolicyComparison,verifyPolicyComparisonOffline} from './policy_comparison_browser_checks.mjs'
@@ -235,7 +235,7 @@ try {
   await verifyThermalWorkspaceOffline({cdp,viewport,language,until,pass,profile})
   assert.equal(exceptions.length,0,exceptions.join('\n'))
   pass('No uncaught browser runtime exception')
-  assert.equal(passed,126+PR06_BROWSER_CHECK_COUNT+PR07_BROWSER_CHECK_COUNT+PR08_BROWSER_CHECK_COUNT+PR09_BROWSER_CHECK_COUNT+PR10_BROWSER_CHECK_COUNT+PR12_BROWSER_CHECK_COUNT+PR13_BROWSER_CHECK_COUNT+PR17_BROWSER_CHECK_COUNT+PR21_BROWSER_CHECK_COUNT+PR26_BROWSER_CHECK_COUNT+6+PR28B_BROWSER_CHECK_COUNT,'All accepted browser checks and the six additive thermal checks must run')
+  assert.equal(passed,126+PR06_BROWSER_CHECK_COUNT+PR07_BROWSER_CHECK_COUNT+PR08_BROWSER_CHECK_COUNT+PR09_BROWSER_CHECK_COUNT+PR10_BROWSER_CHECK_COUNT+PR12_BROWSER_CHECK_COUNT+PR13_BROWSER_CHECK_COUNT+PR17_BROWSER_CHECK_COUNT+PR21_BROWSER_CHECK_COUNT+PR26_BROWSER_CHECK_COUNT+6+PR28B_BROWSER_CHECK_COUNT+PR29B_BROWSER_CHECK_COUNT,'All accepted browser checks, thermal checks and five additive guided decision checks must run')
   console.log(`OPENENVIRO BROWSER GATE PASS: ${passed} checks; ${warnings.length} responsive audit warning(s).`)
 } catch(error) {
   console.error('OPENENVIRO BROWSER GATE FAILED:',error.message)
