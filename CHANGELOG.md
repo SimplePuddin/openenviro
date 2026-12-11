@@ -6,7 +6,12 @@
 - Publish only allowlisted CI evidence; keep native raw logs and personal plans in private local backups. Record native acceptance separately from CI and external scientific validation.
 - Clarify maintainer attribution, candidate SDK metadata and published release scope; preserve prior tags, scientific engines and production web assets.
 
-### PR31B candidate - Offline material routing editor
+### PR31C candidate - Hosted material routing discovery
+
+- Offer two distinct V1 and V5 engineering tasks in the three-language optional catalog. Pin both accepted single-file HTML identities; retain explicit download and online access without automatic caching.
+- Check actual downloads and hosted empty-state startup for both studios, all four live annex files, and unchanged core PWA bytes. Keep the existing annex and offline budgets.
+
+### PR31B accepted - Offline material routing editor
 
 - Reuse the accepted Node routing calculation in a portable browser controller; preserve the independent Python parity gate and original CLI behavior.
 - Add V5 archive selection, explicit destination and percentage editing, reviewable teaching example, stale result invalidation, plan import and reproducible plan/report downloads. Display conserved quantities with provenance and boundary limitations in three languages.

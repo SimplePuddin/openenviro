@@ -1,10 +1,10 @@
-# Material routing studio (PR31B candidate)
+# Material routing studio (accepted PR31B)
 
-The accepted PR31A preview binds one complete replayable V5 material archive to explicit component routing shares. This candidate exposes that calculation through a separate single-file HTML editor. The Node CLI and the studio use the same portable JavaScript calculation and archive replay; the Python implementation remains independent. Existing source CLI behavior and cross-language parity gates remain mandatory.
+The accepted PR31A preview binds one complete replayable V5 material archive to explicit component routing shares. PR31B exposes that calculation through a separate single-file HTML editor. The Node CLI and the studio use the same portable JavaScript calculation and archive replay; the Python implementation remains independent. Existing source CLI behavior and cross-language parity gates remain mandatory.
 
 ## Use
 
-After exact acceptance, download `OpenEnviro_Material_Routing_Studio.html` from the native installer evidence directory or matching successful `material-routing-studio-*` SDK artifact. Open the saved HTML in a modern Chromium browser. No account, server, external scripts, automatic caching or storage is required. The existing online catalog continues to distribute only the already accepted thermal studio; catalog extension will require the new artifact identities.
+Download `OpenEnviro_Material_Routing_Studio.html` from the native installer evidence directory or matching successful `material-routing-studio-*` SDK artifact. Open the saved HTML in a modern Chromium browser. No account, server, external scripts, automatic caching or storage is required. SDK Readiness #105 artifacts (Windows 16563878184, Ubuntu 16565610405) contain byte-identical 465,396-byte HTML with SHA-256 `d487a1b26387aa08df5f93910241e8225056d4262cc0c4e8313ee675618896c9` and 15 successful real browser checks each. PR31C adds this exact HTML to the [optional catalog](hosted-studio-catalog.md) after candidate acceptance; the main PWA remains unchanged.
 
 1. Select a complete V5 `.openenviro` material project (up to 1 MiB), or explicitly choose the synthetic worked example. The editor verifies replay before enabling inputs. No arbitrary V1–V9 conversion, implicit source, or overlapping fleet service flow.
 2. Add or remove up to sixteen unique destination IDs. Assign a boundary type: facility inlet, disposal, other boundary, or unresolved. A facility inlet is not successful treatment or recovery. No automatic allocation is inferred for a real imported archive.

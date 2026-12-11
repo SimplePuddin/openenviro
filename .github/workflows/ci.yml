@@ -76,8 +76,11 @@ jobs:
       - name: Build exact optional Studio for hosted catalog
         run: node tools/studios/build_city_thermal.mjs . "$RUNNER_TEMP/OpenEnviro_City_Thermal_Studio.html"
 
+      - name: Build exact material routing Studio for hosted catalog
+        run: node tools/studios/build_material_routing.mjs . "$RUNNER_TEMP/OpenEnviro_Material_Routing_Studio.html"
+
       - name: Stage core-identical Pages and separate optional catalog
-        run: python -B tools/studios/hosted_catalog.py --dist apps/web/dist --studio "$RUNNER_TEMP/OpenEnviro_City_Thermal_Studio.html" --out "$RUNNER_TEMP/oe-pages" --commit "$GITHUB_SHA" --report "$RUNNER_TEMP/oe-hosted-catalog.json"
+        run: python -B tools/studios/hosted_catalog.py --dist apps/web/dist --studio "$RUNNER_TEMP/OpenEnviro_City_Thermal_Studio.html" --material-studio "$RUNNER_TEMP/OpenEnviro_Material_Routing_Studio.html" --out "$RUNNER_TEMP/oe-pages" --commit "$GITHUB_SHA" --report "$RUNNER_TEMP/oe-hosted-catalog.json"
 
       - name: Verify hosted catalog navigation and actual download
         timeout-minutes: 4

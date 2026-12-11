@@ -1,14 +1,14 @@
 {
   "schemaVersion": 1,
   "acceptedBaseline": {
-    "commit": "5161dcd29a7042248124c826e2a8202fc7a35b8c3534b9a03184d1773cd49003",
-    "tree": "fe43ae2f8450c0f287554bc2f6720db173d22decbf0437db25cd7ddb082562ae",
-    "sourceCount": 957,
+    "commit": "0d4aa84bd1318ca818d2073d867de737471eaedd5125a33a99e62537a71415bb",
+    "tree": "69cf43ea32d555ec456c32d5f0ab25243684d9fcf06565504e492abe0df78a56",
+    "sourceCount": 964,
     "nativeStatus": "DEPLOYED_VERIFIED",
-    "sourceZipSha256": "01926aa905aa62d17c50b5b03171c5e2d83ed65a45822b319a152c79ae361d3a",
+    "sourceZipSha256": "f86f8abefa87cb1b12808da338b30b20717264c04cdddbf3d0e088a9fb416f84",
     "ciRuns": {
-      "web": 48849808499,
-      "sdk": 48849808534
+      "web": 48865683935,
+      "sdk": 48865683871
     },
     "typescriptTests": 3732,
     "pythonTests": 440,
@@ -16,19 +16,19 @@
     "connectTools": 23,
     "shell": "79634b9340099976ae1b0ee8ed9c6038",
     "sourceZipScope": "CI_DEVELOPMENT_HANDOFF",
-    "sourceArtifactId": 16559470082,
+    "sourceArtifactId": 16564194851,
     "nativeReceiptPublished": true
   },
   "increment": {
-    "name": "PR31B optional offline material routing studio",
+    "name": "PR31C hosted material routing studio discovery",
     "status": "CANDIDATE_UNTIL_EXACT_COMMIT_EVIDENCE",
     "scope": [
-      "Share the accepted Node V5 material routing engine with a browser-compatible controller; retain independent Python parity and original CLI contract.",
-      "Explicit worked synthetic example or exact V5 archive import; 1-16 named classified destinations and component percentage editor with no hidden normalization.",
-      "Invalidate results on input edits, refuse incomplete or stale plans, show conserved mass, water, six elements and unresolved destinations; export replayable plan and report.",
-      "Build separate self-contained HTML under 1 MiB; require embedded engine and real browser checks on Windows/Linux. Existing hosted annex, PWA distribution and SDK unchanged."
+      "Pin the exact accepted material routing HTML from both Windows and Ubuntu SDK Readiness #105 artifacts (16563878184 and 16565610405). Preserve city thermal HTML identity.",
+      "Add V1/V5 task selection in three languages; both studios have explicit online/open and offline/download actions, no automatic fetch or caching.",
+      "Stage exactly four optional annex files within the existing separate 1 MiB + 32 KiB bound. Preserve all 110 core production files, SDK interfaces, archives and numerical engines.",
+      "Require actual downloaded HTML identity and empty-state online startup for both studios; reject partial/stale live deployments before acceptance."
     ],
-    "next": "After exact acceptance, pin the new HTML through cross-platform artifact evidence and extend the hosted catalog; connect explicit V5 preview to Connect and shared live project ownership with process-level conserved transformations."
+    "next": "After exact acceptance, expose the explicit V5 routing preview through Connect with source/plan identity and user-controlled local file access, then shared live project ownership and process-level conserved transformations. Main-workspace discovery must meet the existing asset budgets; real provider access remains a separate authorized task."
   },
   "scientific": {
     "reference": "OPEN_REFERENCE_DISCREPANCY",
