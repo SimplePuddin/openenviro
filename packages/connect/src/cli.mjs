@@ -8,12 +8,13 @@ import {LIMITS,parseJson,checkedJson,fail} from './safety.mjs';
 import {PACKAGE_VERSION} from './identity.mjs';
 
 const aliases={validate:'validate_scenario',inspect:'inspect_project',replay:'replay_project',compare:'compare_scenarios',explain:'explain_parameter',report:'generate_report',export:'export_project'};
-const usage=`OpenEnviro Connect ${PACKAGE_VERSION}\n\nopenenviro-connect catalog\nopenenviro-connect schema TOOL\nopenenviro-connect run TOOL [--input JSON_FILE|-]\nopenenviro-connect validate|inspect|replay|report|export --project PROJECT_JSON\nopenenviro-connect validate|inspect|replay|report|export --archive FILE.openenviro\nopenenviro-connect compare --input COMPARISON_JSON\nopenenviro-connect explain --input PARAMETER_JSON\nopenenviro-connect batch [--input JOBS_JSON|-]\n\nOptions: --locale en|tr|de, --timeout-ms 1..30000, --output NEW_FILE\nReport only: --format json|html. Export --output writes .openenviro bytes.\nExport --allow-draft permits a valid MISSING_INPUT archive; status and exit2 remain.\nJSON stdin/stdout; diagnostics on stderr. Existing output files are never replaced.\nExit codes: 0 ready, 2 invalid/missing, 3 unsupported, 4 execution, 5 file/usage.\nNo network access is required by the installed package.\n`;
+const usage=`OpenEnviro Connect ${PACKAGE_VERSION}\n\nopenenviro-connect catalog\nopenenviro-connect schema TOOL\nopenenviro-connect run TOOL [--input JSON_FILE|-]\nopenenviro-connect validate|inspect|replay|report|export --project PROJECT_JSON\nopenenviro-connect validate|inspect|replay|report|export --archive FILE.openenviro\nopenenviro-connect compare --input COMPARISON_JSON\nopenenviro-connect explain --input PARAMETER_JSON\nopenenviro-connect run inspect_material_routing --archive FILE.openenviro\nopenenviro-connect run preview_material_routing --archive FILE.openenviro --plan PLAN.json\nopenenviro-connect batch [--input JOBS_JSON|-]\n\nOptions: --locale en|tr|de, --timeout-ms 1..30000, --output NEW_FILE\nReport only: --format json|html. Export --output writes .openenviro bytes.\nExport --allow-draft permits a valid MISSING_INPUT archive; status and exit2 remain.\nJSON stdin/stdout; diagnostics on stderr. Existing output files are never replaced.\nExit codes: 0 ready, 2 invalid/missing, 3 unsupported, 4 execution, 5 file/usage.\nNo network access is required by the installed package.\n`;
 function options(argv) {
   const command=argv.shift()??'help';const out={command,tool:command==='run'||command==='schema'?argv.shift():aliases[command]};
-  const allowed=new Set(['--input','--project','--archive','--output','--locale','--timeout-ms','--format']);
+  const allowed=new Set(['--input','--project','--archive','--output','--locale','--timeout-ms','--format','--plan']);
   while(argv.length){const key=argv.shift();if(key==='--allow-draft'){if(command!=='export'||Object.hasOwn(out,key))fail('USAGE','Draft output is only supported by export.');out[key]=true;continue;}if(!allowed.has(key)||Object.hasOwn(out,key)||!argv.length)fail('USAGE','Unknown, repeated or incomplete command option.');out[key]=argv.shift();}
   if(['--input','--project','--archive'].filter(k=>Object.hasOwn(out,k)).length>1)fail('USAGE','Select one input source.');
+  if(Object.hasOwn(out,'--plan')&&(command!=='run'||out.tool!=='preview_material_routing'||!out['--archive']||!out['--plan']))fail('USAGE','Plan file is only supported with run preview_material_routing --archive.');
   if(out['--locale']&&!['en','tr','de'].includes(out['--locale']))fail('USAGE','Invalid locale.');
   if(out['--format']&&(command!=='report'||!['json','html'].includes(out['--format'])))fail('USAGE','Format is supported only by report.');
   if(out['--timeout-ms']&&!/^\d+$/.test(out['--timeout-ms']))fail('USAGE','Invalid timeout.');
@@ -38,6 +39,7 @@ async function input(options) {
   if(options['--archive'])value={archiveBase64:(await readBounded(options['--archive'],1024*1024)).toString('base64')};
   else if(options['--project'])value={project:parseJson(utf8(await readBounded(options['--project'],1024*1024)))};
   else{const text=options['--input']&&options['--input']!=='-'?utf8(await readBounded(options['--input'])):process.stdin.isTTY?'':await stdin();value=text.trim()?parseJson(text):{};}
+  if(options['--plan'])value.planBase64=(await readBounded(options['--plan'],512*1024)).toString('base64');
   if(options['--locale']&&value&&typeof value==='object'&&!Array.isArray(value))value.locale=options['--locale'];
   if(options['--format']&&value&&typeof value==='object'&&!Array.isArray(value))value.format=options['--format'];
   return checkedJson(value);

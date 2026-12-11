@@ -5,7 +5,7 @@ description: Run OpenEnviro's deterministic tools for population, municipal wast
 
 # OpenEnviro
 
-Use the actual OpenEnviro Connect tools for every numerical result. This Skill targets `@simplepuddin/openenviro-connect` version `0.1.0-alpha.7`, Node 24 or later. Read [tool usage](references/tools.md) for command examples and [model boundaries](references/models.md) before interpreting a model.
+Use the actual OpenEnviro Connect tools for every numerical result. This Skill targets `@simplepuddin/openenviro-connect` version `0.1.0-alpha.8`, Node 24 or later. Read [tool usage](references/tools.md) for command examples and [model boundaries](references/models.md) before interpreting a model.
 
 ## Locate and verify the engine
 
@@ -66,3 +66,7 @@ Use `calculate_pyrolysis` and `calculate_gasification` only with explicit declar
 ## Shared-city thermal decision preview
 
 Use `screen_city_thermal_alternative` only for a complete V1 shared-city project. First replay with `alternative: null`; then use the original thermal record and explicit product, bypass, unallocated residual and terminal declarations. Reject feed beyond the city's design-day final landfill mass. Report kg/day, project hash/revision, model scope and separate added agents. A positive unresolved destination suppresses the disposal comparison; never call other-boundary mass recovered or add an alternative to its unchanged baseline. Do not unwrap later archive versions as a live city allocation. This is a read-only counterfactual, not permission to edit, annualize or make a professional design claim.
+
+## Project-bound material routing
+
+For a complete V5 `.openenviro` archive use `inspect_material_routing` before proposing allocations. Envelope READY with data.status PLAN_REQUIRED is inspection only. Preserve the exact basis and component identity from the returned template; ask the user for every destination classification and fraction, including explicitly unresolved mass. Use `preview_material_routing` with the exact same archive and a reviewed plan. Only an explicit local CLI file path grants file input; never invent file paths, send private bytes to a provider, or instruct a model to overwrite an archive. Keep t/day, unresolved, elemental and biodegradable parallel views separate. A facility inlet is not verified treatment, recovery, capacity or avoided landfill; NOT_APPLIED always means the original project is unchanged.

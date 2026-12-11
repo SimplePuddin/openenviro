@@ -4,7 +4,7 @@ import {existsSync,realpathSync,readSync} from 'node:fs';
 import {isAbsolute} from 'node:path';
 import {fileURLToPath} from 'node:url';
 import {spawnSync} from 'node:child_process';
-const expected='0.1.0-alpha.7';
+const expected='0.1.0-alpha.8';
 const configured=process.env.OPENENVIRO_CONNECT_CLI;
 if(configured&&!isAbsolute(configured)){process.stderr.write('OPENENVIRO_CONNECT_CLI must be an explicit absolute path.\n');process.exit(5);}
 const choices=configured?[configured]:[fileURLToPath(new URL('../../dist/cli.mjs',import.meta.url)),fileURLToPath(new URL('../../../packages/connect/src/cli.mjs',import.meta.url))];

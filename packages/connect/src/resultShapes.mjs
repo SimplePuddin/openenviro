@@ -5,6 +5,7 @@ import {AD_DATA_SCHEMAS} from './adModels.mjs';
 import {WTE_DATA_SCHEMAS} from './wteModels.mjs';
 import {THERMAL_DATA_SCHEMAS} from './thermalModels.mjs';
 import {CITY_THERMAL_DATA_SCHEMA} from './cityThermalModels.mjs';
+import {MATERIAL_ROUTING_DATA_SCHEMAS} from './materialRoutingModels.mjs';
 const n={type:'number'},nonnegative={type:'number',minimum:0},text={type:'string'},strings={type:'array',items:text},record={type:'object'};
 const object=(properties,required=Object.keys(properties),additionalProperties=false)=>({type:'object',properties,required,additionalProperties});
 const nullable=schema=>({anyOf:[schema,{type:'null'}]});
@@ -20,6 +21,7 @@ export const DATA_SCHEMAS={
   ...WTE_DATA_SCHEMAS,
   ...THERMAL_DATA_SCHEMAS,
   screen_city_thermal_alternative:CITY_THERMAL_DATA_SCHEMA,
+  ...MATERIAL_ROUTING_DATA_SCHEMAS,
   ...MRF_DATA_SCHEMAS,
   ...WATER_DATA_SCHEMAS,
   project_population:values(object({arithmetic:nonnegative,geometric:nonnegative,arithmeticGrowth:n,geometricGrowth:n})),

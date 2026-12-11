@@ -1,6 +1,6 @@
 # OpenEnviro Connect
 
-Local application tools for the existing OpenEnviro calculation engines and all nine portable project archive versions. Version `0.1.0-alpha.7`; Node 24+. This package is a local distribution candidate, separate from the already published calculation SDKs. No registry publication is performed by its build or tests.
+Local application tools for the existing OpenEnviro calculation engines and all nine portable project archive versions. Version `0.1.0-alpha.8`; Node 24+. This package is a local distribution candidate, separate from the already published calculation SDKs. No registry publication is performed by its build or tests.
 
 ## Use the local package
 
@@ -14,7 +14,7 @@ From an OpenEnviro source checkout after `npm --prefix packages/connect ci --ign
 
 Saving a valid unfinished project requires `export --allow-draft --output NEW.openenviro`. The archive preserves missing inputs; its result remains `MISSING_INPUT` with exit code 2 and an explicit draft-written diagnostic. Invalid models and execution errors cannot bypass the ordinary output rule.
 
-The twenty-three tools are `project_population`, `calculate_waste`, `design_landfill`, `simulate_methane`, `calculate_water_balance`, `calculate_leachate_loads`, `screen_leachate_treatment`, `calculate_mrf`, `estimate_mrf_revenue`, `calculate_anaerobic_digestion`, `calculate_waste_to_energy`, `calculate_pyrolysis`, `calculate_gasification`, `validate_facility_network`, `route_thermal_facility`, `screen_city_thermal_alternative`, `explain_parameter`, `validate_scenario`, `inspect_project`, `replay_project`, `compare_scenarios`, `generate_report` and `export_project`. Read `TOOL_CATALOG.json` in the built package or use `schema` for exact schemas, limits and units.
+The twenty-five tools are `project_population`, `calculate_waste`, `design_landfill`, `simulate_methane`, `calculate_water_balance`, `calculate_leachate_loads`, `screen_leachate_treatment`, `calculate_mrf`, `estimate_mrf_revenue`, `calculate_anaerobic_digestion`, `calculate_waste_to_energy`, `calculate_pyrolysis`, `calculate_gasification`, `validate_facility_network`, `route_thermal_facility`, `screen_city_thermal_alternative`, `inspect_material_routing`, `preview_material_routing`, `explain_parameter`, `validate_scenario`, `inspect_project`, `replay_project`, `compare_scenarios`, `generate_report` and `export_project`. Read `TOOL_CATALOG.json` in the built package or use `schema` for exact schemas, limits and units.
 
 The MRF tools require complete component ledgers, represented days, capacity/hours/availability and explicit product/other-outflow matrices. Mass units are tonnes over the supplied period. Capacity bypass is terminal; only processed reject feeds the next stage. Revenue is potential gross product revenue from supplied marketed fractions, signed wet-tonne prices, currency/date/source; costs and DCF are excluded. V7 adds optional unchanged water and an explicit yearly direct-landfill replacement alternative without modifying the baseline. All archive limits remain enforced; maximal valid engine results may be too large to export. No equipment, market, external destination or scientific acceptance is inferred.
 
@@ -59,3 +59,16 @@ Use `schema calculate_pyrolysis` or `schema calculate_gasification` for explicit
 ## Shared-city thermal alternative (V1 design day)
 
 Use `screen_city_thermal_alternative` with a complete V1 `project` document and explicit `alternative: null` to obtain the replayed baseline. Do not unwrap a V2-V9 project and treat it as its actual connected waste allocation. To test a counterfactual, provide the original thermal `recordText`, every product and bypass destination, the destination of the unallocated city residual, and exactly one explicit `terminalDispositions` entry for every destination, including zero-flow terminals. The original project's design-day final landfill mass is the only municipal source. Requests exceeding it fail; capacity bypass and unallocated mass are never hidden. Use `validate_facility_network` on the returned alternative network. `DISPOSAL`, `OTHER_BOUNDARY` and `UNRESOLVED` are caller classifications; other-boundary mass is not verified recovery. Positive unresolved mass suppresses the baseline-minus-declared-disposal difference. Added agents are separate external mass; do not calculate a municipal recovery fraction from gross terminal totals. No annual, combined-archive, live-project, emissions, or financial change is made.
+
+## V5 project-bound material routing (alpha.8 candidate)
+
+`inspect_material_routing` replays exact V5 archive bytes and returns `data.status: PLAN_REQUIRED`, selected design-day quantities, provenance, and an empty plan template. Envelope READY does not mean a routing plan has been supplied. `preview_material_routing` accepts the same archive and either an explicit plan object (canonical JSON bytes) or exact `planBase64` bytes, never both. The SHA-256 covers the actual plan bytes used. All destination classifications and component shares must be declared; each component must allocate 100%. Results retain parallel elemental and biodegradable dry-mass views and unresolved flow in t/day. The result is always NOT_APPLIED, not a facility performance, recovery, legal fate or annual estimate.
+
+For user-controlled local files, the existing CLI performs bounded regular-file reads only after the caller chooses both paths:
+
+```bash
+openenviro-connect run inspect_material_routing --archive project.openenviro
+openenviro-connect run preview_material_routing --archive project.openenviro --plan routing-plan.json --output new-report.json
+```
+
+The plan file is the original studio export, or an explicitly reviewed plan. The MCP and ESM tools accept bytes/data only, not paths, URLs or commands. They never read, modify, upload or overwrite the project. Do not send private archives to a remote provider without the owner's authorization. See the repository's `docs/models/project-material-routing.md` for the conservation and provenance contract. This is local tool availability, not a connected language model or automatic ChatGPT installation.

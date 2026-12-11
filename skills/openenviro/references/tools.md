@@ -1,10 +1,10 @@
 # Tool usage
 
-Use Node 24+. The wrapper pins Connect `0.1.0-alpha.7`; run its `--version` and `catalog` before calculation. It invokes an existing local engine and never downloads one.
+Use Node 24+. The wrapper pins Connect `0.1.0-alpha.8`; run its `--version` and `catalog` before calculation. It invokes an existing local engine and never downloads one.
 
 ## Discover and explain
 
-`node scripts/openenviro.mjs catalog` returns the twenty-three tool definitions and input/output JSON Schemas.
+`node scripts/openenviro.mjs catalog` returns the twenty-five tool definitions and input/output JSON Schemas.
 
 `node scripts/openenviro.mjs schema calculate_waste` returns one contract.
 
@@ -49,3 +49,7 @@ Discover `calculate_pyrolysis`, `calculate_gasification`, `route_thermal_facilit
 ## Shared-city alternative
 
 `run screen_city_thermal_alternative --input -` requires `{ "project": <complete V1 document>, "alternative": null }` for a baseline. For an alternative, pass `{ "recordText": <original thermal record text>, "destinations": <all product and bypass IDs>, "residualDestination": <unallocated residual terminal ID>, "terminalDispositions": [{"id": <terminal ID>, "disposition": "DISPOSAL" | "OTHER_BOUNDARY" | "UNRESOLVED"}, ...] }` in place of null. Discover the schema rather than submitting the illustrative placeholders. Each actual terminal, including zero flow, must be classified exactly once. Use `validate_facility_network` on `data.values.alternative.network`. The difference is null for positive unresolved mass and can be negative when added external agents increase gross disposal. All mass is kg/day; no annualization or live project mutation.
+
+## V5 material routing
+
+Use `node scripts/openenviro.mjs run inspect_material_routing --archive FILE.openenviro` to inspect a user-selected V5 archive. It returns an empty plan template tied to exact archive SHA-256, revision and design-day stream. Do not infer fractions. Use `node scripts/openenviro.mjs run preview_material_routing --archive FILE.openenviro --plan PLAN.json --output NEW_REPORT.json` to replay a user-reviewed studio plan without changing the inputs. `--plan` is accepted only with that explicit local preview command. In a data-only MCP call, pass `archiveBase64` and exactly one of `plan` (structured JSON) or `planBase64` (exact plan bytes). Never include filesystem paths or URL fields. A structured plan is canonicalized before hashing; a byte input retains its exact hash. Inspect `data.closure`, `application`, `authenticity`, and `limitations`; do not claim that an inlet is successful treatment.

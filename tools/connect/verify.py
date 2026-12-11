@@ -23,9 +23,9 @@ from typing import Any
 
 ACCEPTED_BASE = "605cdbf202bc4d34adc406cd7e6b15ce60fd3fb84d3277ecbdf653dbc888e310"
 PACKAGE_NAME = "@simplepuddin/openenviro-connect"
-PACKAGE_VERSION = "0.1.0-alpha.7"
+PACKAGE_VERSION = "0.1.0-alpha.8"
 PROTOCOL_VERSIONS = ["2026-07-28", "2025-11-25"]
-SOURCE_ROOTS = ("packages/connect", "tools/connect", "data/connect", "skills/openenviro")
+SOURCE_ROOTS = ("packages/connect", "tools/connect", "data/connect", "skills/openenviro", "tools/studios", "data/material")
 EXCLUDED_DIRECTORIES = {"node_modules", "dist", "build", "__pycache__"}
 TEXT_SUFFIXES = {".mjs", ".js", ".ts", ".json", ".md", ".yaml", ".yml", ".py", ".txt"}
 TEXT_NAMES = {"LICENSE", ".gitignore", ".npmignore"}
@@ -35,7 +35,7 @@ TOOL_NAMES = sorted([
     "design_landfill", "simulate_methane", "explain_parameter",
     "calculate_water_balance", "calculate_leachate_loads", "screen_leachate_treatment",
     "calculate_mrf", "estimate_mrf_revenue", "calculate_anaerobic_digestion", "calculate_waste_to_energy",
-    "calculate_pyrolysis", "calculate_gasification", "validate_facility_network", "route_thermal_facility", "screen_city_thermal_alternative",
+    "calculate_pyrolysis", "calculate_gasification", "validate_facility_network", "route_thermal_facility", "screen_city_thermal_alternative", "inspect_material_routing", "preview_material_routing",
 ])
 REQUIRED_CASE_IDS = [
     "catalog-schema", "source-models", "source-projects-v1-v7", "source-cli",
@@ -48,6 +48,7 @@ REQUIRED_CASE_IDS = [
     "source-wte-models-v9", "offline-installed-wte-models-v9", "wte-model-python-parity",
     "source-thermal-routing", "offline-installed-thermal-routing",
     "source-city-thermal-alternative", "offline-installed-city-thermal-alternative",
+    "source-material-routing", "offline-installed-material-routing",
 ]
 
 
@@ -272,9 +273,11 @@ console.log(JSON.stringify({status:'PASS',checks:passed,fetchMarker:globalThis.f
         self.passed("source-thermal-routing", **thermal)
         city_thermal = self.node_tests("source-city-thermal-tests", ["packages/connect/tests/cityThermalModels.test.mjs"], source_env)
         self.passed("source-city-thermal-alternative", **city_thermal)
+        material = self.node_tests("source-material-routing-tests", ["packages/connect/tests/materialRoutingModels.test.mjs"], source_env)
+        self.passed("source-material-routing", **material)
         projects = self.node_tests("source-project-tests", ["packages/connect/tests/projects.test.mjs", "packages/connect/tests/contracts.test.mjs"], source_env)
         self.passed("source-projects-v1-v7", **projects)
-        self.report["suites"]["unit"] = {"tests": models["tests"] + projects["tests"] + water["tests"] + mrf["tests"] + ad["tests"] + wte["tests"] + thermal["tests"] + city_thermal["tests"], "passed": models["passed"] + projects["passed"] + water["passed"] + mrf["passed"] + ad["passed"] + wte["passed"] + thermal["passed"] + city_thermal["passed"], "failed": 0, "skipped": 0}
+        self.report["suites"]["unit"] = {"tests": models["tests"] + projects["tests"] + water["tests"] + mrf["tests"] + ad["tests"] + wte["tests"] + thermal["tests"] + city_thermal["tests"] + material["tests"], "passed": models["passed"] + projects["passed"] + water["passed"] + mrf["passed"] + ad["passed"] + wte["passed"] + thermal["passed"] + city_thermal["passed"] + material["passed"], "failed": 0, "skipped": 0}
         cli = self.node_tests("source-cli-tests", ["packages/connect/tests/cli.test.mjs"], source_env)
         self.report["suites"]["cli"] = {"cases": cli["tests"], "passed": cli["passed"], "failed": 0, "skipped": 0}
         self.passed("source-cli", **cli)
@@ -288,7 +291,7 @@ console.log(JSON.stringify({status:'PASS',checks:passed,fetchMarker:globalThis.f
         catalog = json.loads(result.stdout)
         require(catalog == read_json(self.root / "docs/schemas/openenviro-tool-catalog-v1.json"), "Generated catalog snapshot differs from executable source")
         names = [tool["name"] for tool in catalog["tools"]]
-        require(names == TOOL_NAMES, "Executable tool allowlist is not the required twenty-three tools")
+        require(names == TOOL_NAMES, "Executable tool allowlist is not the required twenty-five tools")
         output_schema = read_json(self.root / "docs/schemas/openenviro-tool-result-v1.schema.json")
         schema_code = "import{RESULT_SCHEMA}from'./packages/connect/src/facade.mjs';console.log(JSON.stringify(RESULT_SCHEMA));"
         executable_output_schema = json.loads(self.run("source-result-schema", [self.node, "--input-type=module", "--eval", schema_code], env=self.runtime_env).stdout)
@@ -303,11 +306,11 @@ console.log(JSON.stringify({status:'PASS',checks:passed,fetchMarker:globalThis.f
         self.report["toolNames"] = names
         write_json(self.output / "source-catalog.json", catalog)
         self.passed("catalog-schema", tools=len(names), schemas="exact executable catalog and common output schema match repository snapshots")
-        for tool in ("project_population", "calculate_waste", "design_landfill", "simulate_methane", "calculate_water_balance", "calculate_leachate_loads", "screen_leachate_treatment", "calculate_mrf", "estimate_mrf_revenue", "calculate_anaerobic_digestion", "calculate_waste_to_energy", "calculate_pyrolysis", "calculate_gasification", "validate_facility_network", "route_thermal_facility", "screen_city_thermal_alternative"):
+        for tool in ("project_population", "calculate_waste", "design_landfill", "simulate_methane", "calculate_water_balance", "calculate_leachate_loads", "screen_leachate_treatment", "calculate_mrf", "estimate_mrf_revenue", "calculate_anaerobic_digestion", "calculate_waste_to_energy", "calculate_pyrolysis", "calculate_gasification", "validate_facility_network", "route_thermal_facility", "screen_city_thermal_alternative", "inspect_material_routing", "preview_material_routing"):
             outcome = self.run(f"missing-{tool}", [self.node, cli, "run", tool, "--input", "-"], env=self.runtime_env, input_text="{}", expected=(2,))
             value = json.loads(outcome.stdout)
             require(value["status"] == "MISSING_INPUT" and value["data"] is None and value["issues"], f"{tool} fabricated a missing input")
-        self.passed("no-implicit-inputs", models=16, expectedStatus="MISSING_INPUT", numericalResult=None)
+        self.passed("no-implicit-inputs", models=18, expectedStatus="MISSING_INPUT", numericalResult=None)
         return catalog
 
     def build_and_install(self, source_catalog: dict[str, Any]) -> Path:
@@ -382,8 +385,10 @@ console.log(JSON.stringify({status:'PASS',resolved,catalog:catalog()}));
         self.passed("offline-installed-thermal-routing", **thermal)
         city_thermal = self.node_tests("installed-city-thermal-tests", ["packages/connect/tests/cityThermalModels.test.mjs"], env)
         self.passed("offline-installed-city-thermal-alternative", **city_thermal)
-        count = cli["tests"] + mcp["tests"] + water["tests"] + mrf["tests"] + ad["tests"] + wte["tests"] + thermal["tests"] + city_thermal["tests"] + 2
-        self.report["suites"]["installed"] = {"cases": count, "passed": count, "failed": 0, "skipped": 0, "cliCases": cli["tests"], "mcpCases": mcp["tests"], "waterCases": water["tests"], "mrfCases": mrf["tests"], "adCases": ad["tests"], "wteCases": wte["tests"], "thermalCases": thermal["tests"], "cityThermalCases": city_thermal["tests"], "esmAndShimChecks": 2}
+        material = self.node_tests("installed-material-routing-tests", ["packages/connect/tests/materialRoutingModels.test.mjs"], env)
+        self.passed("offline-installed-material-routing", **material)
+        count = cli["tests"] + mcp["tests"] + water["tests"] + mrf["tests"] + ad["tests"] + wte["tests"] + thermal["tests"] + city_thermal["tests"] + material["tests"] + 2
+        self.report["suites"]["installed"] = {"cases": count, "passed": count, "failed": 0, "skipped": 0, "cliCases": cli["tests"], "mcpCases": mcp["tests"], "waterCases": water["tests"], "mrfCases": mrf["tests"], "adCases": ad["tests"], "wteCases": wte["tests"], "thermalCases": thermal["tests"], "cityThermalCases": city_thermal["tests"], "materialRoutingCases": material["tests"], "esmAndShimChecks": 2}
         self.write_report()
 
     def dependency_audit(self, installed: Path) -> None:
@@ -586,6 +591,17 @@ console.log(JSON.stringify({status:'PASS',resolved,catalog:catalog()}));
                 self.run("skill-v9-fixture", [self.node, self.root / "tools/projects/wte_project_fixtures.mjs", "generate", fixtures], env=self.runtime_env)
             v9 = json.loads(self.run(f"skill-{name}-v9-replay", [self.node, wrapper, "replay", "--archive", fixtures / "capacity-limited.openenviro"], env=self.runtime_env).stdout)
             require(v9["status"] == "READY" and v9["data"]["metadata"]["archiveVersion"] == 9 and v9["data"]["metadata"]["scientificStatus"]["combinedPlantTotals"] == "NOT_MODELED", "Skill V9 lost separate daily scope")
+            checks += 1
+            material_archive = self.root / "data/material/material-analytic.openenviro"
+            material_plan = self.root / "data/material/routing-analytic.plan.json"
+            inspection = json.loads(self.run(f"skill-{name}-material-inspect", [self.node, wrapper, "run", "inspect_material_routing", "--archive", material_archive], env=self.runtime_env).stdout)
+            require(inspection["status"] == "READY" and inspection["data"]["status"] == "PLAN_REQUIRED" and not inspection["data"]["planTemplate"]["destinations"], "Skill inferred routing destinations")
+            checks += 1
+            routed_material = json.loads(self.run(f"skill-{name}-material-preview", [self.node, wrapper, "run", "preview_material_routing", "--archive", material_archive, "--plan", material_plan], env=self.runtime_env).stdout)
+            require(routed_material["status"] == "READY" and routed_material["data"]["closure"]["allocated"]["wetMass"] == 100 and routed_material["data"]["closure"]["unresolvedWetMass"] == 10 and routed_material["data"]["application"] == "NOT_APPLIED" and routed_material["data"]["planSha256"] == sha256(material_plan.read_bytes()), "Skill material routing did not reproduce the explicit plan")
+            checks += 1
+            missing_material = json.loads(self.run(f"skill-{name}-material-missing", [self.node, wrapper, "run", "preview_material_routing", "--archive", material_archive], env=self.runtime_env, expected=(2,)).stdout)
+            require(missing_material["status"] == "MISSING_INPUT" and missing_material["data"] is None, "Skill fabricated a routing plan")
             checks += 1
             for scenario, configured, expected in (("wrong-version", wrong_engine, 4), ("unavailable", self.output / "no-such-engine.mjs", 4), ("relative", Path("relative-engine.mjs"), 5)):
                 env = dict(self.runtime_env)
