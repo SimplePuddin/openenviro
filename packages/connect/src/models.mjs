@@ -9,6 +9,7 @@ import {mrfTools} from './mrfModels.mjs';
 import {adTools} from './adModels.mjs';
 import {wteTools} from './wteModels.mjs';
 import {thermalTools} from './thermalModels.mjs';
+import {cityThermalTools} from './cityThermalModels.mjs';
 
 const number=(description,minimum=0,extra={})=>({type:'number',minimum,description,...extra});
 const year={type:'integer',minimum:1,maximum:9999,description:'Calendar year, integer 1–9999.'};
@@ -64,6 +65,7 @@ export const modelTools={
   ...adTools,
   ...wteTools,
   ...thermalTools,
+  ...cityThermalTools,
   ...mrfTools,
   ...waterTools,
   project_population:{description:'Project arithmetic and geometric population from two explicit observations. No historical city defaults.',inputSchema:population,modelId:'population-two-observation-v1',modelVersion:1,run:a=>({values:projectPopulation(a.firstYear,a.firstPopulation,a.baseYear,a.basePopulation,a.targetYear),units:units.population,limitations:[MODEL_CONTRACTS.find(m=>m.id==='population-two-observation-v1').limitations,scientific]})},

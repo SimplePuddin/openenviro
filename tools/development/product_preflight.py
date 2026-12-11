@@ -56,7 +56,10 @@ def parse_index(text):
 
 def fingerprint(dist):
     h = hashlib.sha256()
-    for path in sorted(dist.rglob('*')):
+    # Compare relative path components case-sensitively, independent of the
+    # host's Path flavor. WindowsPath ordering case-folds names; the same
+    # distribution must retain the historical POSIX digest on every host.
+    for path in sorted(dist.rglob('*'), key=lambda p: p.relative_to(dist).parts):
         if path.is_file():
             name = path.relative_to(dist).as_posix()
             h.update((name + '\0' + hashlib.sha256(path.read_bytes()).hexdigest() + '\n').encode('utf-8'))

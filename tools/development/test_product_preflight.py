@@ -1,12 +1,12 @@
 import base64
 import hashlib
 import json
-from pathlib import Path
+from pathlib import Path, PurePosixPath, PureWindowsPath
 import random
 import tempfile
 import unittest
 
-from product_preflight import ROOT, measure, parse_index, report_file
+from product_preflight import ROOT, fingerprint, measure, parse_index, report_file
 
 HTML='''<!doctype html><html lang="en"><head><title>OpenEnviro test</title>
 <meta name="description" content="A reproducible scientific screening environment for education and research.">
@@ -91,6 +91,45 @@ class ProductPreflightTests(unittest.TestCase):
         target=self.base/'failure.json'
         with self.assertRaisesRegex(ValueError,'Product asset contract failed'):report_file(ROOT,self.dist,target)
         self.assertEqual(json.loads(target.read_text(encoding='utf-8'))['status'],'FAIL')
+
+
+class FingerprintOrderingTests(unittest.TestCase):
+    # pathlib's Windows ordering folds case. Simulate both path flavors, but
+    # require one byte identity for the exact case-sensitive relative names.
+    def test_cross_platform_ordering(self):
+        files = [('assets/Z9.js', b'z'), ('assets/_a.js', b'_'),
+                 ('assets/a0.js', b'a'), ('assets/nested/z.js', b'n'),
+                 ('assets/nested.js', b's'), ('index.html', b'i')]
+        expected = digest(b''.join((name + '\0' + digest(data) + '\n').encode('utf-8') for name, data in files))
+
+        class File:
+            def __init__(self, path, data): self.path, self.data = path, data
+            def __lt__(self, other): return self.path < other.path
+            def relative_to(self, dist): return self.path
+            def is_file(self): return True
+            def read_bytes(self): return self.data
+
+        class Dist:
+            def __init__(self, rows, flavor): self.rows = [File(flavor(name), data) for name, data in reversed(rows)]
+            def rglob(self, pattern): return iter(self.rows)
+
+        self.assertNotEqual(sorted(name for name, _ in files), sorted((name for name, _ in files), key=PureWindowsPath))
+        for flavor in (PurePosixPath, PureWindowsPath):
+            with self.subTest(flavor=flavor):
+                self.assertEqual(fingerprint(Dist(files, flavor)), expected)
+                self.assertNotEqual(fingerprint(Dist(files[:-1], flavor)), expected)
+                self.assertNotEqual(fingerprint(Dist(files + [('extra.txt', b'')], flavor)), expected)
+                self.assertNotEqual(fingerprint(Dist([('assets/z9.js', b'z'), *files[1:]], flavor)), expected)
+                self.assertNotEqual(fingerprint(Dist([('assets/Z9.js', b'changed'), *files[1:]], flavor)), expected)
+
+    def test_real_tree_with_mixed_case(self):
+        with tempfile.TemporaryDirectory() as directory:
+            dist = Path(directory)
+            files = [('assets/B.js', b'b'), ('assets/a.js', b'a'), ('index.html', b'i')]
+            for name, data in reversed(files):
+                path = dist / name; path.parent.mkdir(parents=True, exist_ok=True); path.write_bytes(data)
+            expected = digest(b''.join((name + '\0' + digest(data) + '\n').encode('utf-8') for name, data in files))
+            self.assertEqual(fingerprint(dist), expected)
 
 
 if __name__=='__main__': unittest.main()

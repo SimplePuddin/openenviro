@@ -1,36 +1,35 @@
 {
   "schemaVersion": 1,
   "acceptedBaseline": {
-    "commit": "541fa8f39e892a30a2ddb94b4385e0f7b9f795b179020cbef29ec8f0e6986692",
-    "tree": "06118576eb896741b704fdff3fc53ba60f2e3a0533cf96ed35db8aec41355368",
-    "sourceCount": 932,
+    "commit": "3d71a448e69530724e9f75090d84097db2ff144c764f5e11cb5e88eef9eb2823",
+    "tree": "f0ccb469cb51d990dae2bc0e630c020204d99bef2a2654d3d48b5ac9eeb9c363",
+    "sourceCount": 934,
     "nativeStatus": "DEPLOYED_VERIFIED",
-    "sourceZipSha256": "f4ba735d0f31ebf8f0cb1dc72eb449d3c70a7a2fc38f309245e5fa854015e586",
+    "sourceZipSha256": "a63b84f24dcdc184bc9e2c13f1a124cc35b21253a187ab208d5b15121b9e9828",
     "ciRuns": {
-      "web": 48682380872,
-      "sdk": 48682380825
+      "web": 48702909727,
+      "sdk": 48702909833
     },
-    "typescriptTests": 3707,
+    "typescriptTests": 3732,
     "pythonTests": 440,
-    "browserChecks": 242,
+    "browserChecks": 247,
     "connectTools": 22,
-    "shell": "00a2d387f685e940904de094a905df25",
+    "shell": "79634b9340099976ae1b0ee8ed9c6038",
     "sourceZipScope": "CI_DEVELOPMENT_HANDOFF",
-    "sourceArtifactId": 16473076159,
+    "sourceArtifactId": 16481174238,
     "nativeReceiptPublished": true
   },
   "increment": {
-    "name": "Guided decision preview: compare recycling alternatives before applying a project",
+    "name": "Shared-city thermal alternative: explicit design-day residual ownership (Connect alpha.7)",
     "status": "CANDIDATE_UNTIL_EXACT_COMMIT_EVIDENCE",
     "scope": [
-      "primary landing and getting-started links reach the existing guided project entry",
-      "explicit synthetic quick review with twelve input values and origins",
-      "local alternative recycling share and annual/lifetime landfill differences, discard or explicit draft adoption",
-      "existing project, archive, scientific, offline and Connect contracts preserved; no provider or registry publication",
-      "repair CDP trial readiness predicate to return a serializable boolean; retain original browser and numerical assertions",
-      "retain all 242 previously accepted browser checks and count all five additive guided decision checks explicitly; fail early on missing or duplicated additive group"
+      "replay complete V1 shared-city document; bind one design-day final landfill source with project hash/revision and explicit capacity-limited thermal record",
+      "explicit bypass, unallocated residual and terminal dispositions; reject over-allocation and suppress disposal difference for positive unresolved mass",
+      "source and installed 23-tool Connect catalog; actual CLI, MCP and Skill acceptance; unchanged original engines and web production bytes",
+      "no V2-V9 mutation, annualization, physical destination verification or registry publication",
+      "PR29C FIX1: case-sensitive relative path-component order for cross-platform production fingerprint; preserve historical Linux digest, actual file bytes and all acceptance gates"
     ],
-    "next": "After exact acceptance, continue a useful integrated guided project workflow with connected facility ownership. Approve a measured separate offline capacity strategy before large new web modules. Real LLM access remains a distinct authorized end-to-end task."
+    "next": "After exact acceptance, decide measured separate offline capacity strategy before expanding the connected facility workflow in the browser; preserve current core offline contract unless a migration is approved. Real LLM client access and field validation remain distinct."
   },
   "scientific": {
     "reference": "OPEN_REFERENCE_DISCREPANCY",
@@ -38,9 +37,9 @@
     "stable": "BLOCKED_EXTERNAL_ACCEPTANCE"
   },
   "compatibility": {
-    "webBytesFrozen": false,
+    "webBytesFrozen": true,
     "archives": "V1-V9",
-    "connect": "0.1.0-alpha.6",
+    "connect": "0.1.0-alpha.7",
     "publishedTagsUnchanged": true,
     "rename": "deferred until approved final migration",
     "license": "INTERIM_PUBLIC_SOURCE_NEW_RIGHTS_RESERVED_PRIOR_MIT_PRESERVED"

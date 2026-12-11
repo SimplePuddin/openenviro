@@ -5,7 +5,7 @@ description: Run OpenEnviro's deterministic tools for population, municipal wast
 
 # OpenEnviro
 
-Use the actual OpenEnviro Connect tools for every numerical result. This Skill targets `@simplepuddin/openenviro-connect` version `0.1.0-alpha.6`, Node 24 or later. Read [tool usage](references/tools.md) for command examples and [model boundaries](references/models.md) before interpreting a model.
+Use the actual OpenEnviro Connect tools for every numerical result. This Skill targets `@simplepuddin/openenviro-connect` version `0.1.0-alpha.7`, Node 24 or later. Read [tool usage](references/tools.md) for command examples and [model boundaries](references/models.md) before interpreting a model.
 
 ## Locate and verify the engine
 
@@ -62,3 +62,7 @@ Use `calculate_waste_to_energy` for fully declared conceptual complete-oxidation
 ## Detached thermal and facility alternatives
 
 Use `calculate_pyrolysis` and `calculate_gasification` only with explicit declared yields, composition, sources and operating inputs. Use the returned `recordText` without modification and caller-chosen destinations with `route_thermal_facility`, then `validate_facility_network` for the daily gross-mass ledger. Ask for any missing destination or value. Never turn the detached result into a city diversion credit or infer a validated reactor, emissions prediction, complete heat balance or suitable terminal. Read the thermal and facility contract in [tool usage](references/tools.md#thermal-and-facility-routing).
+
+## Shared-city thermal decision preview
+
+Use `screen_city_thermal_alternative` only for a complete V1 shared-city project. First replay with `alternative: null`; then use the original thermal record and explicit product, bypass, unallocated residual and terminal declarations. Reject feed beyond the city's design-day final landfill mass. Report kg/day, project hash/revision, model scope and separate added agents. A positive unresolved destination suppresses the disposal comparison; never call other-boundary mass recovered or add an alternative to its unchanged baseline. Do not unwrap later archive versions as a live city allocation. This is a read-only counterfactual, not permission to edit, annualize or make a professional design claim.

@@ -1,10 +1,10 @@
 # Tool usage
 
-Use Node 24+. The wrapper pins Connect `0.1.0-alpha.6`; run its `--version` and `catalog` before calculation. It invokes an existing local engine and never downloads one.
+Use Node 24+. The wrapper pins Connect `0.1.0-alpha.7`; run its `--version` and `catalog` before calculation. It invokes an existing local engine and never downloads one.
 
 ## Discover and explain
 
-`node scripts/openenviro.mjs catalog` returns the twenty-two tool definitions and input/output JSON Schemas.
+`node scripts/openenviro.mjs catalog` returns the twenty-three tool definitions and input/output JSON Schemas.
 
 `node scripts/openenviro.mjs schema calculate_waste` returns one contract.
 
@@ -45,3 +45,7 @@ Input/output limits are part of `catalog.limits`. Calculations have a bounded wo
 ## Thermal and facility routing
 
 Discover `calculate_pyrolysis`, `calculate_gasification`, `route_thermal_facility`, and `validate_facility_network` before gathering inputs. The thermal result includes `data.recordText`; pass it unchanged to the routing tool with every explicit product and bypass destination. Use `data.values.network` from that result as the input `network` to validation. Never invent yields, fractions, sources, capacities or terminal IDs. Gross mass is kg/calendar day; gas species, elemental output and chemical LHV ledgers remain distinct from electricity or annual city totals. No call changes an existing city project.
+
+## Shared-city alternative
+
+`run screen_city_thermal_alternative --input -` requires `{ "project": <complete V1 document>, "alternative": null }` for a baseline. For an alternative, pass `{ "recordText": <original thermal record text>, "destinations": <all product and bypass IDs>, "residualDestination": <unallocated residual terminal ID>, "terminalDispositions": [{"id": <terminal ID>, "disposition": "DISPOSAL" | "OTHER_BOUNDARY" | "UNRESOLVED"}, ...] }` in place of null. Discover the schema rather than submitting the illustrative placeholders. Each actual terminal, including zero flow, must be classified exactly once. Use `validate_facility_network` on `data.values.alternative.network`. The difference is null for positive unresolved mass and can be negative when added external agents increase gross disposal. All mass is kg/day; no annualization or live project mutation.

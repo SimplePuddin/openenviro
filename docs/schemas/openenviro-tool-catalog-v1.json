@@ -1,7 +1,7 @@
 {
   "schemaVersion": "openenviro-tool-catalog-v1",
   "package": "@simplepuddin/openenviro-connect",
-  "version": "0.1.0-alpha.6",
+  "version": "0.1.0-alpha.7",
   "tools": [
     {
       "name": "calculate_anaerobic_digestion",
@@ -1537,7 +1537,7 @@
                 "const": "@simplepuddin/openenviro-connect"
               },
               "packageVersion": {
-                "const": "0.1.0-alpha.6"
+                "const": "0.1.0-alpha.7"
               },
               "id": {
                 "type": "string"
@@ -3445,7 +3445,7 @@
                 "const": "@simplepuddin/openenviro-connect"
               },
               "packageVersion": {
-                "const": "0.1.0-alpha.6"
+                "const": "0.1.0-alpha.7"
               },
               "id": {
                 "type": "string"
@@ -3961,7 +3961,7 @@
                 "const": "@simplepuddin/openenviro-connect"
               },
               "packageVersion": {
-                "const": "0.1.0-alpha.6"
+                "const": "0.1.0-alpha.7"
               },
               "id": {
                 "type": "string"
@@ -6611,7 +6611,7 @@
                 "const": "@simplepuddin/openenviro-connect"
               },
               "packageVersion": {
-                "const": "0.1.0-alpha.6"
+                "const": "0.1.0-alpha.7"
               },
               "id": {
                 "type": "string"
@@ -8172,7 +8172,7 @@
                 "const": "@simplepuddin/openenviro-connect"
               },
               "packageVersion": {
-                "const": "0.1.0-alpha.6"
+                "const": "0.1.0-alpha.7"
               },
               "id": {
                 "type": "string"
@@ -8439,7 +8439,7 @@
                 "const": "@simplepuddin/openenviro-connect"
               },
               "packageVersion": {
-                "const": "0.1.0-alpha.6"
+                "const": "0.1.0-alpha.7"
               },
               "id": {
                 "type": "string"
@@ -9967,7 +9967,7 @@
                 "const": "@simplepuddin/openenviro-connect"
               },
               "packageVersion": {
-                "const": "0.1.0-alpha.6"
+                "const": "0.1.0-alpha.7"
               },
               "id": {
                 "type": "string"
@@ -10763,7 +10763,7 @@
                 "const": "@simplepuddin/openenviro-connect"
               },
               "packageVersion": {
-                "const": "0.1.0-alpha.6"
+                "const": "0.1.0-alpha.7"
               },
               "id": {
                 "type": "string"
@@ -12088,7 +12088,7 @@
                 "const": "@simplepuddin/openenviro-connect"
               },
               "packageVersion": {
-                "const": "0.1.0-alpha.6"
+                "const": "0.1.0-alpha.7"
               },
               "id": {
                 "type": "string"
@@ -12439,7 +12439,7 @@
                 "const": "@simplepuddin/openenviro-connect"
               },
               "packageVersion": {
-                "const": "0.1.0-alpha.6"
+                "const": "0.1.0-alpha.7"
               },
               "id": {
                 "type": "string"
@@ -13158,7 +13158,7 @@
                 "const": "@simplepuddin/openenviro-connect"
               },
               "packageVersion": {
-                "const": "0.1.0-alpha.6"
+                "const": "0.1.0-alpha.7"
               },
               "id": {
                 "type": "string"
@@ -13418,7 +13418,7 @@
                 "const": "@simplepuddin/openenviro-connect"
               },
               "packageVersion": {
-                "const": "0.1.0-alpha.6"
+                "const": "0.1.0-alpha.7"
               },
               "id": {
                 "type": "string"
@@ -14805,7 +14805,7 @@
                 "const": "@simplepuddin/openenviro-connect"
               },
               "packageVersion": {
-                "const": "0.1.0-alpha.6"
+                "const": "0.1.0-alpha.7"
               },
               "id": {
                 "type": "string"
@@ -16237,7 +16237,7 @@
                 "const": "@simplepuddin/openenviro-connect"
               },
               "packageVersion": {
-                "const": "0.1.0-alpha.6"
+                "const": "0.1.0-alpha.7"
               },
               "id": {
                 "type": "string"
@@ -17610,7 +17610,7 @@
                 "const": "@simplepuddin/openenviro-connect"
               },
               "packageVersion": {
-                "const": "0.1.0-alpha.6"
+                "const": "0.1.0-alpha.7"
               },
               "id": {
                 "type": "string"
@@ -17913,7 +17913,7 @@
                 "const": "@simplepuddin/openenviro-connect"
               },
               "packageVersion": {
-                "const": "0.1.0-alpha.6"
+                "const": "0.1.0-alpha.7"
               },
               "id": {
                 "type": "string"
@@ -19293,7 +19293,7 @@
                 "const": "@simplepuddin/openenviro-connect"
               },
               "packageVersion": {
-                "const": "0.1.0-alpha.6"
+                "const": "0.1.0-alpha.7"
               },
               "id": {
                 "type": "string"
@@ -20057,7 +20057,1156 @@
                 "const": "@simplepuddin/openenviro-connect"
               },
               "packageVersion": {
-                "const": "0.1.0-alpha.6"
+                "const": "0.1.0-alpha.7"
+              },
+              "id": {
+                "type": "string"
+              },
+              "version": {
+                "type": [
+                  "integer",
+                  "string"
+                ]
+              },
+              "fingerprint": {
+                "type": [
+                  "string",
+                  "null"
+                ]
+              }
+            },
+            "required": [
+              "package",
+              "packageVersion",
+              "id",
+              "version",
+              "fingerprint"
+            ],
+            "additionalProperties": false
+          }
+        },
+        "required": [
+          "schemaVersion",
+          "tool",
+          "status",
+          "locale",
+          "data",
+          "issues",
+          "warnings",
+          "provenance",
+          "model"
+        ],
+        "additionalProperties": false,
+        "allOf": [
+          {
+            "if": {
+              "properties": {
+                "status": {
+                  "const": "READY"
+                }
+              },
+              "required": [
+                "status"
+              ]
+            },
+            "then": {
+              "properties": {
+                "data": {
+                  "type": "object"
+                }
+              }
+            }
+          }
+        ]
+      },
+      "annotations": {
+        "readOnlyHint": true,
+        "destructiveHint": false,
+        "idempotentHint": true,
+        "openWorldHint": false
+      }
+    },
+    {
+      "name": "screen_city_thermal_alternative",
+      "description": "Replay one complete shared-city V1 design day; use alternative:null for the baseline, or an exact thermal record with all product, bypass, unallocated residual destinations and terminal dispositions. Explicitly replaces a portion of baseline residual in a read-only alternative; no live project edits, annualization, inferred chemistry or recovery credit.",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "project": {
+            "type": "object",
+            "required": [
+              "kind",
+              "schemaVersion"
+            ],
+            "properties": {
+              "kind": {
+                "const": "openenviro-project"
+              },
+              "schemaVersion": {
+                "const": 1
+              }
+            },
+            "description": "Complete canonical shared-city project document V1, including all parameter values and source references. Use inspect_project on a V1 archive if needed. Runtime exact parser rejects other formats and extra fields."
+          },
+          "alternative": {
+            "anyOf": [
+              {
+                "type": "object",
+                "properties": {
+                  "recordText": {
+                    "type": "string",
+                    "minLength": 1,
+                    "maxLength": 524288,
+                    "description": "Exact detached thermal JSON record text; validated and recalculated, not a file path or URL."
+                  },
+                  "destinations": {
+                    "oneOf": [
+                      {
+                        "type": "object",
+                        "properties": {
+                          "bypass": {
+                            "type": "string",
+                            "minLength": 1,
+                            "maxLength": 64,
+                            "pattern": "^[A-Za-z][A-Za-z0-9_-]*$",
+                            "description": "Explicit facility/port/stream ID; core validates every character."
+                          },
+                          "char": {
+                            "type": "string",
+                            "minLength": 1,
+                            "maxLength": 64,
+                            "pattern": "^[A-Za-z][A-Za-z0-9_-]*$",
+                            "description": "Explicit facility/port/stream ID; core validates every character."
+                          },
+                          "organicCondensate": {
+                            "type": "string",
+                            "minLength": 1,
+                            "maxLength": 64,
+                            "pattern": "^[A-Za-z][A-Za-z0-9_-]*$",
+                            "description": "Explicit facility/port/stream ID; core validates every character."
+                          },
+                          "noncondensableGas": {
+                            "type": "string",
+                            "minLength": 1,
+                            "maxLength": 64,
+                            "pattern": "^[A-Za-z][A-Za-z0-9_-]*$",
+                            "description": "Explicit facility/port/stream ID; core validates every character."
+                          },
+                          "aqueous": {
+                            "type": "string",
+                            "minLength": 1,
+                            "maxLength": 64,
+                            "pattern": "^[A-Za-z][A-Za-z0-9_-]*$",
+                            "description": "Explicit facility/port/stream ID; core validates every character."
+                          }
+                        },
+                        "required": [
+                          "bypass",
+                          "char",
+                          "organicCondensate",
+                          "noncondensableGas",
+                          "aqueous"
+                        ],
+                        "additionalProperties": false
+                      },
+                      {
+                        "type": "object",
+                        "properties": {
+                          "bypass": {
+                            "type": "string",
+                            "minLength": 1,
+                            "maxLength": 64,
+                            "pattern": "^[A-Za-z][A-Za-z0-9_-]*$",
+                            "description": "Explicit facility/port/stream ID; core validates every character."
+                          },
+                          "solidResidue": {
+                            "type": "string",
+                            "minLength": 1,
+                            "maxLength": 64,
+                            "pattern": "^[A-Za-z][A-Za-z0-9_-]*$",
+                            "description": "Explicit facility/port/stream ID; core validates every character."
+                          },
+                          "tar": {
+                            "type": "string",
+                            "minLength": 1,
+                            "maxLength": 64,
+                            "pattern": "^[A-Za-z][A-Za-z0-9_-]*$",
+                            "description": "Explicit facility/port/stream ID; core validates every character."
+                          },
+                          "aqueous": {
+                            "type": "string",
+                            "minLength": 1,
+                            "maxLength": 64,
+                            "pattern": "^[A-Za-z][A-Za-z0-9_-]*$",
+                            "description": "Explicit facility/port/stream ID; core validates every character."
+                          },
+                          "rawGas": {
+                            "type": "string",
+                            "minLength": 1,
+                            "maxLength": 64,
+                            "pattern": "^[A-Za-z][A-Za-z0-9_-]*$",
+                            "description": "Explicit facility/port/stream ID; core validates every character."
+                          }
+                        },
+                        "required": [
+                          "bypass",
+                          "solidResidue",
+                          "tar",
+                          "aqueous",
+                          "rawGas"
+                        ],
+                        "additionalProperties": false
+                      }
+                    ]
+                  },
+                  "residualDestination": {
+                    "type": "string",
+                    "minLength": 1,
+                    "maxLength": 64,
+                    "pattern": "^[A-Za-z][A-Za-z0-9_-]*$"
+                  },
+                  "terminalDispositions": {
+                    "type": "array",
+                    "minItems": 1,
+                    "maxItems": 128,
+                    "items": {
+                      "type": "object",
+                      "properties": {
+                        "id": {
+                          "type": "string",
+                          "minLength": 1,
+                          "maxLength": 64,
+                          "pattern": "^[A-Za-z][A-Za-z0-9_-]*$"
+                        },
+                        "disposition": {
+                          "enum": [
+                            "DISPOSAL",
+                            "OTHER_BOUNDARY",
+                            "UNRESOLVED"
+                          ]
+                        }
+                      },
+                      "required": [
+                        "id",
+                        "disposition"
+                      ],
+                      "additionalProperties": false
+                    }
+                  }
+                },
+                "required": [
+                  "recordText",
+                  "destinations",
+                  "residualDestination",
+                  "terminalDispositions"
+                ],
+                "additionalProperties": false
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "locale": {
+            "enum": [
+              "en",
+              "tr",
+              "de"
+            ],
+            "description": "Presentation language only; omitted means English."
+          },
+          "sourceDeclarations": {
+            "type": "array",
+            "maxItems": 64,
+            "items": {
+              "type": "object",
+              "properties": {
+                "field": {
+                  "type": "string",
+                  "minLength": 1,
+                  "maxLength": 120
+                },
+                "kind": {
+                  "enum": [
+                    "measured",
+                    "published",
+                    "assumed",
+                    "user-provided",
+                    "unknown"
+                  ]
+                },
+                "citation": {
+                  "type": "string",
+                  "maxLength": 2000
+                }
+              },
+              "required": [
+                "field",
+                "kind",
+                "citation"
+              ],
+              "additionalProperties": false
+            }
+          }
+        },
+        "required": [
+          "project",
+          "alternative"
+        ],
+        "additionalProperties": false,
+        "$schema": "https://json-schema.org/draft/2020-12/schema"
+      },
+      "outputSchema": {
+        "$schema": "https://json-schema.org/draft/2020-12/schema",
+        "type": "object",
+        "properties": {
+          "schemaVersion": {
+            "const": "openenviro-tool-result-v1"
+          },
+          "tool": {
+            "const": "screen_city_thermal_alternative"
+          },
+          "status": {
+            "enum": [
+              "READY",
+              "MISSING_INPUT",
+              "INVALID",
+              "UNSUPPORTED",
+              "ERROR"
+            ]
+          },
+          "locale": {
+            "enum": [
+              "en",
+              "tr",
+              "de"
+            ]
+          },
+          "data": {
+            "anyOf": [
+              {
+                "oneOf": [
+                  {
+                    "type": "object",
+                    "properties": {
+                      "values": {
+                        "type": "object",
+                        "properties": {
+                          "basis": {
+                            "type": "object",
+                            "properties": {
+                              "projectId": {
+                                "type": "string"
+                              },
+                              "projectRevision": {
+                                "type": "integer"
+                              },
+                              "projectSha256": {
+                                "type": "string",
+                                "pattern": "^sha256:[0-9a-f]{64}$"
+                              },
+                              "projectModelFingerprint": {
+                                "type": "string",
+                                "pattern": "^sha256:[0-9a-f]{64}$"
+                              },
+                              "designYear": {
+                                "type": "integer"
+                              },
+                              "representedDays": {
+                                "type": "integer"
+                              }
+                            },
+                            "required": [
+                              "projectId",
+                              "projectRevision",
+                              "projectSha256",
+                              "projectModelFingerprint",
+                              "designYear",
+                              "representedDays"
+                            ],
+                            "additionalProperties": false
+                          },
+                          "baseline": {
+                            "type": "object",
+                            "properties": {
+                              "generatedKgPerDay": {
+                                "type": "number",
+                                "minimum": 0
+                              },
+                              "recycledKgPerDay": {
+                                "type": "number",
+                                "minimum": 0
+                              },
+                              "compostRetainedKgPerDay": {
+                                "type": "number",
+                                "minimum": 0
+                              },
+                              "landfillKgPerDay": {
+                                "type": "number",
+                                "minimum": 0
+                              }
+                            },
+                            "required": [
+                              "generatedKgPerDay",
+                              "recycledKgPerDay",
+                              "compostRetainedKgPerDay",
+                              "landfillKgPerDay"
+                            ],
+                            "additionalProperties": false
+                          },
+                          "alternative": {
+                            "anyOf": [
+                              {
+                                "type": "object",
+                                "properties": {
+                                  "operation": {
+                                    "enum": [
+                                      "pyrolysis",
+                                      "gasification"
+                                    ]
+                                  },
+                                  "thermalModelFingerprint": {
+                                    "type": "string",
+                                    "pattern": "^sha256:[0-9a-f]{64}$"
+                                  },
+                                  "thermalRecordSha256": {
+                                    "type": "string",
+                                    "pattern": "^sha256:[0-9a-f]{64}$"
+                                  },
+                                  "thermalFeedDeclaration": {
+                                    "type": "object",
+                                    "properties": {
+                                      "kind": {
+                                        "enum": [
+                                          "SYNTHETIC",
+                                          "ASSUMPTION",
+                                          "PUBLISHED",
+                                          "MEASURED"
+                                        ]
+                                      },
+                                      "citation": {
+                                        "type": "string",
+                                        "minLength": 1,
+                                        "maxLength": 2000,
+                                        "description": "Caller declaration; independently unverified."
+                                      }
+                                    },
+                                    "required": [
+                                      "kind",
+                                      "citation"
+                                    ],
+                                    "additionalProperties": false
+                                  },
+                                  "requestedKgPerDay": {
+                                    "type": "number",
+                                    "minimum": 0
+                                  },
+                                  "processedKgPerDay": {
+                                    "type": "number",
+                                    "minimum": 0
+                                  },
+                                  "bypassKgPerDay": {
+                                    "type": "number",
+                                    "minimum": 0
+                                  },
+                                  "unallocatedKgPerDay": {
+                                    "type": "number",
+                                    "minimum": 0
+                                  },
+                                  "externalAgentKgPerDay": {
+                                    "type": "number",
+                                    "minimum": 0
+                                  },
+                                  "declaredDisposalKgPerDay": {
+                                    "type": "number",
+                                    "minimum": 0
+                                  },
+                                  "otherBoundaryKgPerDay": {
+                                    "type": "number",
+                                    "minimum": 0
+                                  },
+                                  "unresolvedKgPerDay": {
+                                    "type": "number",
+                                    "minimum": 0
+                                  },
+                                  "baselineMinusDeclaredDisposalKgPerDay": {
+                                    "anyOf": [
+                                      {
+                                        "type": "number"
+                                      },
+                                      {
+                                        "type": "null"
+                                      }
+                                    ]
+                                  },
+                                  "terminalDispositions": {
+                                    "type": "array",
+                                    "minItems": 1,
+                                    "maxItems": 128,
+                                    "items": {
+                                      "type": "object",
+                                      "properties": {
+                                        "id": {
+                                          "type": "string",
+                                          "minLength": 1,
+                                          "maxLength": 64,
+                                          "pattern": "^[A-Za-z][A-Za-z0-9_-]*$"
+                                        },
+                                        "disposition": {
+                                          "enum": [
+                                            "DISPOSAL",
+                                            "OTHER_BOUNDARY",
+                                            "UNRESOLVED"
+                                          ]
+                                        },
+                                        "kgPerDay": {
+                                          "type": "number",
+                                          "minimum": 0
+                                        }
+                                      },
+                                      "required": [
+                                        "id",
+                                        "disposition",
+                                        "kgPerDay"
+                                      ],
+                                      "additionalProperties": false
+                                    }
+                                  },
+                                  "network": {
+                                    "type": "object",
+                                    "properties": {
+                                      "schemaVersion": {
+                                        "const": "openenviro-facility-network-v1"
+                                      },
+                                      "nodes": {
+                                        "type": "array",
+                                        "minItems": 2,
+                                        "maxItems": 128,
+                                        "items": {
+                                          "type": "object",
+                                          "properties": {
+                                            "id": {
+                                              "type": "string",
+                                              "minLength": 1,
+                                              "maxLength": 64,
+                                              "pattern": "^[A-Za-z][A-Za-z0-9_-]*$",
+                                              "description": "Explicit facility/port/stream ID; core validates every character."
+                                            },
+                                            "kind": {
+                                              "enum": [
+                                                "source",
+                                                "facility",
+                                                "sink"
+                                              ]
+                                            },
+                                            "externalKgPerDay": {
+                                              "type": "number",
+                                              "minimum": 0,
+                                              "maximum": 1000000000000,
+                                              "description": "Daily gross mass, kg/calendar day."
+                                            },
+                                            "externalStreamId": {
+                                              "anyOf": [
+                                                {
+                                                  "type": "string",
+                                                  "minLength": 1,
+                                                  "maxLength": 64,
+                                                  "pattern": "^[A-Za-z][A-Za-z0-9_-]*$",
+                                                  "description": "Explicit facility/port/stream ID; core validates every character."
+                                                },
+                                                {
+                                                  "type": "null"
+                                                }
+                                              ]
+                                            },
+                                            "externalSource": {
+                                              "anyOf": [
+                                                {
+                                                  "type": "object",
+                                                  "properties": {
+                                                    "kind": {
+                                                      "enum": [
+                                                        "SYNTHETIC",
+                                                        "ASSUMPTION",
+                                                        "PUBLISHED",
+                                                        "MEASURED"
+                                                      ]
+                                                    },
+                                                    "citation": {
+                                                      "type": "string",
+                                                      "minLength": 1,
+                                                      "maxLength": 2000,
+                                                      "description": "Caller declaration; independently unverified."
+                                                    }
+                                                  },
+                                                  "required": [
+                                                    "kind",
+                                                    "citation"
+                                                  ],
+                                                  "additionalProperties": false
+                                                },
+                                                {
+                                                  "type": "null"
+                                                }
+                                              ]
+                                            },
+                                            "maxIncomingKgPerDay": {
+                                              "anyOf": [
+                                                {
+                                                  "type": "number",
+                                                  "minimum": 0,
+                                                  "maximum": 1000000000000,
+                                                  "description": "Daily gross mass, kg/calendar day."
+                                                },
+                                                {
+                                                  "type": "null"
+                                                }
+                                              ]
+                                            },
+                                            "capacitySource": {
+                                              "anyOf": [
+                                                {
+                                                  "type": "object",
+                                                  "properties": {
+                                                    "kind": {
+                                                      "enum": [
+                                                        "SYNTHETIC",
+                                                        "ASSUMPTION",
+                                                        "PUBLISHED",
+                                                        "MEASURED"
+                                                      ]
+                                                    },
+                                                    "citation": {
+                                                      "type": "string",
+                                                      "minLength": 1,
+                                                      "maxLength": 2000,
+                                                      "description": "Caller declaration; independently unverified."
+                                                    }
+                                                  },
+                                                  "required": [
+                                                    "kind",
+                                                    "citation"
+                                                  ],
+                                                  "additionalProperties": false
+                                                },
+                                                {
+                                                  "type": "null"
+                                                }
+                                              ]
+                                            },
+                                            "outputs": {
+                                              "type": "array",
+                                              "maxItems": 32,
+                                              "items": {
+                                                "type": "object",
+                                                "properties": {
+                                                  "id": {
+                                                    "type": "string",
+                                                    "minLength": 1,
+                                                    "maxLength": 64,
+                                                    "pattern": "^[A-Za-z][A-Za-z0-9_-]*$",
+                                                    "description": "Explicit facility/port/stream ID; core validates every character."
+                                                  },
+                                                  "kgPerDay": {
+                                                    "type": "number",
+                                                    "minimum": 0,
+                                                    "maximum": 1000000000000,
+                                                    "description": "Daily gross mass, kg/calendar day."
+                                                  }
+                                                },
+                                                "required": [
+                                                  "id",
+                                                  "kgPerDay"
+                                                ],
+                                                "additionalProperties": false
+                                              }
+                                            },
+                                            "source": {
+                                              "type": "object",
+                                              "properties": {
+                                                "kind": {
+                                                  "enum": [
+                                                    "SYNTHETIC",
+                                                    "ASSUMPTION",
+                                                    "PUBLISHED",
+                                                    "MEASURED"
+                                                  ]
+                                                },
+                                                "citation": {
+                                                  "type": "string",
+                                                  "minLength": 1,
+                                                  "maxLength": 2000,
+                                                  "description": "Caller declaration; independently unverified."
+                                                }
+                                              },
+                                              "required": [
+                                                "kind",
+                                                "citation"
+                                              ],
+                                              "additionalProperties": false
+                                            }
+                                          },
+                                          "required": [
+                                            "id",
+                                            "kind",
+                                            "externalKgPerDay",
+                                            "externalStreamId",
+                                            "externalSource",
+                                            "maxIncomingKgPerDay",
+                                            "capacitySource",
+                                            "outputs",
+                                            "source"
+                                          ],
+                                          "additionalProperties": false
+                                        }
+                                      },
+                                      "routes": {
+                                        "type": "array",
+                                        "minItems": 1,
+                                        "maxItems": 512,
+                                        "items": {
+                                          "type": "object",
+                                          "properties": {
+                                            "fromNode": {
+                                              "type": "string",
+                                              "minLength": 1,
+                                              "maxLength": 64,
+                                              "pattern": "^[A-Za-z][A-Za-z0-9_-]*$",
+                                              "description": "Explicit facility/port/stream ID; core validates every character."
+                                            },
+                                            "fromPort": {
+                                              "type": "string",
+                                              "minLength": 1,
+                                              "maxLength": 64,
+                                              "pattern": "^[A-Za-z][A-Za-z0-9_-]*$",
+                                              "description": "Explicit facility/port/stream ID; core validates every character."
+                                            },
+                                            "toNode": {
+                                              "type": "string",
+                                              "minLength": 1,
+                                              "maxLength": 64,
+                                              "pattern": "^[A-Za-z][A-Za-z0-9_-]*$",
+                                              "description": "Explicit facility/port/stream ID; core validates every character."
+                                            },
+                                            "kgPerDay": {
+                                              "type": "number",
+                                              "minimum": 0,
+                                              "maximum": 1000000000000,
+                                              "description": "Daily gross mass, kg/calendar day."
+                                            }
+                                          },
+                                          "required": [
+                                            "fromNode",
+                                            "fromPort",
+                                            "toNode",
+                                            "kgPerDay"
+                                          ],
+                                          "additionalProperties": false
+                                        }
+                                      }
+                                    },
+                                    "required": [
+                                      "schemaVersion",
+                                      "nodes",
+                                      "routes"
+                                    ],
+                                    "additionalProperties": false
+                                  },
+                                  "ledger": {
+                                    "type": "object",
+                                    "properties": {
+                                      "schemaVersion": {
+                                        "const": "openenviro-facility-network-v1"
+                                      },
+                                      "scope": {
+                                        "const": "DECLARED_DAILY_GROSS_MASS_SCREENING"
+                                      },
+                                      "order": {
+                                        "type": "array",
+                                        "minItems": 2,
+                                        "maxItems": 128,
+                                        "items": {
+                                          "type": "string",
+                                          "minLength": 1,
+                                          "maxLength": 64,
+                                          "pattern": "^[A-Za-z][A-Za-z0-9_-]*$",
+                                          "description": "Explicit facility/port/stream ID; core validates every character."
+                                        }
+                                      },
+                                      "nodes": {
+                                        "type": "array",
+                                        "minItems": 2,
+                                        "maxItems": 128,
+                                        "items": {
+                                          "type": "object",
+                                          "properties": {
+                                            "id": {
+                                              "type": "string",
+                                              "minLength": 1,
+                                              "maxLength": 64,
+                                              "pattern": "^[A-Za-z][A-Za-z0-9_-]*$",
+                                              "description": "Explicit facility/port/stream ID; core validates every character."
+                                            },
+                                            "kind": {
+                                              "enum": [
+                                                "source",
+                                                "facility",
+                                                "sink"
+                                              ]
+                                            },
+                                            "receivedKgPerDay": {
+                                              "type": "number"
+                                            },
+                                            "externalKgPerDay": {
+                                              "type": "number"
+                                            },
+                                            "outputKgPerDay": {
+                                              "type": "number"
+                                            },
+                                            "terminalKgPerDay": {
+                                              "type": "number"
+                                            },
+                                            "residualKgPerDay": {
+                                              "type": "number"
+                                            }
+                                          },
+                                          "required": [
+                                            "id",
+                                            "kind",
+                                            "receivedKgPerDay",
+                                            "externalKgPerDay",
+                                            "outputKgPerDay",
+                                            "terminalKgPerDay",
+                                            "residualKgPerDay"
+                                          ],
+                                          "additionalProperties": false
+                                        }
+                                      },
+                                      "externalKgPerDay": {
+                                        "type": "number"
+                                      },
+                                      "terminalKgPerDay": {
+                                        "type": "number"
+                                      },
+                                      "residualKgPerDay": {
+                                        "type": "number"
+                                      }
+                                    },
+                                    "required": [
+                                      "schemaVersion",
+                                      "scope",
+                                      "order",
+                                      "nodes",
+                                      "externalKgPerDay",
+                                      "terminalKgPerDay",
+                                      "residualKgPerDay"
+                                    ],
+                                    "additionalProperties": false
+                                  },
+                                  "authenticity": {
+                                    "const": "NOT_ESTABLISHED"
+                                  }
+                                },
+                                "required": [
+                                  "operation",
+                                  "thermalModelFingerprint",
+                                  "thermalRecordSha256",
+                                  "thermalFeedDeclaration",
+                                  "requestedKgPerDay",
+                                  "processedKgPerDay",
+                                  "bypassKgPerDay",
+                                  "unallocatedKgPerDay",
+                                  "externalAgentKgPerDay",
+                                  "declaredDisposalKgPerDay",
+                                  "otherBoundaryKgPerDay",
+                                  "unresolvedKgPerDay",
+                                  "baselineMinusDeclaredDisposalKgPerDay",
+                                  "terminalDispositions",
+                                  "network",
+                                  "ledger",
+                                  "authenticity"
+                                ],
+                                "additionalProperties": false
+                              },
+                              {
+                                "type": "null"
+                              }
+                            ]
+                          }
+                        },
+                        "required": [
+                          "basis",
+                          "baseline",
+                          "alternative"
+                        ],
+                        "additionalProperties": false
+                      },
+                      "units": {
+                        "type": "object",
+                        "properties": {
+                          "values.basis.projectRevision": {
+                            "const": "count"
+                          },
+                          "values.basis.designYear": {
+                            "const": "calendar year"
+                          },
+                          "values.basis.representedDays": {
+                            "const": "day/year"
+                          },
+                          "values.baseline.generatedKgPerDay": {
+                            "const": "kg/day"
+                          },
+                          "values.baseline.recycledKgPerDay": {
+                            "const": "kg/day"
+                          },
+                          "values.baseline.compostRetainedKgPerDay": {
+                            "const": "kg/day"
+                          },
+                          "values.baseline.landfillKgPerDay": {
+                            "const": "kg/day"
+                          },
+                          "values.alternative.requestedKgPerDay": {
+                            "const": "kg/day"
+                          },
+                          "values.alternative.processedKgPerDay": {
+                            "const": "kg/day"
+                          },
+                          "values.alternative.bypassKgPerDay": {
+                            "const": "kg/day"
+                          },
+                          "values.alternative.unallocatedKgPerDay": {
+                            "const": "kg/day"
+                          },
+                          "values.alternative.externalAgentKgPerDay": {
+                            "const": "kg/day"
+                          },
+                          "values.alternative.declaredDisposalKgPerDay": {
+                            "const": "kg/day"
+                          },
+                          "values.alternative.otherBoundaryKgPerDay": {
+                            "const": "kg/day"
+                          },
+                          "values.alternative.unresolvedKgPerDay": {
+                            "const": "kg/day"
+                          },
+                          "values.alternative.baselineMinusDeclaredDisposalKgPerDay": {
+                            "const": "kg/day"
+                          },
+                          "values.alternative.terminalDispositions[].kgPerDay": {
+                            "const": "kg/day"
+                          },
+                          "values.alternative.network.nodes[].externalKgPerDay": {
+                            "const": "kg/day"
+                          },
+                          "values.alternative.network.nodes[].maxIncomingKgPerDay": {
+                            "const": "kg/day"
+                          },
+                          "values.alternative.network.nodes[].outputs[].kgPerDay": {
+                            "const": "kg/day"
+                          },
+                          "values.alternative.network.routes[].kgPerDay": {
+                            "const": "kg/day"
+                          },
+                          "values.alternative.ledger.externalKgPerDay": {
+                            "const": "kg/day"
+                          },
+                          "values.alternative.ledger.terminalKgPerDay": {
+                            "const": "kg/day"
+                          },
+                          "values.alternative.ledger.residualKgPerDay": {
+                            "const": "kg/day"
+                          },
+                          "values.alternative.ledger.nodes[].receivedKgPerDay": {
+                            "const": "kg/day"
+                          },
+                          "values.alternative.ledger.nodes[].externalKgPerDay": {
+                            "const": "kg/day"
+                          },
+                          "values.alternative.ledger.nodes[].outputKgPerDay": {
+                            "const": "kg/day"
+                          },
+                          "values.alternative.ledger.nodes[].terminalKgPerDay": {
+                            "const": "kg/day"
+                          },
+                          "values.alternative.ledger.nodes[].residualKgPerDay": {
+                            "const": "kg/day"
+                          }
+                        },
+                        "required": [
+                          "values.basis.projectRevision",
+                          "values.basis.designYear",
+                          "values.basis.representedDays",
+                          "values.baseline.generatedKgPerDay",
+                          "values.baseline.recycledKgPerDay",
+                          "values.baseline.compostRetainedKgPerDay",
+                          "values.baseline.landfillKgPerDay",
+                          "values.alternative.requestedKgPerDay",
+                          "values.alternative.processedKgPerDay",
+                          "values.alternative.bypassKgPerDay",
+                          "values.alternative.unallocatedKgPerDay",
+                          "values.alternative.externalAgentKgPerDay",
+                          "values.alternative.declaredDisposalKgPerDay",
+                          "values.alternative.otherBoundaryKgPerDay",
+                          "values.alternative.unresolvedKgPerDay",
+                          "values.alternative.baselineMinusDeclaredDisposalKgPerDay",
+                          "values.alternative.terminalDispositions[].kgPerDay",
+                          "values.alternative.network.nodes[].externalKgPerDay",
+                          "values.alternative.network.nodes[].maxIncomingKgPerDay",
+                          "values.alternative.network.nodes[].outputs[].kgPerDay",
+                          "values.alternative.network.routes[].kgPerDay",
+                          "values.alternative.ledger.externalKgPerDay",
+                          "values.alternative.ledger.terminalKgPerDay",
+                          "values.alternative.ledger.residualKgPerDay",
+                          "values.alternative.ledger.nodes[].receivedKgPerDay",
+                          "values.alternative.ledger.nodes[].externalKgPerDay",
+                          "values.alternative.ledger.nodes[].outputKgPerDay",
+                          "values.alternative.ledger.nodes[].terminalKgPerDay",
+                          "values.alternative.ledger.nodes[].residualKgPerDay"
+                        ],
+                        "additionalProperties": false
+                      },
+                      "scientificStatus": {
+                        "const": "CITY_DESIGN_DAY_DECLARED_THERMAL_ALTERNATIVE"
+                      },
+                      "limitations": {
+                        "type": "array",
+                        "minItems": 1,
+                        "items": {
+                          "type": "string"
+                        }
+                      }
+                    },
+                    "required": [
+                      "values",
+                      "units",
+                      "scientificStatus",
+                      "limitations"
+                    ],
+                    "additionalProperties": false
+                  },
+                  {
+                    "type": "object",
+                    "properties": {
+                      "status": {
+                        "enum": [
+                          "MISSING_INPUT",
+                          "INVALID"
+                        ]
+                      },
+                      "issues": {
+                        "type": "array",
+                        "minItems": 1,
+                        "items": {
+                          "type": "object",
+                          "properties": {
+                            "field": {
+                              "type": "string"
+                            },
+                            "code": {
+                              "type": "string"
+                            },
+                            "message": {
+                              "type": "string"
+                            }
+                          },
+                          "required": [
+                            "field",
+                            "code",
+                            "message"
+                          ],
+                          "additionalProperties": false
+                        }
+                      },
+                      "limitations": {
+                        "type": "array",
+                        "minItems": 1,
+                        "items": {
+                          "type": "string"
+                        }
+                      }
+                    },
+                    "required": [
+                      "status",
+                      "issues",
+                      "limitations"
+                    ],
+                    "additionalProperties": false
+                  }
+                ]
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "issues": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "path": {
+                  "type": "string"
+                },
+                "code": {
+                  "type": "string"
+                },
+                "message": {
+                  "type": "string"
+                }
+              },
+              "required": [
+                "path",
+                "code",
+                "message"
+              ],
+              "additionalProperties": false
+            }
+          },
+          "warnings": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          },
+          "provenance": {
+            "type": "object",
+            "properties": {
+              "inputSha256": {
+                "type": [
+                  "string",
+                  "null"
+                ]
+              },
+              "verification": {
+                "const": "USER_SUPPLIED_UNVERIFIED"
+              },
+              "declarations": {
+                "type": "array"
+              },
+              "project": {
+                "type": [
+                  "object",
+                  "array",
+                  "null"
+                ]
+              }
+            },
+            "required": [
+              "inputSha256",
+              "verification",
+              "declarations",
+              "project"
+            ],
+            "additionalProperties": false
+          },
+          "model": {
+            "type": "object",
+            "properties": {
+              "package": {
+                "const": "@simplepuddin/openenviro-connect"
+              },
+              "packageVersion": {
+                "const": "0.1.0-alpha.7"
               },
               "id": {
                 "type": "string"
@@ -20892,7 +22041,7 @@
                 "const": "@simplepuddin/openenviro-connect"
               },
               "packageVersion": {
-                "const": "0.1.0-alpha.6"
+                "const": "0.1.0-alpha.7"
               },
               "id": {
                 "type": "string"
@@ -21403,7 +22552,7 @@
                 "const": "@simplepuddin/openenviro-connect"
               },
               "packageVersion": {
-                "const": "0.1.0-alpha.6"
+                "const": "0.1.0-alpha.7"
               },
               "id": {
                 "type": "string"
@@ -22019,7 +23168,7 @@
                 "const": "@simplepuddin/openenviro-connect"
               },
               "packageVersion": {
-                "const": "0.1.0-alpha.6"
+                "const": "0.1.0-alpha.7"
               },
               "id": {
                 "type": "string"
@@ -23392,7 +24541,7 @@
                 "const": "@simplepuddin/openenviro-connect"
               },
               "packageVersion": {
-                "const": "0.1.0-alpha.6"
+                "const": "0.1.0-alpha.7"
               },
               "id": {
                 "type": "string"
