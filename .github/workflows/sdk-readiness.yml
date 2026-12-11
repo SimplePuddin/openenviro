@@ -230,6 +230,25 @@ jobs:
         run: npm --prefix apps/web ci
       - name: Install locked connection dependencies without lifecycle scripts
         run: npm --prefix packages/connect ci --ignore-scripts
+      - name: Verify shared city thermal studio controller against Connect
+        run: node --import ./tools/connect/deny_net.mjs --test --test-reporter=tap tools/studios/city-thermal.test.mjs
+      - name: Build optional offline city thermal studio
+        run: node tools/studios/build_city_thermal.mjs . "${{ runner.temp }}/OpenEnviro_City_Thermal_Studio.html"
+      - name: Verify embedded studio calculation
+        run: node --experimental-vm-modules tools/studios/verify_embedded.mjs "${{ runner.temp }}/OpenEnviro_City_Thermal_Studio.html"
+      - name: Verify real offline studio browser
+        run: node tools/studios/verify_browser.mjs "${{ runner.temp }}/OpenEnviro_City_Thermal_Studio.html" "${{ runner.temp }}/oe-city-thermal-browser"
+      - name: Preserve separately downloadable studio and browser evidence
+        uses: actions/upload-artifact@v7
+        with:
+          name: city-thermal-studio-${{ matrix.os }}
+          path: |
+            ${{ runner.temp }}/OpenEnviro_City_Thermal_Studio.html
+            ${{ runner.temp }}/oe-city-thermal-browser/report.json
+            ${{ runner.temp }}/oe-city-thermal-browser/city-thermal-desktop.png
+            ${{ runner.temp }}/oe-city-thermal-browser/city-thermal-mobile-dark.png
+          if-no-files-found: error
+          retention-days: 14
       - name: Verify CLI, local MCP clients, installed package and Skill distribution
         run: python tools/connect/verify.py --root . --output "${{ runner.temp }}/oe-connect"
       - name: Preserve application acceptance evidence

@@ -17,7 +17,7 @@ OpenEnviro helps students and practitioners explore municipal solid-waste system
 | Treatment and disposal | Landfill capacity and geometry, gas, leachate, anaerobic digestion and waste-to-energy screening |
 | Analysis and learning | Scenario comparison, reports, data import/export, Academy exercises and three-language offline workspace |
 
-The source additionally includes separate declared-yield [pyrolysis and gasification models](docs/models/thermal-conversion.md) in TypeScript and Python. These are not yet available in the main web interface. The local [CLI, Skill and MCP package](packages/connect/README.md) exposes 18 read-only engineering and project tools and supports V1–V9 project archives. It is not an in-site language-model assistant.
+The source additionally includes separate declared-yield [pyrolysis and gasification models](docs/models/thermal-conversion.md) in TypeScript and Python. Detached screening is available in the main web interface. The local [CLI, Skill and MCP package](packages/connect/README.md) exposes 23 read-only engineering and project tools and supports V1–V9 project archives. It is not an in-site language-model assistant. The [optional offline city thermal studio](docs/development/optional-offline-studio.md) is a separately verified candidate, not part of the deployed main application or a new registry release.
 
 ## Software and reproducibility
 
