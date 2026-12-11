@@ -1,0 +1,174 @@
+#!/usr/bin/env python3
+"""Stage a bounded, opt-in Pages annex without changing the verified PWA shell."""
+from __future__ import annotations
+import argparse
+import hashlib
+import json
+from pathlib import Path
+import re
+import shutil
+import sys
+import time
+from urllib.parse import quote
+
+ROOT = Path(__file__).resolve().parents[2]
+sys.path.insert(0, str(ROOT / 'tools/sdk'))
+import remote_gate
+
+# Exact HTML accepted on Windows and Ubuntu in SDK Readiness #97. A future
+# studio change must update this identity through real studio acceptance.
+STUDIO_SHA = '8236d33570ba76c4660e1f263d26bfaa2cd5ae54d343c979f14187eb3ce79ea5'
+STUDIO_BYTES = 251229
+EXTRAS = {'studios/index.html', 'studios/city-thermal.html', 'studios/manifest.json'}
+MAX_ANNEX = 1024 * 1024 + 32 * 1024
+
+
+def require(ok, message):
+    if not ok:
+        raise ValueError(message)
+
+
+def sha(data):
+    return hashlib.sha256(data).hexdigest()
+
+
+def canonical(value):
+    return (json.dumps(value, sort_keys=True, indent=2, ensure_ascii=True, allow_nan=False) + '\n').encode('ascii')
+
+
+def ident(data):
+    return {'bytes': len(data), 'sha256': sha(data)}
+
+
+def valid_commit(commit):
+    require(isinstance(commit, str) and re.fullmatch(r'[0-9a-f]{64}', commit), 'Invalid exact source commit')
+
+
+def annex_bytes(studio, template, commit):
+    valid_commit(commit)
+    require(len(studio) == STUDIO_BYTES and sha(studio) == STUDIO_SHA, 'Studio bytes differ from exact accepted HTML')
+    require(len(template.encode('utf-8')) <= 32768, 'Catalog template exceeds bound')
+    text = template
+    for marker, value, count in [('@@SHA256@@', STUDIO_SHA, 1), ('@@COMMIT@@', commit, 1), ('@@SIZE@@', f'{len(studio)/1024:.1f}', 3)]:
+        require(text.count(marker) == count, 'Invalid catalog marker inventory')
+        text = text.replace(marker, value)
+    require('@@' not in text, 'Unresolved catalog marker')
+    index = text.encode('utf-8')
+    manifest = canonical({'schemaVersion': 1, 'scope': 'OPTIONAL_HOSTED_STUDIO_NOT_PWA_CACHE', 'sourceCommit': commit,
+                          'catalog': {'path': 'index.html', **ident(index)},
+                          'studios': [{'id': 'city-thermal', 'path': 'city-thermal.html', **ident(studio),
+                                       'languages': ['en', 'tr', 'de'], 'offlineUse': 'EXPLICIT_HTML_DOWNLOAD',
+                                       'automaticCache': False}]})
+    files = {'studios/index.html': index, 'studios/city-thermal.html': studio, 'studios/manifest.json': manifest}
+    require(sum(map(len, files.values())) <= MAX_ANNEX, 'Hosted annex exceeds separate bound')
+    return files
+
+
+def inspect_stage(dist, staged, files):
+    shell, core = remote_gate.inspect_dist(dist)
+    require(not any(n.casefold().startswith('studios/') or n.casefold() == 'studios' for n in core), 'Core/annex path collision')
+    names = set()
+    for p in staged.rglob('*'):
+        require(not p.is_symlink(), 'Symlink in staged Pages')
+        if p.is_file():
+            names.add(p.relative_to(staged).as_posix())
+        else:
+            require(p.is_dir(), 'Unsupported staged Pages object')
+    require(names == set(core) | EXTRAS, 'Staged Pages file inventory differs')
+    for name, entry in core.items():
+        raw = (staged / name).read_bytes()
+        require(len(raw) == entry['size'] and sha(raw) == entry['sha256'] and raw == (dist / name).read_bytes(), 'Core byte mismatch: ' + name)
+    require(set(files) == EXTRAS, 'Annex inventory differs')
+    for name, expected in files.items():
+        require((staged / name).read_bytes() == expected, 'Annex byte mismatch: ' + name)
+    return {'status': 'PASS', 'scope': 'PAGES_STAGING_NOT_LIVE_ACCEPTANCE', 'shell': shell['version'],
+            'coreFiles': len(core), 'coreBytes': sum(x['size'] for x in core.values()), 'coreByteMatch': True,
+            'annexFiles': {name: ident(data) for name, data in sorted(files.items())},
+            'annexBytes': sum(map(len, files.values())), 'automaticCache': False}
+
+
+def stage(root, dist, studio, out, commit):
+    root, dist, studio, out = map(Path, (root, dist, studio, out))
+    root, dist = root.resolve(strict=True), dist.resolve(strict=True)
+    require(studio.is_file() and not studio.is_symlink() and studio.stat().st_size == STUDIO_BYTES, 'Invalid studio source file')
+    require(not out.exists() and not out.is_symlink(), 'Staging output must be new')
+    out = out.resolve()
+    require(not out.is_relative_to(root) and not out.is_relative_to(dist), 'Staging must remain outside source and core distribution')
+    files = annex_bytes(studio.read_bytes(), (root/'tools/studios/catalog.html').read_text(encoding='utf-8'), commit)
+    _, core = remote_gate.inspect_dist(dist)
+    require(not any(n.casefold().startswith('studios/') or n.casefold() == 'studios' for n in core), 'Core/annex path collision')
+    out.mkdir()
+    try:
+        for name in core:
+            target = out / name
+            target.parent.mkdir(parents=True, exist_ok=True)
+            target.write_bytes((dist / name).read_bytes())
+        for name, raw in files.items():
+            target = out / name
+            target.parent.mkdir(parents=True, exist_ok=True)
+            with target.open('xb') as f:
+                f.write(raw)
+        report = inspect_stage(dist, out, files)
+        return {**report, 'sourceCommit': commit}
+    except BaseException:
+        shutil.rmtree(out)
+        raise
+
+
+def verify_live(staged, report, commit, attempts=8, *, fetch=None, pause=None):
+    """Compare every optional hosted byte, independently of core Pages checks."""
+    valid_commit(commit)
+    require(type(attempts) is int and 1 <= attempts <= 8, 'Invalid attempt count')
+    require(report.get('status') == 'PASS' and report.get('sourceCommit') == commit and report.get('coreByteMatch') is True and report.get('automaticCache') is False, 'Missing exact staging acceptance')
+    require(set(report['annexFiles']) == EXTRAS, 'Invalid annex report paths')
+    staged = Path(staged).resolve(strict=True)
+    expected = {}
+    for name, metadata in report['annexFiles'].items():
+        p = staged / name
+        require(p.is_file() and not p.is_symlink() and p.resolve().is_relative_to(staged), 'Invalid local annex path')
+        require(p.stat().st_size <= MAX_ANNEX, 'Invalid local annex size')
+        raw = p.read_bytes()
+        require(ident(raw) == metadata, 'Local annex byte mismatch: ' + name)
+        expected[name] = raw
+    require(sum(map(len, expected.values())) == report['annexBytes'] <= MAX_ANNEX, 'Invalid annex size evidence')
+    require(ident(expected['studios/city-thermal.html']) == {'bytes': STUDIO_BYTES, 'sha256': STUDIO_SHA}, 'Unaccepted studio bytes')
+    fetch = fetch or remote_gate.fetch
+    pause = pause or time.sleep
+    last = {'status': 'UNAVAILABLE'}
+    for i in range(attempts):
+        query = f'?oe={commit}&verify={i}-{time.time_ns()}'
+        try:
+            order = ['studios/manifest.json', 'studios/index.html', 'studios/city-thermal.html', 'studios/manifest.json']
+            for name in order:
+                raw = fetch(remote_gate.PAGES + quote(name, safe='/') + query, len(expected[name]))
+                if raw != expected[name]:
+                    last = {'status': 'ASSET_MISMATCH', 'asset': name}
+                    break
+            else:
+                return {'status': 'PASS', 'scope': 'HOSTED_OPTIONAL_ANNEX_BYTE_MATCH', 'sourceCommit': commit,
+                        'filesCompared': len(expected), 'annexBytes': report['annexBytes'], 'localByteMatch': True,
+                        'studioSha256': STUDIO_SHA, 'automaticCache': False}
+        except (OSError, ValueError, KeyError, TypeError) as exc:
+            last = {'status': 'UNAVAILABLE', 'reason': type(exc).__name__}
+        if i+1 < attempts:
+            pause(15)
+    return last
+
+
+def main():
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument('--root', type=Path, default=ROOT)
+    parser.add_argument('--dist', type=Path, required=True)
+    parser.add_argument('--studio', type=Path, required=True)
+    parser.add_argument('--out', type=Path, required=True)
+    parser.add_argument('--commit', required=True)
+    parser.add_argument('--report', type=Path, required=True)
+    a = parser.parse_args()
+    report = stage(a.root, a.dist, a.studio, a.out, a.commit)
+    with a.report.open('xb') as f:
+        f.write(canonical(report))
+    print(json.dumps(report, sort_keys=True))
+
+
+if __name__ == '__main__':
+    main()

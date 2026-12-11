@@ -1,0 +1,144 @@
+"""Deterministic staging and live verification fault tests; no external requests."""
+import copy
+from html.parser import HTMLParser
+import json
+from pathlib import Path
+import sys
+import tempfile
+import unittest
+from unittest.mock import patch
+from urllib.parse import urlsplit
+
+sys.path.insert(0, str(Path(__file__).resolve().parents[1] / 'studios'))
+import hosted_catalog as h
+from test_remote_pages import wire
+
+COMMIT = 'a' * 64
+
+
+class Links(HTMLParser):
+    def __init__(self):
+        super().__init__(); self.links=[]; self.tags=[]
+    def handle_starttag(self, tag, pairs):
+        self.tags.append(tag)
+        if tag == 'a': self.links.append(dict(pairs))
+
+
+class CatalogTests(unittest.TestCase):
+    def setUp(self):
+        self.tmp = tempfile.TemporaryDirectory(); self.addCleanup(self.tmp.cleanup)
+        self.base = Path(self.tmp.name); self.root = self.base/'repo'; self.dist=self.root/'dist'
+        self.dist.mkdir(parents=True)
+        template = self.root/'tools/studios/catalog.html'; template.parent.mkdir(parents=True)
+        template.write_bytes((h.ROOT/'tools/studios/catalog.html').read_bytes())
+        entries=[]
+        for name in sorted(h.remote_gate.REQUIRED):
+            p=self.dist/name; p.parent.mkdir(parents=True,exist_ok=True); raw=name.encode(); p.write_bytes(raw)
+            entries.append({'path':name,'size':len(raw),'sha256':h.sha(raw)})
+        self.shell={'version':'a'*32,'entries':entries}
+        self.write_shell()
+        self.studio=self.base/'studio.html'; self.studio.write_bytes(b'fixture HTML')
+        a=patch.object(h,'STUDIO_SHA',h.sha(self.studio.read_bytes())); b=patch.object(h,'STUDIO_BYTES',self.studio.stat().st_size)
+        a.start(); b.start(); self.addCleanup(a.stop); self.addCleanup(b.stop)
+        self.out=self.base/'staged'
+
+    def write_shell(self):
+        (self.dist/'openenviro-shell.json').write_bytes(h.canonical(self.shell))
+        (self.dist/'sw.js').write_bytes(wire(self.shell))
+
+    def stage(self):
+        return h.stage(self.root,self.dist,self.studio,self.out,COMMIT)
+
+    def transport(self,url,limit):
+        p=urlsplit(url); self.assertEqual(p.netloc,'simplepuddin.github.io')
+        raw=(self.out/p.path.removeprefix('/openenviro/')).read_bytes()
+        self.assertLessEqual(len(raw),limit); return raw
+
+    def test_exact_core_and_opt_in_inventory(self):
+        before=h.remote_gate.inspect_dist(self.dist); report=self.stage()
+        self.assertEqual(h.remote_gate.inspect_dist(self.dist),before)
+        self.assertEqual(report['coreFiles'],len(before[1]))
+        self.assertEqual(report['coreBytes'],sum(e['size'] for e in before[1].values()))
+        self.assertEqual(set(report['annexFiles']),h.EXTRAS)
+        self.assertFalse(report['automaticCache'])
+        self.assertEqual(report['sourceCommit'],COMMIT)
+        self.assertEqual((self.out/'studios/city-thermal.html').read_bytes(),self.studio.read_bytes())
+        m=json.loads((self.out/'studios/manifest.json').read_bytes())
+        self.assertEqual(m['sourceCommit'],COMMIT)
+        self.assertEqual(m['catalog']['sha256'],h.sha((self.out/'studios/index.html').read_bytes()))
+        self.assertEqual(m['studios'][0]['sha256'],h.STUDIO_SHA)
+        self.assertIs(m['studios'][0]['automaticCache'],False)
+        parser=Links(); parser.feed((self.out/'studios/index.html').read_text(encoding='utf-8'))
+        self.assertFalse(set(parser.tags)&{'script','form','iframe','img','link'})
+        self.assertEqual(len([a for a in parser.links if a.get('download')=='OpenEnviro_City_Thermal_Studio.html' and a.get('href')=='city-thermal.html']),3)
+        self.assertEqual(len([a for a in parser.links if a.get('href')=='city-thermal.html' and 'download' not in a]),3)
+        self.assertEqual({a['href'] for a in parser.links},{'#en','#tr','#de','../','city-thermal.html','manifest.json','../license.txt'})
+        with self.assertRaises(ValueError):h.remote_gate.inspect_dist(self.out) # not an offline shell
+
+    def test_wrong_studio_same_size_fails_before_staging(self):
+        raw=self.studio.read_bytes();self.studio.write_bytes(b'X'+raw[1:])
+        with self.assertRaises(ValueError):self.stage()
+        self.assertFalse(self.out.exists())
+
+    def test_bad_template_marker(self):
+        p=self.root/'tools/studios/catalog.html'; p.write_bytes(p.read_bytes().replace(b'@@SHA256@@',b'missing'))
+        with self.assertRaises(ValueError):self.stage()
+        self.assertFalse(self.out.exists())
+
+    def test_invalid_core_fails_before_staging(self):
+        (self.dist/'untracked.txt').write_bytes(b'secret')
+        with self.assertRaises(ValueError):self.stage()
+        self.assertFalse(self.out.exists())
+
+    def test_casefold_collision_fails(self):
+        name='Studios/index.html'; p=self.dist/name; p.parent.mkdir(); p.write_bytes(b'collision')
+        self.shell['entries'].append({'path':name,'size':9,'sha256':h.sha(b'collision')}); self.shell['entries'].sort(key=lambda e:e['path']);self.write_shell()
+        with self.assertRaisesRegex(ValueError,'collision'):self.stage()
+        self.assertFalse(self.out.exists())
+
+    def test_output_cannot_overwrite_or_contaminate_source(self):
+        self.stage(); sentinel=self.out/'studios/index.html'; raw=sentinel.read_bytes()
+        with self.assertRaises(ValueError):self.stage()
+        self.assertEqual(sentinel.read_bytes(),raw)
+        with self.assertRaises(ValueError):h.stage(self.root,self.dist,self.studio,self.root/'new',COMMIT)
+        self.assertFalse((self.root/'new').exists())
+
+    def test_stage_detects_extra_and_corrupted_core(self):
+        self.stage(); files={n:(self.out/n).read_bytes() for n in h.EXTRAS}
+        p=self.out/'index.html';raw=p.read_bytes();p.write_bytes(b'X'+raw[1:])
+        with self.assertRaisesRegex(ValueError,'Core byte mismatch'):h.inspect_stage(self.dist,self.out,files)
+        p.write_bytes(raw); (self.out/'private.txt').write_bytes(b'private')
+        with self.assertRaisesRegex(ValueError,'inventory differs'):h.inspect_stage(self.dist,self.out,files)
+
+    def test_live_exact_and_stale_bytes(self):
+        report=self.stage();calls=[]
+        def fetch(url,limit):calls.append(url);return self.transport(url,limit)
+        live=h.verify_live(self.out,report,COMMIT,1,fetch=fetch)
+        self.assertEqual(live['status'],'PASS');self.assertEqual(live['filesCompared'],3)
+        self.assertEqual(len(calls),4); self.assertIn('manifest.json?',calls[0]); self.assertIn('manifest.json?',calls[-1])
+        def changed(url,limit):
+            raw=self.transport(url,limit);return b'X'+raw[1:] if 'city-thermal.html?' in url else raw
+        self.assertEqual(h.verify_live(self.out,report,COMMIT,1,fetch=changed),{'status':'ASSET_MISMATCH','asset':'studios/city-thermal.html'})
+
+    def test_mixed_live_deploy_detected(self):
+        report=self.stage(); calls=0
+        def changed(url,limit):
+            nonlocal calls
+            raw=self.transport(url,limit)
+            if 'manifest.json?' in url:
+                calls+=1
+                if calls==2:return b'X'+raw[1:]
+            return raw
+        self.assertEqual(h.verify_live(self.out,report,COMMIT,1,fetch=changed)['asset'],'studios/manifest.json')
+
+    def test_invalid_local_and_unavailable_remote_fail_closed(self):
+        report=self.stage(); bad=copy.deepcopy(report); bad['annexFiles']['../private.txt']=bad['annexFiles'].pop('studios/index.html')
+        for invalid,commit in [(bad,COMMIT),(report,'b'*64)]:
+            with self.assertRaises(ValueError):h.verify_live(self.out,invalid,commit,1,fetch=lambda *_:self.fail('network contacted'))
+        def unavailable(*_):raise OSError('offline')
+        self.assertEqual(h.verify_live(self.out,report,COMMIT,1,fetch=unavailable)['status'],'UNAVAILABLE')
+        p=self.out/'studios/index.html';p.write_bytes(b'tampered')
+        with self.assertRaises(ValueError):h.verify_live(self.out,report,COMMIT,1,fetch=lambda *_:self.fail('network contacted'))
+
+
+if __name__=='__main__':unittest.main()

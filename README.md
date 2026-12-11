@@ -4,7 +4,7 @@ Public-source environmental engineering simulation and education software. Free 
 
 [![Web CI](https://github.com/SimplePuddin/openenviro/actions/workflows/ci.yml/badge.svg)](https://github.com/SimplePuddin/openenviro/actions/workflows/ci.yml) [![SDK CI](https://github.com/SimplePuddin/openenviro/actions/workflows/sdk-readiness.yml/badge.svg)](https://github.com/SimplePuddin/openenviro/actions/workflows/sdk-readiness.yml) [![Rights](https://img.shields.io/badge/rights-interim-blue)](LICENSE)
 
-**[Launch the application](https://simplepuddin.github.io/openenviro/)** · [Documentation](docs/README.md) · [Releases](https://github.com/SimplePuddin/openenviro/releases) · [Roadmap](ROADMAP.md)
+**[Launch the application](https://simplepuddin.github.io/openenviro/)** · [Optional studios](https://simplepuddin.github.io/openenviro/studios/) · [Documentation](docs/README.md) · [Releases](https://github.com/SimplePuddin/openenviro/releases) · [Roadmap](ROADMAP.md)
 
 OpenEnviro helps students and practitioners explore municipal solid-waste systems, compare scenarios and estimate conceptual infrastructure requirements. Calculations run locally in the browser. No application account is required.
 
@@ -17,7 +17,7 @@ OpenEnviro helps students and practitioners explore municipal solid-waste system
 | Treatment and disposal | Landfill capacity and geometry, gas, leachate, anaerobic digestion and waste-to-energy screening |
 | Analysis and learning | Scenario comparison, reports, data import/export, Academy exercises and three-language offline workspace |
 
-The source additionally includes separate declared-yield [pyrolysis and gasification models](docs/models/thermal-conversion.md) in TypeScript and Python. Detached screening is available in the main web interface. The local [CLI, Skill and MCP package](packages/connect/README.md) exposes 23 read-only engineering and project tools and supports V1–V9 project archives. It is not an in-site language-model assistant. The [optional offline city thermal studio](docs/development/optional-offline-studio.md) is a separately verified candidate, not part of the deployed main application or a new registry release.
+The source additionally includes separate declared-yield [pyrolysis and gasification models](docs/models/thermal-conversion.md) in TypeScript and Python. Detached screening is available in the main web interface. The local [CLI, Skill and MCP package](packages/connect/README.md) exposes 23 read-only engineering and project tools and supports V1–V9 project archives. It is not an in-site language-model assistant. The [optional offline city thermal studio](docs/development/optional-offline-studio.md) is separately verified on Windows and Linux. The [studio catalog](https://simplepuddin.github.io/openenviro/studios/) is an independent Pages annex (available after PR30B deployment), not part of the required PWA cache or a new registry release.
 
 ## Software and reproducibility
 

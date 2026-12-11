@@ -1,14 +1,14 @@
 {
   "schemaVersion": 1,
   "acceptedBaseline": {
-    "commit": "67e3aca0eee039cfbca2611a80f9bd97785badce990157e1a697bdcc58f9fed6",
-    "tree": "cb73e832a00d15ac5ece680bc04138d4806058b46e60702ec849a8263de0e1db",
-    "sourceCount": 937,
+    "commit": "4a79a4b84079babe587b513191afade4389567ed063aec355d8bb7478978e9d8",
+    "tree": "ac73108000c39b23ff06e3b45f3ac0e0f340dee782112cfffd228ba0ce89a8a1",
+    "sourceCount": 947,
     "nativeStatus": "DEPLOYED_VERIFIED",
-    "sourceZipSha256": "b48599e9de439dc0bc87c3314498c0519703779e0a89200285bb1205a57b40c2",
+    "sourceZipSha256": "b6acbb6e602715cc0098df2159077b804fd3cc12edd788e0286f962744889f7a",
     "ciRuns": {
-      "web": 48714046697,
-      "sdk": 48714046776
+      "web": 48742829519,
+      "sdk": 48742829528
     },
     "typescriptTests": 3732,
     "pythonTests": 440,
@@ -16,21 +16,19 @@
     "connectTools": 23,
     "shell": "79634b9340099976ae1b0ee8ed9c6038",
     "sourceZipScope": "CI_DEVELOPMENT_HANDOFF",
-    "sourceArtifactId": 16488375119,
+    "sourceArtifactId": 16500670819,
     "nativeReceiptPublished": true
   },
   "increment": {
-    "name": "PR30A FIX2 optional offline city thermal decision studio",
+    "name": "PR30B hosted optional studio catalog",
     "status": "CANDIDATE_UNTIL_EXACT_COMMIT_EVIDENCE",
     "scope": [
-      "Reuse the accepted standalone AD compiler; separately downloadable single HTML with a 1 MiB file limit, no main PWA changes.",
-      "Shared city thermal computation extracted from Connect; preserve tool schema and equations, record updated source fingerprint.",
-      "Explicit V1 and verified thermal file import, opt-in synthetic teaching inputs and dispositions, read-only design-day alternative, localized display and reproducible JSON export.",
-      "Separate source, embedded and real offline browser gates on Windows and Linux; unchanged main PWA distribution, previous 247 browser checks and 23 Connect tools.",
-      "FIX1: Linux Chromium CDP pipe first, bounded clean-profile loopback fallback only before application tests; retain Windows WebSocket and preserve startup diagnostics. No browser acceptance bypass.",
-      "FIX2: natural long-word wrapping and bounded responsive grids; strict usable-viewport width and 44 px control height for all nine language/viewport pairs; retain diagnostics and all required gates."
+      "Publish a separately staged static EN/TR/DE catalog and opt-in HTML download, outside the core PWA distribution and service worker inventory.",
+      "Require the accepted cross-platform Studio HTML SHA-256, bounded allowlist and byte-identical core files.",
+      "CI and native browser navigation, download identity and responsive checks; separate exact live annex verification after core Pages byte acceptance.",
+      "No scientific equation, archive, SDK, registry, automatic cache installation or main UI changes."
     ],
-    "next": "After exact acceptance, assess hosted discovery and optional module installation without removing existing offline functionality or silently changing budgets. Extend user-facing decision tasks and actual AI provider access separately."
+    "next": "After acceptance, connect live project ownership and conserved material vectors with explicit review and no silent archive mutation; assess measured main workspace discovery and real AI provider access separately."
   },
   "scientific": {
     "reference": "OPEN_REFERENCE_DISCREPANCY",

@@ -1,10 +1,10 @@
-# Optional offline decision studio (PR30A FIX2 candidate)
+# Optional offline decision studio (accepted PR30A FIX2)
 
 ## Capacity decision
 
 The accepted PR29C FIX1 production preflight (run 48714046697, artifact 16486778806) measures 1,194,116 bytes of full offline distribution against 1,200,000, leaving 5,884 bytes. Startup gzip is 260,414 / 270,000. Lazy loading alone cannot increase full-cache capacity. Do not silently enlarge either budget or remove any current offline function.
 
-This slice reuses the existing AD single-file workbench compiler and its import-map embedding pattern. The optional city thermal studio has a separate hard 1 MiB file limit; it is not copied into `apps/web/dist`, not automatically fetched, and not installed into the main service worker. The main PWA remains exactly byte-identical to the accepted release, enforced by the native candidate gate. The standalone file needs a modern browser with local file access, ES modules/import maps and WebCrypto. It has no network connection, account, storage, external scripts or provider requirement. A hosted catalog, integrated navigation and any future cache-tier migration remain separate product decisions.
+This slice reuses the existing AD single-file workbench compiler and its import-map embedding pattern. The optional city thermal studio has a separate hard 1 MiB file limit; it is not copied into `apps/web/dist`, not automatically fetched, and not installed into the main service worker. The main PWA remains exactly byte-identical to the accepted release, enforced by the native candidate gate. The standalone file needs a modern browser with local file access, ES modules/import maps and WebCrypto. It has no network connection, account, storage, external scripts or provider requirement. PR30B prepares a [separate hosted catalog](hosted-studio-catalog.md); integrated main-app navigation and future cache-tier migration remain separate decisions.
 
 ## Use
 
@@ -18,7 +18,7 @@ The original Connect PR29C adapter is now one shared TypeScript implementation, 
 
 ## Acceptance
 
-The existing SDK OS matrix runs source controller tests, actual single-file compilation, embedded-module execution, and a separate offline real-browser test, preserving the existing Connect and PWA gates. The real-browser test covers empty start, explicit examples and fates, independent balances, stale and unresolved results, added steam, actual JSON download/replay, V1 file import, corrupted input rejection, three languages, three viewports and no HTTP requests or uncaught exceptions. The native installer requires the standalone browser receipt and file hash before candidate submission and retains the full original 247 main PWA browser checks and exact local/live verification. The new HTML is available separately only after this increment's gates pass. A preparation build and embedded VM test are not browser acceptance or external scientific validation.
+The existing SDK OS matrix runs source controller tests, actual single-file compilation, embedded-module execution, and a separate offline real-browser test, preserving the existing Connect and PWA gates. The real-browser test covers empty start, explicit examples and fates, independent balances, stale and unresolved results, added steam, actual JSON download/replay, V1 file import, corrupted input rejection, three languages, three viewports and no HTTP requests or uncaught exceptions. The native installer requires the standalone browser receipt and file hash before candidate submission and retains the full original 247 main PWA browser checks and exact local/live verification. PR30A FIX2 cleared the native and hosted gates on the same exact source; SDK Readiness run 48742829528 preserves identical Windows and Linux HTML and 13 browser checks per OS. A preparation build and embedded VM test are not browser acceptance or external scientific validation.
 
 ### Cross-platform browser startup (FIX1)
 

@@ -6,7 +6,12 @@
 - Publish only allowlisted CI evidence; keep native raw logs and personal plans in private local backups. Record native acceptance separately from CI and external scientific validation.
 - Clarify maintainer attribution, candidate SDK metadata and published release scope; preserve prior tags, scientific engines and production web assets.
 
-### PR30A FIX2 candidate - Optional offline city thermal studio
+### PR30B candidate - Hosted optional studio catalog
+
+- Stage a separate three-language catalog and exact accepted city thermal HTML under `studios/` on GitHub Pages; preserve every existing core PWA byte and cache budget. No implicit download or automatic cache installation.
+- Require allowlisted staging, actual browser download and navigation, and exact live annex byte verification in addition to the existing core deployment and SDK gates.
+
+### PR30A FIX2 accepted - Optional offline city thermal studio
 
 - Add a separate single-file browser decision studio using the existing offline workbench renderer. Preserve the current PWA bytes and all accepted offline functions and budgets.
 - Share the existing city thermal alternative calculation between the studio and Connect; retain all tool schemas and model equations, update the source fingerprint to cover the extracted adapter. Explicit V1 and thermal record import, declared terminal fates, EN/TR/DE, no automatic application and replayable JSON export.
