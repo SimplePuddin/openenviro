@@ -6,7 +6,12 @@
 - Publish only allowlisted CI evidence; keep native raw logs and personal plans in private local backups. Record native acceptance separately from CI and external scientific validation.
 - Clarify maintainer attribution, candidate SDK metadata and published release scope; preserve prior tags, scientific engines and production web assets.
 
-### PR30B candidate - Hosted optional studio catalog
+### PR31A candidate - Project-bound material routing preview
+
+- Add independent Node/Python source CLIs for read-only V5 archive-bound component allocation, with explicit destinations, wet/water/dry and six-element conservation, retained uncharacterized mass and parallel biodegradable/remaining dry views. Reject stale, overlapping service and incomplete plans.
+- Add synthetic hand-calculated example, exact-source cross-language and invalid-input verification. No automatic project mutation, new public SDK, facility transformation or core web/cache change.
+
+### PR30B accepted - Hosted optional studio catalog
 
 - Stage a separate three-language catalog and exact accepted city thermal HTML under `studios/` on GitHub Pages; preserve every existing core PWA byte and cache budget. No implicit download or automatic cache installation.
 - Require allowlisted staging, actual browser download and navigation, and exact live annex byte verification in addition to the existing core deployment and SDK gates.

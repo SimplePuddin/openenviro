@@ -1,8 +1,8 @@
-# Hosted optional studio catalog (PR30B candidate)
+# Hosted optional studio catalog (accepted PR30B)
 
 ## User path
 
-After PR30B is deployed, open `https://simplepuddin.github.io/openenviro/studios/` or the README's Optional studios link. Choose English, Turkish or German instructions. Open the Studio online, or explicitly download `OpenEnviro_City_Thermal_Studio.html` for use without internet. It is the exact same self-contained file on both paths. The catalog states the file size, SHA-256, source commit and engineering scope; it contains no scripts, tracking, accounts or automatic module installation. The Studio does not change the main project or automatically share files. Its accepted V1 city and thermal JSON input and output restrictions remain unchanged.
+Open `https://simplepuddin.github.io/openenviro/studios/` or the README's Optional studios link. Choose English, Turkish or German instructions. Open the Studio online, or explicitly download `OpenEnviro_City_Thermal_Studio.html` for use without internet. It is the exact same self-contained file on both paths. The catalog states the file size, SHA-256, source commit and engineering scope; it contains no scripts, tracking, accounts or automatic module installation. The Studio does not change the main project or automatically share files. Its accepted V1 city and thermal JSON input and output restrictions remain unchanged.
 
 ## Measured distribution decision
 

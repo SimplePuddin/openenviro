@@ -17,7 +17,9 @@ OpenEnviro helps students and practitioners explore municipal solid-waste system
 | Treatment and disposal | Landfill capacity and geometry, gas, leachate, anaerobic digestion and waste-to-energy screening |
 | Analysis and learning | Scenario comparison, reports, data import/export, Academy exercises and three-language offline workspace |
 
-The source additionally includes separate declared-yield [pyrolysis and gasification models](docs/models/thermal-conversion.md) in TypeScript and Python. Detached screening is available in the main web interface. The local [CLI, Skill and MCP package](packages/connect/README.md) exposes 23 read-only engineering and project tools and supports V1–V9 project archives. It is not an in-site language-model assistant. The [optional offline city thermal studio](docs/development/optional-offline-studio.md) is separately verified on Windows and Linux. The [studio catalog](https://simplepuddin.github.io/openenviro/studios/) is an independent Pages annex (available after PR30B deployment), not part of the required PWA cache or a new registry release.
+The source additionally includes separate declared-yield [pyrolysis and gasification models](docs/models/thermal-conversion.md) in TypeScript and Python. Detached screening is available in the main web interface. The local [CLI, Skill and MCP package](packages/connect/README.md) exposes 23 read-only engineering and project tools and supports V1–V9 project archives. It is not an in-site language-model assistant. The [optional offline city thermal studio](docs/development/optional-offline-studio.md) is separately verified on Windows and Linux. The [studio catalog](https://simplepuddin.github.io/openenviro/studios/) is an independent Pages annex (deployed PR30B), not part of the required PWA cache or a new registry release.
+
+The [project-bound material routing preview](docs/models/project-material-routing.md) is a candidate source CLI for explicitly allocating one replayed V5 municipal material stream while preserving wet/dry, water and element balances. It does not alter the project or infer facility performance.
 
 ## Software and reproducibility
 

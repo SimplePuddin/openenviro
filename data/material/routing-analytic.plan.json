@@ -1,0 +1,62 @@
+{
+  "allocations": [
+    {
+      "componentIndex": 0,
+      "componentName": "Fibre",
+      "shares": [
+        {
+          "destinationId": "sorting-inlet",
+          "fraction": 0.75
+        },
+        {
+          "destinationId": "disposal",
+          "fraction": 0.25
+        }
+      ]
+    },
+    {
+      "componentIndex": 1,
+      "componentName": "Organics",
+      "shares": [
+        {
+          "destinationId": "sorting-inlet",
+          "fraction": 0.5
+        },
+        {
+          "destinationId": "disposal",
+          "fraction": 0.25
+        },
+        {
+          "destinationId": "unresolved",
+          "fraction": 0.25
+        }
+      ]
+    }
+  ],
+  "basis": {
+    "archiveSha256": "15d62312debdb128318fd70ef085d86a99997c689ac83d709df6563ef3992701",
+    "designYear": 2027,
+    "materialModelFingerprint": "sha256:9acb8c2a48c2ac8def6e80d1f686b01d60bbe1932671bddf148d2dec272b79d5",
+    "projectId": "engineering-medium",
+    "projectRevision": 3,
+    "representedDays": 365,
+    "selectedShare": 1,
+    "sourceStream": "municipal.generated",
+    "unit": "t/day"
+  },
+  "destinations": [
+    {
+      "id": "sorting-inlet",
+      "disposition": "FACILITY_INLET"
+    },
+    {
+      "id": "disposal",
+      "disposition": "DISPOSAL"
+    },
+    {
+      "id": "unresolved",
+      "disposition": "UNRESOLVED"
+    }
+  ],
+  "schema": "openenviro-material-routing-plan-v1"
+}
