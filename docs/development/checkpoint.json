@@ -1,35 +1,35 @@
 {
   "schemaVersion": 1,
   "acceptedBaseline": {
-    "commit": "25bb07cf0062e4450d479ba2f1d457e4670972924ba16728a0a2fa5b241eb235",
-    "tree": "a3816640c5f5d0fc148a63a8e7ad9cdaa3defb80c7e8dc69a75015c02c7b64aa",
-    "sourceCount": 924,
+    "commit": "4fc082a82406f38ddb4f6f24bd0c4b0cc4390e002e945f65ad58f154808e8a63",
+    "tree": "a2060db9ac7d23249e9b0773c2625d6a6c1b4e3933e46c447ba58610af1b4001",
+    "sourceCount": 930,
     "nativeStatus": "DEPLOYED_VERIFIED",
-    "sourceZipSha256": "d4dc7276ee0d142df21fdd955f69a98b19865a1d88933649db696d505e944b04",
+    "sourceZipSha256": "543bf5d385eafd9f44cc0a1b145081dbc35c7b96eb1800f9c955b2ddb6779043",
     "ciRuns": {
-      "web": 48610934837,
-      "sdk": 48610934635
+      "web": 48628115087,
+      "sdk": 48628115869,
+      "python": 48628115184
     },
-    "typescriptTests": 3667,
-    "pythonTests": 436,
+    "typescriptTests": 3707,
+    "pythonTests": 440,
     "browserChecks": 242,
     "connectTools": 18,
     "shell": "00a2d387f685e940904de094a905df25",
     "sourceZipScope": "CI_DEVELOPMENT_HANDOFF",
-    "sourceArtifactId": 16435398753,
+    "sourceArtifactId": 16447940319,
     "nativeReceiptPublished": true
   },
   "increment": {
-    "name": "Common facility network V1: explicit daily gross-mass routing and thermal record adapter",
+    "name": "Connect alpha.6: explicit thermal screening and facility routing tools",
     "status": "CANDIDATE_UNTIL_EXACT_COMMIT_EVIDENCE",
     "scope": [
-      "bounded typed directed acyclic network; unique external stream IDs, explicit ports, route quantities and terminals",
-      "capacity and separate provenance declarations; port, node and global gross-mass balance",
-      "replayed pyrolysis/gasification record adapter, explicit bypass and external agents",
-      "TypeScript/Python parity and installed SDK entry points; no web imports, archive format or solver changes",
-      "SDK workflow-wide bytecode suppression and strict clean-source parity receipt before and after execution; retain failed PR28C candidate evidence"
+      "four typed read-only tools through existing facade, CLI, MCP and local Skill wrapper",
+      "strict record replay, explicit destinations, gross mass validation, per-field units and model fingerprints",
+      "source and installed adapter tests, modern/legacy client tests, existing cross-language gates",
+      "no new numerical models, web imports, archive schema, provider or registry publication"
     ],
-    "next": "After exact acceptance, connect thermal and facility network to CLI/MCP with explicit tool contracts. Measure and design optional offline module packs without changing full offline coverage or hard limits. Expand wet/dry/element/energy ledgers and shared project ownership before routing live city scenarios."
+    "next": "After exact acceptance, prioritize a user-facing guided workflow and evidence-based separate initial/offline module budgets; integrate shared facility ownership and conserved material vectors. Real LLM provider access requires a separate authorized end-to-end demonstration."
   },
   "scientific": {
     "reference": "OPEN_REFERENCE_DISCREPANCY",
@@ -39,7 +39,7 @@
   "compatibility": {
     "webBytesFrozen": true,
     "archives": "V1-V9",
-    "connect": "0.1.0-alpha.5",
+    "connect": "0.1.0-alpha.6",
     "publishedTagsUnchanged": true,
     "rename": "deferred until approved final migration",
     "license": "INTERIM_PUBLIC_SOURCE_NEW_RIGHTS_RESERVED_PRIOR_MIT_PRESERVED"

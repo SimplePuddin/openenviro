@@ -1,7 +1,12 @@
 /** Canonical LF source-set hashes; identity is not scientific certification. */
-export const PACKAGE_VERSION = '0.1.0-alpha.5';
+export const PACKAGE_VERSION = '0.1.0-alpha.6';
 export const BASE_COMMIT = '605cdbf202bc4d34adc406cd7e6b15ce60fd3fb84d3277ecbdf653dbc888e310';
 export const MODEL_SOURCES = {
+  "calculate_pyrolysis": {"thermalConversion.ts": "7c6fab13253b6a922bb4f4a7a698da571f8763fb887785e4318a0fe7bac75adc", "thermalRecord.ts": "886b7f9494707670dd0bfe0618d7375446595da8900e0d9356cbda159e63e386", "thermalIdentity.ts": "ef019de296e8271a6ec8d911aad031f44fa738b3bd34cb5d5d97eaf3249f28fd", "adRecord.ts": "5b59eab6de656cf2f064897b6eb5eead89e68a20d6d644f5c19115e17e4422cc"},
+  "calculate_gasification": {"thermalConversion.ts": "7c6fab13253b6a922bb4f4a7a698da571f8763fb887785e4318a0fe7bac75adc", "thermalRecord.ts": "886b7f9494707670dd0bfe0618d7375446595da8900e0d9356cbda159e63e386", "thermalIdentity.ts": "ef019de296e8271a6ec8d911aad031f44fa738b3bd34cb5d5d97eaf3249f28fd", "adRecord.ts": "5b59eab6de656cf2f064897b6eb5eead89e68a20d6d644f5c19115e17e4422cc"},
+  "validate_facility_network": {"facilityNetwork.ts": "a2f31b7a6f71c869992ba4227915457620f5e5ed21059b7dc90c648a14028ebb"},
+  "route_thermal_facility": {"facilityNetwork.ts": "a2f31b7a6f71c869992ba4227915457620f5e5ed21059b7dc90c648a14028ebb", "thermalConversion.ts": "7c6fab13253b6a922bb4f4a7a698da571f8763fb887785e4318a0fe7bac75adc", "thermalRecord.ts": "886b7f9494707670dd0bfe0618d7375446595da8900e0d9356cbda159e63e386", "thermalIdentity.ts": "ef019de296e8271a6ec8d911aad031f44fa738b3bd34cb5d5d97eaf3249f28fd", "adRecord.ts": "5b59eab6de656cf2f064897b6eb5eead89e68a20d6d644f5c19115e17e4422cc"},
+
   "calculate_waste_to_energy": {"wasteToEnergy.ts": "703091a0a41b274c963b814d1e901243124480a21bd0ced211c620d380d27f81"},
   "calculate_anaerobic_digestion": {"anaerobicDigestion.ts": "969ca537624c995fd86b4dadaede44f9bf70258f239abd2fc61daa7192c558c2"},
   "project_population": {
@@ -37,6 +42,11 @@ export const MODEL_SOURCES = {
   }
 };
 export const MODEL_FINGERPRINTS = {
+  "calculate_pyrolysis": "sha256:2ee84f2d6a275cb47e6f88adbf3bd92813a7e41a8ad1af938747939904758df0",
+  "calculate_gasification": "sha256:2ee84f2d6a275cb47e6f88adbf3bd92813a7e41a8ad1af938747939904758df0",
+  "validate_facility_network": "sha256:c2c6d306d19d9eb347ba07078b847d10d5325df9c4135db0d08f5007a90d3e28",
+  "route_thermal_facility": "sha256:c26cc389f858ea625db5f6f89a9ae7422401f19bb729e7896e931407bbd5db7c",
+
   "calculate_waste_to_energy": "sha256:f13b755a5e6816103853ec6254506be2ee90d25378646a3c636aa07121ac35a2",
   "calculate_anaerobic_digestion": "sha256:2068dacf04eb5c534af0dde92d3dcdcb79ca8ebdc685c9969c7e37dd376e2a04",
   "project_population": "sha256:14c722b62d8b4330abddcccb5107e626ffd5ab4a4ca563d29ebdce10072846d3",

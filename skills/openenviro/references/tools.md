@@ -1,10 +1,10 @@
 # Tool usage
 
-Use Node 24+. The wrapper pins Connect `0.1.0-alpha.5`; run its `--version` and `catalog` before calculation. It invokes an existing local engine and never downloads one.
+Use Node 24+. The wrapper pins Connect `0.1.0-alpha.6`; run its `--version` and `catalog` before calculation. It invokes an existing local engine and never downloads one.
 
 ## Discover and explain
 
-`node scripts/openenviro.mjs catalog` returns the eighteen tool definitions and input/output JSON Schemas.
+`node scripts/openenviro.mjs catalog` returns the twenty-two tool definitions and input/output JSON Schemas.
 
 `node scripts/openenviro.mjs schema calculate_waste` returns one contract.
 
@@ -41,3 +41,7 @@ Input/output limits are part of `catalog.limits`. Calculations have a bounded wo
 `run calculate_anaerobic_digestion --input AD.json` accepts explicit daily feed/operating inputs; `schema calculate_anaerobic_digestion` exposes the exact contract. V8 uses the existing inspect/replay/report/export/compare commands without file paths in MCP arguments.
 
 `run calculate_waste_to_energy --input WTE.json` runs the original explicit daily model. Use `schema calculate_waste_to_energy` before collecting inputs. `inspect`, `replay`, `compare`, `report` and `export` accept V9 with the same bounded archive semantics.
+
+## Thermal and facility routing
+
+Discover `calculate_pyrolysis`, `calculate_gasification`, `route_thermal_facility`, and `validate_facility_network` before gathering inputs. The thermal result includes `data.recordText`; pass it unchanged to the routing tool with every explicit product and bypass destination. Use `data.values.network` from that result as the input `network` to validation. Never invent yields, fractions, sources, capacities or terminal IDs. Gross mass is kg/calendar day; gas species, elemental output and chemical LHV ledgers remain distinct from electricity or annual city totals. No call changes an existing city project.

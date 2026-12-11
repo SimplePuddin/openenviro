@@ -5,7 +5,7 @@ description: Run OpenEnviro's deterministic tools for population, municipal wast
 
 # OpenEnviro
 
-Use the actual OpenEnviro Connect tools for every numerical result. This Skill targets `@simplepuddin/openenviro-connect` version `0.1.0-alpha.5`, Node 24 or later. Read [tool usage](references/tools.md) for command examples and [model boundaries](references/models.md) before interpreting a model.
+Use the actual OpenEnviro Connect tools for every numerical result. This Skill targets `@simplepuddin/openenviro-connect` version `0.1.0-alpha.6`, Node 24 or later. Read [tool usage](references/tools.md) for command examples and [model boundaries](references/models.md) before interpreting a model.
 
 ## Locate and verify the engine
 
@@ -58,3 +58,7 @@ Use `calculate_anaerobic_digestion` for explicit steady daily CHONS balances, HR
 ## WtE and V9
 
 Use `calculate_waste_to_energy` for fully declared conceptual complete-oxidation screening. Request every missing composition, heating-value basis, moisture, fossil-carbon, capacity, ideal capture and energy assumption; never invent one. Keep wet kg/calendar day, kWh/day and ideal dry Nm3/day distinct. Never present ideal concentrations as regulatory values or the tool as plant design or instructions. For V9 inspect the supplied archive, distinguish its manual versus linked feed, and preserve V7/V8, optional water, exact terminal and ordered component identities. No annual credit, combined plant totals or residue destination is inferred.
+
+## Detached thermal and facility alternatives
+
+Use `calculate_pyrolysis` and `calculate_gasification` only with explicit declared yields, composition, sources and operating inputs. Use the returned `recordText` without modification and caller-chosen destinations with `route_thermal_facility`, then `validate_facility_network` for the daily gross-mass ledger. Ask for any missing destination or value. Never turn the detached result into a city diversion credit or infer a validated reactor, emissions prediction, complete heat balance or suitable terminal. Read the thermal and facility contract in [tool usage](references/tools.md#thermal-and-facility-routing).

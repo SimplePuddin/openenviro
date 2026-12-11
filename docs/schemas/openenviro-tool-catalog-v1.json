@@ -1,7 +1,7 @@
 {
   "schemaVersion": "openenviro-tool-catalog-v1",
   "package": "@simplepuddin/openenviro-connect",
-  "version": "0.1.0-alpha.5",
+  "version": "0.1.0-alpha.6",
   "tools": [
     {
       "name": "calculate_anaerobic_digestion",
@@ -1537,7 +1537,1915 @@
                 "const": "@simplepuddin/openenviro-connect"
               },
               "packageVersion": {
-                "const": "0.1.0-alpha.5"
+                "const": "0.1.0-alpha.6"
+              },
+              "id": {
+                "type": "string"
+              },
+              "version": {
+                "type": [
+                  "integer",
+                  "string"
+                ]
+              },
+              "fingerprint": {
+                "type": [
+                  "string",
+                  "null"
+                ]
+              }
+            },
+            "required": [
+              "package",
+              "packageVersion",
+              "id",
+              "version",
+              "fingerprint"
+            ],
+            "additionalProperties": false
+          }
+        },
+        "required": [
+          "schemaVersion",
+          "tool",
+          "status",
+          "locale",
+          "data",
+          "issues",
+          "warnings",
+          "provenance",
+          "model"
+        ],
+        "additionalProperties": false,
+        "allOf": [
+          {
+            "if": {
+              "properties": {
+                "status": {
+                  "const": "READY"
+                }
+              },
+              "required": [
+                "status"
+              ]
+            },
+            "then": {
+              "properties": {
+                "data": {
+                  "type": "object"
+                }
+              }
+            }
+          }
+        ]
+      },
+      "annotations": {
+        "readOnlyHint": true,
+        "destructiveHint": false,
+        "idempotentHint": true,
+        "openWorldHint": false
+      }
+    },
+    {
+      "name": "calculate_gasification",
+      "description": "Screen declared gasification yields and agent, mass, element and chemical energy ledgers; no equilibrium, inferred yield or plant design.",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "feed": {
+            "type": "object",
+            "properties": {
+              "requestedWetKgPerDay": {
+                "type": "number",
+                "minimum": 0,
+                "maximum": 1000000000,
+                "description": "Requested wet feed kg/calendar day."
+              },
+              "moistureFraction": {
+                "type": "number",
+                "minimum": 0,
+                "maximum": 1,
+                "description": "Water fraction of wet feed."
+              },
+              "dry": {
+                "type": "object",
+                "properties": {
+                  "C": {
+                    "type": "number",
+                    "minimum": 0,
+                    "maximum": 1,
+                    "description": "Element fraction of dry feed; all seven must sum to one."
+                  },
+                  "H": {
+                    "type": "number",
+                    "minimum": 0,
+                    "maximum": 1,
+                    "description": "Element fraction of dry feed; all seven must sum to one."
+                  },
+                  "O": {
+                    "type": "number",
+                    "minimum": 0,
+                    "maximum": 1,
+                    "description": "Element fraction of dry feed; all seven must sum to one."
+                  },
+                  "N": {
+                    "type": "number",
+                    "minimum": 0,
+                    "maximum": 1,
+                    "description": "Element fraction of dry feed; all seven must sum to one."
+                  },
+                  "S": {
+                    "type": "number",
+                    "minimum": 0,
+                    "maximum": 1,
+                    "description": "Element fraction of dry feed; all seven must sum to one."
+                  },
+                  "Cl": {
+                    "type": "number",
+                    "minimum": 0,
+                    "maximum": 1,
+                    "description": "Element fraction of dry feed; all seven must sum to one."
+                  },
+                  "ash": {
+                    "type": "number",
+                    "minimum": 0,
+                    "maximum": 1,
+                    "description": "Element fraction of dry feed; all seven must sum to one."
+                  }
+                },
+                "required": [
+                  "C",
+                  "H",
+                  "O",
+                  "N",
+                  "S",
+                  "Cl",
+                  "ash"
+                ],
+                "additionalProperties": false
+              },
+              "dryLhvMjPerKg": {
+                "type": "number",
+                "minimum": 0,
+                "maximum": 150,
+                "description": "Declared dry LHV, MJ/kg dry."
+              },
+              "source": {
+                "type": "object",
+                "properties": {
+                  "kind": {
+                    "enum": [
+                      "SYNTHETIC",
+                      "ASSUMPTION",
+                      "PUBLISHED",
+                      "MEASURED"
+                    ]
+                  },
+                  "citation": {
+                    "type": "string",
+                    "minLength": 1,
+                    "maxLength": 2000,
+                    "description": "Caller declaration; independently unverified."
+                  }
+                },
+                "required": [
+                  "kind",
+                  "citation"
+                ],
+                "additionalProperties": false
+              }
+            },
+            "required": [
+              "requestedWetKgPerDay",
+              "moistureFraction",
+              "dry",
+              "dryLhvMjPerKg",
+              "source"
+            ],
+            "additionalProperties": false
+          },
+          "operation": {
+            "type": "object",
+            "properties": {
+              "capacityWetKgPerHour": {
+                "type": "number",
+                "minimum": 0,
+                "maximum": 1000000000,
+                "description": "Declared wet capacity kg/hour."
+              },
+              "scheduledHoursPerDay": {
+                "type": "number",
+                "minimum": 0,
+                "maximum": 24,
+                "description": "Scheduled hours/calendar day."
+              },
+              "availabilityFraction": {
+                "type": "number",
+                "minimum": 0,
+                "maximum": 1,
+                "description": "Available fraction of scheduled time."
+              },
+              "deliveredHeatMjPerKgWetFeed": {
+                "type": "number",
+                "minimum": 0,
+                "maximum": 150,
+                "description": "Declared heat per processed wet kg, MJ/kg."
+              },
+              "auxElectricKwhPerKgWetFeed": {
+                "type": "number",
+                "minimum": 0,
+                "maximum": 100,
+                "description": "Auxiliary electrical input per processed wet kg, kWh/kg."
+              },
+              "source": {
+                "type": "object",
+                "properties": {
+                  "kind": {
+                    "enum": [
+                      "SYNTHETIC",
+                      "ASSUMPTION",
+                      "PUBLISHED",
+                      "MEASURED"
+                    ]
+                  },
+                  "citation": {
+                    "type": "string",
+                    "minLength": 1,
+                    "maxLength": 2000,
+                    "description": "Caller declaration; independently unverified."
+                  }
+                },
+                "required": [
+                  "kind",
+                  "citation"
+                ],
+                "additionalProperties": false
+              }
+            },
+            "required": [
+              "capacityWetKgPerHour",
+              "scheduledHoursPerDay",
+              "availabilityFraction",
+              "deliveredHeatMjPerKgWetFeed",
+              "auxElectricKwhPerKgWetFeed",
+              "source"
+            ],
+            "additionalProperties": false
+          },
+          "agent": {
+            "type": "object",
+            "properties": {
+              "oxygenKgPerKgWetFeed": {
+                "type": "number",
+                "minimum": 0,
+                "maximum": 20,
+                "description": "Declared oxygen kg/kg processed wet feed."
+              },
+              "nitrogenKgPerKgWetFeed": {
+                "type": "number",
+                "minimum": 0,
+                "maximum": 80,
+                "description": "Declared nitrogen kg/kg processed wet feed."
+              },
+              "steamKgPerKgWetFeed": {
+                "type": "number",
+                "minimum": 0,
+                "maximum": 20,
+                "description": "Declared steam kg/kg processed wet feed."
+              },
+              "source": {
+                "type": "object",
+                "properties": {
+                  "kind": {
+                    "enum": [
+                      "SYNTHETIC",
+                      "ASSUMPTION",
+                      "PUBLISHED",
+                      "MEASURED"
+                    ]
+                  },
+                  "citation": {
+                    "type": "string",
+                    "minLength": 1,
+                    "maxLength": 2000,
+                    "description": "Caller declaration; independently unverified."
+                  }
+                },
+                "required": [
+                  "kind",
+                  "citation"
+                ],
+                "additionalProperties": false
+              }
+            },
+            "required": [
+              "oxygenKgPerKgWetFeed",
+              "nitrogenKgPerKgWetFeed",
+              "steamKgPerKgWetFeed",
+              "source"
+            ],
+            "additionalProperties": false
+          },
+          "products": {
+            "type": "object",
+            "properties": {
+              "solidResidue": {
+                "type": "object",
+                "properties": {
+                  "elementsKgPerKgWetFeed": {
+                    "type": "object",
+                    "properties": {
+                      "C": {
+                        "type": "number",
+                        "minimum": 0,
+                        "maximum": 100,
+                        "description": "Declared element kg per kg processed wet feed, not per kg product."
+                      },
+                      "H": {
+                        "type": "number",
+                        "minimum": 0,
+                        "maximum": 100,
+                        "description": "Declared element kg per kg processed wet feed, not per kg product."
+                      },
+                      "O": {
+                        "type": "number",
+                        "minimum": 0,
+                        "maximum": 100,
+                        "description": "Declared element kg per kg processed wet feed, not per kg product."
+                      },
+                      "N": {
+                        "type": "number",
+                        "minimum": 0,
+                        "maximum": 100,
+                        "description": "Declared element kg per kg processed wet feed, not per kg product."
+                      },
+                      "S": {
+                        "type": "number",
+                        "minimum": 0,
+                        "maximum": 100,
+                        "description": "Declared element kg per kg processed wet feed, not per kg product."
+                      },
+                      "Cl": {
+                        "type": "number",
+                        "minimum": 0,
+                        "maximum": 100,
+                        "description": "Declared element kg per kg processed wet feed, not per kg product."
+                      },
+                      "ash": {
+                        "type": "number",
+                        "minimum": 0,
+                        "maximum": 100,
+                        "description": "Declared element kg per kg processed wet feed, not per kg product."
+                      }
+                    },
+                    "required": [
+                      "C",
+                      "H",
+                      "O",
+                      "N",
+                      "S",
+                      "Cl",
+                      "ash"
+                    ],
+                    "additionalProperties": false
+                  },
+                  "chemicalEnergyMjPerKgWetFeed": {
+                    "type": "number",
+                    "minimum": 0,
+                    "maximum": 300,
+                    "description": "Declared product chemical energy MJ/kg processed wet feed."
+                  }
+                },
+                "required": [
+                  "elementsKgPerKgWetFeed",
+                  "chemicalEnergyMjPerKgWetFeed"
+                ],
+                "additionalProperties": false
+              },
+              "tar": {
+                "type": "object",
+                "properties": {
+                  "elementsKgPerKgWetFeed": {
+                    "type": "object",
+                    "properties": {
+                      "C": {
+                        "type": "number",
+                        "minimum": 0,
+                        "maximum": 100,
+                        "description": "Declared element kg per kg processed wet feed, not per kg product."
+                      },
+                      "H": {
+                        "type": "number",
+                        "minimum": 0,
+                        "maximum": 100,
+                        "description": "Declared element kg per kg processed wet feed, not per kg product."
+                      },
+                      "O": {
+                        "type": "number",
+                        "minimum": 0,
+                        "maximum": 100,
+                        "description": "Declared element kg per kg processed wet feed, not per kg product."
+                      },
+                      "N": {
+                        "type": "number",
+                        "minimum": 0,
+                        "maximum": 100,
+                        "description": "Declared element kg per kg processed wet feed, not per kg product."
+                      },
+                      "S": {
+                        "type": "number",
+                        "minimum": 0,
+                        "maximum": 100,
+                        "description": "Declared element kg per kg processed wet feed, not per kg product."
+                      },
+                      "Cl": {
+                        "type": "number",
+                        "minimum": 0,
+                        "maximum": 100,
+                        "description": "Declared element kg per kg processed wet feed, not per kg product."
+                      },
+                      "ash": {
+                        "type": "number",
+                        "minimum": 0,
+                        "maximum": 100,
+                        "description": "Declared element kg per kg processed wet feed, not per kg product."
+                      }
+                    },
+                    "required": [
+                      "C",
+                      "H",
+                      "O",
+                      "N",
+                      "S",
+                      "Cl",
+                      "ash"
+                    ],
+                    "additionalProperties": false
+                  },
+                  "chemicalEnergyMjPerKgWetFeed": {
+                    "type": "number",
+                    "minimum": 0,
+                    "maximum": 300,
+                    "description": "Declared product chemical energy MJ/kg processed wet feed."
+                  }
+                },
+                "required": [
+                  "elementsKgPerKgWetFeed",
+                  "chemicalEnergyMjPerKgWetFeed"
+                ],
+                "additionalProperties": false
+              },
+              "aqueous": {
+                "type": "object",
+                "properties": {
+                  "elementsKgPerKgWetFeed": {
+                    "type": "object",
+                    "properties": {
+                      "C": {
+                        "type": "number",
+                        "minimum": 0,
+                        "maximum": 100,
+                        "description": "Declared element kg per kg processed wet feed, not per kg product."
+                      },
+                      "H": {
+                        "type": "number",
+                        "minimum": 0,
+                        "maximum": 100,
+                        "description": "Declared element kg per kg processed wet feed, not per kg product."
+                      },
+                      "O": {
+                        "type": "number",
+                        "minimum": 0,
+                        "maximum": 100,
+                        "description": "Declared element kg per kg processed wet feed, not per kg product."
+                      },
+                      "N": {
+                        "type": "number",
+                        "minimum": 0,
+                        "maximum": 100,
+                        "description": "Declared element kg per kg processed wet feed, not per kg product."
+                      },
+                      "S": {
+                        "type": "number",
+                        "minimum": 0,
+                        "maximum": 100,
+                        "description": "Declared element kg per kg processed wet feed, not per kg product."
+                      },
+                      "Cl": {
+                        "type": "number",
+                        "minimum": 0,
+                        "maximum": 100,
+                        "description": "Declared element kg per kg processed wet feed, not per kg product."
+                      },
+                      "ash": {
+                        "type": "number",
+                        "minimum": 0,
+                        "maximum": 100,
+                        "description": "Declared element kg per kg processed wet feed, not per kg product."
+                      }
+                    },
+                    "required": [
+                      "C",
+                      "H",
+                      "O",
+                      "N",
+                      "S",
+                      "Cl",
+                      "ash"
+                    ],
+                    "additionalProperties": false
+                  },
+                  "chemicalEnergyMjPerKgWetFeed": {
+                    "type": "number",
+                    "minimum": 0,
+                    "maximum": 300,
+                    "description": "Declared product chemical energy MJ/kg processed wet feed."
+                  }
+                },
+                "required": [
+                  "elementsKgPerKgWetFeed",
+                  "chemicalEnergyMjPerKgWetFeed"
+                ],
+                "additionalProperties": false
+              },
+              "rawGas": {
+                "type": "object",
+                "properties": {
+                  "speciesKgPerKgWetFeed": {
+                    "type": "object",
+                    "properties": {
+                      "CO": {
+                        "type": "number",
+                        "minimum": 0,
+                        "maximum": 100,
+                        "description": "Declared gas species kg/kg processed wet feed."
+                      },
+                      "H2": {
+                        "type": "number",
+                        "minimum": 0,
+                        "maximum": 100,
+                        "description": "Declared gas species kg/kg processed wet feed."
+                      },
+                      "CO2": {
+                        "type": "number",
+                        "minimum": 0,
+                        "maximum": 100,
+                        "description": "Declared gas species kg/kg processed wet feed."
+                      },
+                      "CH4": {
+                        "type": "number",
+                        "minimum": 0,
+                        "maximum": 100,
+                        "description": "Declared gas species kg/kg processed wet feed."
+                      },
+                      "N2": {
+                        "type": "number",
+                        "minimum": 0,
+                        "maximum": 100,
+                        "description": "Declared gas species kg/kg processed wet feed."
+                      },
+                      "H2O": {
+                        "type": "number",
+                        "minimum": 0,
+                        "maximum": 100,
+                        "description": "Declared gas species kg/kg processed wet feed."
+                      },
+                      "H2S": {
+                        "type": "number",
+                        "minimum": 0,
+                        "maximum": 100,
+                        "description": "Declared gas species kg/kg processed wet feed."
+                      },
+                      "NH3": {
+                        "type": "number",
+                        "minimum": 0,
+                        "maximum": 100,
+                        "description": "Declared gas species kg/kg processed wet feed."
+                      },
+                      "HCl": {
+                        "type": "number",
+                        "minimum": 0,
+                        "maximum": 100,
+                        "description": "Declared gas species kg/kg processed wet feed."
+                      },
+                      "O2": {
+                        "type": "number",
+                        "minimum": 0,
+                        "maximum": 100,
+                        "description": "Declared gas species kg/kg processed wet feed."
+                      }
+                    },
+                    "required": [
+                      "CO",
+                      "H2",
+                      "CO2",
+                      "CH4",
+                      "N2",
+                      "H2O",
+                      "H2S",
+                      "NH3",
+                      "HCl",
+                      "O2"
+                    ],
+                    "additionalProperties": false
+                  },
+                  "chemicalEnergyMjPerKgWetFeed": {
+                    "type": "number",
+                    "minimum": 0,
+                    "maximum": 300,
+                    "description": "Declared gas chemical energy MJ/kg processed wet feed."
+                  }
+                },
+                "required": [
+                  "speciesKgPerKgWetFeed",
+                  "chemicalEnergyMjPerKgWetFeed"
+                ],
+                "additionalProperties": false
+              }
+            },
+            "required": [
+              "solidResidue",
+              "tar",
+              "aqueous",
+              "rawGas"
+            ],
+            "additionalProperties": false
+          },
+          "yieldSource": {
+            "type": "object",
+            "properties": {
+              "kind": {
+                "enum": [
+                  "SYNTHETIC",
+                  "ASSUMPTION",
+                  "PUBLISHED",
+                  "MEASURED"
+                ]
+              },
+              "citation": {
+                "type": "string",
+                "minLength": 1,
+                "maxLength": 2000,
+                "description": "Caller declaration; independently unverified."
+              }
+            },
+            "required": [
+              "kind",
+              "citation"
+            ],
+            "additionalProperties": false
+          },
+          "locale": {
+            "enum": [
+              "en",
+              "tr",
+              "de"
+            ],
+            "description": "Presentation language only; omitted means English."
+          },
+          "sourceDeclarations": {
+            "type": "array",
+            "maxItems": 64,
+            "items": {
+              "type": "object",
+              "properties": {
+                "field": {
+                  "type": "string",
+                  "minLength": 1,
+                  "maxLength": 120
+                },
+                "kind": {
+                  "enum": [
+                    "measured",
+                    "published",
+                    "assumed",
+                    "user-provided",
+                    "unknown"
+                  ]
+                },
+                "citation": {
+                  "type": "string",
+                  "maxLength": 2000
+                }
+              },
+              "required": [
+                "field",
+                "kind",
+                "citation"
+              ],
+              "additionalProperties": false
+            }
+          }
+        },
+        "required": [
+          "feed",
+          "operation",
+          "agent",
+          "products",
+          "yieldSource"
+        ],
+        "additionalProperties": false,
+        "$schema": "https://json-schema.org/draft/2020-12/schema"
+      },
+      "outputSchema": {
+        "$schema": "https://json-schema.org/draft/2020-12/schema",
+        "type": "object",
+        "properties": {
+          "schemaVersion": {
+            "const": "openenviro-tool-result-v1"
+          },
+          "tool": {
+            "const": "calculate_gasification"
+          },
+          "status": {
+            "enum": [
+              "READY",
+              "MISSING_INPUT",
+              "INVALID",
+              "UNSUPPORTED",
+              "ERROR"
+            ]
+          },
+          "locale": {
+            "enum": [
+              "en",
+              "tr",
+              "de"
+            ]
+          },
+          "data": {
+            "anyOf": [
+              {
+                "type": "object",
+                "properties": {
+                  "values": {
+                    "type": "object",
+                    "properties": {
+                      "technology": {
+                        "const": "GASIFICATION"
+                      },
+                      "scope": {
+                        "const": "DECLARED_YIELD_SCREENING"
+                      },
+                      "throughput": {
+                        "type": "object",
+                        "properties": {
+                          "requestedWetKgPerDay": {
+                            "type": "number"
+                          },
+                          "capacityWetKgPerDay": {
+                            "type": "number"
+                          },
+                          "processedWetKgPerDay": {
+                            "type": "number"
+                          },
+                          "bypassWetKgPerDay": {
+                            "type": "number"
+                          },
+                          "dryFeedKgPerDay": {
+                            "type": "number"
+                          },
+                          "feedWaterKgPerDay": {
+                            "type": "number"
+                          },
+                          "agentKgPerDay": {
+                            "type": "number"
+                          }
+                        },
+                        "required": [
+                          "requestedWetKgPerDay",
+                          "capacityWetKgPerDay",
+                          "processedWetKgPerDay",
+                          "bypassWetKgPerDay",
+                          "dryFeedKgPerDay",
+                          "feedWaterKgPerDay",
+                          "agentKgPerDay"
+                        ],
+                        "additionalProperties": false
+                      },
+                      "mass": {
+                        "type": "object",
+                        "properties": {
+                          "inputKgPerDay": {
+                            "type": "number"
+                          },
+                          "productKgPerDay": {
+                            "type": "number"
+                          },
+                          "residualKgPerDay": {
+                            "type": "number"
+                          },
+                          "inputElementsKgPerDay": {
+                            "type": "object",
+                            "properties": {
+                              "C": {
+                                "type": "number"
+                              },
+                              "H": {
+                                "type": "number"
+                              },
+                              "O": {
+                                "type": "number"
+                              },
+                              "N": {
+                                "type": "number"
+                              },
+                              "S": {
+                                "type": "number"
+                              },
+                              "Cl": {
+                                "type": "number"
+                              },
+                              "ash": {
+                                "type": "number"
+                              }
+                            },
+                            "required": [
+                              "C",
+                              "H",
+                              "O",
+                              "N",
+                              "S",
+                              "Cl",
+                              "ash"
+                            ],
+                            "additionalProperties": false
+                          },
+                          "productElementsKgPerDay": {
+                            "type": "object",
+                            "properties": {
+                              "C": {
+                                "type": "number"
+                              },
+                              "H": {
+                                "type": "number"
+                              },
+                              "O": {
+                                "type": "number"
+                              },
+                              "N": {
+                                "type": "number"
+                              },
+                              "S": {
+                                "type": "number"
+                              },
+                              "Cl": {
+                                "type": "number"
+                              },
+                              "ash": {
+                                "type": "number"
+                              }
+                            },
+                            "required": [
+                              "C",
+                              "H",
+                              "O",
+                              "N",
+                              "S",
+                              "Cl",
+                              "ash"
+                            ],
+                            "additionalProperties": false
+                          },
+                          "elementResidualKgPerDay": {
+                            "type": "object",
+                            "properties": {
+                              "C": {
+                                "type": "number"
+                              },
+                              "H": {
+                                "type": "number"
+                              },
+                              "O": {
+                                "type": "number"
+                              },
+                              "N": {
+                                "type": "number"
+                              },
+                              "S": {
+                                "type": "number"
+                              },
+                              "Cl": {
+                                "type": "number"
+                              },
+                              "ash": {
+                                "type": "number"
+                              }
+                            },
+                            "required": [
+                              "C",
+                              "H",
+                              "O",
+                              "N",
+                              "S",
+                              "Cl",
+                              "ash"
+                            ],
+                            "additionalProperties": false
+                          }
+                        },
+                        "required": [
+                          "inputKgPerDay",
+                          "productKgPerDay",
+                          "residualKgPerDay",
+                          "inputElementsKgPerDay",
+                          "productElementsKgPerDay",
+                          "elementResidualKgPerDay"
+                        ],
+                        "additionalProperties": false
+                      },
+                      "products": {
+                        "type": "object",
+                        "properties": {
+                          "solidResidue": {
+                            "type": "object",
+                            "properties": {
+                              "massKgPerDay": {
+                                "type": "number"
+                              },
+                              "elementsKgPerDay": {
+                                "type": "object",
+                                "properties": {
+                                  "C": {
+                                    "type": "number"
+                                  },
+                                  "H": {
+                                    "type": "number"
+                                  },
+                                  "O": {
+                                    "type": "number"
+                                  },
+                                  "N": {
+                                    "type": "number"
+                                  },
+                                  "S": {
+                                    "type": "number"
+                                  },
+                                  "Cl": {
+                                    "type": "number"
+                                  },
+                                  "ash": {
+                                    "type": "number"
+                                  }
+                                },
+                                "required": [
+                                  "C",
+                                  "H",
+                                  "O",
+                                  "N",
+                                  "S",
+                                  "Cl",
+                                  "ash"
+                                ],
+                                "additionalProperties": false
+                              },
+                              "chemicalEnergyKwhPerDay": {
+                                "type": "number"
+                              }
+                            },
+                            "required": [
+                              "massKgPerDay",
+                              "elementsKgPerDay",
+                              "chemicalEnergyKwhPerDay"
+                            ],
+                            "additionalProperties": false
+                          },
+                          "tar": {
+                            "type": "object",
+                            "properties": {
+                              "massKgPerDay": {
+                                "type": "number"
+                              },
+                              "elementsKgPerDay": {
+                                "type": "object",
+                                "properties": {
+                                  "C": {
+                                    "type": "number"
+                                  },
+                                  "H": {
+                                    "type": "number"
+                                  },
+                                  "O": {
+                                    "type": "number"
+                                  },
+                                  "N": {
+                                    "type": "number"
+                                  },
+                                  "S": {
+                                    "type": "number"
+                                  },
+                                  "Cl": {
+                                    "type": "number"
+                                  },
+                                  "ash": {
+                                    "type": "number"
+                                  }
+                                },
+                                "required": [
+                                  "C",
+                                  "H",
+                                  "O",
+                                  "N",
+                                  "S",
+                                  "Cl",
+                                  "ash"
+                                ],
+                                "additionalProperties": false
+                              },
+                              "chemicalEnergyKwhPerDay": {
+                                "type": "number"
+                              }
+                            },
+                            "required": [
+                              "massKgPerDay",
+                              "elementsKgPerDay",
+                              "chemicalEnergyKwhPerDay"
+                            ],
+                            "additionalProperties": false
+                          },
+                          "aqueous": {
+                            "type": "object",
+                            "properties": {
+                              "massKgPerDay": {
+                                "type": "number"
+                              },
+                              "elementsKgPerDay": {
+                                "type": "object",
+                                "properties": {
+                                  "C": {
+                                    "type": "number"
+                                  },
+                                  "H": {
+                                    "type": "number"
+                                  },
+                                  "O": {
+                                    "type": "number"
+                                  },
+                                  "N": {
+                                    "type": "number"
+                                  },
+                                  "S": {
+                                    "type": "number"
+                                  },
+                                  "Cl": {
+                                    "type": "number"
+                                  },
+                                  "ash": {
+                                    "type": "number"
+                                  }
+                                },
+                                "required": [
+                                  "C",
+                                  "H",
+                                  "O",
+                                  "N",
+                                  "S",
+                                  "Cl",
+                                  "ash"
+                                ],
+                                "additionalProperties": false
+                              },
+                              "chemicalEnergyKwhPerDay": {
+                                "type": "number"
+                              }
+                            },
+                            "required": [
+                              "massKgPerDay",
+                              "elementsKgPerDay",
+                              "chemicalEnergyKwhPerDay"
+                            ],
+                            "additionalProperties": false
+                          },
+                          "rawGas": {
+                            "type": "object",
+                            "properties": {
+                              "massKgPerDay": {
+                                "type": "number"
+                              },
+                              "elementsKgPerDay": {
+                                "type": "object",
+                                "properties": {
+                                  "C": {
+                                    "type": "number"
+                                  },
+                                  "H": {
+                                    "type": "number"
+                                  },
+                                  "O": {
+                                    "type": "number"
+                                  },
+                                  "N": {
+                                    "type": "number"
+                                  },
+                                  "S": {
+                                    "type": "number"
+                                  },
+                                  "Cl": {
+                                    "type": "number"
+                                  },
+                                  "ash": {
+                                    "type": "number"
+                                  }
+                                },
+                                "required": [
+                                  "C",
+                                  "H",
+                                  "O",
+                                  "N",
+                                  "S",
+                                  "Cl",
+                                  "ash"
+                                ],
+                                "additionalProperties": false
+                              },
+                              "chemicalEnergyKwhPerDay": {
+                                "type": "number"
+                              }
+                            },
+                            "required": [
+                              "massKgPerDay",
+                              "elementsKgPerDay",
+                              "chemicalEnergyKwhPerDay"
+                            ],
+                            "additionalProperties": false
+                          }
+                        },
+                        "required": [
+                          "solidResidue",
+                          "tar",
+                          "aqueous",
+                          "rawGas"
+                        ],
+                        "additionalProperties": false
+                      },
+                      "energy": {
+                        "type": "object",
+                        "properties": {
+                          "feedChemicalKwhPerDay": {
+                            "type": "number"
+                          },
+                          "deliveredHeatKwhPerDay": {
+                            "type": "number"
+                          },
+                          "importedElectricKwhPerDay": {
+                            "type": "number"
+                          },
+                          "productChemicalKwhPerDay": {
+                            "type": "number"
+                          },
+                          "unallocatedLhvLedgerKwhPerDay": {
+                            "type": "number"
+                          },
+                          "productToFeedChemicalRatio": {
+                            "anyOf": [
+                              {
+                                "type": "number"
+                              },
+                              {
+                                "type": "null"
+                              }
+                            ]
+                          }
+                        },
+                        "required": [
+                          "feedChemicalKwhPerDay",
+                          "deliveredHeatKwhPerDay",
+                          "importedElectricKwhPerDay",
+                          "productChemicalKwhPerDay",
+                          "unallocatedLhvLedgerKwhPerDay",
+                          "productToFeedChemicalRatio"
+                        ],
+                        "additionalProperties": false
+                      },
+                      "carbonToProductsFraction": {
+                        "anyOf": [
+                          {
+                            "type": "object",
+                            "properties": {
+                              "solidResidue": {
+                                "type": "number"
+                              },
+                              "tar": {
+                                "type": "number"
+                              },
+                              "aqueous": {
+                                "type": "number"
+                              },
+                              "rawGas": {
+                                "type": "number"
+                              }
+                            },
+                            "required": [
+                              "solidResidue",
+                              "tar",
+                              "aqueous",
+                              "rawGas"
+                            ],
+                            "additionalProperties": false
+                          },
+                          {
+                            "type": "null"
+                          }
+                        ]
+                      },
+                      "gasification": {
+                        "type": "object",
+                        "properties": {
+                          "oxygenKgPerDay": {
+                            "type": "number"
+                          },
+                          "nitrogenKgPerDay": {
+                            "type": "number"
+                          },
+                          "steamKgPerDay": {
+                            "type": "number"
+                          },
+                          "referenceCompleteOxidationOxygenKgPerDay": {
+                            "type": "number"
+                          },
+                          "oxygenEquivalenceRatio": {
+                            "anyOf": [
+                              {
+                                "type": "number"
+                              },
+                              {
+                                "type": "null"
+                              }
+                            ]
+                          },
+                          "coPlusH2DryMoleFraction": {
+                            "anyOf": [
+                              {
+                                "type": "number"
+                              },
+                              {
+                                "type": "null"
+                              }
+                            ]
+                          },
+                          "rawGasCarbonFraction": {
+                            "anyOf": [
+                              {
+                                "type": "number"
+                              },
+                              {
+                                "type": "null"
+                              }
+                            ]
+                          },
+                          "rawGasSpeciesKgPerDay": {
+                            "type": "object",
+                            "properties": {
+                              "CO": {
+                                "type": "number"
+                              },
+                              "H2": {
+                                "type": "number"
+                              },
+                              "CO2": {
+                                "type": "number"
+                              },
+                              "CH4": {
+                                "type": "number"
+                              },
+                              "N2": {
+                                "type": "number"
+                              },
+                              "H2O": {
+                                "type": "number"
+                              },
+                              "H2S": {
+                                "type": "number"
+                              },
+                              "NH3": {
+                                "type": "number"
+                              },
+                              "HCl": {
+                                "type": "number"
+                              },
+                              "O2": {
+                                "type": "number"
+                              }
+                            },
+                            "required": [
+                              "CO",
+                              "H2",
+                              "CO2",
+                              "CH4",
+                              "N2",
+                              "H2O",
+                              "H2S",
+                              "NH3",
+                              "HCl",
+                              "O2"
+                            ],
+                            "additionalProperties": false
+                          },
+                          "dryGasKmolPerDay": {
+                            "type": "number"
+                          },
+                          "dryGasMoleFractions": {
+                            "anyOf": [
+                              {
+                                "type": "object",
+                                "properties": {
+                                  "CO": {
+                                    "type": "number"
+                                  },
+                                  "H2": {
+                                    "type": "number"
+                                  },
+                                  "CO2": {
+                                    "type": "number"
+                                  },
+                                  "CH4": {
+                                    "type": "number"
+                                  },
+                                  "N2": {
+                                    "type": "number"
+                                  },
+                                  "H2S": {
+                                    "type": "number"
+                                  },
+                                  "NH3": {
+                                    "type": "number"
+                                  },
+                                  "HCl": {
+                                    "type": "number"
+                                  },
+                                  "O2": {
+                                    "type": "number"
+                                  }
+                                },
+                                "required": [
+                                  "CO",
+                                  "H2",
+                                  "CO2",
+                                  "CH4",
+                                  "N2",
+                                  "H2S",
+                                  "NH3",
+                                  "HCl",
+                                  "O2"
+                                ],
+                                "additionalProperties": false
+                              },
+                              {
+                                "type": "null"
+                              }
+                            ]
+                          }
+                        },
+                        "required": [
+                          "oxygenKgPerDay",
+                          "nitrogenKgPerDay",
+                          "steamKgPerDay",
+                          "referenceCompleteOxidationOxygenKgPerDay",
+                          "oxygenEquivalenceRatio",
+                          "coPlusH2DryMoleFraction",
+                          "rawGasCarbonFraction",
+                          "rawGasSpeciesKgPerDay",
+                          "dryGasKmolPerDay",
+                          "dryGasMoleFractions"
+                        ],
+                        "additionalProperties": false
+                      }
+                    },
+                    "required": [
+                      "technology",
+                      "scope",
+                      "throughput",
+                      "mass",
+                      "products",
+                      "energy",
+                      "carbonToProductsFraction",
+                      "gasification"
+                    ],
+                    "additionalProperties": false
+                  },
+                  "units": {
+                    "type": "object",
+                    "properties": {
+                      "values.throughput.requestedWetKgPerDay": {
+                        "const": "kg/day"
+                      },
+                      "values.throughput.capacityWetKgPerDay": {
+                        "const": "kg/day"
+                      },
+                      "values.throughput.processedWetKgPerDay": {
+                        "const": "kg/day"
+                      },
+                      "values.throughput.bypassWetKgPerDay": {
+                        "const": "kg/day"
+                      },
+                      "values.throughput.dryFeedKgPerDay": {
+                        "const": "kg/day"
+                      },
+                      "values.throughput.feedWaterKgPerDay": {
+                        "const": "kg/day"
+                      },
+                      "values.throughput.agentKgPerDay": {
+                        "const": "kg/day"
+                      },
+                      "values.mass.inputKgPerDay": {
+                        "const": "kg/day"
+                      },
+                      "values.mass.productKgPerDay": {
+                        "const": "kg/day"
+                      },
+                      "values.mass.residualKgPerDay": {
+                        "const": "kg/day"
+                      },
+                      "values.mass.inputElementsKgPerDay.C": {
+                        "const": "kg/day"
+                      },
+                      "values.mass.inputElementsKgPerDay.H": {
+                        "const": "kg/day"
+                      },
+                      "values.mass.inputElementsKgPerDay.O": {
+                        "const": "kg/day"
+                      },
+                      "values.mass.inputElementsKgPerDay.N": {
+                        "const": "kg/day"
+                      },
+                      "values.mass.inputElementsKgPerDay.S": {
+                        "const": "kg/day"
+                      },
+                      "values.mass.inputElementsKgPerDay.Cl": {
+                        "const": "kg/day"
+                      },
+                      "values.mass.inputElementsKgPerDay.ash": {
+                        "const": "kg/day"
+                      },
+                      "values.mass.productElementsKgPerDay.C": {
+                        "const": "kg/day"
+                      },
+                      "values.mass.productElementsKgPerDay.H": {
+                        "const": "kg/day"
+                      },
+                      "values.mass.productElementsKgPerDay.O": {
+                        "const": "kg/day"
+                      },
+                      "values.mass.productElementsKgPerDay.N": {
+                        "const": "kg/day"
+                      },
+                      "values.mass.productElementsKgPerDay.S": {
+                        "const": "kg/day"
+                      },
+                      "values.mass.productElementsKgPerDay.Cl": {
+                        "const": "kg/day"
+                      },
+                      "values.mass.productElementsKgPerDay.ash": {
+                        "const": "kg/day"
+                      },
+                      "values.mass.elementResidualKgPerDay.C": {
+                        "const": "kg/day"
+                      },
+                      "values.mass.elementResidualKgPerDay.H": {
+                        "const": "kg/day"
+                      },
+                      "values.mass.elementResidualKgPerDay.O": {
+                        "const": "kg/day"
+                      },
+                      "values.mass.elementResidualKgPerDay.N": {
+                        "const": "kg/day"
+                      },
+                      "values.mass.elementResidualKgPerDay.S": {
+                        "const": "kg/day"
+                      },
+                      "values.mass.elementResidualKgPerDay.Cl": {
+                        "const": "kg/day"
+                      },
+                      "values.mass.elementResidualKgPerDay.ash": {
+                        "const": "kg/day"
+                      },
+                      "values.products.solidResidue.massKgPerDay": {
+                        "const": "kg/day"
+                      },
+                      "values.products.solidResidue.elementsKgPerDay.C": {
+                        "const": "kg/day"
+                      },
+                      "values.products.solidResidue.elementsKgPerDay.H": {
+                        "const": "kg/day"
+                      },
+                      "values.products.solidResidue.elementsKgPerDay.O": {
+                        "const": "kg/day"
+                      },
+                      "values.products.solidResidue.elementsKgPerDay.N": {
+                        "const": "kg/day"
+                      },
+                      "values.products.solidResidue.elementsKgPerDay.S": {
+                        "const": "kg/day"
+                      },
+                      "values.products.solidResidue.elementsKgPerDay.Cl": {
+                        "const": "kg/day"
+                      },
+                      "values.products.solidResidue.elementsKgPerDay.ash": {
+                        "const": "kg/day"
+                      },
+                      "values.products.solidResidue.chemicalEnergyKwhPerDay": {
+                        "const": "kWh/day"
+                      },
+                      "values.products.tar.massKgPerDay": {
+                        "const": "kg/day"
+                      },
+                      "values.products.tar.elementsKgPerDay.C": {
+                        "const": "kg/day"
+                      },
+                      "values.products.tar.elementsKgPerDay.H": {
+                        "const": "kg/day"
+                      },
+                      "values.products.tar.elementsKgPerDay.O": {
+                        "const": "kg/day"
+                      },
+                      "values.products.tar.elementsKgPerDay.N": {
+                        "const": "kg/day"
+                      },
+                      "values.products.tar.elementsKgPerDay.S": {
+                        "const": "kg/day"
+                      },
+                      "values.products.tar.elementsKgPerDay.Cl": {
+                        "const": "kg/day"
+                      },
+                      "values.products.tar.elementsKgPerDay.ash": {
+                        "const": "kg/day"
+                      },
+                      "values.products.tar.chemicalEnergyKwhPerDay": {
+                        "const": "kWh/day"
+                      },
+                      "values.products.aqueous.massKgPerDay": {
+                        "const": "kg/day"
+                      },
+                      "values.products.aqueous.elementsKgPerDay.C": {
+                        "const": "kg/day"
+                      },
+                      "values.products.aqueous.elementsKgPerDay.H": {
+                        "const": "kg/day"
+                      },
+                      "values.products.aqueous.elementsKgPerDay.O": {
+                        "const": "kg/day"
+                      },
+                      "values.products.aqueous.elementsKgPerDay.N": {
+                        "const": "kg/day"
+                      },
+                      "values.products.aqueous.elementsKgPerDay.S": {
+                        "const": "kg/day"
+                      },
+                      "values.products.aqueous.elementsKgPerDay.Cl": {
+                        "const": "kg/day"
+                      },
+                      "values.products.aqueous.elementsKgPerDay.ash": {
+                        "const": "kg/day"
+                      },
+                      "values.products.aqueous.chemicalEnergyKwhPerDay": {
+                        "const": "kWh/day"
+                      },
+                      "values.products.rawGas.massKgPerDay": {
+                        "const": "kg/day"
+                      },
+                      "values.products.rawGas.elementsKgPerDay.C": {
+                        "const": "kg/day"
+                      },
+                      "values.products.rawGas.elementsKgPerDay.H": {
+                        "const": "kg/day"
+                      },
+                      "values.products.rawGas.elementsKgPerDay.O": {
+                        "const": "kg/day"
+                      },
+                      "values.products.rawGas.elementsKgPerDay.N": {
+                        "const": "kg/day"
+                      },
+                      "values.products.rawGas.elementsKgPerDay.S": {
+                        "const": "kg/day"
+                      },
+                      "values.products.rawGas.elementsKgPerDay.Cl": {
+                        "const": "kg/day"
+                      },
+                      "values.products.rawGas.elementsKgPerDay.ash": {
+                        "const": "kg/day"
+                      },
+                      "values.products.rawGas.chemicalEnergyKwhPerDay": {
+                        "const": "kWh/day"
+                      },
+                      "values.energy.feedChemicalKwhPerDay": {
+                        "const": "kWh/day"
+                      },
+                      "values.energy.deliveredHeatKwhPerDay": {
+                        "const": "kWh/day"
+                      },
+                      "values.energy.importedElectricKwhPerDay": {
+                        "const": "kWh/day"
+                      },
+                      "values.energy.productChemicalKwhPerDay": {
+                        "const": "kWh/day"
+                      },
+                      "values.energy.unallocatedLhvLedgerKwhPerDay": {
+                        "const": "kWh/day"
+                      },
+                      "values.energy.productToFeedChemicalRatio": {
+                        "const": "ratio"
+                      },
+                      "values.carbonToProductsFraction.solidResidue": {
+                        "const": "fraction"
+                      },
+                      "values.carbonToProductsFraction.tar": {
+                        "const": "fraction"
+                      },
+                      "values.carbonToProductsFraction.aqueous": {
+                        "const": "fraction"
+                      },
+                      "values.carbonToProductsFraction.rawGas": {
+                        "const": "fraction"
+                      },
+                      "values.gasification.oxygenKgPerDay": {
+                        "const": "kg/day"
+                      },
+                      "values.gasification.nitrogenKgPerDay": {
+                        "const": "kg/day"
+                      },
+                      "values.gasification.steamKgPerDay": {
+                        "const": "kg/day"
+                      },
+                      "values.gasification.referenceCompleteOxidationOxygenKgPerDay": {
+                        "const": "kg/day"
+                      },
+                      "values.gasification.oxygenEquivalenceRatio": {
+                        "const": "fraction"
+                      },
+                      "values.gasification.coPlusH2DryMoleFraction": {
+                        "const": "fraction"
+                      },
+                      "values.gasification.rawGasCarbonFraction": {
+                        "const": "fraction"
+                      },
+                      "values.gasification.rawGasSpeciesKgPerDay.CO": {
+                        "const": "kg/day"
+                      },
+                      "values.gasification.rawGasSpeciesKgPerDay.H2": {
+                        "const": "kg/day"
+                      },
+                      "values.gasification.rawGasSpeciesKgPerDay.CO2": {
+                        "const": "kg/day"
+                      },
+                      "values.gasification.rawGasSpeciesKgPerDay.CH4": {
+                        "const": "kg/day"
+                      },
+                      "values.gasification.rawGasSpeciesKgPerDay.N2": {
+                        "const": "kg/day"
+                      },
+                      "values.gasification.rawGasSpeciesKgPerDay.H2O": {
+                        "const": "kg/day"
+                      },
+                      "values.gasification.rawGasSpeciesKgPerDay.H2S": {
+                        "const": "kg/day"
+                      },
+                      "values.gasification.rawGasSpeciesKgPerDay.NH3": {
+                        "const": "kg/day"
+                      },
+                      "values.gasification.rawGasSpeciesKgPerDay.HCl": {
+                        "const": "kg/day"
+                      },
+                      "values.gasification.rawGasSpeciesKgPerDay.O2": {
+                        "const": "kg/day"
+                      },
+                      "values.gasification.dryGasKmolPerDay": {
+                        "const": "kmol/day"
+                      },
+                      "values.gasification.dryGasMoleFractions.CO": {
+                        "const": "fraction"
+                      },
+                      "values.gasification.dryGasMoleFractions.H2": {
+                        "const": "fraction"
+                      },
+                      "values.gasification.dryGasMoleFractions.CO2": {
+                        "const": "fraction"
+                      },
+                      "values.gasification.dryGasMoleFractions.CH4": {
+                        "const": "fraction"
+                      },
+                      "values.gasification.dryGasMoleFractions.N2": {
+                        "const": "fraction"
+                      },
+                      "values.gasification.dryGasMoleFractions.H2S": {
+                        "const": "fraction"
+                      },
+                      "values.gasification.dryGasMoleFractions.NH3": {
+                        "const": "fraction"
+                      },
+                      "values.gasification.dryGasMoleFractions.HCl": {
+                        "const": "fraction"
+                      },
+                      "values.gasification.dryGasMoleFractions.O2": {
+                        "const": "fraction"
+                      }
+                    },
+                    "required": [
+                      "values.throughput.requestedWetKgPerDay",
+                      "values.throughput.capacityWetKgPerDay",
+                      "values.throughput.processedWetKgPerDay",
+                      "values.throughput.bypassWetKgPerDay",
+                      "values.throughput.dryFeedKgPerDay",
+                      "values.throughput.feedWaterKgPerDay",
+                      "values.throughput.agentKgPerDay",
+                      "values.mass.inputKgPerDay",
+                      "values.mass.productKgPerDay",
+                      "values.mass.residualKgPerDay",
+                      "values.mass.inputElementsKgPerDay.C",
+                      "values.mass.inputElementsKgPerDay.H",
+                      "values.mass.inputElementsKgPerDay.O",
+                      "values.mass.inputElementsKgPerDay.N",
+                      "values.mass.inputElementsKgPerDay.S",
+                      "values.mass.inputElementsKgPerDay.Cl",
+                      "values.mass.inputElementsKgPerDay.ash",
+                      "values.mass.productElementsKgPerDay.C",
+                      "values.mass.productElementsKgPerDay.H",
+                      "values.mass.productElementsKgPerDay.O",
+                      "values.mass.productElementsKgPerDay.N",
+                      "values.mass.productElementsKgPerDay.S",
+                      "values.mass.productElementsKgPerDay.Cl",
+                      "values.mass.productElementsKgPerDay.ash",
+                      "values.mass.elementResidualKgPerDay.C",
+                      "values.mass.elementResidualKgPerDay.H",
+                      "values.mass.elementResidualKgPerDay.O",
+                      "values.mass.elementResidualKgPerDay.N",
+                      "values.mass.elementResidualKgPerDay.S",
+                      "values.mass.elementResidualKgPerDay.Cl",
+                      "values.mass.elementResidualKgPerDay.ash",
+                      "values.products.solidResidue.massKgPerDay",
+                      "values.products.solidResidue.elementsKgPerDay.C",
+                      "values.products.solidResidue.elementsKgPerDay.H",
+                      "values.products.solidResidue.elementsKgPerDay.O",
+                      "values.products.solidResidue.elementsKgPerDay.N",
+                      "values.products.solidResidue.elementsKgPerDay.S",
+                      "values.products.solidResidue.elementsKgPerDay.Cl",
+                      "values.products.solidResidue.elementsKgPerDay.ash",
+                      "values.products.solidResidue.chemicalEnergyKwhPerDay",
+                      "values.products.tar.massKgPerDay",
+                      "values.products.tar.elementsKgPerDay.C",
+                      "values.products.tar.elementsKgPerDay.H",
+                      "values.products.tar.elementsKgPerDay.O",
+                      "values.products.tar.elementsKgPerDay.N",
+                      "values.products.tar.elementsKgPerDay.S",
+                      "values.products.tar.elementsKgPerDay.Cl",
+                      "values.products.tar.elementsKgPerDay.ash",
+                      "values.products.tar.chemicalEnergyKwhPerDay",
+                      "values.products.aqueous.massKgPerDay",
+                      "values.products.aqueous.elementsKgPerDay.C",
+                      "values.products.aqueous.elementsKgPerDay.H",
+                      "values.products.aqueous.elementsKgPerDay.O",
+                      "values.products.aqueous.elementsKgPerDay.N",
+                      "values.products.aqueous.elementsKgPerDay.S",
+                      "values.products.aqueous.elementsKgPerDay.Cl",
+                      "values.products.aqueous.elementsKgPerDay.ash",
+                      "values.products.aqueous.chemicalEnergyKwhPerDay",
+                      "values.products.rawGas.massKgPerDay",
+                      "values.products.rawGas.elementsKgPerDay.C",
+                      "values.products.rawGas.elementsKgPerDay.H",
+                      "values.products.rawGas.elementsKgPerDay.O",
+                      "values.products.rawGas.elementsKgPerDay.N",
+                      "values.products.rawGas.elementsKgPerDay.S",
+                      "values.products.rawGas.elementsKgPerDay.Cl",
+                      "values.products.rawGas.elementsKgPerDay.ash",
+                      "values.products.rawGas.chemicalEnergyKwhPerDay",
+                      "values.energy.feedChemicalKwhPerDay",
+                      "values.energy.deliveredHeatKwhPerDay",
+                      "values.energy.importedElectricKwhPerDay",
+                      "values.energy.productChemicalKwhPerDay",
+                      "values.energy.unallocatedLhvLedgerKwhPerDay",
+                      "values.energy.productToFeedChemicalRatio",
+                      "values.carbonToProductsFraction.solidResidue",
+                      "values.carbonToProductsFraction.tar",
+                      "values.carbonToProductsFraction.aqueous",
+                      "values.carbonToProductsFraction.rawGas",
+                      "values.gasification.oxygenKgPerDay",
+                      "values.gasification.nitrogenKgPerDay",
+                      "values.gasification.steamKgPerDay",
+                      "values.gasification.referenceCompleteOxidationOxygenKgPerDay",
+                      "values.gasification.oxygenEquivalenceRatio",
+                      "values.gasification.coPlusH2DryMoleFraction",
+                      "values.gasification.rawGasCarbonFraction",
+                      "values.gasification.rawGasSpeciesKgPerDay.CO",
+                      "values.gasification.rawGasSpeciesKgPerDay.H2",
+                      "values.gasification.rawGasSpeciesKgPerDay.CO2",
+                      "values.gasification.rawGasSpeciesKgPerDay.CH4",
+                      "values.gasification.rawGasSpeciesKgPerDay.N2",
+                      "values.gasification.rawGasSpeciesKgPerDay.H2O",
+                      "values.gasification.rawGasSpeciesKgPerDay.H2S",
+                      "values.gasification.rawGasSpeciesKgPerDay.NH3",
+                      "values.gasification.rawGasSpeciesKgPerDay.HCl",
+                      "values.gasification.rawGasSpeciesKgPerDay.O2",
+                      "values.gasification.dryGasKmolPerDay",
+                      "values.gasification.dryGasMoleFractions.CO",
+                      "values.gasification.dryGasMoleFractions.H2",
+                      "values.gasification.dryGasMoleFractions.CO2",
+                      "values.gasification.dryGasMoleFractions.CH4",
+                      "values.gasification.dryGasMoleFractions.N2",
+                      "values.gasification.dryGasMoleFractions.H2S",
+                      "values.gasification.dryGasMoleFractions.NH3",
+                      "values.gasification.dryGasMoleFractions.HCl",
+                      "values.gasification.dryGasMoleFractions.O2"
+                    ],
+                    "additionalProperties": false
+                  },
+                  "scientificStatus": {
+                    "const": "DECLARED_YIELD_SCREENING"
+                  },
+                  "limitations": {
+                    "type": "array",
+                    "minItems": 1,
+                    "items": {
+                      "type": "string"
+                    }
+                  },
+                  "recordText": {
+                    "type": "string",
+                    "minLength": 1,
+                    "maxLength": 524288,
+                    "description": "Exact detached thermal JSON record text; validated and recalculated, not a file path or URL."
+                  }
+                },
+                "required": [
+                  "values",
+                  "units",
+                  "scientificStatus",
+                  "limitations",
+                  "recordText"
+                ],
+                "additionalProperties": false
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "issues": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "path": {
+                  "type": "string"
+                },
+                "code": {
+                  "type": "string"
+                },
+                "message": {
+                  "type": "string"
+                }
+              },
+              "required": [
+                "path",
+                "code",
+                "message"
+              ],
+              "additionalProperties": false
+            }
+          },
+          "warnings": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          },
+          "provenance": {
+            "type": "object",
+            "properties": {
+              "inputSha256": {
+                "type": [
+                  "string",
+                  "null"
+                ]
+              },
+              "verification": {
+                "const": "USER_SUPPLIED_UNVERIFIED"
+              },
+              "declarations": {
+                "type": "array"
+              },
+              "project": {
+                "type": [
+                  "object",
+                  "array",
+                  "null"
+                ]
+              }
+            },
+            "required": [
+              "inputSha256",
+              "verification",
+              "declarations",
+              "project"
+            ],
+            "additionalProperties": false
+          },
+          "model": {
+            "type": "object",
+            "properties": {
+              "package": {
+                "const": "@simplepuddin/openenviro-connect"
+              },
+              "packageVersion": {
+                "const": "0.1.0-alpha.6"
               },
               "id": {
                 "type": "string"
@@ -2053,7 +3961,7 @@
                 "const": "@simplepuddin/openenviro-connect"
               },
               "packageVersion": {
-                "const": "0.1.0-alpha.5"
+                "const": "0.1.0-alpha.6"
               },
               "id": {
                 "type": "string"
@@ -4703,7 +6611,1568 @@
                 "const": "@simplepuddin/openenviro-connect"
               },
               "packageVersion": {
-                "const": "0.1.0-alpha.5"
+                "const": "0.1.0-alpha.6"
+              },
+              "id": {
+                "type": "string"
+              },
+              "version": {
+                "type": [
+                  "integer",
+                  "string"
+                ]
+              },
+              "fingerprint": {
+                "type": [
+                  "string",
+                  "null"
+                ]
+              }
+            },
+            "required": [
+              "package",
+              "packageVersion",
+              "id",
+              "version",
+              "fingerprint"
+            ],
+            "additionalProperties": false
+          }
+        },
+        "required": [
+          "schemaVersion",
+          "tool",
+          "status",
+          "locale",
+          "data",
+          "issues",
+          "warnings",
+          "provenance",
+          "model"
+        ],
+        "additionalProperties": false,
+        "allOf": [
+          {
+            "if": {
+              "properties": {
+                "status": {
+                  "const": "READY"
+                }
+              },
+              "required": [
+                "status"
+              ]
+            },
+            "then": {
+              "properties": {
+                "data": {
+                  "type": "object"
+                }
+              }
+            }
+          }
+        ]
+      },
+      "annotations": {
+        "readOnlyHint": true,
+        "destructiveHint": false,
+        "idempotentHint": true,
+        "openWorldHint": false
+      }
+    },
+    {
+      "name": "calculate_pyrolysis",
+      "description": "Screen declared indirect pyrolysis yields, mass, element and chemical energy ledgers; no inferred yield or plant design.",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "feed": {
+            "type": "object",
+            "properties": {
+              "requestedWetKgPerDay": {
+                "type": "number",
+                "minimum": 0,
+                "maximum": 1000000000,
+                "description": "Requested wet feed kg/calendar day."
+              },
+              "moistureFraction": {
+                "type": "number",
+                "minimum": 0,
+                "maximum": 1,
+                "description": "Water fraction of wet feed."
+              },
+              "dry": {
+                "type": "object",
+                "properties": {
+                  "C": {
+                    "type": "number",
+                    "minimum": 0,
+                    "maximum": 1,
+                    "description": "Element fraction of dry feed; all seven must sum to one."
+                  },
+                  "H": {
+                    "type": "number",
+                    "minimum": 0,
+                    "maximum": 1,
+                    "description": "Element fraction of dry feed; all seven must sum to one."
+                  },
+                  "O": {
+                    "type": "number",
+                    "minimum": 0,
+                    "maximum": 1,
+                    "description": "Element fraction of dry feed; all seven must sum to one."
+                  },
+                  "N": {
+                    "type": "number",
+                    "minimum": 0,
+                    "maximum": 1,
+                    "description": "Element fraction of dry feed; all seven must sum to one."
+                  },
+                  "S": {
+                    "type": "number",
+                    "minimum": 0,
+                    "maximum": 1,
+                    "description": "Element fraction of dry feed; all seven must sum to one."
+                  },
+                  "Cl": {
+                    "type": "number",
+                    "minimum": 0,
+                    "maximum": 1,
+                    "description": "Element fraction of dry feed; all seven must sum to one."
+                  },
+                  "ash": {
+                    "type": "number",
+                    "minimum": 0,
+                    "maximum": 1,
+                    "description": "Element fraction of dry feed; all seven must sum to one."
+                  }
+                },
+                "required": [
+                  "C",
+                  "H",
+                  "O",
+                  "N",
+                  "S",
+                  "Cl",
+                  "ash"
+                ],
+                "additionalProperties": false
+              },
+              "dryLhvMjPerKg": {
+                "type": "number",
+                "minimum": 0,
+                "maximum": 150,
+                "description": "Declared dry LHV, MJ/kg dry."
+              },
+              "source": {
+                "type": "object",
+                "properties": {
+                  "kind": {
+                    "enum": [
+                      "SYNTHETIC",
+                      "ASSUMPTION",
+                      "PUBLISHED",
+                      "MEASURED"
+                    ]
+                  },
+                  "citation": {
+                    "type": "string",
+                    "minLength": 1,
+                    "maxLength": 2000,
+                    "description": "Caller declaration; independently unverified."
+                  }
+                },
+                "required": [
+                  "kind",
+                  "citation"
+                ],
+                "additionalProperties": false
+              }
+            },
+            "required": [
+              "requestedWetKgPerDay",
+              "moistureFraction",
+              "dry",
+              "dryLhvMjPerKg",
+              "source"
+            ],
+            "additionalProperties": false
+          },
+          "operation": {
+            "type": "object",
+            "properties": {
+              "capacityWetKgPerHour": {
+                "type": "number",
+                "minimum": 0,
+                "maximum": 1000000000,
+                "description": "Declared wet capacity kg/hour."
+              },
+              "scheduledHoursPerDay": {
+                "type": "number",
+                "minimum": 0,
+                "maximum": 24,
+                "description": "Scheduled hours/calendar day."
+              },
+              "availabilityFraction": {
+                "type": "number",
+                "minimum": 0,
+                "maximum": 1,
+                "description": "Available fraction of scheduled time."
+              },
+              "deliveredHeatMjPerKgWetFeed": {
+                "type": "number",
+                "minimum": 0,
+                "maximum": 150,
+                "description": "Declared heat per processed wet kg, MJ/kg."
+              },
+              "auxElectricKwhPerKgWetFeed": {
+                "type": "number",
+                "minimum": 0,
+                "maximum": 100,
+                "description": "Auxiliary electrical input per processed wet kg, kWh/kg."
+              },
+              "source": {
+                "type": "object",
+                "properties": {
+                  "kind": {
+                    "enum": [
+                      "SYNTHETIC",
+                      "ASSUMPTION",
+                      "PUBLISHED",
+                      "MEASURED"
+                    ]
+                  },
+                  "citation": {
+                    "type": "string",
+                    "minLength": 1,
+                    "maxLength": 2000,
+                    "description": "Caller declaration; independently unverified."
+                  }
+                },
+                "required": [
+                  "kind",
+                  "citation"
+                ],
+                "additionalProperties": false
+              }
+            },
+            "required": [
+              "capacityWetKgPerHour",
+              "scheduledHoursPerDay",
+              "availabilityFraction",
+              "deliveredHeatMjPerKgWetFeed",
+              "auxElectricKwhPerKgWetFeed",
+              "source"
+            ],
+            "additionalProperties": false
+          },
+          "products": {
+            "type": "object",
+            "properties": {
+              "char": {
+                "type": "object",
+                "properties": {
+                  "elementsKgPerKgWetFeed": {
+                    "type": "object",
+                    "properties": {
+                      "C": {
+                        "type": "number",
+                        "minimum": 0,
+                        "maximum": 100,
+                        "description": "Declared element kg per kg processed wet feed, not per kg product."
+                      },
+                      "H": {
+                        "type": "number",
+                        "minimum": 0,
+                        "maximum": 100,
+                        "description": "Declared element kg per kg processed wet feed, not per kg product."
+                      },
+                      "O": {
+                        "type": "number",
+                        "minimum": 0,
+                        "maximum": 100,
+                        "description": "Declared element kg per kg processed wet feed, not per kg product."
+                      },
+                      "N": {
+                        "type": "number",
+                        "minimum": 0,
+                        "maximum": 100,
+                        "description": "Declared element kg per kg processed wet feed, not per kg product."
+                      },
+                      "S": {
+                        "type": "number",
+                        "minimum": 0,
+                        "maximum": 100,
+                        "description": "Declared element kg per kg processed wet feed, not per kg product."
+                      },
+                      "Cl": {
+                        "type": "number",
+                        "minimum": 0,
+                        "maximum": 100,
+                        "description": "Declared element kg per kg processed wet feed, not per kg product."
+                      },
+                      "ash": {
+                        "type": "number",
+                        "minimum": 0,
+                        "maximum": 100,
+                        "description": "Declared element kg per kg processed wet feed, not per kg product."
+                      }
+                    },
+                    "required": [
+                      "C",
+                      "H",
+                      "O",
+                      "N",
+                      "S",
+                      "Cl",
+                      "ash"
+                    ],
+                    "additionalProperties": false
+                  },
+                  "chemicalEnergyMjPerKgWetFeed": {
+                    "type": "number",
+                    "minimum": 0,
+                    "maximum": 300,
+                    "description": "Declared product chemical energy MJ/kg processed wet feed."
+                  }
+                },
+                "required": [
+                  "elementsKgPerKgWetFeed",
+                  "chemicalEnergyMjPerKgWetFeed"
+                ],
+                "additionalProperties": false
+              },
+              "organicCondensate": {
+                "type": "object",
+                "properties": {
+                  "elementsKgPerKgWetFeed": {
+                    "type": "object",
+                    "properties": {
+                      "C": {
+                        "type": "number",
+                        "minimum": 0,
+                        "maximum": 100,
+                        "description": "Declared element kg per kg processed wet feed, not per kg product."
+                      },
+                      "H": {
+                        "type": "number",
+                        "minimum": 0,
+                        "maximum": 100,
+                        "description": "Declared element kg per kg processed wet feed, not per kg product."
+                      },
+                      "O": {
+                        "type": "number",
+                        "minimum": 0,
+                        "maximum": 100,
+                        "description": "Declared element kg per kg processed wet feed, not per kg product."
+                      },
+                      "N": {
+                        "type": "number",
+                        "minimum": 0,
+                        "maximum": 100,
+                        "description": "Declared element kg per kg processed wet feed, not per kg product."
+                      },
+                      "S": {
+                        "type": "number",
+                        "minimum": 0,
+                        "maximum": 100,
+                        "description": "Declared element kg per kg processed wet feed, not per kg product."
+                      },
+                      "Cl": {
+                        "type": "number",
+                        "minimum": 0,
+                        "maximum": 100,
+                        "description": "Declared element kg per kg processed wet feed, not per kg product."
+                      },
+                      "ash": {
+                        "type": "number",
+                        "minimum": 0,
+                        "maximum": 100,
+                        "description": "Declared element kg per kg processed wet feed, not per kg product."
+                      }
+                    },
+                    "required": [
+                      "C",
+                      "H",
+                      "O",
+                      "N",
+                      "S",
+                      "Cl",
+                      "ash"
+                    ],
+                    "additionalProperties": false
+                  },
+                  "chemicalEnergyMjPerKgWetFeed": {
+                    "type": "number",
+                    "minimum": 0,
+                    "maximum": 300,
+                    "description": "Declared product chemical energy MJ/kg processed wet feed."
+                  }
+                },
+                "required": [
+                  "elementsKgPerKgWetFeed",
+                  "chemicalEnergyMjPerKgWetFeed"
+                ],
+                "additionalProperties": false
+              },
+              "noncondensableGas": {
+                "type": "object",
+                "properties": {
+                  "elementsKgPerKgWetFeed": {
+                    "type": "object",
+                    "properties": {
+                      "C": {
+                        "type": "number",
+                        "minimum": 0,
+                        "maximum": 100,
+                        "description": "Declared element kg per kg processed wet feed, not per kg product."
+                      },
+                      "H": {
+                        "type": "number",
+                        "minimum": 0,
+                        "maximum": 100,
+                        "description": "Declared element kg per kg processed wet feed, not per kg product."
+                      },
+                      "O": {
+                        "type": "number",
+                        "minimum": 0,
+                        "maximum": 100,
+                        "description": "Declared element kg per kg processed wet feed, not per kg product."
+                      },
+                      "N": {
+                        "type": "number",
+                        "minimum": 0,
+                        "maximum": 100,
+                        "description": "Declared element kg per kg processed wet feed, not per kg product."
+                      },
+                      "S": {
+                        "type": "number",
+                        "minimum": 0,
+                        "maximum": 100,
+                        "description": "Declared element kg per kg processed wet feed, not per kg product."
+                      },
+                      "Cl": {
+                        "type": "number",
+                        "minimum": 0,
+                        "maximum": 100,
+                        "description": "Declared element kg per kg processed wet feed, not per kg product."
+                      },
+                      "ash": {
+                        "type": "number",
+                        "minimum": 0,
+                        "maximum": 100,
+                        "description": "Declared element kg per kg processed wet feed, not per kg product."
+                      }
+                    },
+                    "required": [
+                      "C",
+                      "H",
+                      "O",
+                      "N",
+                      "S",
+                      "Cl",
+                      "ash"
+                    ],
+                    "additionalProperties": false
+                  },
+                  "chemicalEnergyMjPerKgWetFeed": {
+                    "type": "number",
+                    "minimum": 0,
+                    "maximum": 300,
+                    "description": "Declared product chemical energy MJ/kg processed wet feed."
+                  }
+                },
+                "required": [
+                  "elementsKgPerKgWetFeed",
+                  "chemicalEnergyMjPerKgWetFeed"
+                ],
+                "additionalProperties": false
+              },
+              "aqueous": {
+                "type": "object",
+                "properties": {
+                  "elementsKgPerKgWetFeed": {
+                    "type": "object",
+                    "properties": {
+                      "C": {
+                        "type": "number",
+                        "minimum": 0,
+                        "maximum": 100,
+                        "description": "Declared element kg per kg processed wet feed, not per kg product."
+                      },
+                      "H": {
+                        "type": "number",
+                        "minimum": 0,
+                        "maximum": 100,
+                        "description": "Declared element kg per kg processed wet feed, not per kg product."
+                      },
+                      "O": {
+                        "type": "number",
+                        "minimum": 0,
+                        "maximum": 100,
+                        "description": "Declared element kg per kg processed wet feed, not per kg product."
+                      },
+                      "N": {
+                        "type": "number",
+                        "minimum": 0,
+                        "maximum": 100,
+                        "description": "Declared element kg per kg processed wet feed, not per kg product."
+                      },
+                      "S": {
+                        "type": "number",
+                        "minimum": 0,
+                        "maximum": 100,
+                        "description": "Declared element kg per kg processed wet feed, not per kg product."
+                      },
+                      "Cl": {
+                        "type": "number",
+                        "minimum": 0,
+                        "maximum": 100,
+                        "description": "Declared element kg per kg processed wet feed, not per kg product."
+                      },
+                      "ash": {
+                        "type": "number",
+                        "minimum": 0,
+                        "maximum": 100,
+                        "description": "Declared element kg per kg processed wet feed, not per kg product."
+                      }
+                    },
+                    "required": [
+                      "C",
+                      "H",
+                      "O",
+                      "N",
+                      "S",
+                      "Cl",
+                      "ash"
+                    ],
+                    "additionalProperties": false
+                  },
+                  "chemicalEnergyMjPerKgWetFeed": {
+                    "type": "number",
+                    "minimum": 0,
+                    "maximum": 300,
+                    "description": "Declared product chemical energy MJ/kg processed wet feed."
+                  }
+                },
+                "required": [
+                  "elementsKgPerKgWetFeed",
+                  "chemicalEnergyMjPerKgWetFeed"
+                ],
+                "additionalProperties": false
+              }
+            },
+            "required": [
+              "char",
+              "organicCondensate",
+              "noncondensableGas",
+              "aqueous"
+            ],
+            "additionalProperties": false
+          },
+          "yieldSource": {
+            "type": "object",
+            "properties": {
+              "kind": {
+                "enum": [
+                  "SYNTHETIC",
+                  "ASSUMPTION",
+                  "PUBLISHED",
+                  "MEASURED"
+                ]
+              },
+              "citation": {
+                "type": "string",
+                "minLength": 1,
+                "maxLength": 2000,
+                "description": "Caller declaration; independently unverified."
+              }
+            },
+            "required": [
+              "kind",
+              "citation"
+            ],
+            "additionalProperties": false
+          },
+          "locale": {
+            "enum": [
+              "en",
+              "tr",
+              "de"
+            ],
+            "description": "Presentation language only; omitted means English."
+          },
+          "sourceDeclarations": {
+            "type": "array",
+            "maxItems": 64,
+            "items": {
+              "type": "object",
+              "properties": {
+                "field": {
+                  "type": "string",
+                  "minLength": 1,
+                  "maxLength": 120
+                },
+                "kind": {
+                  "enum": [
+                    "measured",
+                    "published",
+                    "assumed",
+                    "user-provided",
+                    "unknown"
+                  ]
+                },
+                "citation": {
+                  "type": "string",
+                  "maxLength": 2000
+                }
+              },
+              "required": [
+                "field",
+                "kind",
+                "citation"
+              ],
+              "additionalProperties": false
+            }
+          }
+        },
+        "required": [
+          "feed",
+          "operation",
+          "products",
+          "yieldSource"
+        ],
+        "additionalProperties": false,
+        "$schema": "https://json-schema.org/draft/2020-12/schema"
+      },
+      "outputSchema": {
+        "$schema": "https://json-schema.org/draft/2020-12/schema",
+        "type": "object",
+        "properties": {
+          "schemaVersion": {
+            "const": "openenviro-tool-result-v1"
+          },
+          "tool": {
+            "const": "calculate_pyrolysis"
+          },
+          "status": {
+            "enum": [
+              "READY",
+              "MISSING_INPUT",
+              "INVALID",
+              "UNSUPPORTED",
+              "ERROR"
+            ]
+          },
+          "locale": {
+            "enum": [
+              "en",
+              "tr",
+              "de"
+            ]
+          },
+          "data": {
+            "anyOf": [
+              {
+                "type": "object",
+                "properties": {
+                  "values": {
+                    "type": "object",
+                    "properties": {
+                      "technology": {
+                        "const": "PYROLYSIS"
+                      },
+                      "scope": {
+                        "const": "DECLARED_YIELD_SCREENING"
+                      },
+                      "throughput": {
+                        "type": "object",
+                        "properties": {
+                          "requestedWetKgPerDay": {
+                            "type": "number"
+                          },
+                          "capacityWetKgPerDay": {
+                            "type": "number"
+                          },
+                          "processedWetKgPerDay": {
+                            "type": "number"
+                          },
+                          "bypassWetKgPerDay": {
+                            "type": "number"
+                          },
+                          "dryFeedKgPerDay": {
+                            "type": "number"
+                          },
+                          "feedWaterKgPerDay": {
+                            "type": "number"
+                          },
+                          "agentKgPerDay": {
+                            "type": "number"
+                          }
+                        },
+                        "required": [
+                          "requestedWetKgPerDay",
+                          "capacityWetKgPerDay",
+                          "processedWetKgPerDay",
+                          "bypassWetKgPerDay",
+                          "dryFeedKgPerDay",
+                          "feedWaterKgPerDay",
+                          "agentKgPerDay"
+                        ],
+                        "additionalProperties": false
+                      },
+                      "mass": {
+                        "type": "object",
+                        "properties": {
+                          "inputKgPerDay": {
+                            "type": "number"
+                          },
+                          "productKgPerDay": {
+                            "type": "number"
+                          },
+                          "residualKgPerDay": {
+                            "type": "number"
+                          },
+                          "inputElementsKgPerDay": {
+                            "type": "object",
+                            "properties": {
+                              "C": {
+                                "type": "number"
+                              },
+                              "H": {
+                                "type": "number"
+                              },
+                              "O": {
+                                "type": "number"
+                              },
+                              "N": {
+                                "type": "number"
+                              },
+                              "S": {
+                                "type": "number"
+                              },
+                              "Cl": {
+                                "type": "number"
+                              },
+                              "ash": {
+                                "type": "number"
+                              }
+                            },
+                            "required": [
+                              "C",
+                              "H",
+                              "O",
+                              "N",
+                              "S",
+                              "Cl",
+                              "ash"
+                            ],
+                            "additionalProperties": false
+                          },
+                          "productElementsKgPerDay": {
+                            "type": "object",
+                            "properties": {
+                              "C": {
+                                "type": "number"
+                              },
+                              "H": {
+                                "type": "number"
+                              },
+                              "O": {
+                                "type": "number"
+                              },
+                              "N": {
+                                "type": "number"
+                              },
+                              "S": {
+                                "type": "number"
+                              },
+                              "Cl": {
+                                "type": "number"
+                              },
+                              "ash": {
+                                "type": "number"
+                              }
+                            },
+                            "required": [
+                              "C",
+                              "H",
+                              "O",
+                              "N",
+                              "S",
+                              "Cl",
+                              "ash"
+                            ],
+                            "additionalProperties": false
+                          },
+                          "elementResidualKgPerDay": {
+                            "type": "object",
+                            "properties": {
+                              "C": {
+                                "type": "number"
+                              },
+                              "H": {
+                                "type": "number"
+                              },
+                              "O": {
+                                "type": "number"
+                              },
+                              "N": {
+                                "type": "number"
+                              },
+                              "S": {
+                                "type": "number"
+                              },
+                              "Cl": {
+                                "type": "number"
+                              },
+                              "ash": {
+                                "type": "number"
+                              }
+                            },
+                            "required": [
+                              "C",
+                              "H",
+                              "O",
+                              "N",
+                              "S",
+                              "Cl",
+                              "ash"
+                            ],
+                            "additionalProperties": false
+                          }
+                        },
+                        "required": [
+                          "inputKgPerDay",
+                          "productKgPerDay",
+                          "residualKgPerDay",
+                          "inputElementsKgPerDay",
+                          "productElementsKgPerDay",
+                          "elementResidualKgPerDay"
+                        ],
+                        "additionalProperties": false
+                      },
+                      "products": {
+                        "type": "object",
+                        "properties": {
+                          "char": {
+                            "type": "object",
+                            "properties": {
+                              "massKgPerDay": {
+                                "type": "number"
+                              },
+                              "elementsKgPerDay": {
+                                "type": "object",
+                                "properties": {
+                                  "C": {
+                                    "type": "number"
+                                  },
+                                  "H": {
+                                    "type": "number"
+                                  },
+                                  "O": {
+                                    "type": "number"
+                                  },
+                                  "N": {
+                                    "type": "number"
+                                  },
+                                  "S": {
+                                    "type": "number"
+                                  },
+                                  "Cl": {
+                                    "type": "number"
+                                  },
+                                  "ash": {
+                                    "type": "number"
+                                  }
+                                },
+                                "required": [
+                                  "C",
+                                  "H",
+                                  "O",
+                                  "N",
+                                  "S",
+                                  "Cl",
+                                  "ash"
+                                ],
+                                "additionalProperties": false
+                              },
+                              "chemicalEnergyKwhPerDay": {
+                                "type": "number"
+                              }
+                            },
+                            "required": [
+                              "massKgPerDay",
+                              "elementsKgPerDay",
+                              "chemicalEnergyKwhPerDay"
+                            ],
+                            "additionalProperties": false
+                          },
+                          "organicCondensate": {
+                            "type": "object",
+                            "properties": {
+                              "massKgPerDay": {
+                                "type": "number"
+                              },
+                              "elementsKgPerDay": {
+                                "type": "object",
+                                "properties": {
+                                  "C": {
+                                    "type": "number"
+                                  },
+                                  "H": {
+                                    "type": "number"
+                                  },
+                                  "O": {
+                                    "type": "number"
+                                  },
+                                  "N": {
+                                    "type": "number"
+                                  },
+                                  "S": {
+                                    "type": "number"
+                                  },
+                                  "Cl": {
+                                    "type": "number"
+                                  },
+                                  "ash": {
+                                    "type": "number"
+                                  }
+                                },
+                                "required": [
+                                  "C",
+                                  "H",
+                                  "O",
+                                  "N",
+                                  "S",
+                                  "Cl",
+                                  "ash"
+                                ],
+                                "additionalProperties": false
+                              },
+                              "chemicalEnergyKwhPerDay": {
+                                "type": "number"
+                              }
+                            },
+                            "required": [
+                              "massKgPerDay",
+                              "elementsKgPerDay",
+                              "chemicalEnergyKwhPerDay"
+                            ],
+                            "additionalProperties": false
+                          },
+                          "noncondensableGas": {
+                            "type": "object",
+                            "properties": {
+                              "massKgPerDay": {
+                                "type": "number"
+                              },
+                              "elementsKgPerDay": {
+                                "type": "object",
+                                "properties": {
+                                  "C": {
+                                    "type": "number"
+                                  },
+                                  "H": {
+                                    "type": "number"
+                                  },
+                                  "O": {
+                                    "type": "number"
+                                  },
+                                  "N": {
+                                    "type": "number"
+                                  },
+                                  "S": {
+                                    "type": "number"
+                                  },
+                                  "Cl": {
+                                    "type": "number"
+                                  },
+                                  "ash": {
+                                    "type": "number"
+                                  }
+                                },
+                                "required": [
+                                  "C",
+                                  "H",
+                                  "O",
+                                  "N",
+                                  "S",
+                                  "Cl",
+                                  "ash"
+                                ],
+                                "additionalProperties": false
+                              },
+                              "chemicalEnergyKwhPerDay": {
+                                "type": "number"
+                              }
+                            },
+                            "required": [
+                              "massKgPerDay",
+                              "elementsKgPerDay",
+                              "chemicalEnergyKwhPerDay"
+                            ],
+                            "additionalProperties": false
+                          },
+                          "aqueous": {
+                            "type": "object",
+                            "properties": {
+                              "massKgPerDay": {
+                                "type": "number"
+                              },
+                              "elementsKgPerDay": {
+                                "type": "object",
+                                "properties": {
+                                  "C": {
+                                    "type": "number"
+                                  },
+                                  "H": {
+                                    "type": "number"
+                                  },
+                                  "O": {
+                                    "type": "number"
+                                  },
+                                  "N": {
+                                    "type": "number"
+                                  },
+                                  "S": {
+                                    "type": "number"
+                                  },
+                                  "Cl": {
+                                    "type": "number"
+                                  },
+                                  "ash": {
+                                    "type": "number"
+                                  }
+                                },
+                                "required": [
+                                  "C",
+                                  "H",
+                                  "O",
+                                  "N",
+                                  "S",
+                                  "Cl",
+                                  "ash"
+                                ],
+                                "additionalProperties": false
+                              },
+                              "chemicalEnergyKwhPerDay": {
+                                "type": "number"
+                              }
+                            },
+                            "required": [
+                              "massKgPerDay",
+                              "elementsKgPerDay",
+                              "chemicalEnergyKwhPerDay"
+                            ],
+                            "additionalProperties": false
+                          }
+                        },
+                        "required": [
+                          "char",
+                          "organicCondensate",
+                          "noncondensableGas",
+                          "aqueous"
+                        ],
+                        "additionalProperties": false
+                      },
+                      "energy": {
+                        "type": "object",
+                        "properties": {
+                          "feedChemicalKwhPerDay": {
+                            "type": "number"
+                          },
+                          "deliveredHeatKwhPerDay": {
+                            "type": "number"
+                          },
+                          "importedElectricKwhPerDay": {
+                            "type": "number"
+                          },
+                          "productChemicalKwhPerDay": {
+                            "type": "number"
+                          },
+                          "unallocatedLhvLedgerKwhPerDay": {
+                            "type": "number"
+                          },
+                          "productToFeedChemicalRatio": {
+                            "anyOf": [
+                              {
+                                "type": "number"
+                              },
+                              {
+                                "type": "null"
+                              }
+                            ]
+                          }
+                        },
+                        "required": [
+                          "feedChemicalKwhPerDay",
+                          "deliveredHeatKwhPerDay",
+                          "importedElectricKwhPerDay",
+                          "productChemicalKwhPerDay",
+                          "unallocatedLhvLedgerKwhPerDay",
+                          "productToFeedChemicalRatio"
+                        ],
+                        "additionalProperties": false
+                      },
+                      "carbonToProductsFraction": {
+                        "anyOf": [
+                          {
+                            "type": "object",
+                            "properties": {
+                              "char": {
+                                "type": "number"
+                              },
+                              "organicCondensate": {
+                                "type": "number"
+                              },
+                              "noncondensableGas": {
+                                "type": "number"
+                              },
+                              "aqueous": {
+                                "type": "number"
+                              }
+                            },
+                            "required": [
+                              "char",
+                              "organicCondensate",
+                              "noncondensableGas",
+                              "aqueous"
+                            ],
+                            "additionalProperties": false
+                          },
+                          {
+                            "type": "null"
+                          }
+                        ]
+                      }
+                    },
+                    "required": [
+                      "technology",
+                      "scope",
+                      "throughput",
+                      "mass",
+                      "products",
+                      "energy",
+                      "carbonToProductsFraction"
+                    ],
+                    "additionalProperties": false
+                  },
+                  "units": {
+                    "type": "object",
+                    "properties": {
+                      "values.throughput.requestedWetKgPerDay": {
+                        "const": "kg/day"
+                      },
+                      "values.throughput.capacityWetKgPerDay": {
+                        "const": "kg/day"
+                      },
+                      "values.throughput.processedWetKgPerDay": {
+                        "const": "kg/day"
+                      },
+                      "values.throughput.bypassWetKgPerDay": {
+                        "const": "kg/day"
+                      },
+                      "values.throughput.dryFeedKgPerDay": {
+                        "const": "kg/day"
+                      },
+                      "values.throughput.feedWaterKgPerDay": {
+                        "const": "kg/day"
+                      },
+                      "values.throughput.agentKgPerDay": {
+                        "const": "kg/day"
+                      },
+                      "values.mass.inputKgPerDay": {
+                        "const": "kg/day"
+                      },
+                      "values.mass.productKgPerDay": {
+                        "const": "kg/day"
+                      },
+                      "values.mass.residualKgPerDay": {
+                        "const": "kg/day"
+                      },
+                      "values.mass.inputElementsKgPerDay.C": {
+                        "const": "kg/day"
+                      },
+                      "values.mass.inputElementsKgPerDay.H": {
+                        "const": "kg/day"
+                      },
+                      "values.mass.inputElementsKgPerDay.O": {
+                        "const": "kg/day"
+                      },
+                      "values.mass.inputElementsKgPerDay.N": {
+                        "const": "kg/day"
+                      },
+                      "values.mass.inputElementsKgPerDay.S": {
+                        "const": "kg/day"
+                      },
+                      "values.mass.inputElementsKgPerDay.Cl": {
+                        "const": "kg/day"
+                      },
+                      "values.mass.inputElementsKgPerDay.ash": {
+                        "const": "kg/day"
+                      },
+                      "values.mass.productElementsKgPerDay.C": {
+                        "const": "kg/day"
+                      },
+                      "values.mass.productElementsKgPerDay.H": {
+                        "const": "kg/day"
+                      },
+                      "values.mass.productElementsKgPerDay.O": {
+                        "const": "kg/day"
+                      },
+                      "values.mass.productElementsKgPerDay.N": {
+                        "const": "kg/day"
+                      },
+                      "values.mass.productElementsKgPerDay.S": {
+                        "const": "kg/day"
+                      },
+                      "values.mass.productElementsKgPerDay.Cl": {
+                        "const": "kg/day"
+                      },
+                      "values.mass.productElementsKgPerDay.ash": {
+                        "const": "kg/day"
+                      },
+                      "values.mass.elementResidualKgPerDay.C": {
+                        "const": "kg/day"
+                      },
+                      "values.mass.elementResidualKgPerDay.H": {
+                        "const": "kg/day"
+                      },
+                      "values.mass.elementResidualKgPerDay.O": {
+                        "const": "kg/day"
+                      },
+                      "values.mass.elementResidualKgPerDay.N": {
+                        "const": "kg/day"
+                      },
+                      "values.mass.elementResidualKgPerDay.S": {
+                        "const": "kg/day"
+                      },
+                      "values.mass.elementResidualKgPerDay.Cl": {
+                        "const": "kg/day"
+                      },
+                      "values.mass.elementResidualKgPerDay.ash": {
+                        "const": "kg/day"
+                      },
+                      "values.products.char.massKgPerDay": {
+                        "const": "kg/day"
+                      },
+                      "values.products.char.elementsKgPerDay.C": {
+                        "const": "kg/day"
+                      },
+                      "values.products.char.elementsKgPerDay.H": {
+                        "const": "kg/day"
+                      },
+                      "values.products.char.elementsKgPerDay.O": {
+                        "const": "kg/day"
+                      },
+                      "values.products.char.elementsKgPerDay.N": {
+                        "const": "kg/day"
+                      },
+                      "values.products.char.elementsKgPerDay.S": {
+                        "const": "kg/day"
+                      },
+                      "values.products.char.elementsKgPerDay.Cl": {
+                        "const": "kg/day"
+                      },
+                      "values.products.char.elementsKgPerDay.ash": {
+                        "const": "kg/day"
+                      },
+                      "values.products.char.chemicalEnergyKwhPerDay": {
+                        "const": "kWh/day"
+                      },
+                      "values.products.organicCondensate.massKgPerDay": {
+                        "const": "kg/day"
+                      },
+                      "values.products.organicCondensate.elementsKgPerDay.C": {
+                        "const": "kg/day"
+                      },
+                      "values.products.organicCondensate.elementsKgPerDay.H": {
+                        "const": "kg/day"
+                      },
+                      "values.products.organicCondensate.elementsKgPerDay.O": {
+                        "const": "kg/day"
+                      },
+                      "values.products.organicCondensate.elementsKgPerDay.N": {
+                        "const": "kg/day"
+                      },
+                      "values.products.organicCondensate.elementsKgPerDay.S": {
+                        "const": "kg/day"
+                      },
+                      "values.products.organicCondensate.elementsKgPerDay.Cl": {
+                        "const": "kg/day"
+                      },
+                      "values.products.organicCondensate.elementsKgPerDay.ash": {
+                        "const": "kg/day"
+                      },
+                      "values.products.organicCondensate.chemicalEnergyKwhPerDay": {
+                        "const": "kWh/day"
+                      },
+                      "values.products.noncondensableGas.massKgPerDay": {
+                        "const": "kg/day"
+                      },
+                      "values.products.noncondensableGas.elementsKgPerDay.C": {
+                        "const": "kg/day"
+                      },
+                      "values.products.noncondensableGas.elementsKgPerDay.H": {
+                        "const": "kg/day"
+                      },
+                      "values.products.noncondensableGas.elementsKgPerDay.O": {
+                        "const": "kg/day"
+                      },
+                      "values.products.noncondensableGas.elementsKgPerDay.N": {
+                        "const": "kg/day"
+                      },
+                      "values.products.noncondensableGas.elementsKgPerDay.S": {
+                        "const": "kg/day"
+                      },
+                      "values.products.noncondensableGas.elementsKgPerDay.Cl": {
+                        "const": "kg/day"
+                      },
+                      "values.products.noncondensableGas.elementsKgPerDay.ash": {
+                        "const": "kg/day"
+                      },
+                      "values.products.noncondensableGas.chemicalEnergyKwhPerDay": {
+                        "const": "kWh/day"
+                      },
+                      "values.products.aqueous.massKgPerDay": {
+                        "const": "kg/day"
+                      },
+                      "values.products.aqueous.elementsKgPerDay.C": {
+                        "const": "kg/day"
+                      },
+                      "values.products.aqueous.elementsKgPerDay.H": {
+                        "const": "kg/day"
+                      },
+                      "values.products.aqueous.elementsKgPerDay.O": {
+                        "const": "kg/day"
+                      },
+                      "values.products.aqueous.elementsKgPerDay.N": {
+                        "const": "kg/day"
+                      },
+                      "values.products.aqueous.elementsKgPerDay.S": {
+                        "const": "kg/day"
+                      },
+                      "values.products.aqueous.elementsKgPerDay.Cl": {
+                        "const": "kg/day"
+                      },
+                      "values.products.aqueous.elementsKgPerDay.ash": {
+                        "const": "kg/day"
+                      },
+                      "values.products.aqueous.chemicalEnergyKwhPerDay": {
+                        "const": "kWh/day"
+                      },
+                      "values.energy.feedChemicalKwhPerDay": {
+                        "const": "kWh/day"
+                      },
+                      "values.energy.deliveredHeatKwhPerDay": {
+                        "const": "kWh/day"
+                      },
+                      "values.energy.importedElectricKwhPerDay": {
+                        "const": "kWh/day"
+                      },
+                      "values.energy.productChemicalKwhPerDay": {
+                        "const": "kWh/day"
+                      },
+                      "values.energy.unallocatedLhvLedgerKwhPerDay": {
+                        "const": "kWh/day"
+                      },
+                      "values.energy.productToFeedChemicalRatio": {
+                        "const": "ratio"
+                      },
+                      "values.carbonToProductsFraction.char": {
+                        "const": "fraction"
+                      },
+                      "values.carbonToProductsFraction.organicCondensate": {
+                        "const": "fraction"
+                      },
+                      "values.carbonToProductsFraction.noncondensableGas": {
+                        "const": "fraction"
+                      },
+                      "values.carbonToProductsFraction.aqueous": {
+                        "const": "fraction"
+                      }
+                    },
+                    "required": [
+                      "values.throughput.requestedWetKgPerDay",
+                      "values.throughput.capacityWetKgPerDay",
+                      "values.throughput.processedWetKgPerDay",
+                      "values.throughput.bypassWetKgPerDay",
+                      "values.throughput.dryFeedKgPerDay",
+                      "values.throughput.feedWaterKgPerDay",
+                      "values.throughput.agentKgPerDay",
+                      "values.mass.inputKgPerDay",
+                      "values.mass.productKgPerDay",
+                      "values.mass.residualKgPerDay",
+                      "values.mass.inputElementsKgPerDay.C",
+                      "values.mass.inputElementsKgPerDay.H",
+                      "values.mass.inputElementsKgPerDay.O",
+                      "values.mass.inputElementsKgPerDay.N",
+                      "values.mass.inputElementsKgPerDay.S",
+                      "values.mass.inputElementsKgPerDay.Cl",
+                      "values.mass.inputElementsKgPerDay.ash",
+                      "values.mass.productElementsKgPerDay.C",
+                      "values.mass.productElementsKgPerDay.H",
+                      "values.mass.productElementsKgPerDay.O",
+                      "values.mass.productElementsKgPerDay.N",
+                      "values.mass.productElementsKgPerDay.S",
+                      "values.mass.productElementsKgPerDay.Cl",
+                      "values.mass.productElementsKgPerDay.ash",
+                      "values.mass.elementResidualKgPerDay.C",
+                      "values.mass.elementResidualKgPerDay.H",
+                      "values.mass.elementResidualKgPerDay.O",
+                      "values.mass.elementResidualKgPerDay.N",
+                      "values.mass.elementResidualKgPerDay.S",
+                      "values.mass.elementResidualKgPerDay.Cl",
+                      "values.mass.elementResidualKgPerDay.ash",
+                      "values.products.char.massKgPerDay",
+                      "values.products.char.elementsKgPerDay.C",
+                      "values.products.char.elementsKgPerDay.H",
+                      "values.products.char.elementsKgPerDay.O",
+                      "values.products.char.elementsKgPerDay.N",
+                      "values.products.char.elementsKgPerDay.S",
+                      "values.products.char.elementsKgPerDay.Cl",
+                      "values.products.char.elementsKgPerDay.ash",
+                      "values.products.char.chemicalEnergyKwhPerDay",
+                      "values.products.organicCondensate.massKgPerDay",
+                      "values.products.organicCondensate.elementsKgPerDay.C",
+                      "values.products.organicCondensate.elementsKgPerDay.H",
+                      "values.products.organicCondensate.elementsKgPerDay.O",
+                      "values.products.organicCondensate.elementsKgPerDay.N",
+                      "values.products.organicCondensate.elementsKgPerDay.S",
+                      "values.products.organicCondensate.elementsKgPerDay.Cl",
+                      "values.products.organicCondensate.elementsKgPerDay.ash",
+                      "values.products.organicCondensate.chemicalEnergyKwhPerDay",
+                      "values.products.noncondensableGas.massKgPerDay",
+                      "values.products.noncondensableGas.elementsKgPerDay.C",
+                      "values.products.noncondensableGas.elementsKgPerDay.H",
+                      "values.products.noncondensableGas.elementsKgPerDay.O",
+                      "values.products.noncondensableGas.elementsKgPerDay.N",
+                      "values.products.noncondensableGas.elementsKgPerDay.S",
+                      "values.products.noncondensableGas.elementsKgPerDay.Cl",
+                      "values.products.noncondensableGas.elementsKgPerDay.ash",
+                      "values.products.noncondensableGas.chemicalEnergyKwhPerDay",
+                      "values.products.aqueous.massKgPerDay",
+                      "values.products.aqueous.elementsKgPerDay.C",
+                      "values.products.aqueous.elementsKgPerDay.H",
+                      "values.products.aqueous.elementsKgPerDay.O",
+                      "values.products.aqueous.elementsKgPerDay.N",
+                      "values.products.aqueous.elementsKgPerDay.S",
+                      "values.products.aqueous.elementsKgPerDay.Cl",
+                      "values.products.aqueous.elementsKgPerDay.ash",
+                      "values.products.aqueous.chemicalEnergyKwhPerDay",
+                      "values.energy.feedChemicalKwhPerDay",
+                      "values.energy.deliveredHeatKwhPerDay",
+                      "values.energy.importedElectricKwhPerDay",
+                      "values.energy.productChemicalKwhPerDay",
+                      "values.energy.unallocatedLhvLedgerKwhPerDay",
+                      "values.energy.productToFeedChemicalRatio",
+                      "values.carbonToProductsFraction.char",
+                      "values.carbonToProductsFraction.organicCondensate",
+                      "values.carbonToProductsFraction.noncondensableGas",
+                      "values.carbonToProductsFraction.aqueous"
+                    ],
+                    "additionalProperties": false
+                  },
+                  "scientificStatus": {
+                    "const": "DECLARED_YIELD_SCREENING"
+                  },
+                  "limitations": {
+                    "type": "array",
+                    "minItems": 1,
+                    "items": {
+                      "type": "string"
+                    }
+                  },
+                  "recordText": {
+                    "type": "string",
+                    "minLength": 1,
+                    "maxLength": 524288,
+                    "description": "Exact detached thermal JSON record text; validated and recalculated, not a file path or URL."
+                  }
+                },
+                "required": [
+                  "values",
+                  "units",
+                  "scientificStatus",
+                  "limitations",
+                  "recordText"
+                ],
+                "additionalProperties": false
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "issues": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "path": {
+                  "type": "string"
+                },
+                "code": {
+                  "type": "string"
+                },
+                "message": {
+                  "type": "string"
+                }
+              },
+              "required": [
+                "path",
+                "code",
+                "message"
+              ],
+              "additionalProperties": false
+            }
+          },
+          "warnings": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          },
+          "provenance": {
+            "type": "object",
+            "properties": {
+              "inputSha256": {
+                "type": [
+                  "string",
+                  "null"
+                ]
+              },
+              "verification": {
+                "const": "USER_SUPPLIED_UNVERIFIED"
+              },
+              "declarations": {
+                "type": "array"
+              },
+              "project": {
+                "type": [
+                  "object",
+                  "array",
+                  "null"
+                ]
+              }
+            },
+            "required": [
+              "inputSha256",
+              "verification",
+              "declarations",
+              "project"
+            ],
+            "additionalProperties": false
+          },
+          "model": {
+            "type": "object",
+            "properties": {
+              "package": {
+                "const": "@simplepuddin/openenviro-connect"
+              },
+              "packageVersion": {
+                "const": "0.1.0-alpha.6"
               },
               "id": {
                 "type": "string"
@@ -4970,7 +8439,7 @@
                 "const": "@simplepuddin/openenviro-connect"
               },
               "packageVersion": {
-                "const": "0.1.0-alpha.5"
+                "const": "0.1.0-alpha.6"
               },
               "id": {
                 "type": "string"
@@ -6498,7 +9967,7 @@
                 "const": "@simplepuddin/openenviro-connect"
               },
               "packageVersion": {
-                "const": "0.1.0-alpha.5"
+                "const": "0.1.0-alpha.6"
               },
               "id": {
                 "type": "string"
@@ -7294,7 +10763,7 @@
                 "const": "@simplepuddin/openenviro-connect"
               },
               "packageVersion": {
-                "const": "0.1.0-alpha.5"
+                "const": "0.1.0-alpha.6"
               },
               "id": {
                 "type": "string"
@@ -8619,7 +12088,7 @@
                 "const": "@simplepuddin/openenviro-connect"
               },
               "packageVersion": {
-                "const": "0.1.0-alpha.5"
+                "const": "0.1.0-alpha.6"
               },
               "id": {
                 "type": "string"
@@ -8970,7 +12439,7 @@
                 "const": "@simplepuddin/openenviro-connect"
               },
               "packageVersion": {
-                "const": "0.1.0-alpha.5"
+                "const": "0.1.0-alpha.6"
               },
               "id": {
                 "type": "string"
@@ -9689,7 +13158,7 @@
                 "const": "@simplepuddin/openenviro-connect"
               },
               "packageVersion": {
-                "const": "0.1.0-alpha.5"
+                "const": "0.1.0-alpha.6"
               },
               "id": {
                 "type": "string"
@@ -9949,7 +13418,7 @@
                 "const": "@simplepuddin/openenviro-connect"
               },
               "packageVersion": {
-                "const": "0.1.0-alpha.5"
+                "const": "0.1.0-alpha.6"
               },
               "id": {
                 "type": "string"
@@ -11336,7 +14805,7 @@
                 "const": "@simplepuddin/openenviro-connect"
               },
               "packageVersion": {
-                "const": "0.1.0-alpha.5"
+                "const": "0.1.0-alpha.6"
               },
               "id": {
                 "type": "string"
@@ -12768,7 +16237,7 @@
                 "const": "@simplepuddin/openenviro-connect"
               },
               "packageVersion": {
-                "const": "0.1.0-alpha.5"
+                "const": "0.1.0-alpha.6"
               },
               "id": {
                 "type": "string"
@@ -14141,7 +17610,7 @@
                 "const": "@simplepuddin/openenviro-connect"
               },
               "packageVersion": {
-                "const": "0.1.0-alpha.5"
+                "const": "0.1.0-alpha.6"
               },
               "id": {
                 "type": "string"
@@ -14444,7 +17913,7 @@
                 "const": "@simplepuddin/openenviro-connect"
               },
               "packageVersion": {
-                "const": "0.1.0-alpha.5"
+                "const": "0.1.0-alpha.6"
               },
               "id": {
                 "type": "string"
@@ -15824,7 +19293,771 @@
                 "const": "@simplepuddin/openenviro-connect"
               },
               "packageVersion": {
-                "const": "0.1.0-alpha.5"
+                "const": "0.1.0-alpha.6"
+              },
+              "id": {
+                "type": "string"
+              },
+              "version": {
+                "type": [
+                  "integer",
+                  "string"
+                ]
+              },
+              "fingerprint": {
+                "type": [
+                  "string",
+                  "null"
+                ]
+              }
+            },
+            "required": [
+              "package",
+              "packageVersion",
+              "id",
+              "version",
+              "fingerprint"
+            ],
+            "additionalProperties": false
+          }
+        },
+        "required": [
+          "schemaVersion",
+          "tool",
+          "status",
+          "locale",
+          "data",
+          "issues",
+          "warnings",
+          "provenance",
+          "model"
+        ],
+        "additionalProperties": false,
+        "allOf": [
+          {
+            "if": {
+              "properties": {
+                "status": {
+                  "const": "READY"
+                }
+              },
+              "required": [
+                "status"
+              ]
+            },
+            "then": {
+              "properties": {
+                "data": {
+                  "type": "object"
+                }
+              }
+            }
+          }
+        ]
+      },
+      "annotations": {
+        "readOnlyHint": true,
+        "destructiveHint": false,
+        "idempotentHint": true,
+        "openWorldHint": false
+      }
+    },
+    {
+      "name": "route_thermal_facility",
+      "description": "Replay a detached thermal JSON record and derive a gross-mass alternative with explicit bypass and all product destinations. Does not allocate or modify a city scenario.",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "recordText": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 524288,
+            "description": "Exact detached thermal JSON record text; validated and recalculated, not a file path or URL."
+          },
+          "destinations": {
+            "oneOf": [
+              {
+                "type": "object",
+                "properties": {
+                  "bypass": {
+                    "type": "string",
+                    "minLength": 1,
+                    "maxLength": 64,
+                    "pattern": "^[A-Za-z][A-Za-z0-9_-]*$",
+                    "description": "Explicit facility/port/stream ID; core validates every character."
+                  },
+                  "char": {
+                    "type": "string",
+                    "minLength": 1,
+                    "maxLength": 64,
+                    "pattern": "^[A-Za-z][A-Za-z0-9_-]*$",
+                    "description": "Explicit facility/port/stream ID; core validates every character."
+                  },
+                  "organicCondensate": {
+                    "type": "string",
+                    "minLength": 1,
+                    "maxLength": 64,
+                    "pattern": "^[A-Za-z][A-Za-z0-9_-]*$",
+                    "description": "Explicit facility/port/stream ID; core validates every character."
+                  },
+                  "noncondensableGas": {
+                    "type": "string",
+                    "minLength": 1,
+                    "maxLength": 64,
+                    "pattern": "^[A-Za-z][A-Za-z0-9_-]*$",
+                    "description": "Explicit facility/port/stream ID; core validates every character."
+                  },
+                  "aqueous": {
+                    "type": "string",
+                    "minLength": 1,
+                    "maxLength": 64,
+                    "pattern": "^[A-Za-z][A-Za-z0-9_-]*$",
+                    "description": "Explicit facility/port/stream ID; core validates every character."
+                  }
+                },
+                "required": [
+                  "bypass",
+                  "char",
+                  "organicCondensate",
+                  "noncondensableGas",
+                  "aqueous"
+                ],
+                "additionalProperties": false
+              },
+              {
+                "type": "object",
+                "properties": {
+                  "bypass": {
+                    "type": "string",
+                    "minLength": 1,
+                    "maxLength": 64,
+                    "pattern": "^[A-Za-z][A-Za-z0-9_-]*$",
+                    "description": "Explicit facility/port/stream ID; core validates every character."
+                  },
+                  "solidResidue": {
+                    "type": "string",
+                    "minLength": 1,
+                    "maxLength": 64,
+                    "pattern": "^[A-Za-z][A-Za-z0-9_-]*$",
+                    "description": "Explicit facility/port/stream ID; core validates every character."
+                  },
+                  "tar": {
+                    "type": "string",
+                    "minLength": 1,
+                    "maxLength": 64,
+                    "pattern": "^[A-Za-z][A-Za-z0-9_-]*$",
+                    "description": "Explicit facility/port/stream ID; core validates every character."
+                  },
+                  "aqueous": {
+                    "type": "string",
+                    "minLength": 1,
+                    "maxLength": 64,
+                    "pattern": "^[A-Za-z][A-Za-z0-9_-]*$",
+                    "description": "Explicit facility/port/stream ID; core validates every character."
+                  },
+                  "rawGas": {
+                    "type": "string",
+                    "minLength": 1,
+                    "maxLength": 64,
+                    "pattern": "^[A-Za-z][A-Za-z0-9_-]*$",
+                    "description": "Explicit facility/port/stream ID; core validates every character."
+                  }
+                },
+                "required": [
+                  "bypass",
+                  "solidResidue",
+                  "tar",
+                  "aqueous",
+                  "rawGas"
+                ],
+                "additionalProperties": false
+              }
+            ]
+          },
+          "locale": {
+            "enum": [
+              "en",
+              "tr",
+              "de"
+            ],
+            "description": "Presentation language only; omitted means English."
+          },
+          "sourceDeclarations": {
+            "type": "array",
+            "maxItems": 64,
+            "items": {
+              "type": "object",
+              "properties": {
+                "field": {
+                  "type": "string",
+                  "minLength": 1,
+                  "maxLength": 120
+                },
+                "kind": {
+                  "enum": [
+                    "measured",
+                    "published",
+                    "assumed",
+                    "user-provided",
+                    "unknown"
+                  ]
+                },
+                "citation": {
+                  "type": "string",
+                  "maxLength": 2000
+                }
+              },
+              "required": [
+                "field",
+                "kind",
+                "citation"
+              ],
+              "additionalProperties": false
+            }
+          }
+        },
+        "required": [
+          "recordText",
+          "destinations"
+        ],
+        "additionalProperties": false,
+        "$schema": "https://json-schema.org/draft/2020-12/schema"
+      },
+      "outputSchema": {
+        "$schema": "https://json-schema.org/draft/2020-12/schema",
+        "type": "object",
+        "properties": {
+          "schemaVersion": {
+            "const": "openenviro-tool-result-v1"
+          },
+          "tool": {
+            "const": "route_thermal_facility"
+          },
+          "status": {
+            "enum": [
+              "READY",
+              "MISSING_INPUT",
+              "INVALID",
+              "UNSUPPORTED",
+              "ERROR"
+            ]
+          },
+          "locale": {
+            "enum": [
+              "en",
+              "tr",
+              "de"
+            ]
+          },
+          "data": {
+            "anyOf": [
+              {
+                "type": "object",
+                "properties": {
+                  "values": {
+                    "type": "object",
+                    "properties": {
+                      "operation": {
+                        "enum": [
+                          "pyrolysis",
+                          "gasification"
+                        ]
+                      },
+                      "modelFingerprint": {
+                        "type": "string"
+                      },
+                      "network": {
+                        "type": "object",
+                        "properties": {
+                          "schemaVersion": {
+                            "const": "openenviro-facility-network-v1"
+                          },
+                          "nodes": {
+                            "type": "array",
+                            "minItems": 2,
+                            "maxItems": 128,
+                            "items": {
+                              "type": "object",
+                              "properties": {
+                                "id": {
+                                  "type": "string",
+                                  "minLength": 1,
+                                  "maxLength": 64,
+                                  "pattern": "^[A-Za-z][A-Za-z0-9_-]*$",
+                                  "description": "Explicit facility/port/stream ID; core validates every character."
+                                },
+                                "kind": {
+                                  "enum": [
+                                    "source",
+                                    "facility",
+                                    "sink"
+                                  ]
+                                },
+                                "externalKgPerDay": {
+                                  "type": "number",
+                                  "minimum": 0,
+                                  "maximum": 1000000000000,
+                                  "description": "Daily gross mass, kg/calendar day."
+                                },
+                                "externalStreamId": {
+                                  "anyOf": [
+                                    {
+                                      "type": "string",
+                                      "minLength": 1,
+                                      "maxLength": 64,
+                                      "pattern": "^[A-Za-z][A-Za-z0-9_-]*$",
+                                      "description": "Explicit facility/port/stream ID; core validates every character."
+                                    },
+                                    {
+                                      "type": "null"
+                                    }
+                                  ]
+                                },
+                                "externalSource": {
+                                  "anyOf": [
+                                    {
+                                      "type": "object",
+                                      "properties": {
+                                        "kind": {
+                                          "enum": [
+                                            "SYNTHETIC",
+                                            "ASSUMPTION",
+                                            "PUBLISHED",
+                                            "MEASURED"
+                                          ]
+                                        },
+                                        "citation": {
+                                          "type": "string",
+                                          "minLength": 1,
+                                          "maxLength": 2000,
+                                          "description": "Caller declaration; independently unverified."
+                                        }
+                                      },
+                                      "required": [
+                                        "kind",
+                                        "citation"
+                                      ],
+                                      "additionalProperties": false
+                                    },
+                                    {
+                                      "type": "null"
+                                    }
+                                  ]
+                                },
+                                "maxIncomingKgPerDay": {
+                                  "anyOf": [
+                                    {
+                                      "type": "number",
+                                      "minimum": 0,
+                                      "maximum": 1000000000000,
+                                      "description": "Daily gross mass, kg/calendar day."
+                                    },
+                                    {
+                                      "type": "null"
+                                    }
+                                  ]
+                                },
+                                "capacitySource": {
+                                  "anyOf": [
+                                    {
+                                      "type": "object",
+                                      "properties": {
+                                        "kind": {
+                                          "enum": [
+                                            "SYNTHETIC",
+                                            "ASSUMPTION",
+                                            "PUBLISHED",
+                                            "MEASURED"
+                                          ]
+                                        },
+                                        "citation": {
+                                          "type": "string",
+                                          "minLength": 1,
+                                          "maxLength": 2000,
+                                          "description": "Caller declaration; independently unverified."
+                                        }
+                                      },
+                                      "required": [
+                                        "kind",
+                                        "citation"
+                                      ],
+                                      "additionalProperties": false
+                                    },
+                                    {
+                                      "type": "null"
+                                    }
+                                  ]
+                                },
+                                "outputs": {
+                                  "type": "array",
+                                  "maxItems": 32,
+                                  "items": {
+                                    "type": "object",
+                                    "properties": {
+                                      "id": {
+                                        "type": "string",
+                                        "minLength": 1,
+                                        "maxLength": 64,
+                                        "pattern": "^[A-Za-z][A-Za-z0-9_-]*$",
+                                        "description": "Explicit facility/port/stream ID; core validates every character."
+                                      },
+                                      "kgPerDay": {
+                                        "type": "number",
+                                        "minimum": 0,
+                                        "maximum": 1000000000000,
+                                        "description": "Daily gross mass, kg/calendar day."
+                                      }
+                                    },
+                                    "required": [
+                                      "id",
+                                      "kgPerDay"
+                                    ],
+                                    "additionalProperties": false
+                                  }
+                                },
+                                "source": {
+                                  "type": "object",
+                                  "properties": {
+                                    "kind": {
+                                      "enum": [
+                                        "SYNTHETIC",
+                                        "ASSUMPTION",
+                                        "PUBLISHED",
+                                        "MEASURED"
+                                      ]
+                                    },
+                                    "citation": {
+                                      "type": "string",
+                                      "minLength": 1,
+                                      "maxLength": 2000,
+                                      "description": "Caller declaration; independently unverified."
+                                    }
+                                  },
+                                  "required": [
+                                    "kind",
+                                    "citation"
+                                  ],
+                                  "additionalProperties": false
+                                }
+                              },
+                              "required": [
+                                "id",
+                                "kind",
+                                "externalKgPerDay",
+                                "externalStreamId",
+                                "externalSource",
+                                "maxIncomingKgPerDay",
+                                "capacitySource",
+                                "outputs",
+                                "source"
+                              ],
+                              "additionalProperties": false
+                            }
+                          },
+                          "routes": {
+                            "type": "array",
+                            "minItems": 1,
+                            "maxItems": 512,
+                            "items": {
+                              "type": "object",
+                              "properties": {
+                                "fromNode": {
+                                  "type": "string",
+                                  "minLength": 1,
+                                  "maxLength": 64,
+                                  "pattern": "^[A-Za-z][A-Za-z0-9_-]*$",
+                                  "description": "Explicit facility/port/stream ID; core validates every character."
+                                },
+                                "fromPort": {
+                                  "type": "string",
+                                  "minLength": 1,
+                                  "maxLength": 64,
+                                  "pattern": "^[A-Za-z][A-Za-z0-9_-]*$",
+                                  "description": "Explicit facility/port/stream ID; core validates every character."
+                                },
+                                "toNode": {
+                                  "type": "string",
+                                  "minLength": 1,
+                                  "maxLength": 64,
+                                  "pattern": "^[A-Za-z][A-Za-z0-9_-]*$",
+                                  "description": "Explicit facility/port/stream ID; core validates every character."
+                                },
+                                "kgPerDay": {
+                                  "type": "number",
+                                  "minimum": 0,
+                                  "maximum": 1000000000000,
+                                  "description": "Daily gross mass, kg/calendar day."
+                                }
+                              },
+                              "required": [
+                                "fromNode",
+                                "fromPort",
+                                "toNode",
+                                "kgPerDay"
+                              ],
+                              "additionalProperties": false
+                            }
+                          }
+                        },
+                        "required": [
+                          "schemaVersion",
+                          "nodes",
+                          "routes"
+                        ],
+                        "additionalProperties": false
+                      },
+                      "ledger": {
+                        "type": "object",
+                        "properties": {
+                          "schemaVersion": {
+                            "const": "openenviro-facility-network-v1"
+                          },
+                          "scope": {
+                            "const": "DECLARED_DAILY_GROSS_MASS_SCREENING"
+                          },
+                          "order": {
+                            "type": "array",
+                            "minItems": 2,
+                            "maxItems": 128,
+                            "items": {
+                              "type": "string",
+                              "minLength": 1,
+                              "maxLength": 64,
+                              "pattern": "^[A-Za-z][A-Za-z0-9_-]*$",
+                              "description": "Explicit facility/port/stream ID; core validates every character."
+                            }
+                          },
+                          "nodes": {
+                            "type": "array",
+                            "minItems": 2,
+                            "maxItems": 128,
+                            "items": {
+                              "type": "object",
+                              "properties": {
+                                "id": {
+                                  "type": "string",
+                                  "minLength": 1,
+                                  "maxLength": 64,
+                                  "pattern": "^[A-Za-z][A-Za-z0-9_-]*$",
+                                  "description": "Explicit facility/port/stream ID; core validates every character."
+                                },
+                                "kind": {
+                                  "enum": [
+                                    "source",
+                                    "facility",
+                                    "sink"
+                                  ]
+                                },
+                                "receivedKgPerDay": {
+                                  "type": "number"
+                                },
+                                "externalKgPerDay": {
+                                  "type": "number"
+                                },
+                                "outputKgPerDay": {
+                                  "type": "number"
+                                },
+                                "terminalKgPerDay": {
+                                  "type": "number"
+                                },
+                                "residualKgPerDay": {
+                                  "type": "number"
+                                }
+                              },
+                              "required": [
+                                "id",
+                                "kind",
+                                "receivedKgPerDay",
+                                "externalKgPerDay",
+                                "outputKgPerDay",
+                                "terminalKgPerDay",
+                                "residualKgPerDay"
+                              ],
+                              "additionalProperties": false
+                            }
+                          },
+                          "externalKgPerDay": {
+                            "type": "number"
+                          },
+                          "terminalKgPerDay": {
+                            "type": "number"
+                          },
+                          "residualKgPerDay": {
+                            "type": "number"
+                          }
+                        },
+                        "required": [
+                          "schemaVersion",
+                          "scope",
+                          "order",
+                          "nodes",
+                          "externalKgPerDay",
+                          "terminalKgPerDay",
+                          "residualKgPerDay"
+                        ],
+                        "additionalProperties": false
+                      },
+                      "authenticity": {
+                        "const": "NOT_ESTABLISHED"
+                      }
+                    },
+                    "required": [
+                      "operation",
+                      "modelFingerprint",
+                      "network",
+                      "ledger",
+                      "authenticity"
+                    ],
+                    "additionalProperties": false
+                  },
+                  "units": {
+                    "type": "object",
+                    "properties": {
+                      "values.network.nodes[].externalKgPerDay": {
+                        "const": "kg/day"
+                      },
+                      "values.network.nodes[].maxIncomingKgPerDay": {
+                        "const": "kg/day"
+                      },
+                      "values.network.nodes[].outputs[].kgPerDay": {
+                        "const": "kg/day"
+                      },
+                      "values.network.routes[].kgPerDay": {
+                        "const": "kg/day"
+                      },
+                      "values.ledger.externalKgPerDay": {
+                        "const": "kg/day"
+                      },
+                      "values.ledger.terminalKgPerDay": {
+                        "const": "kg/day"
+                      },
+                      "values.ledger.residualKgPerDay": {
+                        "const": "kg/day"
+                      },
+                      "values.ledger.nodes[].receivedKgPerDay": {
+                        "const": "kg/day"
+                      },
+                      "values.ledger.nodes[].externalKgPerDay": {
+                        "const": "kg/day"
+                      },
+                      "values.ledger.nodes[].outputKgPerDay": {
+                        "const": "kg/day"
+                      },
+                      "values.ledger.nodes[].terminalKgPerDay": {
+                        "const": "kg/day"
+                      },
+                      "values.ledger.nodes[].residualKgPerDay": {
+                        "const": "kg/day"
+                      }
+                    },
+                    "required": [
+                      "values.network.nodes[].externalKgPerDay",
+                      "values.network.nodes[].maxIncomingKgPerDay",
+                      "values.network.nodes[].outputs[].kgPerDay",
+                      "values.network.routes[].kgPerDay",
+                      "values.ledger.externalKgPerDay",
+                      "values.ledger.terminalKgPerDay",
+                      "values.ledger.residualKgPerDay",
+                      "values.ledger.nodes[].receivedKgPerDay",
+                      "values.ledger.nodes[].externalKgPerDay",
+                      "values.ledger.nodes[].outputKgPerDay",
+                      "values.ledger.nodes[].terminalKgPerDay",
+                      "values.ledger.nodes[].residualKgPerDay"
+                    ],
+                    "additionalProperties": false
+                  },
+                  "scientificStatus": {
+                    "const": "DECLARED_DAILY_GROSS_MASS_SCREENING"
+                  },
+                  "limitations": {
+                    "type": "array",
+                    "minItems": 1,
+                    "items": {
+                      "type": "string"
+                    }
+                  }
+                },
+                "required": [
+                  "values",
+                  "units",
+                  "scientificStatus",
+                  "limitations"
+                ],
+                "additionalProperties": false
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "issues": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "path": {
+                  "type": "string"
+                },
+                "code": {
+                  "type": "string"
+                },
+                "message": {
+                  "type": "string"
+                }
+              },
+              "required": [
+                "path",
+                "code",
+                "message"
+              ],
+              "additionalProperties": false
+            }
+          },
+          "warnings": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          },
+          "provenance": {
+            "type": "object",
+            "properties": {
+              "inputSha256": {
+                "type": [
+                  "string",
+                  "null"
+                ]
+              },
+              "verification": {
+                "const": "USER_SUPPLIED_UNVERIFIED"
+              },
+              "declarations": {
+                "type": "array"
+              },
+              "project": {
+                "type": [
+                  "object",
+                  "array",
+                  "null"
+                ]
+              }
+            },
+            "required": [
+              "inputSha256",
+              "verification",
+              "declarations",
+              "project"
+            ],
+            "additionalProperties": false
+          },
+          "model": {
+            "type": "object",
+            "properties": {
+              "package": {
+                "const": "@simplepuddin/openenviro-connect"
+              },
+              "packageVersion": {
+                "const": "0.1.0-alpha.6"
               },
               "id": {
                 "type": "string"
@@ -16659,7 +20892,7 @@
                 "const": "@simplepuddin/openenviro-connect"
               },
               "packageVersion": {
-                "const": "0.1.0-alpha.5"
+                "const": "0.1.0-alpha.6"
               },
               "id": {
                 "type": "string"
@@ -17170,7 +21403,623 @@
                 "const": "@simplepuddin/openenviro-connect"
               },
               "packageVersion": {
-                "const": "0.1.0-alpha.5"
+                "const": "0.1.0-alpha.6"
+              },
+              "id": {
+                "type": "string"
+              },
+              "version": {
+                "type": [
+                  "integer",
+                  "string"
+                ]
+              },
+              "fingerprint": {
+                "type": [
+                  "string",
+                  "null"
+                ]
+              }
+            },
+            "required": [
+              "package",
+              "packageVersion",
+              "id",
+              "version",
+              "fingerprint"
+            ],
+            "additionalProperties": false
+          }
+        },
+        "required": [
+          "schemaVersion",
+          "tool",
+          "status",
+          "locale",
+          "data",
+          "issues",
+          "warnings",
+          "provenance",
+          "model"
+        ],
+        "additionalProperties": false,
+        "allOf": [
+          {
+            "if": {
+              "properties": {
+                "status": {
+                  "const": "READY"
+                }
+              },
+              "required": [
+                "status"
+              ]
+            },
+            "then": {
+              "properties": {
+                "data": {
+                  "type": "object"
+                }
+              }
+            }
+          }
+        ]
+      },
+      "annotations": {
+        "readOnlyHint": true,
+        "destructiveHint": false,
+        "idempotentHint": true,
+        "openWorldHint": false
+      }
+    },
+    {
+      "name": "validate_facility_network",
+      "description": "Validate a caller-declared daily gross-mass directed acyclic facility network, exact ports, capacity and external source ownership; no inferred flow or city mutation.",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "network": {
+            "type": "object",
+            "properties": {
+              "schemaVersion": {
+                "const": "openenviro-facility-network-v1"
+              },
+              "nodes": {
+                "type": "array",
+                "minItems": 2,
+                "maxItems": 128,
+                "items": {
+                  "type": "object",
+                  "properties": {
+                    "id": {
+                      "type": "string",
+                      "minLength": 1,
+                      "maxLength": 64,
+                      "pattern": "^[A-Za-z][A-Za-z0-9_-]*$",
+                      "description": "Explicit facility/port/stream ID; core validates every character."
+                    },
+                    "kind": {
+                      "enum": [
+                        "source",
+                        "facility",
+                        "sink"
+                      ]
+                    },
+                    "externalKgPerDay": {
+                      "type": "number",
+                      "minimum": 0,
+                      "maximum": 1000000000000,
+                      "description": "Daily gross mass, kg/calendar day."
+                    },
+                    "externalStreamId": {
+                      "anyOf": [
+                        {
+                          "type": "string",
+                          "minLength": 1,
+                          "maxLength": 64,
+                          "pattern": "^[A-Za-z][A-Za-z0-9_-]*$",
+                          "description": "Explicit facility/port/stream ID; core validates every character."
+                        },
+                        {
+                          "type": "null"
+                        }
+                      ]
+                    },
+                    "externalSource": {
+                      "anyOf": [
+                        {
+                          "type": "object",
+                          "properties": {
+                            "kind": {
+                              "enum": [
+                                "SYNTHETIC",
+                                "ASSUMPTION",
+                                "PUBLISHED",
+                                "MEASURED"
+                              ]
+                            },
+                            "citation": {
+                              "type": "string",
+                              "minLength": 1,
+                              "maxLength": 2000,
+                              "description": "Caller declaration; independently unverified."
+                            }
+                          },
+                          "required": [
+                            "kind",
+                            "citation"
+                          ],
+                          "additionalProperties": false
+                        },
+                        {
+                          "type": "null"
+                        }
+                      ]
+                    },
+                    "maxIncomingKgPerDay": {
+                      "anyOf": [
+                        {
+                          "type": "number",
+                          "minimum": 0,
+                          "maximum": 1000000000000,
+                          "description": "Daily gross mass, kg/calendar day."
+                        },
+                        {
+                          "type": "null"
+                        }
+                      ]
+                    },
+                    "capacitySource": {
+                      "anyOf": [
+                        {
+                          "type": "object",
+                          "properties": {
+                            "kind": {
+                              "enum": [
+                                "SYNTHETIC",
+                                "ASSUMPTION",
+                                "PUBLISHED",
+                                "MEASURED"
+                              ]
+                            },
+                            "citation": {
+                              "type": "string",
+                              "minLength": 1,
+                              "maxLength": 2000,
+                              "description": "Caller declaration; independently unverified."
+                            }
+                          },
+                          "required": [
+                            "kind",
+                            "citation"
+                          ],
+                          "additionalProperties": false
+                        },
+                        {
+                          "type": "null"
+                        }
+                      ]
+                    },
+                    "outputs": {
+                      "type": "array",
+                      "maxItems": 32,
+                      "items": {
+                        "type": "object",
+                        "properties": {
+                          "id": {
+                            "type": "string",
+                            "minLength": 1,
+                            "maxLength": 64,
+                            "pattern": "^[A-Za-z][A-Za-z0-9_-]*$",
+                            "description": "Explicit facility/port/stream ID; core validates every character."
+                          },
+                          "kgPerDay": {
+                            "type": "number",
+                            "minimum": 0,
+                            "maximum": 1000000000000,
+                            "description": "Daily gross mass, kg/calendar day."
+                          }
+                        },
+                        "required": [
+                          "id",
+                          "kgPerDay"
+                        ],
+                        "additionalProperties": false
+                      }
+                    },
+                    "source": {
+                      "type": "object",
+                      "properties": {
+                        "kind": {
+                          "enum": [
+                            "SYNTHETIC",
+                            "ASSUMPTION",
+                            "PUBLISHED",
+                            "MEASURED"
+                          ]
+                        },
+                        "citation": {
+                          "type": "string",
+                          "minLength": 1,
+                          "maxLength": 2000,
+                          "description": "Caller declaration; independently unverified."
+                        }
+                      },
+                      "required": [
+                        "kind",
+                        "citation"
+                      ],
+                      "additionalProperties": false
+                    }
+                  },
+                  "required": [
+                    "id",
+                    "kind",
+                    "externalKgPerDay",
+                    "externalStreamId",
+                    "externalSource",
+                    "maxIncomingKgPerDay",
+                    "capacitySource",
+                    "outputs",
+                    "source"
+                  ],
+                  "additionalProperties": false
+                }
+              },
+              "routes": {
+                "type": "array",
+                "minItems": 1,
+                "maxItems": 512,
+                "items": {
+                  "type": "object",
+                  "properties": {
+                    "fromNode": {
+                      "type": "string",
+                      "minLength": 1,
+                      "maxLength": 64,
+                      "pattern": "^[A-Za-z][A-Za-z0-9_-]*$",
+                      "description": "Explicit facility/port/stream ID; core validates every character."
+                    },
+                    "fromPort": {
+                      "type": "string",
+                      "minLength": 1,
+                      "maxLength": 64,
+                      "pattern": "^[A-Za-z][A-Za-z0-9_-]*$",
+                      "description": "Explicit facility/port/stream ID; core validates every character."
+                    },
+                    "toNode": {
+                      "type": "string",
+                      "minLength": 1,
+                      "maxLength": 64,
+                      "pattern": "^[A-Za-z][A-Za-z0-9_-]*$",
+                      "description": "Explicit facility/port/stream ID; core validates every character."
+                    },
+                    "kgPerDay": {
+                      "type": "number",
+                      "minimum": 0,
+                      "maximum": 1000000000000,
+                      "description": "Daily gross mass, kg/calendar day."
+                    }
+                  },
+                  "required": [
+                    "fromNode",
+                    "fromPort",
+                    "toNode",
+                    "kgPerDay"
+                  ],
+                  "additionalProperties": false
+                }
+              }
+            },
+            "required": [
+              "schemaVersion",
+              "nodes",
+              "routes"
+            ],
+            "additionalProperties": false
+          },
+          "locale": {
+            "enum": [
+              "en",
+              "tr",
+              "de"
+            ],
+            "description": "Presentation language only; omitted means English."
+          },
+          "sourceDeclarations": {
+            "type": "array",
+            "maxItems": 64,
+            "items": {
+              "type": "object",
+              "properties": {
+                "field": {
+                  "type": "string",
+                  "minLength": 1,
+                  "maxLength": 120
+                },
+                "kind": {
+                  "enum": [
+                    "measured",
+                    "published",
+                    "assumed",
+                    "user-provided",
+                    "unknown"
+                  ]
+                },
+                "citation": {
+                  "type": "string",
+                  "maxLength": 2000
+                }
+              },
+              "required": [
+                "field",
+                "kind",
+                "citation"
+              ],
+              "additionalProperties": false
+            }
+          }
+        },
+        "required": [
+          "network"
+        ],
+        "additionalProperties": false,
+        "$schema": "https://json-schema.org/draft/2020-12/schema"
+      },
+      "outputSchema": {
+        "$schema": "https://json-schema.org/draft/2020-12/schema",
+        "type": "object",
+        "properties": {
+          "schemaVersion": {
+            "const": "openenviro-tool-result-v1"
+          },
+          "tool": {
+            "const": "validate_facility_network"
+          },
+          "status": {
+            "enum": [
+              "READY",
+              "MISSING_INPUT",
+              "INVALID",
+              "UNSUPPORTED",
+              "ERROR"
+            ]
+          },
+          "locale": {
+            "enum": [
+              "en",
+              "tr",
+              "de"
+            ]
+          },
+          "data": {
+            "anyOf": [
+              {
+                "type": "object",
+                "properties": {
+                  "values": {
+                    "type": "object",
+                    "properties": {
+                      "schemaVersion": {
+                        "const": "openenviro-facility-network-v1"
+                      },
+                      "scope": {
+                        "const": "DECLARED_DAILY_GROSS_MASS_SCREENING"
+                      },
+                      "order": {
+                        "type": "array",
+                        "minItems": 2,
+                        "maxItems": 128,
+                        "items": {
+                          "type": "string",
+                          "minLength": 1,
+                          "maxLength": 64,
+                          "pattern": "^[A-Za-z][A-Za-z0-9_-]*$",
+                          "description": "Explicit facility/port/stream ID; core validates every character."
+                        }
+                      },
+                      "nodes": {
+                        "type": "array",
+                        "minItems": 2,
+                        "maxItems": 128,
+                        "items": {
+                          "type": "object",
+                          "properties": {
+                            "id": {
+                              "type": "string",
+                              "minLength": 1,
+                              "maxLength": 64,
+                              "pattern": "^[A-Za-z][A-Za-z0-9_-]*$",
+                              "description": "Explicit facility/port/stream ID; core validates every character."
+                            },
+                            "kind": {
+                              "enum": [
+                                "source",
+                                "facility",
+                                "sink"
+                              ]
+                            },
+                            "receivedKgPerDay": {
+                              "type": "number"
+                            },
+                            "externalKgPerDay": {
+                              "type": "number"
+                            },
+                            "outputKgPerDay": {
+                              "type": "number"
+                            },
+                            "terminalKgPerDay": {
+                              "type": "number"
+                            },
+                            "residualKgPerDay": {
+                              "type": "number"
+                            }
+                          },
+                          "required": [
+                            "id",
+                            "kind",
+                            "receivedKgPerDay",
+                            "externalKgPerDay",
+                            "outputKgPerDay",
+                            "terminalKgPerDay",
+                            "residualKgPerDay"
+                          ],
+                          "additionalProperties": false
+                        }
+                      },
+                      "externalKgPerDay": {
+                        "type": "number"
+                      },
+                      "terminalKgPerDay": {
+                        "type": "number"
+                      },
+                      "residualKgPerDay": {
+                        "type": "number"
+                      }
+                    },
+                    "required": [
+                      "schemaVersion",
+                      "scope",
+                      "order",
+                      "nodes",
+                      "externalKgPerDay",
+                      "terminalKgPerDay",
+                      "residualKgPerDay"
+                    ],
+                    "additionalProperties": false
+                  },
+                  "units": {
+                    "type": "object",
+                    "properties": {
+                      "values.externalKgPerDay": {
+                        "const": "kg/day"
+                      },
+                      "values.terminalKgPerDay": {
+                        "const": "kg/day"
+                      },
+                      "values.residualKgPerDay": {
+                        "const": "kg/day"
+                      },
+                      "values.nodes[].receivedKgPerDay": {
+                        "const": "kg/day"
+                      },
+                      "values.nodes[].externalKgPerDay": {
+                        "const": "kg/day"
+                      },
+                      "values.nodes[].outputKgPerDay": {
+                        "const": "kg/day"
+                      },
+                      "values.nodes[].terminalKgPerDay": {
+                        "const": "kg/day"
+                      },
+                      "values.nodes[].residualKgPerDay": {
+                        "const": "kg/day"
+                      }
+                    },
+                    "required": [
+                      "values.externalKgPerDay",
+                      "values.terminalKgPerDay",
+                      "values.residualKgPerDay",
+                      "values.nodes[].receivedKgPerDay",
+                      "values.nodes[].externalKgPerDay",
+                      "values.nodes[].outputKgPerDay",
+                      "values.nodes[].terminalKgPerDay",
+                      "values.nodes[].residualKgPerDay"
+                    ],
+                    "additionalProperties": false
+                  },
+                  "scientificStatus": {
+                    "const": "DECLARED_DAILY_GROSS_MASS_SCREENING"
+                  },
+                  "limitations": {
+                    "type": "array",
+                    "minItems": 1,
+                    "items": {
+                      "type": "string"
+                    }
+                  }
+                },
+                "required": [
+                  "values",
+                  "units",
+                  "scientificStatus",
+                  "limitations"
+                ],
+                "additionalProperties": false
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "issues": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "path": {
+                  "type": "string"
+                },
+                "code": {
+                  "type": "string"
+                },
+                "message": {
+                  "type": "string"
+                }
+              },
+              "required": [
+                "path",
+                "code",
+                "message"
+              ],
+              "additionalProperties": false
+            }
+          },
+          "warnings": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          },
+          "provenance": {
+            "type": "object",
+            "properties": {
+              "inputSha256": {
+                "type": [
+                  "string",
+                  "null"
+                ]
+              },
+              "verification": {
+                "const": "USER_SUPPLIED_UNVERIFIED"
+              },
+              "declarations": {
+                "type": "array"
+              },
+              "project": {
+                "type": [
+                  "object",
+                  "array",
+                  "null"
+                ]
+              }
+            },
+            "required": [
+              "inputSha256",
+              "verification",
+              "declarations",
+              "project"
+            ],
+            "additionalProperties": false
+          },
+          "model": {
+            "type": "object",
+            "properties": {
+              "package": {
+                "const": "@simplepuddin/openenviro-connect"
+              },
+              "packageVersion": {
+                "const": "0.1.0-alpha.6"
               },
               "id": {
                 "type": "string"
@@ -18543,7 +23392,7 @@
                 "const": "@simplepuddin/openenviro-connect"
               },
               "packageVersion": {
-                "const": "0.1.0-alpha.5"
+                "const": "0.1.0-alpha.6"
               },
               "id": {
                 "type": "string"
