@@ -1,4 +1,4 @@
-# Project-bound material routing preview (PR31A candidate)
+# Project-bound material routing preview (accepted PR31A)
 
 ## Contract and ownership
 
@@ -18,7 +18,7 @@ For component $i$, destination $j$ and explicitly declared fraction $f_{ij}$, th
 - dry = C + H + O + N + S + P + uncharacterized dry;
 - dry = biodegradable dry + remaining dry.
 
-The two dry views are parallel descriptions, **not additive inventories**. Each vector and allocated sum is checked using absolute 1e-7 t/day or relative 1e-10 tolerance; source-component total versus selected wet mass inherits the original characterization's 1e-9 composition tolerance. No share normalization, clipping, automatic yield, chemistry inference, energy balance, annualization or process transformation. Upper routing mass is 1e9 t/day (1e12 kg/day). The plan must not be added to existing municipal totals. A destination classified as an inlet does not establish feasible capacity, acceptance, treatment, product recovery, avoided disposal or legal suitability. Unresolved wet mass is separately reported; the output always states `application: NOT_APPLIED` and `authenticity: NOT_ESTABLISHED`. The original archive remains unchanged. Outside-selection mass is reported only as a wet quantity; its composition is unknown. Live project edits, undo/redo, multi-stage transformations, downstream facility capacity, optional browser workflow and Connect integration remain future work.
+The two dry views are parallel descriptions, **not additive inventories**. Each vector and allocated sum is checked using absolute 1e-7 t/day or relative 1e-10 tolerance; source-component total versus selected wet mass inherits the original characterization's 1e-9 composition tolerance. No share normalization, clipping, automatic yield, chemistry inference, energy balance, annualization or process transformation. Upper routing mass is 1e9 t/day (1e12 kg/day). The plan must not be added to existing municipal totals. A destination classified as an inlet does not establish feasible capacity, acceptance, treatment, product recovery, avoided disposal or legal suitability. Unresolved wet mass is separately reported; the output always states `application: NOT_APPLIED` and `authenticity: NOT_ESTABLISHED`. The original archive remains unchanged. Outside-selection mass is reported only as a wet quantity; its composition is unknown. Live project edits, undo/redo, multi-stage transformations, downstream facility capacity, Connect integration remain future work. PR31B adds a separate browser editor candidate using the same engine; see [studio guide](../development/material-routing-studio.md).
 
 ## Reproduce the synthetic example
 

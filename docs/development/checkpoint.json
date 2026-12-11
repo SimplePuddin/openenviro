@@ -1,14 +1,14 @@
 {
   "schemaVersion": 1,
   "acceptedBaseline": {
-    "commit": "f0e03a97312c79dd6b6b247689f996e544f947da334e7026d13933b9f7177cc2",
-    "tree": "cb3b9740ec6f06a5f0be3345d45e8542c4b2c3c16cf7dc6b22a1f595fb45f397",
-    "sourceCount": 952,
+    "commit": "5161dcd29a7042248124c826e2a8202fc7a35b8c3534b9a03184d1773cd49003",
+    "tree": "fe43ae2f8450c0f287554bc2f6720db173d22decbf0437db25cd7ddb082562ae",
+    "sourceCount": 957,
     "nativeStatus": "DEPLOYED_VERIFIED",
-    "sourceZipSha256": "b273cbe5397ea8852c1cbd52288298d80d5b7ad04c1ccaf90b642b0f18211482",
+    "sourceZipSha256": "01926aa905aa62d17c50b5b03171c5e2d83ed65a45822b319a152c79ae361d3a",
     "ciRuns": {
-      "web": 48794529134,
-      "sdk": 48794529135
+      "web": 48849808499,
+      "sdk": 48849808534
     },
     "typescriptTests": 3732,
     "pythonTests": 440,
@@ -16,19 +16,19 @@
     "connectTools": 23,
     "shell": "79634b9340099976ae1b0ee8ed9c6038",
     "sourceZipScope": "CI_DEVELOPMENT_HANDOFF",
-    "sourceArtifactId": 16527152096,
+    "sourceArtifactId": 16559470082,
     "nativeReceiptPublished": true
   },
   "increment": {
-    "name": "PR31A project-bound conserved material routing preview",
+    "name": "PR31B optional offline material routing studio",
     "status": "CANDIDATE_UNTIL_EXACT_COMMIT_EVIDENCE",
     "scope": [
-      "Replay a complete V5 archive, select its one explicit municipal design-day characterized stream, bind plans to exact archive bytes and city revision; reject overlapping fleet service mass and stale inputs.",
-      "Require explicit component shares and classified destinations; preserve wet/water/dry mass, six dry elements, uncharacterized and parallel biodegradability vectors; retain unresolved mass.",
-      "Independent Node and Python preview and template source CLIs, synthetic hand-calculated teaching plan, cross-language and refusal tests with exact source receipts.",
-      "No automatic project write, process transformation, capacity/market claim, new archive version, published SDK or main PWA byte change. Keep hosted Studio and catalog acceptance."
+      "Share the accepted Node V5 material routing engine with a browser-compatible controller; retain independent Python parity and original CLI contract.",
+      "Explicit worked synthetic example or exact V5 archive import; 1-16 named classified destinations and component percentage editor with no hidden normalization.",
+      "Invalidate results on input edits, refuse incomplete or stale plans, show conserved mass, water, six elements and unresolved destinations; export replayable plan and report.",
+      "Build separate self-contained HTML under 1 MiB; require embedded engine and real browser checks on Windows/Linux. Existing hosted annex, PWA distribution and SDK unchanged."
     ],
-    "next": "Connect the verified material preview to an explicitly reviewed browser/Connect workflow; progress toward a single live project owner and conserved multi-stage facility streams without treating this preview as an applied project or process graph."
+    "next": "After exact acceptance, pin the new HTML through cross-platform artifact evidence and extend the hosted catalog; connect explicit V5 preview to Connect and shared live project ownership with process-level conserved transformations."
   },
   "scientific": {
     "reference": "OPEN_REFERENCE_DISCREPANCY",

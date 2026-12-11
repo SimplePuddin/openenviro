@@ -267,6 +267,38 @@ jobs:
             ${{ runner.temp }}/oe-city-thermal-browser/layout-failure-*.png
           if-no-files-found: warn
           retention-days: 7
+      - name: Verify portable material routing editor controller
+        run: node --import ./tools/connect/deny_net.mjs --test --test-reporter=tap tools/studios/material-routing.test.mjs
+      - name: Build optional offline material routing studio
+        run: node tools/studios/build_material_routing.mjs . "${{ runner.temp }}/OpenEnviro_Material_Routing_Studio.html"
+      - name: Verify embedded material routing engine
+        run: node --experimental-vm-modules tools/studios/verify_material_embedded.mjs "${{ runner.temp }}/OpenEnviro_Material_Routing_Studio.html"
+      - name: Verify real offline material routing browser
+        run: node tools/studios/verify_material_browser.mjs "${{ runner.temp }}/OpenEnviro_Material_Routing_Studio.html" "${{ runner.temp }}/oe-material-routing-browser"
+      - name: Preserve separately downloadable material routing studio and browser evidence
+        uses: actions/upload-artifact@v7
+        with:
+          name: material-routing-studio-${{ matrix.os }}
+          path: |
+            ${{ runner.temp }}/OpenEnviro_Material_Routing_Studio.html
+            ${{ runner.temp }}/oe-material-routing-browser/report.json
+            ${{ runner.temp }}/oe-material-routing-browser/browser-startup.json
+            ${{ runner.temp }}/oe-material-routing-browser/material-routing-desktop.png
+            ${{ runner.temp }}/oe-material-routing-browser/material-routing-mobile-dark.png
+          if-no-files-found: error
+          retention-days: 14
+      - name: Preserve failed material routing browser diagnostics
+        if: failure()
+        uses: actions/upload-artifact@v7
+        with:
+          name: material-routing-browser-failure-${{ matrix.os }}
+          path: |
+            ${{ runner.temp }}/oe-material-routing-browser/browser-startup.json
+            ${{ runner.temp }}/oe-material-routing-browser/browser-stderr.log
+            ${{ runner.temp }}/oe-material-routing-browser/failure.json
+            ${{ runner.temp }}/oe-material-routing-browser/layout-failure-*.png
+          if-no-files-found: warn
+          retention-days: 7
       - name: Verify CLI, local MCP clients, installed package and Skill distribution
         run: python tools/connect/verify.py --root . --output "${{ runner.temp }}/oe-connect"
       - name: Preserve application acceptance evidence

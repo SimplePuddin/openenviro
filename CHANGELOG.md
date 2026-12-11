@@ -6,7 +6,13 @@
 - Publish only allowlisted CI evidence; keep native raw logs and personal plans in private local backups. Record native acceptance separately from CI and external scientific validation.
 - Clarify maintainer attribution, candidate SDK metadata and published release scope; preserve prior tags, scientific engines and production web assets.
 
-### PR31A candidate - Project-bound material routing preview
+### PR31B candidate - Offline material routing editor
+
+- Reuse the accepted Node routing calculation in a portable browser controller; preserve the independent Python parity gate and original CLI behavior.
+- Add V5 archive selection, explicit destination and percentage editing, reviewable teaching example, stale result invalidation, plan import and reproducible plan/report downloads. Display conserved quantities with provenance and boundary limitations in three languages.
+- Build a separately downloadable bounded HTML and require source controller, embedded calculation and real offline Chromium tests on both SDK platforms. Do not modify the existing hosted catalog, PWA or published SDKs.
+
+### PR31A accepted - Project-bound material routing preview
 
 - Add independent Node/Python source CLIs for read-only V5 archive-bound component allocation, with explicit destinations, wet/water/dry and six-element conservation, retained uncharacterized mass and parallel biodegradable/remaining dry views. Reject stale, overlapping service and incomplete plans.
 - Add synthetic hand-calculated example, exact-source cross-language and invalid-input verification. No automatic project mutation, new public SDK, facility transformation or core web/cache change.

@@ -87,4 +87,4 @@ See [separate pyrolysis and gasification model contracts](thermal-conversion.md)
 
 - [Common facility network V1](facility-network.md): detached daily gross-mass routing and explicit thermal record adapter, candidate SDK; not full material/energy network or external scientific acceptance.
 
-- [Project-bound material routing preview](project-material-routing.md): candidate read-only V5 component allocation with separate wet/water/dry, six-element and parallel biodegradability balances; not an applied facility graph.
+- [Project-bound material routing preview](project-material-routing.md): accepted read-only V5 component allocation with separate wet/water/dry, six-element and parallel biodegradability balances; not an applied facility graph.
