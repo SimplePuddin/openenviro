@@ -1,0 +1,170 @@
+{
+  "basis": {
+    "archiveSha256": "15d62312debdb128318fd70ef085d86a99997c689ac83d709df6563ef3992701",
+    "mrfProjectFingerprint": "sha256:879eecbd291ff6afcd956294e333ad3bbff6caba667e29a05dcaf42e820fdbf7",
+    "periodDays": 1,
+    "routingPlanSha256": "e35b232eb699a4f0fd9508846a3a50c78b907d0e0289b583ab06564e001fdcfa",
+    "unit": "t/day"
+  },
+  "entryRoutes": [
+    {
+      "destinationId": "sorting-inlet",
+      "facilityId": "sort"
+    }
+  ],
+  "facilities": [
+    {
+      "id": "sort",
+      "outputs": [
+        {
+          "streamKey": "[\"product\",\"primary\",\"fibre\"]",
+          "target": {
+            "id": "fibre-product",
+            "kind": "OTHER_BOUNDARY"
+          }
+        },
+        {
+          "streamKey": "[\"other\",\"primary\",\"other\"]",
+          "target": {
+            "id": "primary-other",
+            "kind": "UNRESOLVED"
+          }
+        },
+        {
+          "streamKey": "[\"capacity-bypass\",\"primary\",\"capacity-bypass\"]",
+          "target": {
+            "id": "primary-bypass",
+            "kind": "UNRESOLVED"
+          }
+        },
+        {
+          "streamKey": "[\"final-reject\",\"primary\",\"final-reject\"]",
+          "target": {
+            "id": "polish",
+            "kind": "FACILITY"
+          }
+        }
+      ],
+      "provenance": {
+        "citation": "Independent hand-calculation fixture; declared capacity and separation, not measured plant performance.",
+        "kind": "SYNTHETIC"
+      },
+      "stages": [
+        {
+          "availabilityFraction": 1,
+          "capacityTonnesPerHour": 6.5,
+          "id": "primary",
+          "operatingHours": 10,
+          "otherOutflow": {
+            "allocations": [
+              {
+                "componentId": "c0",
+                "fraction": 0
+              },
+              {
+                "componentId": "c1",
+                "fraction": 0
+              }
+            ],
+            "id": "other"
+          },
+          "products": [
+            {
+              "allocations": [
+                {
+                  "componentId": "c0",
+                  "fraction": 0.8
+                },
+                {
+                  "componentId": "c1",
+                  "fraction": 0
+                }
+              ],
+              "id": "fibre",
+              "targetComponentIds": [
+                "c0"
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "polish",
+      "outputs": [
+        {
+          "streamKey": "[\"product\",\"secondary\",\"organics\"]",
+          "target": {
+            "id": "organic-product",
+            "kind": "OTHER_BOUNDARY"
+          }
+        },
+        {
+          "streamKey": "[\"other\",\"secondary\",\"other\"]",
+          "target": {
+            "id": "secondary-other",
+            "kind": "UNRESOLVED"
+          }
+        },
+        {
+          "streamKey": "[\"capacity-bypass\",\"secondary\",\"capacity-bypass\"]",
+          "target": {
+            "id": "secondary-bypass",
+            "kind": "UNRESOLVED"
+          }
+        },
+        {
+          "streamKey": "[\"final-reject\",\"secondary\",\"final-reject\"]",
+          "target": {
+            "id": "secondary-reject",
+            "kind": "DISPOSAL"
+          }
+        }
+      ],
+      "provenance": {
+        "citation": "Independent hand-calculation fixture; declared capacity and separation, not measured plant performance.",
+        "kind": "SYNTHETIC"
+      },
+      "stages": [
+        {
+          "availabilityFraction": 1,
+          "capacityTonnesPerHour": 1.45,
+          "id": "secondary",
+          "operatingHours": 10,
+          "otherOutflow": {
+            "allocations": [
+              {
+                "componentId": "c0",
+                "fraction": 0
+              },
+              {
+                "componentId": "c1",
+                "fraction": 0
+              }
+            ],
+            "id": "other"
+          },
+          "products": [
+            {
+              "allocations": [
+                {
+                  "componentId": "c0",
+                  "fraction": 0
+                },
+                {
+                  "componentId": "c1",
+                  "fraction": 0.5
+                }
+              ],
+              "id": "organics",
+              "targetComponentIds": [
+                "c1"
+              ]
+            }
+          ]
+        }
+      ]
+    }
+  ],
+  "schema": "openenviro-connected-material-plan-v1"
+}

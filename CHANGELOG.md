@@ -6,6 +6,12 @@
 - Publish only allowlisted CI evidence; keep native raw logs and personal plans in private local backups. Record native acceptance separately from CI and external scientific validation.
 - Clarify maintainer attribution, candidate SDK metadata and published release scope; preserve prior tags, scientific engines and production web assets.
 
+### PR33A candidate - Connected project material ownership and separation
+
+- Compose the accepted V5 routing engine with the independent TypeScript/Python MRF solvers across up to four ordered facilities and eight total stages, including multiple inlets, fork/merge, declared capacities and explicit zero-flow destinations.
+- Bind exact archive/routing-plan bytes and existing MRF project model identity; reject duplicated ownership, orphaned or cyclic facilities and missing outputs. Compare all wet, water, dry, elemental and parallel biodegradability ledgers at the network boundary.
+- Preserve project archives, existing SDKs, Connect alpha.9, PWA/studio bytes and acceptance gates. Add native/CI graph parity and analytic example; no registry publication or live project mutation.
+
 ### PR32B FIX1 candidate - Bounded cross-platform CI recovery
 
 - PR32B candidate SDK run 48921582666 passed on Windows but Ubuntu was cancelled after approximately 20 minutes during final Skill execution. The fresh browser-to-Connect replay had already passed on both OSes. No assertion failure was observed in the completed cases; the cancelled run is not acceptance.

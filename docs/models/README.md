@@ -6,6 +6,8 @@ PR12 adds the explicitly identified [E01 conceptual water/leachate model](leacha
 
 PR13 adds the explicitly identified [E02 conceptual serial MRF model](mrf-material-recovery.md), with declared component routing, time/capacity bounds and separate potential product value. Its evidence does not replace the assumptions or identities of existing models.
 
+PR33A adds a candidate [project-bound connected material network](connected-material-network.md), composing accepted routing and serial MRF engines without chemical transformations, annualization or archive mutation.
+
 ## Evidence vocabulary
 
 - **Regression:** code matches recorded software expectations.

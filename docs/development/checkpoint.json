@@ -1,44 +1,34 @@
 {
   "schemaVersion": 1,
   "acceptedBaseline": {
-    "commit": "406ed6330852cd888420f6bd8ea8ecfa446abbe6f5f9ca8ef856cda6fd0f29ef",
-    "tree": "d17cae6d861bc3ab19c5c620392437297bf63a5d299ee5e1064f24ebc4cf1570",
-    "sourceCount": 969,
+    "commit": "c3b40c24728b75b4e5bf67c65700590326eb55a5fb35fbf1712115bef0cc4e2c",
+    "tree": "4a4a448501c4f0c024df1eba181e0746e7c8ce5f2361c268b762a795cd5d8be0",
+    "sourceCount": 973,
     "nativeStatus": "DEPLOYED_VERIFIED",
-    "sourceZipSha256": "32576d1ac03095f1978bf5811c3904559b210e655b3bcbc4a8b34469e7d69135",
+    "sourceZipSha256": "6211c50361ba4aa1fbba482c05ccf581b4f1d743bf4df52f8bcd8c6ab410e554",
     "ciRuns": {
-      "web": 48913339240,
-      "sdk": 48913339307
+      "web": 48984171305,
+      "sdk": 48984171302
     },
     "typescriptTests": 3732,
     "pythonTests": 440,
     "browserChecks": 247,
-    "connectTools": 25,
+    "connectTools": 27,
     "shell": "79634b9340099976ae1b0ee8ed9c6038",
     "sourceZipScope": "CI_DEVELOPMENT_HANDOFF",
-    "sourceArtifactId": 16589797598,
+    "sourceArtifactId": 16620892932,
     "nativeReceiptPublished": true
   },
   "increment": {
-    "name": "PR32B FIX1 material decision comparison and replay through Connect (cross-platform CI deadline recovery)",
+    "name": "PR33A project-bound connected material network and multi-facility separation",
     "status": "CANDIDATE_UNTIL_EXACT_COMMIT_EVIDENCE",
     "scope": [
-      "Add two data-only local Connect tools over the existing exact portable comparison and replay engine, with strict schema, exact input hash, no implicit allocation and no project mutation.",
-      "Expose explicit CLI decision file input and data-only MCP; preserve old 25 tool contracts except package version. Pin the actual accepted synthetic browser download.",
-      "Retain all existing gates; additionally verify fresh browser download through source and offline-installed CLI, both official MCP protocols, Skill and independent boundary oracle. Preserve frozen PWA and both studio HTML identities.",
-      "Recover pre-promotion cancelled Ubuntu SDK run without changing PR32B product code: shared 45-minute Connect job, 35-minute verification step, diagnostics on failure/cancellation when possible, and deadline regression guard. All mandatory gates remain."
+      "Replay exact V5 and primary routing plan; one explicit owner per inlet. Reuse MRF engine for up to four acyclic facilities and eight total stages.",
+      "Route every declared MRF terminal including zero to a later facility or an explicit boundary; merge owned components and verify global/component conserved vectors without double counting.",
+      "Independent Python/TypeScript preview CLIs, six analytic graph cases, 35 rejected plans, 14 CLI checks and full parity. Require new exact-commit report in SDK CI and native installer.",
+      "Preserve prior PWA/studio bytes, models, public SDK, archive versions, Connect alpha.9, CI deadlines and all gates."
     ],
-    "next": "Prioritize a shared live project owner and conserved facility transformations with explicit material/energy/water boundaries. Integrate main workspace discovery with measured headroom. Real authorized language-model access remains separate.",
-    "failedCandidate": {
-      "commit": "cc0ce84dd1a6b106738a415dc356d86579abeb1ae6d31a24c3311071edf9b9e0",
-      "tree": "e9f1d64bb1294f49175729dd4eda088177043c4976f41f1d5c44cda1512f2ce2",
-      "status": "NOT_ACCEPTED_UBUNTU_SDK_CANCELLED",
-      "webRun": 48921582673,
-      "sdkRun": 48921582666,
-      "cancelledJob": 150461844397,
-      "successfulWindowsJob": 150461844446,
-      "sourceArtifactId": 16593957748
-    }
+    "next": "Build a usable visual connected-project workflow over the same graph; add explicit validated process transformations and annual ledgers, then controlled application to shared live project ownership. Real authorized LLM access remains separate."
   },
   "scientific": {
     "reference": "OPEN_REFERENCE_DISCREPANCY",
@@ -48,7 +38,7 @@
   "compatibility": {
     "webBytesFrozen": true,
     "archives": "V1-V9",
-    "connect": "0.1.0-alpha.9 candidate, 27 read-only tools; prior alpha.8 accepted; no registry release",
+    "connect": "0.1.0-alpha.9 accepted, 27 read-only tools; unchanged",
     "publishedTagsUnchanged": true,
     "rename": "deferred until approved final migration",
     "license": "INTERIM_PUBLIC_SOURCE_NEW_RIGHTS_RESERVED_PRIOR_MIT_PRESERVED"
