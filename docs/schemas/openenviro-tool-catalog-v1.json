@@ -1,7 +1,7 @@
 {
   "schemaVersion": "openenviro-tool-catalog-v1",
   "package": "@simplepuddin/openenviro-connect",
-  "version": "0.1.0-alpha.8",
+  "version": "0.1.0-alpha.9",
   "tools": [
     {
       "name": "calculate_anaerobic_digestion",
@@ -1537,7 +1537,7 @@
                 "const": "@simplepuddin/openenviro-connect"
               },
               "packageVersion": {
-                "const": "0.1.0-alpha.8"
+                "const": "0.1.0-alpha.9"
               },
               "id": {
                 "type": "string"
@@ -3445,7 +3445,7 @@
                 "const": "@simplepuddin/openenviro-connect"
               },
               "packageVersion": {
-                "const": "0.1.0-alpha.8"
+                "const": "0.1.0-alpha.9"
               },
               "id": {
                 "type": "string"
@@ -3961,7 +3961,7 @@
                 "const": "@simplepuddin/openenviro-connect"
               },
               "packageVersion": {
-                "const": "0.1.0-alpha.8"
+                "const": "0.1.0-alpha.9"
               },
               "id": {
                 "type": "string"
@@ -6611,7 +6611,7 @@
                 "const": "@simplepuddin/openenviro-connect"
               },
               "packageVersion": {
-                "const": "0.1.0-alpha.8"
+                "const": "0.1.0-alpha.9"
               },
               "id": {
                 "type": "string"
@@ -8172,7 +8172,7 @@
                 "const": "@simplepuddin/openenviro-connect"
               },
               "packageVersion": {
-                "const": "0.1.0-alpha.8"
+                "const": "0.1.0-alpha.9"
               },
               "id": {
                 "type": "string"
@@ -8439,7 +8439,7 @@
                 "const": "@simplepuddin/openenviro-connect"
               },
               "packageVersion": {
-                "const": "0.1.0-alpha.8"
+                "const": "0.1.0-alpha.9"
               },
               "id": {
                 "type": "string"
@@ -9967,7 +9967,7 @@
                 "const": "@simplepuddin/openenviro-connect"
               },
               "packageVersion": {
-                "const": "0.1.0-alpha.8"
+                "const": "0.1.0-alpha.9"
               },
               "id": {
                 "type": "string"
@@ -10763,7 +10763,1290 @@
                 "const": "@simplepuddin/openenviro-connect"
               },
               "packageVersion": {
-                "const": "0.1.0-alpha.8"
+                "const": "0.1.0-alpha.9"
+              },
+              "id": {
+                "type": "string"
+              },
+              "version": {
+                "type": [
+                  "integer",
+                  "string"
+                ]
+              },
+              "fingerprint": {
+                "type": [
+                  "string",
+                  "null"
+                ]
+              }
+            },
+            "required": [
+              "package",
+              "packageVersion",
+              "id",
+              "version",
+              "fingerprint"
+            ],
+            "additionalProperties": false
+          }
+        },
+        "required": [
+          "schemaVersion",
+          "tool",
+          "status",
+          "locale",
+          "data",
+          "issues",
+          "warnings",
+          "provenance",
+          "model"
+        ],
+        "additionalProperties": false,
+        "allOf": [
+          {
+            "if": {
+              "properties": {
+                "status": {
+                  "const": "READY"
+                }
+              },
+              "required": [
+                "status"
+              ]
+            },
+            "then": {
+              "properties": {
+                "data": {
+                  "type": "object"
+                }
+              }
+            }
+          }
+        ]
+      },
+      "annotations": {
+        "readOnlyHint": true,
+        "destructiveHint": false,
+        "idempotentHint": true,
+        "openWorldHint": false
+      }
+    },
+    {
+      "name": "compare_material_routing",
+      "description": "Compare two complete explicitly supplied routing plans against one exact V5 archive. Signed boundary differences are alternative minus reference in t/day. No preferred plan, recovery, capacity, costs, annualization or automatic application.",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "archiveBase64": {
+            "type": "string",
+            "minLength": 4,
+            "maxLength": 1398104,
+            "pattern": "^[A-Za-z0-9+/]*={0,2}$",
+            "description": "Exact bytes of one complete V5 .openenviro archive as canonical padded base64. Never a file path or URL."
+          },
+          "referencePlan": {
+            "type": "object",
+            "properties": {
+              "schema": {
+                "const": "openenviro-material-routing-plan-v1"
+              },
+              "basis": {
+                "type": "object",
+                "properties": {
+                  "archiveSha256": {
+                    "type": "string",
+                    "pattern": "^[0-9a-f]{64}$"
+                  },
+                  "projectId": {
+                    "type": "string"
+                  },
+                  "projectRevision": {
+                    "type": "integer",
+                    "minimum": 0
+                  },
+                  "designYear": {
+                    "type": "integer",
+                    "minimum": 1,
+                    "maximum": 9999
+                  },
+                  "representedDays": {
+                    "type": "integer",
+                    "minimum": 1
+                  },
+                  "materialModelFingerprint": {
+                    "type": "string",
+                    "pattern": "^sha256:[0-9a-f]{64}$"
+                  },
+                  "sourceStream": {
+                    "enum": [
+                      "municipal.generated",
+                      "municipal.residual",
+                      "municipal.compostAllocated",
+                      "municipal.directLandfill",
+                      "municipal.landfill"
+                    ]
+                  },
+                  "selectedShare": {
+                    "type": "number",
+                    "minimum": 0,
+                    "maximum": 1
+                  },
+                  "unit": {
+                    "const": "t/day"
+                  }
+                },
+                "required": [
+                  "archiveSha256",
+                  "projectId",
+                  "projectRevision",
+                  "designYear",
+                  "representedDays",
+                  "materialModelFingerprint",
+                  "sourceStream",
+                  "selectedShare",
+                  "unit"
+                ],
+                "additionalProperties": false
+              },
+              "destinations": {
+                "type": "array",
+                "items": {
+                  "type": "object",
+                  "properties": {
+                    "id": {
+                      "type": "string",
+                      "minLength": 1,
+                      "maxLength": 64,
+                      "pattern": "^[A-Za-z][A-Za-z0-9_-]*$"
+                    },
+                    "disposition": {
+                      "enum": [
+                        "FACILITY_INLET",
+                        "DISPOSAL",
+                        "OTHER_BOUNDARY",
+                        "UNRESOLVED"
+                      ]
+                    }
+                  },
+                  "required": [
+                    "id",
+                    "disposition"
+                  ],
+                  "additionalProperties": false
+                },
+                "minItems": 1,
+                "maxItems": 16
+              },
+              "allocations": {
+                "type": "array",
+                "items": {
+                  "type": "object",
+                  "properties": {
+                    "componentIndex": {
+                      "type": "integer",
+                      "minimum": 0,
+                      "maximum": 29
+                    },
+                    "componentName": {
+                      "type": "string",
+                      "minLength": 1,
+                      "maxLength": 160
+                    },
+                    "shares": {
+                      "type": "array",
+                      "items": {
+                        "type": "object",
+                        "properties": {
+                          "destinationId": {
+                            "type": "string",
+                            "minLength": 1,
+                            "maxLength": 64,
+                            "pattern": "^[A-Za-z][A-Za-z0-9_-]*$"
+                          },
+                          "fraction": {
+                            "type": "number",
+                            "minimum": 0,
+                            "maximum": 1
+                          }
+                        },
+                        "required": [
+                          "destinationId",
+                          "fraction"
+                        ],
+                        "additionalProperties": false
+                      },
+                      "minItems": 1,
+                      "maxItems": 16
+                    }
+                  },
+                  "required": [
+                    "componentIndex",
+                    "componentName",
+                    "shares"
+                  ],
+                  "additionalProperties": false
+                },
+                "minItems": 1,
+                "maxItems": 30
+              }
+            },
+            "required": [
+              "schema",
+              "basis",
+              "destinations",
+              "allocations"
+            ],
+            "additionalProperties": false,
+            "description": "Explicit complete plan from inspection; canonical project JSON bytes will be hashed. Every component must allocate 100%; no implicit destinations."
+          },
+          "alternativePlan": {
+            "type": "object",
+            "properties": {
+              "schema": {
+                "const": "openenviro-material-routing-plan-v1"
+              },
+              "basis": {
+                "type": "object",
+                "properties": {
+                  "archiveSha256": {
+                    "type": "string",
+                    "pattern": "^[0-9a-f]{64}$"
+                  },
+                  "projectId": {
+                    "type": "string"
+                  },
+                  "projectRevision": {
+                    "type": "integer",
+                    "minimum": 0
+                  },
+                  "designYear": {
+                    "type": "integer",
+                    "minimum": 1,
+                    "maximum": 9999
+                  },
+                  "representedDays": {
+                    "type": "integer",
+                    "minimum": 1
+                  },
+                  "materialModelFingerprint": {
+                    "type": "string",
+                    "pattern": "^sha256:[0-9a-f]{64}$"
+                  },
+                  "sourceStream": {
+                    "enum": [
+                      "municipal.generated",
+                      "municipal.residual",
+                      "municipal.compostAllocated",
+                      "municipal.directLandfill",
+                      "municipal.landfill"
+                    ]
+                  },
+                  "selectedShare": {
+                    "type": "number",
+                    "minimum": 0,
+                    "maximum": 1
+                  },
+                  "unit": {
+                    "const": "t/day"
+                  }
+                },
+                "required": [
+                  "archiveSha256",
+                  "projectId",
+                  "projectRevision",
+                  "designYear",
+                  "representedDays",
+                  "materialModelFingerprint",
+                  "sourceStream",
+                  "selectedShare",
+                  "unit"
+                ],
+                "additionalProperties": false
+              },
+              "destinations": {
+                "type": "array",
+                "items": {
+                  "type": "object",
+                  "properties": {
+                    "id": {
+                      "type": "string",
+                      "minLength": 1,
+                      "maxLength": 64,
+                      "pattern": "^[A-Za-z][A-Za-z0-9_-]*$"
+                    },
+                    "disposition": {
+                      "enum": [
+                        "FACILITY_INLET",
+                        "DISPOSAL",
+                        "OTHER_BOUNDARY",
+                        "UNRESOLVED"
+                      ]
+                    }
+                  },
+                  "required": [
+                    "id",
+                    "disposition"
+                  ],
+                  "additionalProperties": false
+                },
+                "minItems": 1,
+                "maxItems": 16
+              },
+              "allocations": {
+                "type": "array",
+                "items": {
+                  "type": "object",
+                  "properties": {
+                    "componentIndex": {
+                      "type": "integer",
+                      "minimum": 0,
+                      "maximum": 29
+                    },
+                    "componentName": {
+                      "type": "string",
+                      "minLength": 1,
+                      "maxLength": 160
+                    },
+                    "shares": {
+                      "type": "array",
+                      "items": {
+                        "type": "object",
+                        "properties": {
+                          "destinationId": {
+                            "type": "string",
+                            "minLength": 1,
+                            "maxLength": 64,
+                            "pattern": "^[A-Za-z][A-Za-z0-9_-]*$"
+                          },
+                          "fraction": {
+                            "type": "number",
+                            "minimum": 0,
+                            "maximum": 1
+                          }
+                        },
+                        "required": [
+                          "destinationId",
+                          "fraction"
+                        ],
+                        "additionalProperties": false
+                      },
+                      "minItems": 1,
+                      "maxItems": 16
+                    }
+                  },
+                  "required": [
+                    "componentIndex",
+                    "componentName",
+                    "shares"
+                  ],
+                  "additionalProperties": false
+                },
+                "minItems": 1,
+                "maxItems": 30
+              }
+            },
+            "required": [
+              "schema",
+              "basis",
+              "destinations",
+              "allocations"
+            ],
+            "additionalProperties": false,
+            "description": "Explicit complete plan from inspection; canonical project JSON bytes will be hashed. Every component must allocate 100%; no implicit destinations."
+          },
+          "locale": {
+            "enum": [
+              "en",
+              "tr",
+              "de"
+            ],
+            "description": "Presentation language only; omitted means English."
+          },
+          "sourceDeclarations": {
+            "type": "array",
+            "maxItems": 64,
+            "items": {
+              "type": "object",
+              "properties": {
+                "field": {
+                  "type": "string",
+                  "minLength": 1,
+                  "maxLength": 120
+                },
+                "kind": {
+                  "enum": [
+                    "measured",
+                    "published",
+                    "assumed",
+                    "user-provided",
+                    "unknown"
+                  ]
+                },
+                "citation": {
+                  "type": "string",
+                  "maxLength": 2000
+                }
+              },
+              "required": [
+                "field",
+                "kind",
+                "citation"
+              ],
+              "additionalProperties": false
+            }
+          }
+        },
+        "required": [
+          "archiveBase64",
+          "referencePlan",
+          "alternativePlan"
+        ],
+        "additionalProperties": false,
+        "$schema": "https://json-schema.org/draft/2020-12/schema"
+      },
+      "outputSchema": {
+        "$schema": "https://json-schema.org/draft/2020-12/schema",
+        "type": "object",
+        "properties": {
+          "schemaVersion": {
+            "const": "openenviro-tool-result-v1"
+          },
+          "tool": {
+            "const": "compare_material_routing"
+          },
+          "status": {
+            "enum": [
+              "READY",
+              "MISSING_INPUT",
+              "INVALID",
+              "UNSUPPORTED",
+              "ERROR"
+            ]
+          },
+          "locale": {
+            "enum": [
+              "en",
+              "tr",
+              "de"
+            ]
+          },
+          "data": {
+            "anyOf": [
+              {
+                "type": "object",
+                "properties": {
+                  "schema": {
+                    "const": "openenviro-material-routing-decision-v1"
+                  },
+                  "scope": {
+                    "const": "SAME_PROJECT_MATERIAL_ROUTING_COMPARISON"
+                  },
+                  "basis": {
+                    "type": "object",
+                    "properties": {
+                      "archiveSha256": {
+                        "type": "string",
+                        "pattern": "^[0-9a-f]{64}$"
+                      },
+                      "projectId": {
+                        "type": "string"
+                      },
+                      "projectRevision": {
+                        "type": "integer",
+                        "minimum": 0
+                      },
+                      "designYear": {
+                        "type": "integer",
+                        "minimum": 1,
+                        "maximum": 9999
+                      },
+                      "representedDays": {
+                        "type": "integer",
+                        "minimum": 1
+                      },
+                      "materialModelFingerprint": {
+                        "type": "string",
+                        "pattern": "^sha256:[0-9a-f]{64}$"
+                      },
+                      "sourceStream": {
+                        "enum": [
+                          "municipal.generated",
+                          "municipal.residual",
+                          "municipal.compostAllocated",
+                          "municipal.directLandfill",
+                          "municipal.landfill"
+                        ]
+                      },
+                      "selectedShare": {
+                        "type": "number",
+                        "minimum": 0,
+                        "maximum": 1
+                      },
+                      "unit": {
+                        "const": "t/day"
+                      }
+                    },
+                    "required": [
+                      "archiveSha256",
+                      "projectId",
+                      "projectRevision",
+                      "designYear",
+                      "representedDays",
+                      "materialModelFingerprint",
+                      "sourceStream",
+                      "selectedShare",
+                      "unit"
+                    ],
+                    "additionalProperties": false
+                  },
+                  "reference": {
+                    "type": "object",
+                    "properties": {
+                      "plan": {
+                        "type": "object",
+                        "properties": {
+                          "schema": {
+                            "const": "openenviro-material-routing-plan-v1"
+                          },
+                          "basis": {
+                            "type": "object",
+                            "properties": {
+                              "archiveSha256": {
+                                "type": "string",
+                                "pattern": "^[0-9a-f]{64}$"
+                              },
+                              "projectId": {
+                                "type": "string"
+                              },
+                              "projectRevision": {
+                                "type": "integer",
+                                "minimum": 0
+                              },
+                              "designYear": {
+                                "type": "integer",
+                                "minimum": 1,
+                                "maximum": 9999
+                              },
+                              "representedDays": {
+                                "type": "integer",
+                                "minimum": 1
+                              },
+                              "materialModelFingerprint": {
+                                "type": "string",
+                                "pattern": "^sha256:[0-9a-f]{64}$"
+                              },
+                              "sourceStream": {
+                                "enum": [
+                                  "municipal.generated",
+                                  "municipal.residual",
+                                  "municipal.compostAllocated",
+                                  "municipal.directLandfill",
+                                  "municipal.landfill"
+                                ]
+                              },
+                              "selectedShare": {
+                                "type": "number",
+                                "minimum": 0,
+                                "maximum": 1
+                              },
+                              "unit": {
+                                "const": "t/day"
+                              }
+                            },
+                            "required": [
+                              "archiveSha256",
+                              "projectId",
+                              "projectRevision",
+                              "designYear",
+                              "representedDays",
+                              "materialModelFingerprint",
+                              "sourceStream",
+                              "selectedShare",
+                              "unit"
+                            ],
+                            "additionalProperties": false
+                          },
+                          "destinations": {
+                            "type": "array",
+                            "items": {
+                              "type": "object",
+                              "properties": {
+                                "id": {
+                                  "type": "string",
+                                  "minLength": 1,
+                                  "maxLength": 64,
+                                  "pattern": "^[A-Za-z][A-Za-z0-9_-]*$"
+                                },
+                                "disposition": {
+                                  "enum": [
+                                    "FACILITY_INLET",
+                                    "DISPOSAL",
+                                    "OTHER_BOUNDARY",
+                                    "UNRESOLVED"
+                                  ]
+                                }
+                              },
+                              "required": [
+                                "id",
+                                "disposition"
+                              ],
+                              "additionalProperties": false
+                            },
+                            "minItems": 1,
+                            "maxItems": 16
+                          },
+                          "allocations": {
+                            "type": "array",
+                            "items": {
+                              "type": "object",
+                              "properties": {
+                                "componentIndex": {
+                                  "type": "integer",
+                                  "minimum": 0,
+                                  "maximum": 29
+                                },
+                                "componentName": {
+                                  "type": "string",
+                                  "minLength": 1,
+                                  "maxLength": 160
+                                },
+                                "shares": {
+                                  "type": "array",
+                                  "items": {
+                                    "type": "object",
+                                    "properties": {
+                                      "destinationId": {
+                                        "type": "string",
+                                        "minLength": 1,
+                                        "maxLength": 64,
+                                        "pattern": "^[A-Za-z][A-Za-z0-9_-]*$"
+                                      },
+                                      "fraction": {
+                                        "type": "number",
+                                        "minimum": 0,
+                                        "maximum": 1
+                                      }
+                                    },
+                                    "required": [
+                                      "destinationId",
+                                      "fraction"
+                                    ],
+                                    "additionalProperties": false
+                                  },
+                                  "minItems": 1,
+                                  "maxItems": 16
+                                }
+                              },
+                              "required": [
+                                "componentIndex",
+                                "componentName",
+                                "shares"
+                              ],
+                              "additionalProperties": false
+                            },
+                            "minItems": 1,
+                            "maxItems": 30
+                          }
+                        },
+                        "required": [
+                          "schema",
+                          "basis",
+                          "destinations",
+                          "allocations"
+                        ],
+                        "additionalProperties": false,
+                        "description": "Explicit complete plan from inspection; canonical project JSON bytes will be hashed. Every component must allocate 100%; no implicit destinations."
+                      },
+                      "planSha256": {
+                        "type": "string",
+                        "pattern": "^[0-9a-f]{64}$"
+                      }
+                    },
+                    "required": [
+                      "plan",
+                      "planSha256"
+                    ],
+                    "additionalProperties": false
+                  },
+                  "alternative": {
+                    "type": "object",
+                    "properties": {
+                      "plan": {
+                        "type": "object",
+                        "properties": {
+                          "schema": {
+                            "const": "openenviro-material-routing-plan-v1"
+                          },
+                          "basis": {
+                            "type": "object",
+                            "properties": {
+                              "archiveSha256": {
+                                "type": "string",
+                                "pattern": "^[0-9a-f]{64}$"
+                              },
+                              "projectId": {
+                                "type": "string"
+                              },
+                              "projectRevision": {
+                                "type": "integer",
+                                "minimum": 0
+                              },
+                              "designYear": {
+                                "type": "integer",
+                                "minimum": 1,
+                                "maximum": 9999
+                              },
+                              "representedDays": {
+                                "type": "integer",
+                                "minimum": 1
+                              },
+                              "materialModelFingerprint": {
+                                "type": "string",
+                                "pattern": "^sha256:[0-9a-f]{64}$"
+                              },
+                              "sourceStream": {
+                                "enum": [
+                                  "municipal.generated",
+                                  "municipal.residual",
+                                  "municipal.compostAllocated",
+                                  "municipal.directLandfill",
+                                  "municipal.landfill"
+                                ]
+                              },
+                              "selectedShare": {
+                                "type": "number",
+                                "minimum": 0,
+                                "maximum": 1
+                              },
+                              "unit": {
+                                "const": "t/day"
+                              }
+                            },
+                            "required": [
+                              "archiveSha256",
+                              "projectId",
+                              "projectRevision",
+                              "designYear",
+                              "representedDays",
+                              "materialModelFingerprint",
+                              "sourceStream",
+                              "selectedShare",
+                              "unit"
+                            ],
+                            "additionalProperties": false
+                          },
+                          "destinations": {
+                            "type": "array",
+                            "items": {
+                              "type": "object",
+                              "properties": {
+                                "id": {
+                                  "type": "string",
+                                  "minLength": 1,
+                                  "maxLength": 64,
+                                  "pattern": "^[A-Za-z][A-Za-z0-9_-]*$"
+                                },
+                                "disposition": {
+                                  "enum": [
+                                    "FACILITY_INLET",
+                                    "DISPOSAL",
+                                    "OTHER_BOUNDARY",
+                                    "UNRESOLVED"
+                                  ]
+                                }
+                              },
+                              "required": [
+                                "id",
+                                "disposition"
+                              ],
+                              "additionalProperties": false
+                            },
+                            "minItems": 1,
+                            "maxItems": 16
+                          },
+                          "allocations": {
+                            "type": "array",
+                            "items": {
+                              "type": "object",
+                              "properties": {
+                                "componentIndex": {
+                                  "type": "integer",
+                                  "minimum": 0,
+                                  "maximum": 29
+                                },
+                                "componentName": {
+                                  "type": "string",
+                                  "minLength": 1,
+                                  "maxLength": 160
+                                },
+                                "shares": {
+                                  "type": "array",
+                                  "items": {
+                                    "type": "object",
+                                    "properties": {
+                                      "destinationId": {
+                                        "type": "string",
+                                        "minLength": 1,
+                                        "maxLength": 64,
+                                        "pattern": "^[A-Za-z][A-Za-z0-9_-]*$"
+                                      },
+                                      "fraction": {
+                                        "type": "number",
+                                        "minimum": 0,
+                                        "maximum": 1
+                                      }
+                                    },
+                                    "required": [
+                                      "destinationId",
+                                      "fraction"
+                                    ],
+                                    "additionalProperties": false
+                                  },
+                                  "minItems": 1,
+                                  "maxItems": 16
+                                }
+                              },
+                              "required": [
+                                "componentIndex",
+                                "componentName",
+                                "shares"
+                              ],
+                              "additionalProperties": false
+                            },
+                            "minItems": 1,
+                            "maxItems": 30
+                          }
+                        },
+                        "required": [
+                          "schema",
+                          "basis",
+                          "destinations",
+                          "allocations"
+                        ],
+                        "additionalProperties": false,
+                        "description": "Explicit complete plan from inspection; canonical project JSON bytes will be hashed. Every component must allocate 100%; no implicit destinations."
+                      },
+                      "planSha256": {
+                        "type": "string",
+                        "pattern": "^[0-9a-f]{64}$"
+                      }
+                    },
+                    "required": [
+                      "plan",
+                      "planSha256"
+                    ],
+                    "additionalProperties": false
+                  },
+                  "boundaries": {
+                    "type": "array",
+                    "minItems": 4,
+                    "maxItems": 4,
+                    "items": {
+                      "type": "object",
+                      "properties": {
+                        "disposition": {
+                          "enum": [
+                            "FACILITY_INLET",
+                            "DISPOSAL",
+                            "OTHER_BOUNDARY",
+                            "UNRESOLVED"
+                          ]
+                        },
+                        "reference": {
+                          "type": "object",
+                          "properties": {
+                            "wetMass": {
+                              "type": "number",
+                              "minimum": 0,
+                              "maximum": 1000000000,
+                              "description": "Metric tonnes per design day; not annual mass."
+                            },
+                            "waterMass": {
+                              "type": "number",
+                              "minimum": 0,
+                              "maximum": 1000000000,
+                              "description": "Metric tonnes per design day; not annual mass."
+                            },
+                            "dryMass": {
+                              "type": "number",
+                              "minimum": 0,
+                              "maximum": 1000000000,
+                              "description": "Metric tonnes per design day; not annual mass."
+                            },
+                            "uncharacterizedDryMass": {
+                              "type": "number",
+                              "minimum": 0,
+                              "maximum": 1000000000,
+                              "description": "Metric tonnes per design day; not annual mass."
+                            },
+                            "biodegradableDryMass": {
+                              "type": "number",
+                              "minimum": 0,
+                              "maximum": 1000000000,
+                              "description": "Metric tonnes per design day; not annual mass."
+                            },
+                            "remainingDryMass": {
+                              "type": "number",
+                              "minimum": 0,
+                              "maximum": 1000000000,
+                              "description": "Metric tonnes per design day; not annual mass."
+                            },
+                            "elementMasses": {
+                              "type": "object",
+                              "properties": {
+                                "C": {
+                                  "type": "number",
+                                  "minimum": 0,
+                                  "maximum": 1000000000,
+                                  "description": "Metric tonnes per design day; not annual mass."
+                                },
+                                "H": {
+                                  "type": "number",
+                                  "minimum": 0,
+                                  "maximum": 1000000000,
+                                  "description": "Metric tonnes per design day; not annual mass."
+                                },
+                                "O": {
+                                  "type": "number",
+                                  "minimum": 0,
+                                  "maximum": 1000000000,
+                                  "description": "Metric tonnes per design day; not annual mass."
+                                },
+                                "N": {
+                                  "type": "number",
+                                  "minimum": 0,
+                                  "maximum": 1000000000,
+                                  "description": "Metric tonnes per design day; not annual mass."
+                                },
+                                "S": {
+                                  "type": "number",
+                                  "minimum": 0,
+                                  "maximum": 1000000000,
+                                  "description": "Metric tonnes per design day; not annual mass."
+                                },
+                                "P": {
+                                  "type": "number",
+                                  "minimum": 0,
+                                  "maximum": 1000000000,
+                                  "description": "Metric tonnes per design day; not annual mass."
+                                }
+                              },
+                              "required": [
+                                "C",
+                                "H",
+                                "O",
+                                "N",
+                                "S",
+                                "P"
+                              ],
+                              "additionalProperties": false
+                            }
+                          },
+                          "required": [
+                            "wetMass",
+                            "waterMass",
+                            "dryMass",
+                            "uncharacterizedDryMass",
+                            "biodegradableDryMass",
+                            "remainingDryMass",
+                            "elementMasses"
+                          ],
+                          "additionalProperties": false
+                        },
+                        "alternative": {
+                          "type": "object",
+                          "properties": {
+                            "wetMass": {
+                              "type": "number",
+                              "minimum": 0,
+                              "maximum": 1000000000,
+                              "description": "Metric tonnes per design day; not annual mass."
+                            },
+                            "waterMass": {
+                              "type": "number",
+                              "minimum": 0,
+                              "maximum": 1000000000,
+                              "description": "Metric tonnes per design day; not annual mass."
+                            },
+                            "dryMass": {
+                              "type": "number",
+                              "minimum": 0,
+                              "maximum": 1000000000,
+                              "description": "Metric tonnes per design day; not annual mass."
+                            },
+                            "uncharacterizedDryMass": {
+                              "type": "number",
+                              "minimum": 0,
+                              "maximum": 1000000000,
+                              "description": "Metric tonnes per design day; not annual mass."
+                            },
+                            "biodegradableDryMass": {
+                              "type": "number",
+                              "minimum": 0,
+                              "maximum": 1000000000,
+                              "description": "Metric tonnes per design day; not annual mass."
+                            },
+                            "remainingDryMass": {
+                              "type": "number",
+                              "minimum": 0,
+                              "maximum": 1000000000,
+                              "description": "Metric tonnes per design day; not annual mass."
+                            },
+                            "elementMasses": {
+                              "type": "object",
+                              "properties": {
+                                "C": {
+                                  "type": "number",
+                                  "minimum": 0,
+                                  "maximum": 1000000000,
+                                  "description": "Metric tonnes per design day; not annual mass."
+                                },
+                                "H": {
+                                  "type": "number",
+                                  "minimum": 0,
+                                  "maximum": 1000000000,
+                                  "description": "Metric tonnes per design day; not annual mass."
+                                },
+                                "O": {
+                                  "type": "number",
+                                  "minimum": 0,
+                                  "maximum": 1000000000,
+                                  "description": "Metric tonnes per design day; not annual mass."
+                                },
+                                "N": {
+                                  "type": "number",
+                                  "minimum": 0,
+                                  "maximum": 1000000000,
+                                  "description": "Metric tonnes per design day; not annual mass."
+                                },
+                                "S": {
+                                  "type": "number",
+                                  "minimum": 0,
+                                  "maximum": 1000000000,
+                                  "description": "Metric tonnes per design day; not annual mass."
+                                },
+                                "P": {
+                                  "type": "number",
+                                  "minimum": 0,
+                                  "maximum": 1000000000,
+                                  "description": "Metric tonnes per design day; not annual mass."
+                                }
+                              },
+                              "required": [
+                                "C",
+                                "H",
+                                "O",
+                                "N",
+                                "S",
+                                "P"
+                              ],
+                              "additionalProperties": false
+                            }
+                          },
+                          "required": [
+                            "wetMass",
+                            "waterMass",
+                            "dryMass",
+                            "uncharacterizedDryMass",
+                            "biodegradableDryMass",
+                            "remainingDryMass",
+                            "elementMasses"
+                          ],
+                          "additionalProperties": false
+                        },
+                        "delta": {
+                          "type": "object",
+                          "properties": {
+                            "wetMass": {
+                              "type": "number",
+                              "description": "Alternative minus reference, metric tonnes per design day."
+                            },
+                            "waterMass": {
+                              "type": "number",
+                              "description": "Alternative minus reference, metric tonnes per design day."
+                            },
+                            "dryMass": {
+                              "type": "number",
+                              "description": "Alternative minus reference, metric tonnes per design day."
+                            },
+                            "uncharacterizedDryMass": {
+                              "type": "number",
+                              "description": "Alternative minus reference, metric tonnes per design day."
+                            },
+                            "biodegradableDryMass": {
+                              "type": "number",
+                              "description": "Alternative minus reference, metric tonnes per design day."
+                            },
+                            "remainingDryMass": {
+                              "type": "number",
+                              "description": "Alternative minus reference, metric tonnes per design day."
+                            },
+                            "elementMasses": {
+                              "type": "object",
+                              "properties": {
+                                "C": {
+                                  "type": "number",
+                                  "description": "Alternative minus reference, metric tonnes per design day."
+                                },
+                                "H": {
+                                  "type": "number",
+                                  "description": "Alternative minus reference, metric tonnes per design day."
+                                },
+                                "O": {
+                                  "type": "number",
+                                  "description": "Alternative minus reference, metric tonnes per design day."
+                                },
+                                "N": {
+                                  "type": "number",
+                                  "description": "Alternative minus reference, metric tonnes per design day."
+                                },
+                                "S": {
+                                  "type": "number",
+                                  "description": "Alternative minus reference, metric tonnes per design day."
+                                },
+                                "P": {
+                                  "type": "number",
+                                  "description": "Alternative minus reference, metric tonnes per design day."
+                                }
+                              },
+                              "required": [
+                                "C",
+                                "H",
+                                "O",
+                                "N",
+                                "S",
+                                "P"
+                              ],
+                              "additionalProperties": false
+                            }
+                          },
+                          "required": [
+                            "wetMass",
+                            "waterMass",
+                            "dryMass",
+                            "uncharacterizedDryMass",
+                            "biodegradableDryMass",
+                            "remainingDryMass",
+                            "elementMasses"
+                          ],
+                          "additionalProperties": false
+                        }
+                      },
+                      "required": [
+                        "disposition",
+                        "reference",
+                        "alternative",
+                        "delta"
+                      ],
+                      "additionalProperties": false
+                    }
+                  },
+                  "unresolvedPresent": {
+                    "type": "boolean"
+                  },
+                  "application": {
+                    "const": "NOT_APPLIED"
+                  },
+                  "authenticity": {
+                    "const": "NOT_ESTABLISHED"
+                  },
+                  "limitations": {
+                    "type": "array",
+                    "minItems": 4,
+                    "maxItems": 4,
+                    "items": {
+                      "type": "string"
+                    }
+                  }
+                },
+                "required": [
+                  "schema",
+                  "scope",
+                  "basis",
+                  "reference",
+                  "alternative",
+                  "boundaries",
+                  "unresolvedPresent",
+                  "application",
+                  "authenticity",
+                  "limitations"
+                ],
+                "additionalProperties": false
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "issues": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "path": {
+                  "type": "string"
+                },
+                "code": {
+                  "type": "string"
+                },
+                "message": {
+                  "type": "string"
+                }
+              },
+              "required": [
+                "path",
+                "code",
+                "message"
+              ],
+              "additionalProperties": false
+            }
+          },
+          "warnings": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          },
+          "provenance": {
+            "type": "object",
+            "properties": {
+              "inputSha256": {
+                "type": [
+                  "string",
+                  "null"
+                ]
+              },
+              "verification": {
+                "const": "USER_SUPPLIED_UNVERIFIED"
+              },
+              "declarations": {
+                "type": "array"
+              },
+              "project": {
+                "type": [
+                  "object",
+                  "array",
+                  "null"
+                ]
+              }
+            },
+            "required": [
+              "inputSha256",
+              "verification",
+              "declarations",
+              "project"
+            ],
+            "additionalProperties": false
+          },
+          "model": {
+            "type": "object",
+            "properties": {
+              "package": {
+                "const": "@simplepuddin/openenviro-connect"
+              },
+              "packageVersion": {
+                "const": "0.1.0-alpha.9"
               },
               "id": {
                 "type": "string"
@@ -12088,7 +13371,7 @@
                 "const": "@simplepuddin/openenviro-connect"
               },
               "packageVersion": {
-                "const": "0.1.0-alpha.8"
+                "const": "0.1.0-alpha.9"
               },
               "id": {
                 "type": "string"
@@ -12439,7 +13722,7 @@
                 "const": "@simplepuddin/openenviro-connect"
               },
               "packageVersion": {
-                "const": "0.1.0-alpha.8"
+                "const": "0.1.0-alpha.9"
               },
               "id": {
                 "type": "string"
@@ -13158,7 +14441,7 @@
                 "const": "@simplepuddin/openenviro-connect"
               },
               "packageVersion": {
-                "const": "0.1.0-alpha.8"
+                "const": "0.1.0-alpha.9"
               },
               "id": {
                 "type": "string"
@@ -13418,7 +14701,7 @@
                 "const": "@simplepuddin/openenviro-connect"
               },
               "packageVersion": {
-                "const": "0.1.0-alpha.8"
+                "const": "0.1.0-alpha.9"
               },
               "id": {
                 "type": "string"
@@ -14805,7 +16088,7 @@
                 "const": "@simplepuddin/openenviro-connect"
               },
               "packageVersion": {
-                "const": "0.1.0-alpha.8"
+                "const": "0.1.0-alpha.9"
               },
               "id": {
                 "type": "string"
@@ -16237,7 +17520,7 @@
                 "const": "@simplepuddin/openenviro-connect"
               },
               "packageVersion": {
-                "const": "0.1.0-alpha.8"
+                "const": "0.1.0-alpha.9"
               },
               "id": {
                 "type": "string"
@@ -17030,7 +18313,7 @@
                 "const": "@simplepuddin/openenviro-connect"
               },
               "packageVersion": {
-                "const": "0.1.0-alpha.8"
+                "const": "0.1.0-alpha.9"
               },
               "id": {
                 "type": "string"
@@ -18403,7 +19686,7 @@
                 "const": "@simplepuddin/openenviro-connect"
               },
               "packageVersion": {
-                "const": "0.1.0-alpha.8"
+                "const": "0.1.0-alpha.9"
               },
               "id": {
                 "type": "string"
@@ -19649,7 +20932,7 @@
                 "const": "@simplepuddin/openenviro-connect"
               },
               "packageVersion": {
-                "const": "0.1.0-alpha.8"
+                "const": "0.1.0-alpha.9"
               },
               "id": {
                 "type": "string"
@@ -19952,7 +21235,1004 @@
                 "const": "@simplepuddin/openenviro-connect"
               },
               "packageVersion": {
-                "const": "0.1.0-alpha.8"
+                "const": "0.1.0-alpha.9"
+              },
+              "id": {
+                "type": "string"
+              },
+              "version": {
+                "type": [
+                  "integer",
+                  "string"
+                ]
+              },
+              "fingerprint": {
+                "type": [
+                  "string",
+                  "null"
+                ]
+              }
+            },
+            "required": [
+              "package",
+              "packageVersion",
+              "id",
+              "version",
+              "fingerprint"
+            ],
+            "additionalProperties": false
+          }
+        },
+        "required": [
+          "schemaVersion",
+          "tool",
+          "status",
+          "locale",
+          "data",
+          "issues",
+          "warnings",
+          "provenance",
+          "model"
+        ],
+        "additionalProperties": false,
+        "allOf": [
+          {
+            "if": {
+              "properties": {
+                "status": {
+                  "const": "READY"
+                }
+              },
+              "required": [
+                "status"
+              ]
+            },
+            "then": {
+              "properties": {
+                "data": {
+                  "type": "object"
+                }
+              }
+            }
+          }
+        ]
+      },
+      "annotations": {
+        "readOnlyHint": true,
+        "destructiveHint": false,
+        "idempotentHint": true,
+        "openWorldHint": false
+      }
+    },
+    {
+      "name": "replay_material_decision",
+      "description": "Recompute both plans from one exact V5 archive and verify every field of a saved decision JSON (exact bytes as base64). REPLAY_MATCH verifies reproducibility only, not author authenticity, facility suitability or approval. No file access or application.",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "archiveBase64": {
+            "type": "string",
+            "minLength": 4,
+            "maxLength": 1398104,
+            "pattern": "^[A-Za-z0-9+/]*={0,2}$",
+            "description": "Exact bytes of one complete V5 .openenviro archive as canonical padded base64. Never a file path or URL."
+          },
+          "decisionBase64": {
+            "type": "string",
+            "minLength": 4,
+            "maxLength": 699052,
+            "pattern": "^[A-Za-z0-9+/]*={0,2}$",
+            "description": "Exact UTF-8 decision JSON bytes, canonical padded base64. Requires the original V5 archive; no path or URL."
+          },
+          "locale": {
+            "enum": [
+              "en",
+              "tr",
+              "de"
+            ],
+            "description": "Presentation language only; omitted means English."
+          },
+          "sourceDeclarations": {
+            "type": "array",
+            "maxItems": 64,
+            "items": {
+              "type": "object",
+              "properties": {
+                "field": {
+                  "type": "string",
+                  "minLength": 1,
+                  "maxLength": 120
+                },
+                "kind": {
+                  "enum": [
+                    "measured",
+                    "published",
+                    "assumed",
+                    "user-provided",
+                    "unknown"
+                  ]
+                },
+                "citation": {
+                  "type": "string",
+                  "maxLength": 2000
+                }
+              },
+              "required": [
+                "field",
+                "kind",
+                "citation"
+              ],
+              "additionalProperties": false
+            }
+          }
+        },
+        "required": [
+          "archiveBase64",
+          "decisionBase64"
+        ],
+        "additionalProperties": false,
+        "$schema": "https://json-schema.org/draft/2020-12/schema"
+      },
+      "outputSchema": {
+        "$schema": "https://json-schema.org/draft/2020-12/schema",
+        "type": "object",
+        "properties": {
+          "schemaVersion": {
+            "const": "openenviro-tool-result-v1"
+          },
+          "tool": {
+            "const": "replay_material_decision"
+          },
+          "status": {
+            "enum": [
+              "READY",
+              "MISSING_INPUT",
+              "INVALID",
+              "UNSUPPORTED",
+              "ERROR"
+            ]
+          },
+          "locale": {
+            "enum": [
+              "en",
+              "tr",
+              "de"
+            ]
+          },
+          "data": {
+            "anyOf": [
+              {
+                "type": "object",
+                "properties": {
+                  "verification": {
+                    "const": "REPLAY_MATCH"
+                  },
+                  "recordSha256": {
+                    "type": "string",
+                    "pattern": "^[0-9a-f]{64}$"
+                  },
+                  "record": {
+                    "type": "object",
+                    "properties": {
+                      "schema": {
+                        "const": "openenviro-material-routing-decision-v1"
+                      },
+                      "scope": {
+                        "const": "SAME_PROJECT_MATERIAL_ROUTING_COMPARISON"
+                      },
+                      "basis": {
+                        "type": "object",
+                        "properties": {
+                          "archiveSha256": {
+                            "type": "string",
+                            "pattern": "^[0-9a-f]{64}$"
+                          },
+                          "projectId": {
+                            "type": "string"
+                          },
+                          "projectRevision": {
+                            "type": "integer",
+                            "minimum": 0
+                          },
+                          "designYear": {
+                            "type": "integer",
+                            "minimum": 1,
+                            "maximum": 9999
+                          },
+                          "representedDays": {
+                            "type": "integer",
+                            "minimum": 1
+                          },
+                          "materialModelFingerprint": {
+                            "type": "string",
+                            "pattern": "^sha256:[0-9a-f]{64}$"
+                          },
+                          "sourceStream": {
+                            "enum": [
+                              "municipal.generated",
+                              "municipal.residual",
+                              "municipal.compostAllocated",
+                              "municipal.directLandfill",
+                              "municipal.landfill"
+                            ]
+                          },
+                          "selectedShare": {
+                            "type": "number",
+                            "minimum": 0,
+                            "maximum": 1
+                          },
+                          "unit": {
+                            "const": "t/day"
+                          }
+                        },
+                        "required": [
+                          "archiveSha256",
+                          "projectId",
+                          "projectRevision",
+                          "designYear",
+                          "representedDays",
+                          "materialModelFingerprint",
+                          "sourceStream",
+                          "selectedShare",
+                          "unit"
+                        ],
+                        "additionalProperties": false
+                      },
+                      "reference": {
+                        "type": "object",
+                        "properties": {
+                          "plan": {
+                            "type": "object",
+                            "properties": {
+                              "schema": {
+                                "const": "openenviro-material-routing-plan-v1"
+                              },
+                              "basis": {
+                                "type": "object",
+                                "properties": {
+                                  "archiveSha256": {
+                                    "type": "string",
+                                    "pattern": "^[0-9a-f]{64}$"
+                                  },
+                                  "projectId": {
+                                    "type": "string"
+                                  },
+                                  "projectRevision": {
+                                    "type": "integer",
+                                    "minimum": 0
+                                  },
+                                  "designYear": {
+                                    "type": "integer",
+                                    "minimum": 1,
+                                    "maximum": 9999
+                                  },
+                                  "representedDays": {
+                                    "type": "integer",
+                                    "minimum": 1
+                                  },
+                                  "materialModelFingerprint": {
+                                    "type": "string",
+                                    "pattern": "^sha256:[0-9a-f]{64}$"
+                                  },
+                                  "sourceStream": {
+                                    "enum": [
+                                      "municipal.generated",
+                                      "municipal.residual",
+                                      "municipal.compostAllocated",
+                                      "municipal.directLandfill",
+                                      "municipal.landfill"
+                                    ]
+                                  },
+                                  "selectedShare": {
+                                    "type": "number",
+                                    "minimum": 0,
+                                    "maximum": 1
+                                  },
+                                  "unit": {
+                                    "const": "t/day"
+                                  }
+                                },
+                                "required": [
+                                  "archiveSha256",
+                                  "projectId",
+                                  "projectRevision",
+                                  "designYear",
+                                  "representedDays",
+                                  "materialModelFingerprint",
+                                  "sourceStream",
+                                  "selectedShare",
+                                  "unit"
+                                ],
+                                "additionalProperties": false
+                              },
+                              "destinations": {
+                                "type": "array",
+                                "items": {
+                                  "type": "object",
+                                  "properties": {
+                                    "id": {
+                                      "type": "string",
+                                      "minLength": 1,
+                                      "maxLength": 64,
+                                      "pattern": "^[A-Za-z][A-Za-z0-9_-]*$"
+                                    },
+                                    "disposition": {
+                                      "enum": [
+                                        "FACILITY_INLET",
+                                        "DISPOSAL",
+                                        "OTHER_BOUNDARY",
+                                        "UNRESOLVED"
+                                      ]
+                                    }
+                                  },
+                                  "required": [
+                                    "id",
+                                    "disposition"
+                                  ],
+                                  "additionalProperties": false
+                                },
+                                "minItems": 1,
+                                "maxItems": 16
+                              },
+                              "allocations": {
+                                "type": "array",
+                                "items": {
+                                  "type": "object",
+                                  "properties": {
+                                    "componentIndex": {
+                                      "type": "integer",
+                                      "minimum": 0,
+                                      "maximum": 29
+                                    },
+                                    "componentName": {
+                                      "type": "string",
+                                      "minLength": 1,
+                                      "maxLength": 160
+                                    },
+                                    "shares": {
+                                      "type": "array",
+                                      "items": {
+                                        "type": "object",
+                                        "properties": {
+                                          "destinationId": {
+                                            "type": "string",
+                                            "minLength": 1,
+                                            "maxLength": 64,
+                                            "pattern": "^[A-Za-z][A-Za-z0-9_-]*$"
+                                          },
+                                          "fraction": {
+                                            "type": "number",
+                                            "minimum": 0,
+                                            "maximum": 1
+                                          }
+                                        },
+                                        "required": [
+                                          "destinationId",
+                                          "fraction"
+                                        ],
+                                        "additionalProperties": false
+                                      },
+                                      "minItems": 1,
+                                      "maxItems": 16
+                                    }
+                                  },
+                                  "required": [
+                                    "componentIndex",
+                                    "componentName",
+                                    "shares"
+                                  ],
+                                  "additionalProperties": false
+                                },
+                                "minItems": 1,
+                                "maxItems": 30
+                              }
+                            },
+                            "required": [
+                              "schema",
+                              "basis",
+                              "destinations",
+                              "allocations"
+                            ],
+                            "additionalProperties": false,
+                            "description": "Explicit complete plan from inspection; canonical project JSON bytes will be hashed. Every component must allocate 100%; no implicit destinations."
+                          },
+                          "planSha256": {
+                            "type": "string",
+                            "pattern": "^[0-9a-f]{64}$"
+                          }
+                        },
+                        "required": [
+                          "plan",
+                          "planSha256"
+                        ],
+                        "additionalProperties": false
+                      },
+                      "alternative": {
+                        "type": "object",
+                        "properties": {
+                          "plan": {
+                            "type": "object",
+                            "properties": {
+                              "schema": {
+                                "const": "openenviro-material-routing-plan-v1"
+                              },
+                              "basis": {
+                                "type": "object",
+                                "properties": {
+                                  "archiveSha256": {
+                                    "type": "string",
+                                    "pattern": "^[0-9a-f]{64}$"
+                                  },
+                                  "projectId": {
+                                    "type": "string"
+                                  },
+                                  "projectRevision": {
+                                    "type": "integer",
+                                    "minimum": 0
+                                  },
+                                  "designYear": {
+                                    "type": "integer",
+                                    "minimum": 1,
+                                    "maximum": 9999
+                                  },
+                                  "representedDays": {
+                                    "type": "integer",
+                                    "minimum": 1
+                                  },
+                                  "materialModelFingerprint": {
+                                    "type": "string",
+                                    "pattern": "^sha256:[0-9a-f]{64}$"
+                                  },
+                                  "sourceStream": {
+                                    "enum": [
+                                      "municipal.generated",
+                                      "municipal.residual",
+                                      "municipal.compostAllocated",
+                                      "municipal.directLandfill",
+                                      "municipal.landfill"
+                                    ]
+                                  },
+                                  "selectedShare": {
+                                    "type": "number",
+                                    "minimum": 0,
+                                    "maximum": 1
+                                  },
+                                  "unit": {
+                                    "const": "t/day"
+                                  }
+                                },
+                                "required": [
+                                  "archiveSha256",
+                                  "projectId",
+                                  "projectRevision",
+                                  "designYear",
+                                  "representedDays",
+                                  "materialModelFingerprint",
+                                  "sourceStream",
+                                  "selectedShare",
+                                  "unit"
+                                ],
+                                "additionalProperties": false
+                              },
+                              "destinations": {
+                                "type": "array",
+                                "items": {
+                                  "type": "object",
+                                  "properties": {
+                                    "id": {
+                                      "type": "string",
+                                      "minLength": 1,
+                                      "maxLength": 64,
+                                      "pattern": "^[A-Za-z][A-Za-z0-9_-]*$"
+                                    },
+                                    "disposition": {
+                                      "enum": [
+                                        "FACILITY_INLET",
+                                        "DISPOSAL",
+                                        "OTHER_BOUNDARY",
+                                        "UNRESOLVED"
+                                      ]
+                                    }
+                                  },
+                                  "required": [
+                                    "id",
+                                    "disposition"
+                                  ],
+                                  "additionalProperties": false
+                                },
+                                "minItems": 1,
+                                "maxItems": 16
+                              },
+                              "allocations": {
+                                "type": "array",
+                                "items": {
+                                  "type": "object",
+                                  "properties": {
+                                    "componentIndex": {
+                                      "type": "integer",
+                                      "minimum": 0,
+                                      "maximum": 29
+                                    },
+                                    "componentName": {
+                                      "type": "string",
+                                      "minLength": 1,
+                                      "maxLength": 160
+                                    },
+                                    "shares": {
+                                      "type": "array",
+                                      "items": {
+                                        "type": "object",
+                                        "properties": {
+                                          "destinationId": {
+                                            "type": "string",
+                                            "minLength": 1,
+                                            "maxLength": 64,
+                                            "pattern": "^[A-Za-z][A-Za-z0-9_-]*$"
+                                          },
+                                          "fraction": {
+                                            "type": "number",
+                                            "minimum": 0,
+                                            "maximum": 1
+                                          }
+                                        },
+                                        "required": [
+                                          "destinationId",
+                                          "fraction"
+                                        ],
+                                        "additionalProperties": false
+                                      },
+                                      "minItems": 1,
+                                      "maxItems": 16
+                                    }
+                                  },
+                                  "required": [
+                                    "componentIndex",
+                                    "componentName",
+                                    "shares"
+                                  ],
+                                  "additionalProperties": false
+                                },
+                                "minItems": 1,
+                                "maxItems": 30
+                              }
+                            },
+                            "required": [
+                              "schema",
+                              "basis",
+                              "destinations",
+                              "allocations"
+                            ],
+                            "additionalProperties": false,
+                            "description": "Explicit complete plan from inspection; canonical project JSON bytes will be hashed. Every component must allocate 100%; no implicit destinations."
+                          },
+                          "planSha256": {
+                            "type": "string",
+                            "pattern": "^[0-9a-f]{64}$"
+                          }
+                        },
+                        "required": [
+                          "plan",
+                          "planSha256"
+                        ],
+                        "additionalProperties": false
+                      },
+                      "boundaries": {
+                        "type": "array",
+                        "minItems": 4,
+                        "maxItems": 4,
+                        "items": {
+                          "type": "object",
+                          "properties": {
+                            "disposition": {
+                              "enum": [
+                                "FACILITY_INLET",
+                                "DISPOSAL",
+                                "OTHER_BOUNDARY",
+                                "UNRESOLVED"
+                              ]
+                            },
+                            "reference": {
+                              "type": "object",
+                              "properties": {
+                                "wetMass": {
+                                  "type": "number",
+                                  "minimum": 0,
+                                  "maximum": 1000000000,
+                                  "description": "Metric tonnes per design day; not annual mass."
+                                },
+                                "waterMass": {
+                                  "type": "number",
+                                  "minimum": 0,
+                                  "maximum": 1000000000,
+                                  "description": "Metric tonnes per design day; not annual mass."
+                                },
+                                "dryMass": {
+                                  "type": "number",
+                                  "minimum": 0,
+                                  "maximum": 1000000000,
+                                  "description": "Metric tonnes per design day; not annual mass."
+                                },
+                                "uncharacterizedDryMass": {
+                                  "type": "number",
+                                  "minimum": 0,
+                                  "maximum": 1000000000,
+                                  "description": "Metric tonnes per design day; not annual mass."
+                                },
+                                "biodegradableDryMass": {
+                                  "type": "number",
+                                  "minimum": 0,
+                                  "maximum": 1000000000,
+                                  "description": "Metric tonnes per design day; not annual mass."
+                                },
+                                "remainingDryMass": {
+                                  "type": "number",
+                                  "minimum": 0,
+                                  "maximum": 1000000000,
+                                  "description": "Metric tonnes per design day; not annual mass."
+                                },
+                                "elementMasses": {
+                                  "type": "object",
+                                  "properties": {
+                                    "C": {
+                                      "type": "number",
+                                      "minimum": 0,
+                                      "maximum": 1000000000,
+                                      "description": "Metric tonnes per design day; not annual mass."
+                                    },
+                                    "H": {
+                                      "type": "number",
+                                      "minimum": 0,
+                                      "maximum": 1000000000,
+                                      "description": "Metric tonnes per design day; not annual mass."
+                                    },
+                                    "O": {
+                                      "type": "number",
+                                      "minimum": 0,
+                                      "maximum": 1000000000,
+                                      "description": "Metric tonnes per design day; not annual mass."
+                                    },
+                                    "N": {
+                                      "type": "number",
+                                      "minimum": 0,
+                                      "maximum": 1000000000,
+                                      "description": "Metric tonnes per design day; not annual mass."
+                                    },
+                                    "S": {
+                                      "type": "number",
+                                      "minimum": 0,
+                                      "maximum": 1000000000,
+                                      "description": "Metric tonnes per design day; not annual mass."
+                                    },
+                                    "P": {
+                                      "type": "number",
+                                      "minimum": 0,
+                                      "maximum": 1000000000,
+                                      "description": "Metric tonnes per design day; not annual mass."
+                                    }
+                                  },
+                                  "required": [
+                                    "C",
+                                    "H",
+                                    "O",
+                                    "N",
+                                    "S",
+                                    "P"
+                                  ],
+                                  "additionalProperties": false
+                                }
+                              },
+                              "required": [
+                                "wetMass",
+                                "waterMass",
+                                "dryMass",
+                                "uncharacterizedDryMass",
+                                "biodegradableDryMass",
+                                "remainingDryMass",
+                                "elementMasses"
+                              ],
+                              "additionalProperties": false
+                            },
+                            "alternative": {
+                              "type": "object",
+                              "properties": {
+                                "wetMass": {
+                                  "type": "number",
+                                  "minimum": 0,
+                                  "maximum": 1000000000,
+                                  "description": "Metric tonnes per design day; not annual mass."
+                                },
+                                "waterMass": {
+                                  "type": "number",
+                                  "minimum": 0,
+                                  "maximum": 1000000000,
+                                  "description": "Metric tonnes per design day; not annual mass."
+                                },
+                                "dryMass": {
+                                  "type": "number",
+                                  "minimum": 0,
+                                  "maximum": 1000000000,
+                                  "description": "Metric tonnes per design day; not annual mass."
+                                },
+                                "uncharacterizedDryMass": {
+                                  "type": "number",
+                                  "minimum": 0,
+                                  "maximum": 1000000000,
+                                  "description": "Metric tonnes per design day; not annual mass."
+                                },
+                                "biodegradableDryMass": {
+                                  "type": "number",
+                                  "minimum": 0,
+                                  "maximum": 1000000000,
+                                  "description": "Metric tonnes per design day; not annual mass."
+                                },
+                                "remainingDryMass": {
+                                  "type": "number",
+                                  "minimum": 0,
+                                  "maximum": 1000000000,
+                                  "description": "Metric tonnes per design day; not annual mass."
+                                },
+                                "elementMasses": {
+                                  "type": "object",
+                                  "properties": {
+                                    "C": {
+                                      "type": "number",
+                                      "minimum": 0,
+                                      "maximum": 1000000000,
+                                      "description": "Metric tonnes per design day; not annual mass."
+                                    },
+                                    "H": {
+                                      "type": "number",
+                                      "minimum": 0,
+                                      "maximum": 1000000000,
+                                      "description": "Metric tonnes per design day; not annual mass."
+                                    },
+                                    "O": {
+                                      "type": "number",
+                                      "minimum": 0,
+                                      "maximum": 1000000000,
+                                      "description": "Metric tonnes per design day; not annual mass."
+                                    },
+                                    "N": {
+                                      "type": "number",
+                                      "minimum": 0,
+                                      "maximum": 1000000000,
+                                      "description": "Metric tonnes per design day; not annual mass."
+                                    },
+                                    "S": {
+                                      "type": "number",
+                                      "minimum": 0,
+                                      "maximum": 1000000000,
+                                      "description": "Metric tonnes per design day; not annual mass."
+                                    },
+                                    "P": {
+                                      "type": "number",
+                                      "minimum": 0,
+                                      "maximum": 1000000000,
+                                      "description": "Metric tonnes per design day; not annual mass."
+                                    }
+                                  },
+                                  "required": [
+                                    "C",
+                                    "H",
+                                    "O",
+                                    "N",
+                                    "S",
+                                    "P"
+                                  ],
+                                  "additionalProperties": false
+                                }
+                              },
+                              "required": [
+                                "wetMass",
+                                "waterMass",
+                                "dryMass",
+                                "uncharacterizedDryMass",
+                                "biodegradableDryMass",
+                                "remainingDryMass",
+                                "elementMasses"
+                              ],
+                              "additionalProperties": false
+                            },
+                            "delta": {
+                              "type": "object",
+                              "properties": {
+                                "wetMass": {
+                                  "type": "number",
+                                  "description": "Alternative minus reference, metric tonnes per design day."
+                                },
+                                "waterMass": {
+                                  "type": "number",
+                                  "description": "Alternative minus reference, metric tonnes per design day."
+                                },
+                                "dryMass": {
+                                  "type": "number",
+                                  "description": "Alternative minus reference, metric tonnes per design day."
+                                },
+                                "uncharacterizedDryMass": {
+                                  "type": "number",
+                                  "description": "Alternative minus reference, metric tonnes per design day."
+                                },
+                                "biodegradableDryMass": {
+                                  "type": "number",
+                                  "description": "Alternative minus reference, metric tonnes per design day."
+                                },
+                                "remainingDryMass": {
+                                  "type": "number",
+                                  "description": "Alternative minus reference, metric tonnes per design day."
+                                },
+                                "elementMasses": {
+                                  "type": "object",
+                                  "properties": {
+                                    "C": {
+                                      "type": "number",
+                                      "description": "Alternative minus reference, metric tonnes per design day."
+                                    },
+                                    "H": {
+                                      "type": "number",
+                                      "description": "Alternative minus reference, metric tonnes per design day."
+                                    },
+                                    "O": {
+                                      "type": "number",
+                                      "description": "Alternative minus reference, metric tonnes per design day."
+                                    },
+                                    "N": {
+                                      "type": "number",
+                                      "description": "Alternative minus reference, metric tonnes per design day."
+                                    },
+                                    "S": {
+                                      "type": "number",
+                                      "description": "Alternative minus reference, metric tonnes per design day."
+                                    },
+                                    "P": {
+                                      "type": "number",
+                                      "description": "Alternative minus reference, metric tonnes per design day."
+                                    }
+                                  },
+                                  "required": [
+                                    "C",
+                                    "H",
+                                    "O",
+                                    "N",
+                                    "S",
+                                    "P"
+                                  ],
+                                  "additionalProperties": false
+                                }
+                              },
+                              "required": [
+                                "wetMass",
+                                "waterMass",
+                                "dryMass",
+                                "uncharacterizedDryMass",
+                                "biodegradableDryMass",
+                                "remainingDryMass",
+                                "elementMasses"
+                              ],
+                              "additionalProperties": false
+                            }
+                          },
+                          "required": [
+                            "disposition",
+                            "reference",
+                            "alternative",
+                            "delta"
+                          ],
+                          "additionalProperties": false
+                        }
+                      },
+                      "unresolvedPresent": {
+                        "type": "boolean"
+                      },
+                      "application": {
+                        "const": "NOT_APPLIED"
+                      },
+                      "authenticity": {
+                        "const": "NOT_ESTABLISHED"
+                      },
+                      "limitations": {
+                        "type": "array",
+                        "minItems": 4,
+                        "maxItems": 4,
+                        "items": {
+                          "type": "string"
+                        }
+                      }
+                    },
+                    "required": [
+                      "schema",
+                      "scope",
+                      "basis",
+                      "reference",
+                      "alternative",
+                      "boundaries",
+                      "unresolvedPresent",
+                      "application",
+                      "authenticity",
+                      "limitations"
+                    ],
+                    "additionalProperties": false
+                  }
+                },
+                "required": [
+                  "verification",
+                  "recordSha256",
+                  "record"
+                ],
+                "additionalProperties": false
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "issues": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "path": {
+                  "type": "string"
+                },
+                "code": {
+                  "type": "string"
+                },
+                "message": {
+                  "type": "string"
+                }
+              },
+              "required": [
+                "path",
+                "code",
+                "message"
+              ],
+              "additionalProperties": false
+            }
+          },
+          "warnings": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          },
+          "provenance": {
+            "type": "object",
+            "properties": {
+              "inputSha256": {
+                "type": [
+                  "string",
+                  "null"
+                ]
+              },
+              "verification": {
+                "const": "USER_SUPPLIED_UNVERIFIED"
+              },
+              "declarations": {
+                "type": "array"
+              },
+              "project": {
+                "type": [
+                  "object",
+                  "array",
+                  "null"
+                ]
+              }
+            },
+            "required": [
+              "inputSha256",
+              "verification",
+              "declarations",
+              "project"
+            ],
+            "additionalProperties": false
+          },
+          "model": {
+            "type": "object",
+            "properties": {
+              "package": {
+                "const": "@simplepuddin/openenviro-connect"
+              },
+              "packageVersion": {
+                "const": "0.1.0-alpha.9"
               },
               "id": {
                 "type": "string"
@@ -21332,7 +23612,7 @@
                 "const": "@simplepuddin/openenviro-connect"
               },
               "packageVersion": {
-                "const": "0.1.0-alpha.8"
+                "const": "0.1.0-alpha.9"
               },
               "id": {
                 "type": "string"
@@ -22096,7 +24376,7 @@
                 "const": "@simplepuddin/openenviro-connect"
               },
               "packageVersion": {
-                "const": "0.1.0-alpha.8"
+                "const": "0.1.0-alpha.9"
               },
               "id": {
                 "type": "string"
@@ -23245,7 +25525,7 @@
                 "const": "@simplepuddin/openenviro-connect"
               },
               "packageVersion": {
-                "const": "0.1.0-alpha.8"
+                "const": "0.1.0-alpha.9"
               },
               "id": {
                 "type": "string"
@@ -24080,7 +26360,7 @@
                 "const": "@simplepuddin/openenviro-connect"
               },
               "packageVersion": {
-                "const": "0.1.0-alpha.8"
+                "const": "0.1.0-alpha.9"
               },
               "id": {
                 "type": "string"
@@ -24591,7 +26871,7 @@
                 "const": "@simplepuddin/openenviro-connect"
               },
               "packageVersion": {
-                "const": "0.1.0-alpha.8"
+                "const": "0.1.0-alpha.9"
               },
               "id": {
                 "type": "string"
@@ -25207,7 +27487,7 @@
                 "const": "@simplepuddin/openenviro-connect"
               },
               "packageVersion": {
-                "const": "0.1.0-alpha.8"
+                "const": "0.1.0-alpha.9"
               },
               "id": {
                 "type": "string"
@@ -26580,7 +28860,7 @@
                 "const": "@simplepuddin/openenviro-connect"
               },
               "packageVersion": {
-                "const": "0.1.0-alpha.8"
+                "const": "0.1.0-alpha.9"
               },
               "id": {
                 "type": "string"

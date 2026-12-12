@@ -32,8 +32,9 @@ for(const path of walk(coreDest)){
   function visit(n){if(ts.isImportDeclaration(n)||ts.isExportDeclaration(n)){if(n.moduleSpecifier)check(n.moduleSpecifier);}if(ts.isImportTypeNode(n)&&ts.isLiteralTypeNode(n.argument))check(n.argument.literal);if(ts.isCallExpression(n)&&n.expression.kind===ts.SyntaxKind.ImportKeyword)check(n.arguments[0]);ts.forEachChild(n,visit);}
   visit(ast);let result=code;for(const [a,b,s] of edits.sort((x,y)=>y[0]-x[0]))result=result.slice(0,a)+s+result.slice(b);writeFileSync(path,result);
 }
-for(const name of sourceFiles){const code=readFileSync(join(app,'src',name),'utf8').replace(/(['"])\.\.\/\.\.\/core\/src\/([A-Za-z0-9_/]+)\.ts\1/g,(_m,q,p)=>q+'./core/'+p+'.js'+q).replace("'../../../tools/studios/material-routing.mjs'","'./sharedMaterialRouting.mjs'");writeFileSync(join(dest,name),code);if(name==='cli.mjs'||name==='mcp.mjs')chmodSync(join(dest,name),0o755);}
+for(const name of sourceFiles){const code=readFileSync(join(app,'src',name),'utf8').replace(/(['"])\.\.\/\.\.\/core\/src\/([A-Za-z0-9_/]+)\.ts\1/g,(_m,q,p)=>q+'./core/'+p+'.js'+q).replace("'../../../tools/studios/material-routing.mjs'","'./sharedMaterialRouting.mjs'").replace("'../../../tools/studios/material-decision.mjs'","'./sharedMaterialDecision.mjs'");writeFileSync(join(dest,name),code);if(name==='cli.mjs'||name==='mcp.mjs')chmodSync(join(dest,name),0o755);}
 writeFileSync(join(dest,'sharedMaterialRouting.mjs'),sharedMaterial.replace(/(['"])\.\.\/\.\.\/packages\/core\/src\/([A-Za-z0-9_/]+)\.ts\1/g,(_m,q,p)=>q+'./core/'+p+'.js'+q));
+copyFileSync(join(root,'tools/studios/material-decision.mjs'),join(dest,'sharedMaterialDecision.mjs'));
 const pkg=JSON.parse(readFileSync(join(app,'package.json'),'utf8'));
 pkg.files=['dist','README.md','LICENSE','TOOL_CATALOG.json','skill'];
 pkg.exports={'.':'./dist/facade.mjs','./execution':'./dist/execution.mjs'};
@@ -48,5 +49,5 @@ const lock=JSON.parse(readFileSync(join(app,'package-lock.json'),'utf8'));
 for(const [path,meta] of Object.entries(lock.packages??{})){if(!path||meta.dev===true||!path.startsWith('node_modules/'))continue;if(!existsSync(join(app,path)))throw new Error('Locked production dependency is not installed: '+path);cpSync(join(app,path),join(output,path),{recursive:true,filter:path=>!path.includes(sep+'.cache'+sep)});}
 const built=await import(pathToFileURL(join(dest,'facade.mjs')).href);
 writeFileSync(join(output,'TOOL_CATALOG.json'),JSON.stringify(built.catalog(),null,2)+'\n');
-for(const name of [...sourceFiles,'sharedMaterialRouting.mjs']){const result=spawnSync(process.execPath,['--check',join(dest,name)],{encoding:'utf8'});if(result.status!==0)throw new Error('Built module syntax failed: '+name+' '+result.stderr);}
+for(const name of [...sourceFiles,'sharedMaterialRouting.mjs','sharedMaterialDecision.mjs']){const result=spawnSync(process.execPath,['--check',join(dest,name)],{encoding:'utf8'});if(result.status!==0)throw new Error('Built module syntax failed: '+name+' '+result.stderr);}
 console.log(JSON.stringify({status:'PASS',package:pkg.name,version:pkg.version,tools:built.listTools().map(t=>t.name),coreModules:walk(coreDest).filter(p=>p.endsWith('.js')).length,sourceFiles:sourceFiles.length,output}));

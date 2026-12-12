@@ -1,14 +1,14 @@
 {
   "schemaVersion": 1,
   "acceptedBaseline": {
-    "commit": "419649f805822158c6aa38f839aeca3f3efb13552d268d6df96f7a863ed87e5e",
-    "tree": "e90c27f35379a43032b9c6aa4191b4cee9366303fc21eeee417990ccc45d1751",
-    "sourceCount": 966,
+    "commit": "406ed6330852cd888420f6bd8ea8ecfa446abbe6f5f9ca8ef856cda6fd0f29ef",
+    "tree": "d17cae6d861bc3ab19c5c620392437297bf63a5d299ee5e1064f24ebc4cf1570",
+    "sourceCount": 969,
     "nativeStatus": "DEPLOYED_VERIFIED",
-    "sourceZipSha256": "6e471e3e9e73ef14cde8f452d5f8eec294e22371395c4344dba0c50dfb6a1d8c",
+    "sourceZipSha256": "32576d1ac03095f1978bf5811c3904559b210e655b3bcbc4a8b34469e7d69135",
     "ciRuns": {
-      "web": 48890102084,
-      "sdk": 48890101915
+      "web": 48913339240,
+      "sdk": 48913339307
     },
     "typescriptTests": 3732,
     "pythonTests": 440,
@@ -16,29 +16,28 @@
     "connectTools": 25,
     "shell": "79634b9340099976ae1b0ee8ed9c6038",
     "sourceZipScope": "CI_DEVELOPMENT_HANDOFF",
-    "sourceArtifactId": 16576531406,
+    "sourceArtifactId": 16589797598,
     "nativeReceiptPublished": true
   },
   "increment": {
-    "name": "PR32A FIX1 same-project material routing decision comparison (Windows CI deadline recovery)",
+    "name": "PR32B FIX1 material decision comparison and replay through Connect (cross-platform CI deadline recovery)",
     "status": "CANDIDATE_UNTIL_EXACT_COMMIT_EVIDENCE",
     "scope": [
-      "Reuse the accepted V5 replay and routing engine without changes to scientific models, public SDK or Connect schemas.",
-      "Save an explicit reference plan, calculate an alternative against the same exact archive and show signed differences by declared boundary and conserved vector.",
-      "Restore reference to editor, export a bounded decision record with both plans and hashes, reimport only after replaying both and checking every field. Clear stale results and clear reference on archive replacement.",
-      "Preserve original editor and browser checks, add comparison controller, embedded, actual offline browser and hosted exact-byte checks. Preserve core PWA and thermal HTML identities and all existing acceptance gates.",
-      "Recover from the promoted but not native-accepted PR32A commit; extend only the Windows Connect job wall-clock limit from 20 to 40 minutes, retain Linux limit and all checks, require fresh candidate and main workflows plus full native/Pages acceptance."
+      "Add two data-only local Connect tools over the existing exact portable comparison and replay engine, with strict schema, exact input hash, no implicit allocation and no project mutation.",
+      "Expose explicit CLI decision file input and data-only MCP; preserve old 25 tool contracts except package version. Pin the actual accepted synthetic browser download.",
+      "Retain all existing gates; additionally verify fresh browser download through source and offline-installed CLI, both official MCP protocols, Skill and independent boundary oracle. Preserve frozen PWA and both studio HTML identities.",
+      "Recover pre-promotion cancelled Ubuntu SDK run without changing PR32B product code: shared 45-minute Connect job, 35-minute verification step, diagnostics on failure/cancellation when possible, and deadline regression guard. All mandatory gates remain."
     ],
-    "next": "After exact acceptance, extend project ownership across connected facility transformations and explicit material/energy/water boundaries. Integrate main workspace discovery only with measured capacity. A real authorized language-model provider remains separate.",
-    "repairParent": {
-      "commit": "05737137ec2d25b88ffdfff36ee6c3b23652709e9391bb56d5e409f8d25f6b4b",
-      "tree": "b14ee47d76b7633f81d870b8d4c22b70383834a020c2539f337e2167e665d37c",
-      "nativeStatus": "NOT_ACCEPTED_MAIN_SDK_CANCELLED",
-      "candidateSdkRun": 48899312512,
-      "mainWebRun": 48904245700,
-      "mainSdkRun": 48904245832,
-      "cancelledJob": 150402900763,
-      "sourceArtifactId": 16585546701
+    "next": "Prioritize a shared live project owner and conserved facility transformations with explicit material/energy/water boundaries. Integrate main workspace discovery with measured headroom. Real authorized language-model access remains separate.",
+    "failedCandidate": {
+      "commit": "cc0ce84dd1a6b106738a415dc356d86579abeb1ae6d31a24c3311071edf9b9e0",
+      "tree": "e9f1d64bb1294f49175729dd4eda088177043c4976f41f1d5c44cda1512f2ce2",
+      "status": "NOT_ACCEPTED_UBUNTU_SDK_CANCELLED",
+      "webRun": 48921582673,
+      "sdkRun": 48921582666,
+      "cancelledJob": 150461844397,
+      "successfulWindowsJob": 150461844446,
+      "sourceArtifactId": 16593957748
     }
   },
   "scientific": {
@@ -49,7 +48,7 @@
   "compatibility": {
     "webBytesFrozen": true,
     "archives": "V1-V9",
-    "connect": "0.1.0-alpha.8 accepted; unchanged",
+    "connect": "0.1.0-alpha.9 candidate, 27 read-only tools; prior alpha.8 accepted; no registry release",
     "publishedTagsUnchanged": true,
     "rename": "deferred until approved final migration",
     "license": "INTERIM_PUBLIC_SOURCE_NEW_RIGHTS_RESERVED_PRIOR_MIT_PRESERVED"

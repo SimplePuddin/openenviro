@@ -1,10 +1,10 @@
 # Tool usage
 
-Use Node 24+. The wrapper pins Connect `0.1.0-alpha.8`; run its `--version` and `catalog` before calculation. It invokes an existing local engine and never downloads one.
+Use Node 24+. The wrapper pins Connect `0.1.0-alpha.9`; run its `--version` and `catalog` before calculation. It invokes an existing local engine and never downloads one.
 
 ## Discover and explain
 
-`node scripts/openenviro.mjs catalog` returns the twenty-five tool definitions and input/output JSON Schemas.
+`node scripts/openenviro.mjs catalog` returns the twenty-seven tool definitions and input/output JSON Schemas.
 
 `node scripts/openenviro.mjs schema calculate_waste` returns one contract.
 
@@ -53,3 +53,7 @@ Discover `calculate_pyrolysis`, `calculate_gasification`, `route_thermal_facilit
 ## V5 material routing
 
 Use `node scripts/openenviro.mjs run inspect_material_routing --archive FILE.openenviro` to inspect a user-selected V5 archive. It returns an empty plan template tied to exact archive SHA-256, revision and design-day stream. Do not infer fractions. Use `node scripts/openenviro.mjs run preview_material_routing --archive FILE.openenviro --plan PLAN.json --output NEW_REPORT.json` to replay a user-reviewed studio plan without changing the inputs. `--plan` is accepted only with that explicit local preview command. In a data-only MCP call, pass `archiveBase64` and exactly one of `plan` (structured JSON) or `planBase64` (exact plan bytes). Never include filesystem paths or URL fields. A structured plan is canonicalized before hashing; a byte input retains its exact hash. Inspect `data.closure`, `application`, `authenticity`, and `limitations`; do not claim that an inlet is successful treatment.
+
+## Same-project decision replay
+
+`run compare_material_routing --input COMPARISON.json` accepts `{ "archiveBase64": ..., "referencePlan": ..., "alternativePlan": ... }`; both plans must be explicit and bind the same archive. `run replay_material_decision --archive FILE.openenviro --decision DECISION.json` grants explicit local file input. MCP accepts `archiveBase64` and `decisionBase64`, never paths or URLs. Verify `data.verification == REPLAY_MATCH`, `data.recordSha256` and the recalculated `data.record`; report signed t/day differences and unresolved flow without choosing a plan or claiming facility performance.

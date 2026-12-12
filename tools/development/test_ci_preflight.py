@@ -98,3 +98,52 @@ class CleanPreflightTests(unittest.TestCase):
         self.fixture('import unittest\nclass Test(unittest.TestCase):\n    def test_fail(self): self.fail("fixture")\n')
         with self.assertRaisesRegex(RuntimeError, 'failed'):
             self.run_gate()
+
+
+def assert_connect_deadline_contract(workflow):
+    """Check the repository's deliberately simple, literal CI policy."""
+    import re
+    matches = re.findall(r'^  connect:\n((?:(?:    .*|[ \t]*)\n)*)', workflow, re.M)
+    if len(matches) != 1:
+        raise AssertionError('Missing unique Connect matrix job')
+    block = matches[0]
+    if re.findall(r'^    timeout-minutes: (.+)$', block, re.M) != ['45']:
+        raise AssertionError('Connect jobs require a shared literal 45-minute limit')
+    if re.findall(r'^        os: (.+)$', block, re.M) != ['[ubuntu-latest, windows-latest]'] or re.findall(r'^      fail-fast: (.+)$', block, re.M) != ['false']:
+        raise AssertionError('Both OSes must run without matrix fail-fast')
+    steps = re.split(r'^      - ', block, flags=re.M)[1:]
+    verify = [s for s in steps if s.startswith('name: Verify CLI, local MCP clients, installed package and Skill distribution\n')]
+    if len(verify) != 1 or re.findall(r'^        timeout-minutes: (.+)$', verify[0], re.M) != ['35']:
+        raise AssertionError('Connect verification requires a separate 35-minute limit')
+    invocation = '        run: python tools/connect/verify.py --root . --output "${{ runner.temp }}/oe-connect" --browser-dir "${{ runner.temp }}/oe-material-routing-browser"'
+    if verify[0].splitlines().count(invocation) != 1 or re.search(r'^\s*(?:if|continue-on-error):', verify[0], re.M) or re.search(r'^    (?:if|continue-on-error):', block, re.M):
+        raise AssertionError('Mandatory Connect verification must not be skipped or soft-failed')
+    diagnostics = [s for s in steps if s.startswith('name: Preserve failed application diagnostics\n')]
+    if len(diagnostics) != 1 or re.findall(r'^        if: (.+)$', diagnostics[0], re.M) != ['failure() || cancelled()']:
+        raise AssertionError('Failure/cancellation diagnostics missing')
+
+
+class ConnectDeadlineTests(unittest.TestCase):
+    def setUp(self):
+        self.workflow = (Path(__file__).resolve().parents[2] / '.github/workflows/sdk-readiness.yml').read_text(encoding='utf-8')
+
+    def test_actual_workflow_has_shared_bounded_deadlines(self):
+        assert_connect_deadline_contract(self.workflow)
+
+    def test_old_asymmetric_and_short_deadlines_refused(self):
+        for replacement in ('20', '0', '${{ matrix.os == \'windows-latest\' && 40 || 20 }}', '360'):
+            with self.subTest(replacement=replacement), self.assertRaises(AssertionError):
+                assert_connect_deadline_contract(self.workflow.replace('    timeout-minutes: 45\n', '    timeout-minutes: '+replacement+'\n', 1))
+        with self.assertRaises(AssertionError):
+            assert_connect_deadline_contract(self.workflow.replace('        timeout-minutes: 35\n', '', 1))
+
+    def test_missing_os_skipped_soft_failed_or_missing_diagnostics_refused(self):
+        for old,new in (
+            ('os: [ubuntu-latest, windows-latest]', 'os: [windows-latest]'),
+            ('        timeout-minutes: 35\n','        timeout-minutes: 35\n        if: false\n'),
+            ('        timeout-minutes: 35\n','        timeout-minutes: 35\n        continue-on-error: true\n'),
+            ('--browser-dir "${{ runner.temp }}/oe-material-routing-browser"',''),
+            ('if: failure() || cancelled()', 'if: failure()'),
+        ):
+            with self.subTest(change=new), self.assertRaises(AssertionError):
+                assert_connect_deadline_contract(self.workflow.replace(old,new,1))

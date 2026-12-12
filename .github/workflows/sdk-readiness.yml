@@ -210,10 +210,11 @@ jobs:
   connect:
     name: Local CLI and MCP (${{ matrix.os }})
     runs-on: ${{ matrix.os }}
-    # PR32A main Windows job was cancelled at its 20-minute deadline while
-    # running the final Skill-engine cases. Preserve every test and subprocess
-    # deadline; allow bounded extra wall-clock time only on Windows.
-    timeout-minutes: ${{ matrix.os == 'windows-latest' && 40 || 20 }}
+    # PR32A Windows and PR32B Ubuntu both exhausted the former 20-minute
+    # limit during Skill-engine checks. The observed PR32B Windows job took
+    # about 22 minutes. Both OSes now have the same bounded envelope; keep
+    # all subprocess deadlines and allow time to upload diagnostic artifacts.
+    timeout-minutes: 45
     strategy:
       fail-fast: false
       matrix:
@@ -308,7 +309,8 @@ jobs:
           if-no-files-found: warn
           retention-days: 7
       - name: Verify CLI, local MCP clients, installed package and Skill distribution
-        run: python tools/connect/verify.py --root . --output "${{ runner.temp }}/oe-connect"
+        timeout-minutes: 35
+        run: python tools/connect/verify.py --root . --output "${{ runner.temp }}/oe-connect" --browser-dir "${{ runner.temp }}/oe-material-routing-browser"
       - name: Preserve application acceptance evidence
         uses: actions/upload-artifact@v7
         with:
@@ -317,7 +319,7 @@ jobs:
           if-no-files-found: error
           retention-days: 14
       - name: Preserve failed application diagnostics
-        if: failure()
+        if: failure() || cancelled()
         uses: actions/upload-artifact@v7
         with:
           name: connect-failure-${{ matrix.os }}
