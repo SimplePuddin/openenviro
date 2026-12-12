@@ -10,6 +10,7 @@
 
 - Compare two explicit V5 routing plans using the existing replay engine, signed boundary-vector differences and unresolved-mass warnings. Save/restore a reference, clear stale results, and export/import a strictly replayed decision record.
 - Extend the same material studio and its hosted catalog; retain original PWA bytes, thermal HTML, Connect alpha.8 tools and previous acceptance gates.
+- FIX1: recover the promoted PR32A after Windows SDK job cancellation at its 20-minute deadline. Extend only the Windows Connect job limit to 40 minutes; no test, model, asset or acceptance gate is removed.
 
 ### PR31D accepted - Project-bound material routing through Connect
 

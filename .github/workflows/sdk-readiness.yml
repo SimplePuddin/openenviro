@@ -210,7 +210,10 @@ jobs:
   connect:
     name: Local CLI and MCP (${{ matrix.os }})
     runs-on: ${{ matrix.os }}
-    timeout-minutes: 20
+    # PR32A main Windows job was cancelled at its 20-minute deadline while
+    # running the final Skill-engine cases. Preserve every test and subprocess
+    # deadline; allow bounded extra wall-clock time only on Windows.
+    timeout-minutes: ${{ matrix.os == 'windows-latest' && 40 || 20 }}
     strategy:
       fail-fast: false
       matrix:

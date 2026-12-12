@@ -20,15 +20,26 @@
     "nativeReceiptPublished": true
   },
   "increment": {
-    "name": "PR32A same-project material routing decision comparison",
+    "name": "PR32A FIX1 same-project material routing decision comparison (Windows CI deadline recovery)",
     "status": "CANDIDATE_UNTIL_EXACT_COMMIT_EVIDENCE",
     "scope": [
       "Reuse the accepted V5 replay and routing engine without changes to scientific models, public SDK or Connect schemas.",
       "Save an explicit reference plan, calculate an alternative against the same exact archive and show signed differences by declared boundary and conserved vector.",
       "Restore reference to editor, export a bounded decision record with both plans and hashes, reimport only after replaying both and checking every field. Clear stale results and clear reference on archive replacement.",
-      "Preserve original editor and browser checks, add comparison controller, embedded, actual offline browser and hosted exact-byte checks. Preserve core PWA and thermal HTML identities and all existing acceptance gates."
+      "Preserve original editor and browser checks, add comparison controller, embedded, actual offline browser and hosted exact-byte checks. Preserve core PWA and thermal HTML identities and all existing acceptance gates.",
+      "Recover from the promoted but not native-accepted PR32A commit; extend only the Windows Connect job wall-clock limit from 20 to 40 minutes, retain Linux limit and all checks, require fresh candidate and main workflows plus full native/Pages acceptance."
     ],
-    "next": "After exact acceptance, extend project ownership across connected facility transformations and explicit material/energy/water boundaries. Integrate main workspace discovery only with measured capacity. A real authorized language-model provider remains separate."
+    "next": "After exact acceptance, extend project ownership across connected facility transformations and explicit material/energy/water boundaries. Integrate main workspace discovery only with measured capacity. A real authorized language-model provider remains separate.",
+    "repairParent": {
+      "commit": "05737137ec2d25b88ffdfff36ee6c3b23652709e9391bb56d5e409f8d25f6b4b",
+      "tree": "b14ee47d76b7633f81d870b8d4c22b70383834a020c2539f337e2167e665d37c",
+      "nativeStatus": "NOT_ACCEPTED_MAIN_SDK_CANCELLED",
+      "candidateSdkRun": 48899312512,
+      "mainWebRun": 48904245700,
+      "mainSdkRun": 48904245832,
+      "cancelledJob": 150402900763,
+      "sourceArtifactId": 16585546701
+    }
   },
   "scientific": {
     "reference": "OPEN_REFERENCE_DISCREPANCY",
