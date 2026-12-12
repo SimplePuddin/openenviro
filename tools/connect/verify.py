@@ -23,7 +23,7 @@ from typing import Any
 
 ACCEPTED_BASE = "605cdbf202bc4d34adc406cd7e6b15ce60fd3fb84d3277ecbdf653dbc888e310"
 PACKAGE_NAME = "@simplepuddin/openenviro-connect"
-PACKAGE_VERSION = "0.1.0-alpha.8"
+PACKAGE_VERSION = "0.1.0-alpha.9"
 PROTOCOL_VERSIONS = ["2026-07-28", "2025-11-25"]
 SOURCE_ROOTS = ("packages/connect", "tools/connect", "data/connect", "skills/openenviro", "tools/studios", "data/material")
 EXCLUDED_DIRECTORIES = {"node_modules", "dist", "build", "__pycache__"}
@@ -35,7 +35,7 @@ TOOL_NAMES = sorted([
     "design_landfill", "simulate_methane", "explain_parameter",
     "calculate_water_balance", "calculate_leachate_loads", "screen_leachate_treatment",
     "calculate_mrf", "estimate_mrf_revenue", "calculate_anaerobic_digestion", "calculate_waste_to_energy",
-    "calculate_pyrolysis", "calculate_gasification", "validate_facility_network", "route_thermal_facility", "screen_city_thermal_alternative", "inspect_material_routing", "preview_material_routing",
+    "calculate_pyrolysis", "calculate_gasification", "validate_facility_network", "route_thermal_facility", "screen_city_thermal_alternative", "inspect_material_routing", "preview_material_routing", "compare_material_routing", "replay_material_decision",
 ])
 REQUIRED_CASE_IDS = [
     "catalog-schema", "source-models", "source-projects-v1-v7", "source-cli",
@@ -49,6 +49,7 @@ REQUIRED_CASE_IDS = [
     "source-thermal-routing", "offline-installed-thermal-routing",
     "source-city-thermal-alternative", "offline-installed-city-thermal-alternative",
     "source-material-routing", "offline-installed-material-routing",
+    "source-material-decision", "offline-installed-material-decision", "browser-decision-cross-interface",
 ]
 
 
@@ -143,8 +144,8 @@ def failure_excerpt(stdout: str, stderr: str) -> str:
 
 
 class Verifier:
-    def __init__(self, root: Path, output: Path):
-        self.root, self.output = root, output
+    def __init__(self, root: Path, output: Path, browser_dir: Path):
+        self.root, self.output, self.browser_dir = root, output, browser_dir
         self.logs = output / "logs"
         self.logs.mkdir()
         self.node = shutil.which("node")
@@ -275,9 +276,11 @@ console.log(JSON.stringify({status:'PASS',checks:passed,fetchMarker:globalThis.f
         self.passed("source-city-thermal-alternative", **city_thermal)
         material = self.node_tests("source-material-routing-tests", ["packages/connect/tests/materialRoutingModels.test.mjs"], source_env)
         self.passed("source-material-routing", **material)
+        decision = self.node_tests("source-material-decision-tests", ["packages/connect/tests/materialDecisionModels.test.mjs"], source_env)
+        self.passed("source-material-decision", **decision)
         projects = self.node_tests("source-project-tests", ["packages/connect/tests/projects.test.mjs", "packages/connect/tests/contracts.test.mjs"], source_env)
         self.passed("source-projects-v1-v7", **projects)
-        self.report["suites"]["unit"] = {"tests": models["tests"] + projects["tests"] + water["tests"] + mrf["tests"] + ad["tests"] + wte["tests"] + thermal["tests"] + city_thermal["tests"] + material["tests"], "passed": models["passed"] + projects["passed"] + water["passed"] + mrf["passed"] + ad["passed"] + wte["passed"] + thermal["passed"] + city_thermal["passed"] + material["passed"], "failed": 0, "skipped": 0}
+        self.report["suites"]["unit"] = {"tests": models["tests"] + projects["tests"] + water["tests"] + mrf["tests"] + ad["tests"] + wte["tests"] + thermal["tests"] + city_thermal["tests"] + material["tests"] + decision["tests"], "passed": models["passed"] + projects["passed"] + water["passed"] + mrf["passed"] + ad["passed"] + wte["passed"] + thermal["passed"] + city_thermal["passed"] + material["passed"] + decision["passed"], "failed": 0, "skipped": 0}
         cli = self.node_tests("source-cli-tests", ["packages/connect/tests/cli.test.mjs"], source_env)
         self.report["suites"]["cli"] = {"cases": cli["tests"], "passed": cli["passed"], "failed": 0, "skipped": 0}
         self.passed("source-cli", **cli)
@@ -291,7 +294,7 @@ console.log(JSON.stringify({status:'PASS',checks:passed,fetchMarker:globalThis.f
         catalog = json.loads(result.stdout)
         require(catalog == read_json(self.root / "docs/schemas/openenviro-tool-catalog-v1.json"), "Generated catalog snapshot differs from executable source")
         names = [tool["name"] for tool in catalog["tools"]]
-        require(names == TOOL_NAMES, "Executable tool allowlist is not the required twenty-five tools")
+        require(names == TOOL_NAMES, "Executable tool allowlist is not the required twenty-seven tools")
         output_schema = read_json(self.root / "docs/schemas/openenviro-tool-result-v1.schema.json")
         schema_code = "import{RESULT_SCHEMA}from'./packages/connect/src/facade.mjs';console.log(JSON.stringify(RESULT_SCHEMA));"
         executable_output_schema = json.loads(self.run("source-result-schema", [self.node, "--input-type=module", "--eval", schema_code], env=self.runtime_env).stdout)
@@ -306,11 +309,11 @@ console.log(JSON.stringify({status:'PASS',checks:passed,fetchMarker:globalThis.f
         self.report["toolNames"] = names
         write_json(self.output / "source-catalog.json", catalog)
         self.passed("catalog-schema", tools=len(names), schemas="exact executable catalog and common output schema match repository snapshots")
-        for tool in ("project_population", "calculate_waste", "design_landfill", "simulate_methane", "calculate_water_balance", "calculate_leachate_loads", "screen_leachate_treatment", "calculate_mrf", "estimate_mrf_revenue", "calculate_anaerobic_digestion", "calculate_waste_to_energy", "calculate_pyrolysis", "calculate_gasification", "validate_facility_network", "route_thermal_facility", "screen_city_thermal_alternative", "inspect_material_routing", "preview_material_routing"):
+        for tool in ("project_population", "calculate_waste", "design_landfill", "simulate_methane", "calculate_water_balance", "calculate_leachate_loads", "screen_leachate_treatment", "calculate_mrf", "estimate_mrf_revenue", "calculate_anaerobic_digestion", "calculate_waste_to_energy", "calculate_pyrolysis", "calculate_gasification", "validate_facility_network", "route_thermal_facility", "screen_city_thermal_alternative", "inspect_material_routing", "preview_material_routing", "compare_material_routing", "replay_material_decision"):
             outcome = self.run(f"missing-{tool}", [self.node, cli, "run", tool, "--input", "-"], env=self.runtime_env, input_text="{}", expected=(2,))
             value = json.loads(outcome.stdout)
             require(value["status"] == "MISSING_INPUT" and value["data"] is None and value["issues"], f"{tool} fabricated a missing input")
-        self.passed("no-implicit-inputs", models=18, expectedStatus="MISSING_INPUT", numericalResult=None)
+        self.passed("no-implicit-inputs", models=20, expectedStatus="MISSING_INPUT", numericalResult=None)
         return catalog
 
     def build_and_install(self, source_catalog: dict[str, Any]) -> Path:
@@ -387,9 +390,38 @@ console.log(JSON.stringify({status:'PASS',resolved,catalog:catalog()}));
         self.passed("offline-installed-city-thermal-alternative", **city_thermal)
         material = self.node_tests("installed-material-routing-tests", ["packages/connect/tests/materialRoutingModels.test.mjs"], env)
         self.passed("offline-installed-material-routing", **material)
-        count = cli["tests"] + mcp["tests"] + water["tests"] + mrf["tests"] + ad["tests"] + wte["tests"] + thermal["tests"] + city_thermal["tests"] + material["tests"] + 2
-        self.report["suites"]["installed"] = {"cases": count, "passed": count, "failed": 0, "skipped": 0, "cliCases": cli["tests"], "mcpCases": mcp["tests"], "waterCases": water["tests"], "mrfCases": mrf["tests"], "adCases": ad["tests"], "wteCases": wte["tests"], "thermalCases": thermal["tests"], "cityThermalCases": city_thermal["tests"], "materialRoutingCases": material["tests"], "esmAndShimChecks": 2}
+        decision = self.node_tests("installed-material-decision-tests", ["packages/connect/tests/materialDecisionModels.test.mjs"], env)
+        self.passed("offline-installed-material-decision", **decision)
+        count = cli["tests"] + mcp["tests"] + water["tests"] + mrf["tests"] + ad["tests"] + wte["tests"] + thermal["tests"] + city_thermal["tests"] + material["tests"] + decision["tests"] + 2
+        self.report["suites"]["installed"] = {"cases": count, "passed": count, "failed": 0, "skipped": 0, "cliCases": cli["tests"], "mcpCases": mcp["tests"], "waterCases": water["tests"], "mrfCases": mrf["tests"], "adCases": ad["tests"], "wteCases": wte["tests"], "thermalCases": thermal["tests"], "cityThermalCases": city_thermal["tests"], "materialRoutingCases": material["tests"], "materialDecisionCases": decision["tests"], "esmAndShimChecks": 2}
         self.write_report()
+
+    def browser_decision(self, installed: Path) -> None:
+        # Fresh browser output, not just a repository fixture. The synthetic
+        # task and HTML are pinned, so exact bytes must also match the accepted
+        # browser record from the preceding native-accepted revision.
+        report_file = self.browser_dir / "report.json"
+        decision = self.browser_dir / "downloads/openenviro-material-routing.decision.json"
+        archive = self.root / "data/material/material-analytic.openenviro"
+        fixture = self.root / "data/material/routing-analytic.decision.json"
+        for path, maximum in ((report_file, 512 * 1024), (decision, 512 * 1024)):
+            require(path.is_file() and not path.is_symlink() and path.resolve().is_relative_to(self.browser_dir) and 0 < path.stat().st_size <= maximum, "Missing or invalid actual browser decision evidence")
+        raw = decision.read_bytes()
+        digest = sha256(raw)
+        expected = {"sha256": digest, "bytes": len(raw), "deltaWet": [-65, 75, 0, -10], "deltaWater": [-19, 24, 0, -5], "application": "NOT_APPLIED"}
+        browser = read_json(report_file)
+        require(browser.get("status") == "PASS" and browser.get("scope") == "MATERIAL_ROUTING_STANDALONE_FILE_OFFLINE" and browser.get("checks") == 21 and browser.get("labSha256") == "b2b908ef2e92db58ae88026106bf49365b49b7735b44b098d9e1f33e35b4b379" and browser.get("decisionReplay") == expected, "Browser replay report differs from fresh downloaded record")
+        require(digest == "1704c587627dd0810251ba424199f05105a7d5134cd1f80110e6d75d2e8317d4" and raw == fixture.read_bytes(), "Synthetic browser decision differs from accepted exact fixture")
+        parsed = read_json(decision)
+        require(parsed["basis"]["archiveSha256"] == sha256(archive.read_bytes()) and parsed["application"] == "NOT_APPLIED" and parsed["authenticity"] == "NOT_ESTABLISHED" and [row["delta"]["wetMass"] for row in parsed["boundaries"]] == expected["deltaWet"] and [row["delta"]["waterMass"] for row in parsed["boundaries"]] == expected["deltaWater"], "Independent decision oracle mismatch")
+        results = []
+        for name, entry in (("source", self.root / "packages/connect/src/cli.mjs"), ("installed", installed / "dist/cli.mjs")):
+            value = json.loads(self.run(f"browser-decision-{name}-replay", [self.node, entry, "run", "replay_material_decision", "--archive", archive, "--decision", decision], env=self.runtime_env).stdout)
+            require(value["status"] == "READY" and value["tool"] == "replay_material_decision" and value["model"]["packageVersion"] == PACKAGE_VERSION and value["data"] == {"verification": "REPLAY_MATCH", "recordSha256": digest, "record": parsed}, "Connect did not independently replay the actual browser download")
+            results.append(value)
+        require(results[0] == results[1] and decision.read_bytes() == raw, "Source/installed decision replay differs or input changed")
+        write_json(self.output / "browser-decision-replay.json", {"status": "PASS", "scope": "ACTUAL_BROWSER_DOWNLOAD_SOURCE_AND_INSTALLED_REPLAY", "browserEvidence": expected, "recordSha256": digest, "archiveSha256": parsed["basis"]["archiveSha256"], "sourceAndInstalled": results[0]})
+        self.passed("browser-decision-cross-interface", recordSha256=digest, bytes=len(raw), sourceAndInstalled=True, oracle="PASS", inputUnchanged=True)
 
     def dependency_audit(self, installed: Path) -> None:
         # Audit runs outside the runtime barrier, against the freshly installed
@@ -603,6 +635,10 @@ console.log(JSON.stringify({status:'PASS',resolved,catalog:catalog()}));
             missing_material = json.loads(self.run(f"skill-{name}-material-missing", [self.node, wrapper, "run", "preview_material_routing", "--archive", material_archive], env=self.runtime_env, expected=(2,)).stdout)
             require(missing_material["status"] == "MISSING_INPUT" and missing_material["data"] is None, "Skill fabricated a routing plan")
             checks += 1
+            decision_file = self.root / "data/material/routing-analytic.decision.json"
+            replayed = json.loads(self.run(f"skill-{name}-material-decision", [self.node, wrapper, "run", "replay_material_decision", "--archive", material_archive, "--decision", decision_file], env=self.runtime_env).stdout)
+            require(replayed["status"] == "READY" and replayed["data"]["verification"] == "REPLAY_MATCH" and replayed["data"]["recordSha256"] == sha256(decision_file.read_bytes()) and replayed["data"]["record"] == read_json(decision_file), "Skill did not replay the exact browser decision")
+            checks += 1
             for scenario, configured, expected in (("wrong-version", wrong_engine, 4), ("unavailable", self.output / "no-such-engine.mjs", 4), ("relative", Path("relative-engine.mjs"), 5)):
                 env = dict(self.runtime_env)
                 env["OPENENVIRO_CONNECT_CLI"] = str(configured)
@@ -632,6 +668,7 @@ console.log(JSON.stringify({status:'PASS',resolved,catalog:catalog()}));
         catalog = self.catalog_and_missing()
         installed = self.build_and_install(catalog)
         self.installed_suites(installed, catalog)
+        self.browser_decision(installed)
         self.python_parity()
         checks = self.skill_structure()
         self.skill_engines(installed, catalog, checks)
@@ -650,6 +687,7 @@ def main() -> int:
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--root", type=Path, required=True)
     parser.add_argument("--output", type=Path, required=True)
+    parser.add_argument("--browser-dir", type=Path, required=True, help="Fresh material studio browser evidence directory")
     options = parser.parse_args()
     root = options.root.resolve(strict=True)
     output = options.output.absolute()
@@ -662,7 +700,9 @@ def main() -> int:
         output.mkdir(parents=True)
     verifier = None
     try:
-        verifier = Verifier(root, output)
+        browser_dir = options.browser_dir.resolve(strict=True)
+        require(browser_dir.is_dir() and not browser_dir.is_relative_to(root) and not browser_dir.is_relative_to(output), "Browser evidence must be a separate directory outside the repository")
+        verifier = Verifier(root, output, browser_dir)
         verifier.verify()
         return 0
     except Exception as error:

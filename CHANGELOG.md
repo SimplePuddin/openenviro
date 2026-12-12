@@ -6,7 +6,13 @@
 - Publish only allowlisted CI evidence; keep native raw logs and personal plans in private local backups. Record native acceptance separately from CI and external scientific validation.
 - Clarify maintainer attribution, candidate SDK metadata and published release scope; preserve prior tags, scientific engines and production web assets.
 
-### PR32A candidate - Same-project routing decisions
+### PR32B candidate - Cross-interface material decision replay
+
+- Connect alpha.9 adds explicit two-plan comparison and saved decision replay, with exact input hashes, signed boundary vectors and no automatic application.
+- Pin the accepted synthetic browser download and require each new actual browser download to replay through both source and offline-installed CLI; retain old tool contracts, existing studio HTML bytes and every prior gate.
+- Test both MCP protocols and the version-checked Skill with exact archive/decision inputs. No registry or provider registration.
+
+### PR32A FIX1 accepted - Same-project routing decisions
 
 - Compare two explicit V5 routing plans using the existing replay engine, signed boundary-vector differences and unresolved-mass warnings. Save/restore a reference, clear stale results, and export/import a strictly replayed decision record.
 - Extend the same material studio and its hosted catalog; retain original PWA bytes, thermal HTML, Connect alpha.8 tools and previous acceptance gates.

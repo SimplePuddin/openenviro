@@ -308,7 +308,7 @@ jobs:
           if-no-files-found: warn
           retention-days: 7
       - name: Verify CLI, local MCP clients, installed package and Skill distribution
-        run: python tools/connect/verify.py --root . --output "${{ runner.temp }}/oe-connect"
+        run: python tools/connect/verify.py --root . --output "${{ runner.temp }}/oe-connect" --browser-dir "${{ runner.temp }}/oe-material-routing-browser"
       - name: Preserve application acceptance evidence
         uses: actions/upload-artifact@v7
         with:

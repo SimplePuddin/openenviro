@@ -5,7 +5,7 @@ description: Run OpenEnviro's deterministic tools for population, municipal wast
 
 # OpenEnviro
 
-Use the actual OpenEnviro Connect tools for every numerical result. This Skill targets `@simplepuddin/openenviro-connect` version `0.1.0-alpha.8`, Node 24 or later. Read [tool usage](references/tools.md) for command examples and [model boundaries](references/models.md) before interpreting a model.
+Use the actual OpenEnviro Connect tools for every numerical result. This Skill targets `@simplepuddin/openenviro-connect` version `0.1.0-alpha.9`, Node 24 or later. Read [tool usage](references/tools.md) for command examples and [model boundaries](references/models.md) before interpreting a model.
 
 ## Locate and verify the engine
 
@@ -70,3 +70,5 @@ Use `screen_city_thermal_alternative` only for a complete V1 shared-city project
 ## Project-bound material routing
 
 For a complete V5 `.openenviro` archive use `inspect_material_routing` before proposing allocations. Envelope READY with data.status PLAN_REQUIRED is inspection only. Preserve the exact basis and component identity from the returned template; ask the user for every destination classification and fraction, including explicitly unresolved mass. Use `preview_material_routing` with the exact same archive and a reviewed plan. Only an explicit local CLI file path grants file input; never invent file paths, send private bytes to a provider, or instruct a model to overwrite an archive. Keep t/day, unresolved, elemental and biodegradable parallel views separate. A facility inlet is not verified treatment, recovery, capacity or avoided landfill; NOT_APPLIED always means the original project is unchanged.
+
+Use `compare_material_routing` only with two complete user-reviewed plans and one exact V5 archive. Verify a saved studio comparison with `replay_material_decision`, passing the original archive and exact decision bytes. Check `REPLAY_MATCH`, record hash, basis, signed differences, unresolved flag, application and limitations; never trust pasted computed totals. A successful replay is not a recommendation or author authentication.
