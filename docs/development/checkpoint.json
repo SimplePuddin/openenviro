@@ -1,14 +1,14 @@
 {
   "schemaVersion": 1,
   "acceptedBaseline": {
-    "commit": "c3b40c24728b75b4e5bf67c65700590326eb55a5fb35fbf1712115bef0cc4e2c",
-    "tree": "4a4a448501c4f0c024df1eba181e0746e7c8ce5f2361c268b762a795cd5d8be0",
-    "sourceCount": 973,
+    "commit": "e1557688ede17cdb9a643e01f3a375a76910a17273060f31e2b6968af8d4b12a",
+    "tree": "77c2fd9087e9676ca4e8959b03a37a75900b4613bdebc8ee5994f2de174d0a4b",
+    "sourceCount": 978,
     "nativeStatus": "DEPLOYED_VERIFIED",
-    "sourceZipSha256": "6211c50361ba4aa1fbba482c05ccf581b4f1d743bf4df52f8bcd8c6ab410e554",
+    "sourceZipSha256": "667e7dea40cdb790af6d6b8499f79c52cd0dfca4119330f3293076fa439e8052",
     "ciRuns": {
-      "web": 48984171305,
-      "sdk": 48984171302
+      "web": 49023903107,
+      "sdk": 49023903126
     },
     "typescriptTests": 3732,
     "pythonTests": 440,
@@ -16,19 +16,39 @@
     "connectTools": 27,
     "shell": "79634b9340099976ae1b0ee8ed9c6038",
     "sourceZipScope": "CI_DEVELOPMENT_HANDOFF",
-    "sourceArtifactId": 16620892932,
+    "sourceArtifactId": 16638361453,
     "nativeReceiptPublished": true
   },
   "increment": {
-    "name": "PR33A project-bound connected material network and multi-facility separation",
+    "name": "PR33B FIX2 portable connected material workspace (Git byte-identity recovery)",
     "status": "CANDIDATE_UNTIL_EXACT_COMMIT_EVIDENCE",
     "scope": [
-      "Replay exact V5 and primary routing plan; one explicit owner per inlet. Reuse MRF engine for up to four acyclic facilities and eight total stages.",
-      "Route every declared MRF terminal including zero to a later facility or an explicit boundary; merge owned components and verify global/component conserved vectors without double counting.",
-      "Independent Python/TypeScript preview CLIs, six analytic graph cases, 35 rejected plans, 14 CLI checks and full parity. Require new exact-commit report in SDK CI and native installer.",
-      "Preserve prior PWA/studio bytes, models, public SDK, archive versions, Connect alpha.9, CI deadlines and all gates."
+      "Extract accepted JS connected solver unchanged into injected portable engine; independent Python and prior CLI parity retained.",
+      "Extend the material studio template in a separate optional local build with explicit inlet ownership, multi-facility/stage/product declarations, terminal routing, validated source-bound imports, conserved links and result exports.",
+      "Retain original pinned hosted HTML and core PWA. Require original 21 browser tasks plus 12 new real connected tasks, independent Python replay of actual downloaded files, EN/TR/DE and responsive evidence on both OSes.",
+      "Keep Connect alpha.9, previous CI deadlines and acceptance gates; no registry publication or project mutation.",
+      "Recover the pre-push native browser failure: show a truthful localized prerequisite on first routing, keep reset notices on dependent draft invalidation, refuse no-inlet routing, and require an actual built-module DOM fixture regression before all previous real browser and replay gates.",
+      "Recover FIX1 Windows CI failure by preserving four exact fixture byte identities under both Git checkout modes; require two new editor regressions for actual checkout and changed user-byte rejection. No runtime or fixture-content change."
     ],
-    "next": "Build a usable visual connected-project workflow over the same graph; add explicit validated process transformations and annual ledgers, then controlled application to shared live project ownership. Real authorized LLM access remains separate."
+    "next": "After exact acceptance, integrate discovery of the connected workflow into the main workspace without raising product budgets; extend explicit validated transformations, annual ledgers and review/apply/undo. Real authorized LLM remains separate.",
+    "recovery": {
+      "failedTree": "8f91bb7364aca0270450331c413df625a07688e219f03a5df683c87c2bf0b1c3",
+      "status": "NOT_ACCEPTED_NATIVE_BROWSER_ASSERTION_BEFORE_PUSH",
+      "observed": "Initial example left the required primary-routing notice hidden.",
+      "mainUnchanged": true
+    },
+    "fixtureIdentityRecovery": {
+      "failedCandidate": "1facabe1180129242a1d24c2397bd9ac86185556a7fd294da1043246a988d02e",
+      "failedTree": "dc3a0cf0e9b4daf6f8448f39b2ba9e9059ab4ea735ec6282397a5144dd7fd919",
+      "sourceArtifactId": 16644531971,
+      "ciWebRun": 49038442991,
+      "ciSdkRun": 49038442992,
+      "failedWindowsJob": 150838795763,
+      "status": "NOT_ACCEPTED_WINDOWS_FIXTURE_CHECKOUT_FAILURE",
+      "failedTests": 3,
+      "observed": "Exact basis mismatch reproduced under core.autocrlf=true; 10/13 tests passed before repair.",
+      "mainUnchanged": true
+    }
   },
   "scientific": {
     "reference": "OPEN_REFERENCE_DISCREPANCY",

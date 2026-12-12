@@ -1,0 +1,18 @@
+<p id="networkNotice" role="status" aria-live="polite" hidden></p>
+<section id="networkSection" hidden aria-labelledby="networkHeading">
+ <p class="eyebrow" id="networkStep"></p><h2 id="networkHeading"></h2><p id="networkIntro"></p><p id="networkHelp" class="muted"></p>
+ <div class="actions"><button id="networkStart"></button><button id="networkExample"></button></div>
+ <p id="networkStatus" role="status" aria-live="polite"></p>
+ <div id="networkEditor" hidden>
+  <h3 id="networkInletHeading"></h3><div id="networkEntries" class="grid"></div>
+  <h3 id="networkFacilitiesHeading"></h3><div id="networkFacilities"></div>
+  <div class="actions"><button id="networkAdd"></button></div>
+  <label><span id="networkImportLabel"></span><input type="file" id="networkImport" accept=".json"></label>
+  <div class="actions"><button class="primary" id="networkCalculate"></button></div>
+ </div>
+ <div id="networkResult" hidden><h3 id="networkResultHeading"></h3><p id="networkLimit" class="warning"></p>
+  <div id="networkTotals" class="grid"></div><div id="networkFlow"></div><div id="networkLedger"></div>
+  <div class="actions"><button id="networkSaveRouting" disabled></button><button id="networkSavePlan" disabled></button><button id="networkSaveReport" disabled></button></div>
+  <details><summary id="networkRawLabel"></summary><pre id="networkRaw"></pre></details>
+ </div>
+</section>

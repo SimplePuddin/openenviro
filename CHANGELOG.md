@@ -6,6 +6,16 @@
 - Publish only allowlisted CI evidence; keep native raw logs and personal plans in private local backups. Record native acceptance separately from CI and external scientific validation.
 - Clarify maintainer attribution, candidate SDK metadata and published release scope; preserve prior tags, scientific engines and production web assets.
 
+### PR33B FIX2 candidate - Visual connected material workspace
+
+- Preserve the exact bytes of four committed material fixtures across Git checkout settings. FIX1 candidate SDK run 49038442992 passed all jobs except the Windows connected editor test (10/13; three exact-basis refusals). Reproduce the same three failures under `core.autocrlf=true`; add real isolated Git LF/CRLF checkout and changed-user-byte refusal tests. No scientific model, editor runtime, fixture content, or existing browser requirement changes.
+
+- Repair the first-load prerequisite notice that stopped the native connected browser gate before push. Distinguish initial calculation, cleared draft and no-inlet recovery in all three languages. Add eight built-module state fixture checks without weakening original real browser or independent replay acceptance. Capture connected browser failure state and screenshot when available.
+
+- Reuse the accepted PR33A solver through an injected portable adapter; no numerical model changes. Add a separately downloadable extended material studio with explicit input ownership, capacities, provenance, serial stages, products and terminal routes, EN/TR/DE, draft invalidation and exact source-bound plan imports/exports.
+- Require original 21 browser tasks and 12 connected tasks plus independent Python replay of actual downloads in separate Windows and Ubuntu SDK jobs and native installer. Preserve prior hosted HTML, PWA and Connect identities.
+- PR33A native/CI acceptance: `e1557688ede17cdb9a643e01f3a375a76910a17273060f31e2b6968af8d4b12a`; main runs 49023903107 and 49023903126. The PR33B source tree is a candidate until its own exact evidence.
+
 ### PR33A candidate - Connected project material ownership and separation
 
 - Compose the accepted V5 routing engine with the independent TypeScript/Python MRF solvers across up to four ordered facilities and eight total stages, including multiple inlets, fork/merge, declared capacities and explicit zero-flow destinations.

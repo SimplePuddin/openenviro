@@ -1,1 +1,5 @@
+# Byte-addressed synthetic fixtures. Do not rewrite line endings on checkout.
+material-analytic.openenviro -text
+routing-analytic.plan.json -text
+connected-mrf-analytic.plan.json -text
 routing-analytic.decision.json -text
