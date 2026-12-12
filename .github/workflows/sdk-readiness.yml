@@ -330,3 +330,75 @@ jobs:
           path: ${{ runner.temp }}/oe-connect
           if-no-files-found: warn
           retention-days: 7
+  connected-workspace:
+    name: Connected material workspace (${{ matrix.os }})
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 15
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [ubuntu-latest, windows-latest]
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v7
+        with:
+          node-version: '24'
+          cache: npm
+          cache-dependency-path: apps/web/package-lock.json
+      - uses: actions/setup-python@v7
+        with:
+          python-version: '3.13'
+      - name: Install locked TypeScript build tooling
+        run: npm --prefix apps/web ci
+      - name: Verify connected editor declarations without network
+        run: node --import ./tools/connect/deny_net.mjs --test --test-reporter=tap tools/studios/connected-material-editor.test.mjs
+      - name: Build extended material workspace
+        run: node tools/studios/build_connected_workspace.mjs . "${{ runner.temp }}/OpenEnviro_Connected_Material_Workspace.html"
+      - name: Verify original embedded routing and alternative behavior
+        run: node --experimental-vm-modules tools/studios/verify_material_embedded.mjs "${{ runner.temp }}/OpenEnviro_Connected_Material_Workspace.html"
+      - name: Verify actual embedded connected engine
+        run: node --experimental-vm-modules tools/studios/verify_connected_embedded.mjs "${{ runner.temp }}/OpenEnviro_Connected_Material_Workspace.html"
+      - name: Verify actual connected UI state transitions before browser tasks
+        run: node --experimental-vm-modules tools/studios/verify_connected_state.mjs "${{ runner.temp }}/OpenEnviro_Connected_Material_Workspace.html"
+      - name: Verify all original material browser tasks on the extended workspace
+        run: node tools/studios/verify_material_browser.mjs "${{ runner.temp }}/OpenEnviro_Connected_Material_Workspace.html" "${{ runner.temp }}/oe-connected-legacy-browser"
+      - name: Verify actual connected browser tasks and downloads
+        run: node tools/studios/verify_connected_browser.mjs "${{ runner.temp }}/OpenEnviro_Connected_Material_Workspace.html" "${{ runner.temp }}/oe-connected-browser"
+      - name: Independently replay browser downloads in Python
+        run: python -B tools/studios/verify_connected_workspace.py --html "${{ runner.temp }}/OpenEnviro_Connected_Material_Workspace.html" --browser-dir "${{ runner.temp }}/oe-connected-browser" --out "${{ runner.temp }}/oe-connected-replay.json"
+      - name: Preserve extended workspace and exact browser evidence
+        uses: actions/upload-artifact@v7
+        with:
+          name: connected-material-workspace-${{ matrix.os }}
+          path: |
+            ${{ runner.temp }}/OpenEnviro_Connected_Material_Workspace.html
+            ${{ runner.temp }}/oe-connected-browser/report.json
+            ${{ runner.temp }}/oe-connected-browser/browser-startup.json
+            ${{ runner.temp }}/oe-connected-browser/connected-editor-desktop.png
+            ${{ runner.temp }}/oe-connected-browser/connected-result-desktop.png
+            ${{ runner.temp }}/oe-connected-browser/connected-result-mobile-dark.png
+            ${{ runner.temp }}/oe-connected-browser/downloads/openenviro-material-routing.plan.json
+            ${{ runner.temp }}/oe-connected-browser/downloads/openenviro-connected-material.plan.json
+            ${{ runner.temp }}/oe-connected-browser/downloads/openenviro-connected-material.report.json
+            ${{ runner.temp }}/oe-connected-legacy-browser/report.json
+            ${{ runner.temp }}/oe-connected-replay.json
+          if-no-files-found: error
+          retention-days: 14
+      - name: Preserve connected workspace failure diagnostics
+        if: failure() || cancelled()
+        uses: actions/upload-artifact@v7
+        with:
+          name: connected-material-workspace-failure-${{ matrix.os }}
+          path: |
+            ${{ runner.temp }}/oe-connected-browser/failure.json
+            ${{ runner.temp }}/oe-connected-browser/connected-failure.png
+            ${{ runner.temp }}/oe-connected-browser/browser-startup.json
+            ${{ runner.temp }}/oe-connected-browser/browser-stderr.log
+            ${{ runner.temp }}/oe-connected-legacy-browser/failure.json
+            ${{ runner.temp }}/oe-connected-legacy-browser/browser-startup.json
+            ${{ runner.temp }}/oe-connected-legacy-browser/browser-stderr.log
+            ${{ runner.temp }}/oe-connected-legacy-browser/layout-failure-*.png
+          if-no-files-found: warn
+          retention-days: 7
