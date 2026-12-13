@@ -23,8 +23,9 @@ export default function CityProvider({children}:{children:ReactNode}) {
   const [mrf]=useState(()=>createMrfBridge(materials,water))
   const commit=(next:ProjectSession)=>{setSession(next);return next.workspace.result.scenario}
   const setMode=(mode:WorkspaceMode)=>{commit(owner.setMode(mode))}
-  const apply=(scenario:CityScenario,options?:ProjectApplyOptions)=>commit(owner.commit(owner.propose(options?.expectedRevision??session.revision,scenario,options)))
+  const prepareApply=(scenario:CityScenario,options?:ProjectApplyOptions)=>{const proposal=owner.propose(options?.expectedRevision??session.revision,scenario,options);return {scenario:proposal.next.workspace.result.scenario,commit:()=>commit(owner.commit(proposal))}}
+  const apply=(scenario:CityScenario,options?:ProjectApplyOptions)=>prepareApply(scenario,options).commit()
   const navigate=(direction:'undo'|'redo',expected?:number)=>commit(owner.navigate(direction,expected??session.revision))
   const capture=()=>{const current=owner.read();return {document:current.document,revision:current.revision}}
-  return <CityContext.Provider value={{state:session.workspace,document:session.document,revision:session.revision,canUndo:session.past.length>0,canRedo:session.future.length>0,capture,setMode,apply,navigate,engineering,operations,transport,materials,water,mrf}}>{children}</CityContext.Provider>
+  return <CityContext.Provider value={{state:session.workspace,document:session.document,revision:session.revision,canUndo:session.past.length>0,canRedo:session.future.length>0,capture,setMode,apply,prepareApply,navigate,engineering,operations,transport,materials,water,mrf}}>{children}</CityContext.Provider>
 }

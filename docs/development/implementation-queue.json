@@ -1,6 +1,6 @@
 {
   "schemaVersion": 1,
-  "reviewScope": "PR37B_CANDIDATE_SOURCE",
+  "reviewScope": "PR37C_CANDIDATE_SOURCE",
   "items": [
     {
       "id": "OE-100",
@@ -46,15 +46,15 @@
     },
     {
       "id": "OE-130",
-      "status": "CANDIDATE_LOCKED_CHECKPOINTS",
+      "status": "CANDIDATE_STAGED_LAB_TRANSACTIONS",
       "dependsOn": [
         "OE-120"
       ],
-      "scope": "PR37A deployed single in-memory shared city writer. PR37B protects explicit V1 project/guided checkpoint writes with native same-origin locks and exact-byte stale comparison. General durable live ownership, facility/lab mutations and external proposal consent remain open.",
+      "scope": "PR37A/B deployed city ownership and locked explicit checkpoints. PR37C shares one synchronous compensated executor for V2-V7 connected lab applications and their reverts; stages checked city publication last. Durable live revision ownership and external proposal consent remain open.",
       "findings": [
         "F08"
       ],
-      "acceptance": "13 additive cases, preserved prior identities and V1 bytes, real native contention/stale recovery and offline browser assertions, unchanged asset budgets and all native/CI/live gates. Coordination only among participating writers; separate evidence required for persistent revision ledger and external proposal consent."
+      "acceptance": "30 additive core cases with real bridge and owner wiring plus injected draft adapter failures before/after writes, compensation and uncertain recovery; previous case identities, real browser tasks, historical archives, asset budgets and all native/CI/live gates retained. No durable ACID or uncoordinated writer protection is asserted."
     },
     {
       "id": "OE-210",

@@ -22,7 +22,7 @@ return <div className="lab-grid" aria-live="polite">{items.map(([name,value])=><
 export function CityEditor(){
   const language=useOpenEnviroLanguage(), guide=projectEntryCopy(language), t=cityFormCopy(language), fields=parameterFields[language];
 
-  const {state,document,setMode,apply,navigate}=useCityWorkspace()
+  const {state,document,setMode,apply,prepareApply,navigate}=useCityWorkspace()
   const [draft,setDraft]=useState(()=>cityScenarioDraft(state.result.scenario))
   const [error,setError]=useState("")
   const [notice,setNotice]=useState("")
@@ -46,7 +46,7 @@ export function CityEditor(){
     <p role="status">{oeText("Active mode: ")}<strong>{state.mode==="connected"?oeText("Connected City"):oeText("Independent Labs")}</strong>{oeText(" · committed scenario: ")}{state.result.scenario.name} ({state.result.scenario.designYear})</p>
     <GuidedProjectEntry onApply={(scenario,guidedDraft)=>{if(dirty&&!window.confirm(guide.confirm))return false;setDraft(cityScenarioDraft(apply(scenario,{guidedDraft})));setError("");setNotice(guide.applied);return true}}/>
     <ProjectWorkspaceEntry onApply={(scenario,document,expectedRevision)=>{if(dirty&&!window.confirm(guide.confirm))return false;setDraft(cityScenarioDraft(apply(scenario,{document,expectedRevision})));setError('');setNotice('');return true}} onNavigate={(direction,expectedRevision)=>{if(dirty&&!window.confirm(guide.confirm))return false;setDraft(cityScenarioDraft(navigate(direction,expectedRevision)));setError('');setNotice('');return true}}/>
-    <EngineeringWorkspaceEntry onApply={(scenario,document,expectedRevision,commitModels)=>{if(dirty&&!window.confirm(guide.confirm))return false;commitModels(()=>setDraft(cityScenarioDraft(apply(scenario,{document,expectedRevision}))));setError('');setNotice('');return true}}/>
+    <EngineeringWorkspaceEntry onApply={(scenario,document,expectedRevision,commitModels)=>{if(dirty&&!window.confirm(guide.confirm))return false;commitModels(()=>{const proposal=prepareApply(scenario,{document,expectedRevision}),next=cityScenarioDraft(proposal.scenario);return()=>{proposal.commit();setDraft(next)}});setError('');setNotice('');return true}}/>
     <h3>{t.expert}</h3>
     <p className="lab-description">{guide.expert}</p>
     <form onSubmit={e=>{e.preventDefault();commit()}}>
