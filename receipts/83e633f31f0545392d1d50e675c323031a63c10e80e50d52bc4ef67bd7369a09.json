@@ -1,0 +1,41 @@
+{
+  "ci": {
+    "OpenEnviro CI/CD": {
+      "conclusion": "success",
+      "runId": 49075827517
+    },
+    "OpenEnviro SDK Readiness": {
+      "conclusion": "success",
+      "runId": 49075827505
+    }
+  },
+  "commit": "83e633f31f0545392d1d50e675c323031a63c10e80e50d52bc4ef67bd7369a09",
+  "pages": {
+    "assetsVerified": 109,
+    "localByteMatch": true,
+    "shell": "53b92530ff468c6bbf29bb2cebc8975b"
+  },
+  "quality": {
+    "browserChecks": 248,
+    "connectCli": 67,
+    "connectInstalled": 618,
+    "connectMcp": 43,
+    "connectTools": 27,
+    "connectUnit": 866,
+    "npmEntryPoints": 48,
+    "pythonInstalledTests": 440,
+    "pythonSourceTests": 440,
+    "responsiveWarnings": 0,
+    "skillChecks": 91,
+    "typescriptTests": 3763
+  },
+  "schemaVersion": 1,
+  "scientific": {
+    "archive": "ARCHIVE_PENDING_EXTERNAL_REVIEW",
+    "reference": "OPEN_REFERENCE_DISCREPANCY",
+    "stable": "BLOCKED_EXTERNAL_ACCEPTANCE"
+  },
+  "scope": "maintainer-native-acceptance",
+  "status": "DEPLOYED_VERIFIED",
+  "tree": "d9cbbde8d252f1239d269e4ca8e6da3027f2f2fd248a873ab04948df215234a3"
+}
