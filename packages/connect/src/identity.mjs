@@ -93,7 +93,9 @@ export const MODEL_SOURCES = {
   "explain_parameter": {
     "projectContracts.ts": "e6e9f0813cb6ad50c58b722885e22c995b1e5289657a12397255d8d6b9065459",
     "projectDependency.ts": "ccd65c1fccf656f24e0182e9ee0e0dba6390099ab8dd4a7a5af1cf751f0994f8",
-    "../../connect/src/models.mjs": "886bc8f074f6d6b26292ee85fef3ad8ff431a47defb75a404e6669ba641f97b0"
+    "../../connect/src/models.mjs": "fc087e80631277ba31452266fe939eb174c162b1a7d76661d30e09888a8c074b",
+    "projectNumeric.ts": "d8c52bb0f6549f4001854990f2af75cfeb17168082c35b924532d168c6dd0c99",
+    "localizedNumber.ts": "db84af4df123d7196a29a3a6ba2a545b6dac54690884236afa7660132ccf1912"
   },
   "calculate_water_balance": {
     "leachate.ts": "89c87635fe322ba1737d0d638e12badc140b6e0632b7764258b5d4d92269b1b4"
@@ -128,7 +130,7 @@ export const MODEL_FINGERPRINTS = {
   "calculate_waste": "sha256:d7de68d9406f174a3d442220a2a6c7982ba0fbb12347b6138680e8c8523fcd53",
   "design_landfill": "sha256:3183e7a5ba7101b5a8e377c55a0deed57e75d9b82bf3ff6333ad6012930e63cd",
   "simulate_methane": "sha256:6a8939200642d944437ba24a98ef71ac22dc2cfcafd2379f2616fd5803b03b4a",
-  "explain_parameter": "sha256:6eac9cb0b78df5b74c1dc3aa3ed0c83740352e32243095164d9aecc08e98229d",
+  "explain_parameter": "sha256:79a8ce9ac0046f329aaaca44472428e23c8306d040d25fcad7e32c6e2b85fbf2",
   "calculate_water_balance": "sha256:938d775b2f891bbd37a9b61c34794f2fbc9b0ee01e6b9c4f2659df75772e8a59",
   "calculate_leachate_loads": "sha256:938d775b2f891bbd37a9b61c34794f2fbc9b0ee01e6b9c4f2659df75772e8a59",
   "screen_leachate_treatment": "sha256:938d775b2f891bbd37a9b61c34794f2fbc9b0ee01e6b9c4f2659df75772e8a59",

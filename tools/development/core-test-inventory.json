@@ -2929,6 +2929,22 @@
       ["test",[["user source ID collision cannot replace unrelated declarations",1]]],
       ["test",[["zero waste and full recycling remain explicit valid numerical scenarios",1]]]
     ],
+    "packages/core/tests/projectNumeric.test.ts": [
+      ["test",[["OE120 numeric 10000 deterministic binary64 samples round trip without display rounding",1]]],
+      ["test",[["OE120 numeric all twelve parameter boundary values survive three locale round trips",1]]],
+      ["test",[["OE120 numeric calendar, fractions and whole person domains reject out of range values",1]]],
+      ["test",[["OE120 numeric contextual population help is present in all three languages",1]]],
+      ["test",[["OE120 numeric display preserves intuitive decimal text and exact significant digits",1]]],
+      ["test",[["OE120 numeric guided field editing uses the shared exact conversion contract",1]]],
+      ["test",[["OE120 numeric high precision edit retains independent daily mass and provenance",1]]],
+      ["test",[["OE120 numeric historical fractional population remains replayable with identical result",1]]],
+      ["test",[["OE120 numeric missing, explicit zero and negative zero are distinct",1]]],
+      ["test",[["OE120 numeric percent scaling is lexical before binary64 conversion",1]]],
+      ["test",[["OE120 numeric percentage bounds permit finite canonical values beyond finite display range",1]]],
+      ["test",[["OE120 numeric strict grammar and length reject ambiguous drafts",1]]],
+      ["test",[["OE120 numeric underflow rejects erased nonzero but retains smallest representable fraction",1]]],
+      ["test",[["OE120 numeric v1 declares both population domains without altering legacy metadata",1]]]
+    ],
     "packages/core/tests/projectStarter.test.ts": [
       ["test",[["201-year horizon is refused before allocating an annual schedule",1]]],
       ["test",[["JSON roundtrip, Unicode names and explicit provenance",1]]],
@@ -4129,6 +4145,7 @@
     "packages/core/tests/projectCheckpoint.test.ts": "ce94d6059376fb80ec6d7d90e979fd349c5fe6d3a14313075acd02610a8dfd80",
     "packages/core/tests/projectDependency.test.ts": "6f97c1cfb4896dea96fe099195b2a247ddefe994e3b976142183a5e724607d3d",
     "packages/core/tests/projectDocument.test.ts": "481c9cb16a0be7d9ff7a299f4da0d3596c1c11e9e22c7b65bff19fdcac13a319",
+    "packages/core/tests/projectNumeric.test.ts": "05e0124432a27a56a82197c41d6369816d1ccd356297ba0e929bab8bdd18fd18",
     "packages/core/tests/projectStarter.test.ts": "75a5192aaf04099bded3d6d7ceaca285ed6bdf546227a00042902d89f85baa4e",
     "packages/core/tests/projectStarterCompatibility.test.ts": "c84fff4bf283ea2fb70d991bb27954e2ea860f61800db764963a1db40a827bb2",
     "packages/core/tests/projectTransactions.test.ts": "80b69c08d5f66838b766f7dfc00c00ff2b5cb809aa319c7a15ce93675036e80e",

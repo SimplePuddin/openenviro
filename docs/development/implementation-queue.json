@@ -1,6 +1,6 @@
 {
   "schemaVersion": 1,
-  "reviewScope": "PR36A_CANDIDATE_SOURCE",
+  "reviewScope": "PR36B_CANDIDATE_SOURCE",
   "items": [
     {
       "id": "OE-100",
@@ -32,17 +32,17 @@
     },
     {
       "id": "OE-120",
-      "status": "CANDIDATE_BOUNDED_SLICE",
+      "status": "CANDIDATE_NUMERIC_INGRESS",
       "dependsOn": [
         "OE-110"
       ],
-      "scope": "Live direct-reader registry, ordered affected nodes, reuse contract and independent equivalence; numerical boundary migration remains open",
+      "scope": "PR36A live dependency contract deployed. PR36B versioned decimal input/display and explicit population contexts; raw SDK and model-intermediate numeric migration remains open",
       "findings": [
         "F04",
         "F05",
         "F06"
       ],
-      "acceptance": "Independent full-versus-incremental equivalence and explicit domain/units"
+      "acceptance": "Independent full-versus-incremental equivalence, round-trip exact binary64 display, explicit domains and units, historical archive compatibility; checked raw SDK numeric contract remains pending"
     },
     {
       "id": "OE-130",

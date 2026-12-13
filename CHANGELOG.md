@@ -2,6 +2,12 @@
 
 ## Unreleased — Development continuity and attribution
 
+### PR36B / OE-120 live numeric boundary candidate
+
+- Share exact decimal/percent conversion between guided and existing project editors, retaining explicit missing and nonzero-underflow rejection.
+- Declare contextual population domains and localized Connect explanations; preserve historical model and archive bytes.
+- Add 14 core cases and real browser assertions for precise project export and invalid input recovery. Raw SDK/solver numeric migration remains open.
+
 ### PR36A / OE-120 live dependency contract candidate
 
 - Share direct parameter readers and transitive invalidation between the live project preview and Connect explanations.

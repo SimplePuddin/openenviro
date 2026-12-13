@@ -1,19 +1,17 @@
 /** Presentation-only draft adapter. Canonical calculations remain in projectStarter. */
-import { PROJECT_PARAMETER_KEYS, PROJECT_PARAMETERS, validateProjectParameter, type ProjectParameter } from '../../../packages/core/src/projectContracts.ts'
+import { PROJECT_PARAMETER_KEYS, PROJECT_PARAMETERS, type ProjectParameter } from '../../../packages/core/src/projectContracts.ts'
 import { blankProjectDraft, syntheticProjectDraft, previewProjectDraft, type ProjectDraft, type ProjectPreview, type ProjectIssue, type SyntheticProfileId } from '../../../packages/core/src/projectStarter.ts'
-import { parseCanonicalEngineeringNumber } from '../../../packages/core/src/localizedNumber.ts'
+import { parseProjectNumeric,projectNumericDraft,projectPercent } from '../../../packages/core/src/projectNumeric.ts'
 
 export const IDENTITY_FIELDS = ['name','city','country'] as const
 export type IdentityField = typeof IDENTITY_FIELDS[number]
 export const SCHEDULE_FIELDS = ['baseYear','basePopulation','annualPopulationGrowth','startYear','endYear','designYear'] as const satisfies readonly ProjectParameter[]
 export const WASTE_FIELDS = ['baseWasteRate','annualWasteRateGrowth','recyclingFraction','compostFractionOfResidual','compostRejectFraction','daysInYear'] as const satisfies readonly ProjectParameter[]
 export type GuidedDraft = { original:ProjectDraft; identity:Record<IdentityField,string>; raw:Record<ProjectParameter,string>; edited:Partial<Record<ProjectParameter,true>> }
-export function isPercent(key:ProjectParameter) {const u=PROJECT_PARAMETERS[key].unit;return u==='fraction'||u==='fraction/year'}
+export function isPercent(key:ProjectParameter) {return projectPercent(key)}
 export function guidedDisplayUnit(key:ProjectParameter) {return isPercent(key)?(PROJECT_PARAMETERS[key].unit==='fraction/year'?'%/year':'%'):PROJECT_PARAMETERS[key].unit}
 export function guidedRawValue(key:ProjectParameter,value:number|null):string {
- if(value===null)return ''
- // Synthetic values are short decimal constants. Untouched values are never reconstructed from this display.
- return String(isPercent(key)?Number((value*100).toPrecision(15)):value)
+ return projectNumericDraft(key,value)
 }
 export function newGuidedDraft(id:string,profile?:SyntheticProfileId):GuidedDraft {
  const original=profile===undefined?blankProjectDraft(id):syntheticProjectDraft(profile,id)
@@ -25,9 +23,7 @@ export function guidedNumber(d:GuidedDraft,key:ProjectParameter):{value:number|n
  const raw=d.raw[key]
  if(!raw.trim())return {value:null,code:'MISSING'}
  if(!d.edited[key])return {value:d.original.parameters[key].value,code:null}
- const display=parseCanonicalEngineeringNumber(raw),value=isPercent(key)?display/100:display
- if(!validateProjectParameter(key,value)||(display!==0&&value===0))return {value:null,code:'INVALID'}
- return {value:Object.is(value,-0)?0:value,code:null}
+ return parseProjectNumeric(key,raw,'guided-new')
 }
 export function guidedPreview(d:GuidedDraft):ProjectPreview {
  const issues:ProjectIssue[]=[],parameters={} as ProjectDraft['parameters']
@@ -67,5 +63,6 @@ export function guidedRecyclingTrial(draft:GuidedDraft,raw:string) {
 /** An explicitly requested teaching comparison, not a recommended target. */
 export function recyclingTrialExample(draft:GuidedDraft):string {
  const current=guidedNumber(draft,'recyclingFraction')
- return current.code===null&&current.value!==null?guidedRawValue('recyclingFraction',Math.min(1,current.value+0.1)):''
+ // This is a newly suggested teaching value, not a round trip of a stored parameter.
+ return current.code===null&&current.value!==null?String(Number((Math.min(1,current.value+0.1)*100).toPrecision(15))):''
 }

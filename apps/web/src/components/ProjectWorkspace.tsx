@@ -3,9 +3,10 @@ import {PROJECT_PARAMETER_KEYS,PROJECT_PARAMETERS,type ProjectParameter} from '.
 import {parseProjectDocument,editProjectDocument,forkProjectDocument,type ProjectDocument,type ProjectReplay} from '../../../../packages/core/src/projectDocument'
 import {replayKernelProject} from '../../../../packages/core/src/projectDependency'
 import {encodeProjectArchive,inspectProjectArchive,PROJECT_ARCHIVE_MAX_BYTES,PROJECT_ARCHIVE_MIME} from '../../../../packages/core/src/projectArchive'
-import {parseCanonicalEngineeringNumber} from '../../../../packages/core/src/localizedNumber'
+import {displayDecimalDraft} from '../../../../packages/core/src/localizedNumber'
+import {parseProjectNumeric,projectNumericDraft,projectNumericDomain} from '../../../../packages/core/src/projectNumeric'
 import {readCheckpoint,writeCheckpoint,PROJECT_CHECKPOINT_KEY,type Checkpoint} from '../localProjectCheckpoint'
-import {isPercent,guidedDisplayUnit} from '../guidedProject'
+import {guidedDisplayUnit} from '../guidedProject'
 import {guidedCopy,guidedUnitLabel} from '../guidedProjectCopy'
 import {projectWorkspaceCopy} from '../projectWorkspaceCopy'
 import {useOpenEnviroLanguage,oeLocale} from '../i18n/languageStore'
@@ -18,20 +19,20 @@ import './projectWorkspace.css'
 type Draft={base:ProjectDocument;identity:{title:string;city:string;country:string};raw:Record<ProjectParameter,string>;touched:Partial<Record<ProjectParameter,true>>;revision:number}
 type Preview={draft:Draft;document:ProjectDocument|null;replay:ProjectReplay|null;invalid:boolean;dirty:boolean;errors:Partial<Record<ProjectParameter,'MISSING'|'INVALID'>>}
 type Imported=Awaited<ReturnType<typeof inspectProjectArchive>>
-function draftOf(value:ProjectDocument,revision:number):Draft{const d=parseProjectDocument(value);return {base:d,identity:{title:d.title,city:d.location.city,country:d.location.country},raw:Object.fromEntries(PROJECT_PARAMETER_KEYS.map(k=>[k,d.parameters[k].value===null?'':String(isPercent(k)?Number((d.parameters[k].value!*100).toPrecision(15)):d.parameters[k].value)])) as Draft['raw'],touched:{},revision}}
+function draftOf(value:ProjectDocument,revision:number):Draft{const d=parseProjectDocument(value);return {base:d,identity:{title:d.title,city:d.location.city,country:d.location.country},raw:Object.fromEntries(PROJECT_PARAMETER_KEYS.map(k=>[k,projectNumericDraft(k,d.parameters[k].value)])) as Draft['raw'],touched:{},revision}}
 function preview(draft:Draft,previous?:ProjectReplay|null):Preview{
  const dirty=Object.keys(draft.touched).length>0||draft.identity.title!==draft.base.title||draft.identity.city!==draft.base.location.city||draft.identity.country!==draft.base.location.country
  const errors:Preview['errors']={}
  try{
   const changes:Partial<Record<ProjectParameter,number|null>>={}
-  for(const key of PROJECT_PARAMETER_KEYS){const raw=draft.raw[key];if(!raw.trim())errors[key]='MISSING';if(!draft.touched[key])continue;const n=parseCanonicalEngineeringNumber(raw),value=isPercent(key)?n/100:n,s=PROJECT_PARAMETERS[key];if(raw.trim()&&(!Number.isFinite(n)||(n!==0&&value===0)||value<s.minimum||(key!=='basePopulation'&&(value>s.maximum||(s.integer&&!Number.isSafeInteger(value))))))errors[key]='INVALID';changes[key]=raw.trim()?value:null}
+  for(const key of PROJECT_PARAMETER_KEYS){if(!draft.touched[key]){if(draft.base.parameters[key].value===null)errors[key]='MISSING';continue}const parsed=parseProjectNumeric(key,draft.raw[key],'existing-project');if(parsed.code)errors[key]=parsed.code;changes[key]=parsed.value}
   if(Object.values(errors).includes('INVALID'))throw new RangeError('Invalid field')
   const document=dirty?editProjectDocument(draft.base,changes,draft.identity):parseProjectDocument(draft.base)
   return {draft,document,replay:replayKernelProject(document,previous??undefined),invalid:false,dirty,errors}
  }catch{return {draft,document:null,replay:null,invalid:true,dirty,errors}}
 }
 const format=(n:number)=>n.toLocaleString(oeLocale(),{maximumFractionDigits:3})
-const range=(key:ProjectParameter)=>{const s=PROJECT_PARAMETERS[key],m=isPercent(key)?100:1;return '≥ '+format(s.minimum*m)+(key!=='basePopulation'&&Number.isFinite(s.maximum)?' · ≤ '+format(s.maximum*m):'')}
+const range=(key:ProjectParameter,language:unknown)=>{const s=projectNumericDomain(key,'existing-project');return '≥ '+displayDecimalDraft(projectNumericDraft(key,s.minimum),language)+' · ≤ '+displayDecimalDraft(projectNumericDraft(key,s.maximum),language)}
 export default function ProjectWorkspace({onApply,onNavigate,openRequest,onClose}:ProjectWorkspaceActions&{openRequest:number;onClose:()=>void}){
  const language=useOpenEnviroLanguage(),t=projectWorkspaceCopy(language),g=guidedCopy(language)
  const active=useCityWorkspace(),[current,setCurrent]=useState(()=>preview(draftOf(active.document,active.revision)))
@@ -61,7 +62,7 @@ export default function ProjectWorkspace({onApply,onNavigate,openRequest,onClose
    <h4 id="oe-project-preview-title">{t.preview}</h4>
    <div className="oe-guide-fields">{(['title','city','country'] as const).map(key=><div className="oe-guide-field" key={key}><label htmlFor={'oe-project-identity-'+key}>{g.fields[key==='title'?'name':key][0]}</label><input id={'oe-project-identity-'+key} {...{['data-oe-project-'+key]:''}} maxLength={120} value={current.draft.identity[key]} aria-invalid={!current.draft.identity[key].trim()} aria-describedby={'oe-project-identity-help-'+key} onChange={e=>{const value=e.target.value;change(d=>({...d,identity:{...d.identity,[key]:value}}))}}/><p id={'oe-project-identity-help-'+key}>{!current.draft.identity[key].trim()?g.missing:g.fields[key==='title'?'name':key][1]}</p></div>)}</div>
    <LocalizedNumberHint/>
-   <div className="oe-guide-fields">{PROJECT_PARAMETER_KEYS.map(key=><div className="oe-guide-field" key={key}><label htmlFor={'oe-project-'+key}>{g.fields[key][0]} ({guidedUnitLabel(language,guidedDisplayUnit(key))})</label><LocalizedNumberInput id={'oe-project-'+key} data-oe-project-field={key} value={current.draft.raw[key]} onValueChange={value=>change(d=>({...d,raw:{...d.raw,[key]:value},touched:{...d.touched,[key]:true}}))} aria-invalid={!!current.errors[key]} aria-describedby={'oe-project-origin-'+key}/><p id={'oe-project-origin-'+key}>{key!=='basePopulation'&&g.fields[key][1]} {current.errors[key]==='MISSING'?g.missing:current.errors[key]==='INVALID'?g.invalid+': '+range(key):''} {t.sourceLabel}: <strong data-oe-project-source={key}>{current.draft.touched[key]?(current.draft.raw[key].trim()?'user':'missing'):doc.parameters[key].source}</strong></p></div>)}</div>
+   <div className="oe-guide-fields">{PROJECT_PARAMETER_KEYS.map(key=><div className="oe-guide-field" key={key}><label htmlFor={'oe-project-'+key}>{g.fields[key][0]} ({guidedUnitLabel(language,guidedDisplayUnit(key))})</label><LocalizedNumberInput id={'oe-project-'+key} data-oe-project-field={key} value={current.draft.raw[key]} onValueChange={value=>change(d=>({...d,raw:{...d.raw,[key]:value},touched:{...d.touched,[key]:true}}))} aria-invalid={!!current.errors[key]} aria-describedby={'oe-project-origin-'+key}/><p id={'oe-project-origin-'+key}>{key==='basePopulation'?t.populationDomain:g.fields[key][1]} {current.errors[key]==='MISSING'?g.missing:current.errors[key]==='INVALID'?g.invalid+': '+range(key,language):''} {t.sourceLabel}: <strong data-oe-project-source={key}>{current.draft.touched[key]?(current.draft.raw[key].trim()?'user':'missing'):doc.parameters[key].source}</strong></p></div>)}</div>
    <p role="status">{status==='READY'?t.ready:status==='MISSING_INPUT'?t.missing:t.invalid}</p>
    {current.replay?.summary&&<dl className="oe-guide-results">{(['population','dailyGenerated','annualGenerated','annualLandfill','lifetimeLandfill','operatingYears'] as const).map((key,i)=><div key={key}><dt>{g.results[i]}</dt><dd data-oe-project-result={key} data-value={current.replay!.summary![key]}>{format(current.replay!.summary![key])}</dd></div>)}</dl>}
    {current.replay&&current.replay.issues.length>0&&<ul>{current.replay.issues.map(issue=><li key={issue.field+issue.code}>{Object.hasOwn(g.fields,issue.field)?g.fields[issue.field as keyof typeof g.fields][0]:issue.field}: {issue.code==='MISSING'?g.missing:issue.code==='ORDER'?g.order:issue.code==='HORIZON'?g.horizon:g.calculation}</li>)}</ul>}

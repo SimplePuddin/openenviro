@@ -1,33 +1,33 @@
 {
   "schemaVersion": 1,
   "acceptedBaseline": {
-    "commit": "8f2ba4acde0524004b06f4e62d8f7d2c921f3c1ad85d52818075b8a04a0905a2",
-    "tree": "d4ef97cc6d0dc1dae934dc91119ec9395c4b975fbd1d8a03134df2f05cedf1f5",
-    "sourceCount": 1009,
+    "commit": "5e42652841adfa46933251bec7e3e5d3885422d5b2892f0649fe0d0e0a0a960f",
+    "tree": "d21b1dab66c965ad9f81b92a49641679b4853e0de6679047a992ce5b71b023e0",
+    "sourceCount": 1012,
     "nativeStatus": "DEPLOYED_VERIFIED",
-    "sourceZipSha256": "3b9adaf5c5e48c608615bfa4510ac509c162de8a2e225ffefb7f0ecdfebca77d",
+    "sourceZipSha256": "95b3912a4460d3f9867db18a858ae8bb5db2da4dcd4bab1f0b094b4146d2e978",
     "ciRuns": {
-      "web": 49066781562,
-      "sdk": 49066781507
+      "web": 49070525054,
+      "sdk": 49070525099
     },
-    "typescriptTests": 3732,
+    "typescriptTests": 3749,
     "pythonTests": 440,
     "browserChecks": 248,
     "connectTools": 27,
-    "shell": "f871afea3daea90777b236fa610d0bf9",
+    "shell": "82744859858e4e954d57aeafe6f6c2c5",
     "sourceZipScope": "CI_DEVELOPMENT_HANDOFF",
-    "sourceArtifactId": 16657055168,
+    "sourceArtifactId": 16658301484,
     "nativeReceiptPublished": true
   },
   "increment": {
-    "name": "PR36A / OE-120 live dependency contract",
+    "name": "PR36B / OE-120 live numeric boundary",
     "status": "CANDIDATE_UNTIL_EXACT_COMMIT_EVIDENCE",
     "scope": [
-      "Derive a live direct-reader registry and ordered transitive invalidation from the three-node project graph; validate actual execution against the graph.",
-      "Use the adapter for live project drafts and Connect parameter explanations, reusing the historical executor without altering pinned archived calculations or public SDK exports.",
-      "Preserve all 3732 accepted core case identities and add 17 equivalence and independent mass-balance cases; retain all native, installed, candidate CI and deployment gates."
+      "Share one versioned decimal input and display contract between the guided and existing project editors, without rounding through intermediate display doubles.",
+      "Declare guided whole-person and existing finite nonnegative population domains separately, with localized help and Connect metadata. Preserve all historical model and archive source pins.",
+      "Keep 3749 accepted core case identities and add 14 numerical-boundary tests; expand the existing browser project test with an actual high-precision export and underflow recovery."
     ],
-    "next": "OE-120 continuation: resolve remaining numeric boundary differences with versioned contracts, then OE-130 transaction ownership; no automatic archive migration."
+    "next": "OE-120 remaining: explicitly version raw SDK overflow/solver underflow contracts and review direct-tool domain changes; then OE-130 revision-bound ownership. No automatic archive migration."
   },
   "scientific": {
     "reference": "OPEN_REFERENCE_DISCREPANCY",
