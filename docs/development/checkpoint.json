@@ -1,33 +1,33 @@
 {
   "schemaVersion": 1,
   "acceptedBaseline": {
-    "commit": "ae5dcd99d4104fbbecc03cf979a18ddb49d3935ed57d1d17a7cc8b4a7dea1611",
-    "tree": "34ebf626f2a0064146c183482ac774a6bd80a8b70717dcf3494f390a71fe5902",
-    "sourceCount": 1033,
+    "commit": "3102f6975c952183e65b1b9d91f62a5fafd9f9398415414417ee3ceb56d032bb",
+    "tree": "e3e2efd41b5ef9ad8eaa7b3748f3461be34287d2b0946802ced7c6aab7575342",
+    "sourceCount": 1039,
     "nativeStatus": "DEPLOYED_VERIFIED",
-    "sourceZipSha256": "6c5e3119952c4505992ab4d4e7b59a2eb7b592b5fa7f6f5bfea8223f637aeebf",
+    "sourceZipSha256": "3fefca9d924602f50311ddd75daf2dc6ef53f35313909d2e4a530a3c3fafefd4",
     "ciRuns": {
-      "web": 49099972216,
-      "sdk": 49099972269
+      "web": 49103465924,
+      "sdk": 49103465878
     },
-    "typescriptTests": 3876,
+    "typescriptTests": 3905,
     "pythonTests": 448,
     "browserChecks": 248,
     "connectTools": 27,
     "shell": "285faf96d558b92cf3917eadd5072d34",
     "sourceZipScope": "CI_DEVELOPMENT_HANDOFF",
-    "sourceArtifactId": 16669683889,
+    "sourceArtifactId": 16671009599,
     "nativeReceiptPublished": true
   },
   "increment": {
-    "name": "PR38A / OE-210 owned terminal intake alternatives",
+    "name": "PR38B / OE-210 owned AD design-day adapter",
     "status": "CANDIDATE_UNTIL_EXACT_COMMIT_EVIDENCE",
     "scope": [
-      "Replay the exact V5 archive, routing and connected MRF network; allocate only replayed terminal links under one exhaustive integer-ppm demand ledger. Preserve all selected component inventories and separate outside-selection wet mass.",
-      "Add explicit intake categories and declared capacity checks, no process chemistry or project writes. Default to design day; optional declared repeat only for the represented days of that design year. Source CLI in JS/TS and independent Python, separate plan/report, exact four-file identities.",
-      "Preserve 3876 core cases and add 29. Run seven independent positive and 31 refusal cases, CLI file preservation and full cross-language vector comparison in native and SDK CI; retain all mandatory gates and existing hard budgets. No UI, SDK export, archived solver or hosted studio change."
+      "Replay four accepted ownership inputs and bind the fifth strict AD declaration plan to one terminal destination and the existing AD model fingerprint. Derive the actual owned feed, reject invented mass, missing or duplicate component declarations, and excess eligible or elemental inventory.",
+      "Reuse the unchanged AD engine, close the pre-combustion reactor mass and six elements including external water, retain other unprocessed destinations and outside selection. No annual process extrapolation, writeback, product credit or reuse of digestate.",
+      "Preserve all 3905 accepted core cases; add 28 cases, six independent positive and 22 refusal comparisons, 14 actual CLI checks and exact-source parity in SDK CI and native acceptance. Preserve all previous gates and asset budgets."
     ],
-    "next": "OE-210 continuation: bind one owned intake to an existing downstream process adapter with explicit operation, material/energy boundaries and independent conservation; integrate user-facing workflow within approved budgets. Durable whole-live ownership and broader scientific/solver validation remain open."
+    "next": "OE-210 continuation: other owned process adapters and explicit transformed output ownership; user-facing workflow within measured budgets. General durable ownership, external scientific evidence and provider integration remain open."
   },
   "scientific": {
     "reference": "OPEN_REFERENCE_DISCREPANCY",

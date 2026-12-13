@@ -2,7 +2,13 @@
 
 ## Unreleased — Development continuity and attribution
 
-### PR38A / OE-210 owned terminal intake alternatives (candidate)
+### PR38B / OE-210 owned AD reactor preview (candidate)
+
+- Replay one owned AD destination from the exact four upstream inputs and a strict fifth declaration file; preserve the existing AD calculation and archive identities.
+- Verify owned VS and CHONS limits, external water, pre-combustion reactor mass and six elemental balances. Leave other terminal allocations unprocessed; no annual process extrapolation or reuse credit.
+- Add 28 core cases and source-bound independent parity, preserve prior native and CI gates. Local source CLI only; hosted UI unchanged.
+
+### PR38A / OE-210 owned terminal intake alternatives (deployed)
 
 - Bind explicit intake alternatives to the exact replayed V5, routing and connected MRF files. Allocate terminal streams once, preserve component inventories and refuse overlap or declared intake overload.
 - Add design-day and explicitly repeated represented-year source CLI reports in JS/TS and independent Python; no downstream process, diversion credit or automatic writeback.

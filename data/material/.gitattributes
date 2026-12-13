@@ -5,3 +5,5 @@ connected-mrf-analytic.plan.json -text
 routing-analytic.decision.json -text
 
 intake-analytic.plan.json -text
+
+owned-ad-analytic.plan.json -text

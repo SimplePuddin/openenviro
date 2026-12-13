@@ -1,6 +1,6 @@
 {
   "schemaVersion": 1,
-  "reviewScope": "PR38A_CANDIDATE_SOURCE",
+  "reviewScope": "PR38B_CANDIDATE_SOURCE",
   "items": [
     {
       "id": "OE-100",
@@ -50,7 +50,7 @@
       "dependsOn": [
         "OE-120"
       ],
-      "scope": "PR37A–E deployed: city owner, locked revisioned explicit checkpoints, compensated V2-V7 lab operations and external city edit consent. Durable whole-live ledger, uncoordinated writers, detached V8/V9 and provider integration remain open.",
+      "scope": "PR37A\u2013E deployed: city owner, locked revisioned explicit checkpoints, compensated V2-V7 lab operations and external city edit consent. Durable whole-live ledger, uncoordinated writers, detached V8/V9 and provider integration remain open.",
       "findings": [
         "F08"
       ],
@@ -58,15 +58,15 @@
     },
     {
       "id": "OE-210",
-      "status": "CANDIDATE_TERMINAL_INTAKE_LEDGER",
+      "status": "CANDIDATE_OWNED_AD_REACTOR",
       "dependsOn": [
         "OE-130"
       ],
-      "scope": "Exact V5/routing/connected triple, exhaustive terminal-only allocation, per-component conservation, receiving intake demand/capacity and optional represented-year repeat; existing MRF engine reused. No downstream transformation, writeback or cumulative alternative-world claims.",
+      "scope": "PR38A deployed exhaustive terminal ledger. PR38B binds one owned AD destination to the existing AD solver with explicit VS/CHONS settings, independently closes reactor and selected mass and six element inventories. Other destinations unprocessed; no annual process output or writeback.",
       "findings": [
         "F09"
       ],
-      "acceptance": "29 additive core cases and preserved prior identities; 7 valid/31 refusal cross-language cases with independent daily and represented-year mass/element oracles, exact file digests, missing capacity and overlap rejection, exclusive CLI outputs, full native/CI/live acceptance. Next: explicit downstream process adapter."
+      "acceptance": "28 additive core cases, six positive and 22 refusal cross-language cases, 2027 numeric fields, 14 CLI checks, independent glucose and cysteine molar oracles and exact-source native and SDK CI evidence. All prior gates and budgets preserved; other process adapters, transformed output ownership and UI remain open."
     },
     {
       "id": "OE-220",
