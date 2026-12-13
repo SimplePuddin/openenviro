@@ -1,33 +1,33 @@
 {
   "schemaVersion": 1,
   "acceptedBaseline": {
-    "commit": "d304c6efbff0372b69a4c15373162d0879990098f996fe1c14ff0e07b726d1fa",
-    "tree": "6570642ce84b3f4de27428463416654c85bacd326c8d6efde9e9d38125b22d78",
-    "sourceCount": 1028,
+    "commit": "ae5dcd99d4104fbbecc03cf979a18ddb49d3935ed57d1d17a7cc8b4a7dea1611",
+    "tree": "34ebf626f2a0064146c183482ac774a6bd80a8b70717dcf3494f390a71fe5902",
+    "sourceCount": 1033,
     "nativeStatus": "DEPLOYED_VERIFIED",
-    "sourceZipSha256": "c50ffabd11f237270b9aca0a99e938c1704447edc5d792cf94774a4a92e86d14",
+    "sourceZipSha256": "6c5e3119952c4505992ab4d4e7b59a2eb7b592b5fa7f6f5bfea8223f637aeebf",
     "ciRuns": {
-      "web": 49093953643,
-      "sdk": 49093953566
+      "web": 49099972216,
+      "sdk": 49099972269
     },
-    "typescriptTests": 3854,
+    "typescriptTests": 3876,
     "pythonTests": 448,
     "browserChecks": 248,
     "connectTools": 27,
-    "shell": "fba480c7871552f2096636d00075c533",
+    "shell": "285faf96d558b92cf3917eadd5072d34",
     "sourceZipScope": "CI_DEVELOPMENT_HANDOFF",
-    "sourceArtifactId": 16668360365,
+    "sourceArtifactId": 16669683889,
     "nativeReceiptPublished": true
   },
   "increment": {
-    "name": "PR37E / OE-130 external city proposal consent",
+    "name": "PR38A / OE-210 owned terminal intake alternatives",
     "status": "CANDIDATE_UNTIL_EXACT_COMMIT_EVIDENCE",
     "scope": [
-      "Introduce a bounded external city edit file, exact full active document digest and strict canonical decimal strings. Recompute the checked result locally; explicit review/apply uses the existing owner and revision, not external approval. Preserve unrelated draft, source identity, same-project undo and ordinary new-copy archive import.",
-      "Provide a read-only local archive-to-proposal producer with exclusive output. Display old/new parameter values, calculated design-year daily/annual quantities and unverified source notice in EN/TR/DE. No model provider, additional Connect tool or automatic mutation.",
-      "Directly decode the existing generated binary presentation and style assets, preserving all content, existing checks and hard budgets. Preserve 3854 prior core cases, add 19 proposal and 3 binary transport tests; expand existing actual browser task. Retain early locked lint and all native/CI/live acceptance gates."
+      "Replay the exact V5 archive, routing and connected MRF network; allocate only replayed terminal links under one exhaustive integer-ppm demand ledger. Preserve all selected component inventories and separate outside-selection wet mass.",
+      "Add explicit intake categories and declared capacity checks, no process chemistry or project writes. Default to design day; optional declared repeat only for the represented days of that design year. Source CLI in JS/TS and independent Python, separate plan/report, exact four-file identities.",
+      "Preserve 3876 core cases and add 29. Run seven independent positive and 31 refusal cases, CLI file preservation and full cross-language vector comparison in native and SDK CI; retain all mandatory gates and existing hard budgets. No UI, SDK export, archived solver or hosted studio change."
     ],
-    "next": "After exact acceptance: OE-210 bounded physical flow ownership and existing model adapters. OE-130 whole-live durable ledger, process termination recovery, uncoordinated writers, other project groups and detached V8/V9 remain open; no general ACID or provider integration claimed."
+    "next": "OE-210 continuation: bind one owned intake to an existing downstream process adapter with explicit operation, material/energy boundaries and independent conservation; integrate user-facing workflow within approved budgets. Durable whole-live ownership and broader scientific/solver validation remain open."
   },
   "scientific": {
     "reference": "OPEN_REFERENCE_DISCREPANCY",

@@ -2,7 +2,13 @@
 
 ## Unreleased — Development continuity and attribution
 
-### PR37E / OE-130 external city proposal consent (candidate)
+### PR38A / OE-210 owned terminal intake alternatives (candidate)
+
+- Bind explicit intake alternatives to the exact replayed V5, routing and connected MRF files. Allocate terminal streams once, preserve component inventories and refuse overlap or declared intake overload.
+- Add design-day and explicitly repeated represented-year source CLI reports in JS/TS and independent Python; no downstream process, diversion credit or automatic writeback.
+- Add 29 core cases, exact-source parity and analytic examples; preserve browser, archive, SDK and hard asset budgets and all existing release gates.
+
+### PR37E / OE-130 external city proposal consent (deployed)
 
 - Review strict external city edit files against the complete active V1 document identity; recalculate checked results locally, require explicit owner approval and preserve ordinary archive import, drafts, sources and undo.
 - Add a local read-only archive-to-proposal producer and direct decoding of unchanged binary presentation assets to reduce redundant runtime conversion.

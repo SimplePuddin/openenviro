@@ -3,3 +3,5 @@ material-analytic.openenviro -text
 routing-analytic.plan.json -text
 connected-mrf-analytic.plan.json -text
 routing-analytic.decision.json -text
+
+intake-analytic.plan.json -text

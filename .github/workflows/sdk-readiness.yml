@@ -117,6 +117,9 @@ jobs:
       - name: Verify connected project material ownership and multi-facility separation parity
         timeout-minutes: 5
         run: python -B tools/facility/verify_connected_material.py --out "$RUNNER_TEMP/oe-projects/connected-material-parity.json"
+      - name: Verify terminal intake ownership and independent annual basis replay
+        timeout-minutes: 5
+        run: python -B tools/facility/verify_terminal_intake.py --out "$RUNNER_TEMP/oe-projects/terminal-intake-parity.json" --example-out "$RUNNER_TEMP/oe-projects/terminal-intake-example.json"
       - name: Verify V8 AD project archives and independent CLI replay
         run: python tools/projects/verify_ad_project.py --out "$RUNNER_TEMP/oe-projects/ad-project-archive.json"
       - name: Verify portable AD workbench controller
@@ -151,6 +154,8 @@ jobs:
             ${{ runner.temp }}/oe-projects/facility-network-parity.json
             ${{ runner.temp }}/oe-projects/material-routing-parity.json
             ${{ runner.temp }}/oe-projects/connected-material-parity.json
+            ${{ runner.temp }}/oe-projects/terminal-intake-parity.json
+            ${{ runner.temp }}/oe-projects/terminal-intake-example.json
             ${{ runner.temp }}/oe-projects/wte-project-archive.json
             ${{ runner.temp }}/oe-projects/OpenEnviro_AD_V8.html
           if-no-files-found: error
