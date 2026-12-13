@@ -51,3 +51,9 @@ PR38A / OE-210 is deployed and verified by exact main runs 49103465924 and 49103
 PR38B / OE-210 is deployed and verified by exact main runs 49106577490 and 49106577488 and the native receipt. [PR38C owned compost and joint biological screening](docs/development/owned-compost.md) connects the unchanged mixing and CHON engines to owned feed and verifies a single common AD+compost selected boundary. Candidate until fresh exact-source native, CI and live acceptance. Thermal/landfill adapters, transformed-output ownership, accessible integrated UI and external scientific validation remain separate.
 
 PR38C / OE-210 is deployed and verified by exact main runs 49109867228 and 49109867230 and native receipt. [PR38D owned disposal and four-process preview](docs/development/owned-disposal.md) connects the unchanged WtE and landfill capacity engines to exclusive owned destinations and closes one selected design-day boundary with AD and compost. Candidate until exact native, CI and deployment evidence. Direct landfill annual airspace requires explicit represented-year repetition; process output ownership, thermal residue routing, gas/leachate models, integrated visual workflow and external science remain separate.
+
+### PR38E-F / OE-210 candidate
+
+- Secondary storage ownership and complete selected-boundary reconciliation; explicit daily receiving limit and represented-year airspace alternatives.
+- Offline residue decision workspace: exact-source replay, compare, localized review and export/reopen. Native and both CI browser gates mandatory; no new hosted asset.
+- Next: admissible non-storage residue destinations and further process models, broader user-facing integration and independent scientific acceptance.

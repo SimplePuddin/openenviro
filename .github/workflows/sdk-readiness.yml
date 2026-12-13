@@ -129,6 +129,9 @@ jobs:
       - name: Verify owned thermal, direct landfill and four-process design-day parity
         timeout-minutes: 5
         run: python -B tools/facility/verify_owned_disposal.py --out "$RUNNER_TEMP/oe-projects/owned-disposal-parity.json" --example-out "$RUNNER_TEMP/oe-projects/owned-disposal-example.json" --joint-out "$RUNNER_TEMP/oe-projects/owned-four-process-example.json"
+      - name: Verify transformed residue ownership and independent storage capacity parity
+        timeout-minutes: 5
+        run: python -B tools/facility/verify_owned_residue.py --out "$RUNNER_TEMP/oe-projects/owned-residue-parity.json" --example-out "$RUNNER_TEMP/oe-projects/owned-residue-example.json" --workspace-out "$RUNNER_TEMP/oe-projects/OpenEnviro_Residue_Workspace.html"
       - name: Verify V8 AD project archives and independent CLI replay
         run: python tools/projects/verify_ad_project.py --out "$RUNNER_TEMP/oe-projects/ad-project-archive.json"
       - name: Verify portable AD workbench controller
@@ -173,6 +176,9 @@ jobs:
             ${{ runner.temp }}/oe-projects/owned-disposal-parity.json
             ${{ runner.temp }}/oe-projects/owned-disposal-example.json
             ${{ runner.temp }}/oe-projects/owned-four-process-example.json
+            ${{ runner.temp }}/oe-projects/owned-residue-parity.json
+            ${{ runner.temp }}/oe-projects/owned-residue-example.json
+            ${{ runner.temp }}/oe-projects/OpenEnviro_Residue_Workspace.html
             ${{ runner.temp }}/oe-projects/wte-project-archive.json
             ${{ runner.temp }}/oe-projects/OpenEnviro_AD_V8.html
           if-no-files-found: error
@@ -406,6 +412,25 @@ jobs:
         run: node tools/studios/verify_connected_browser.mjs "${{ runner.temp }}/OpenEnviro_Connected_Material_Workspace.html" "${{ runner.temp }}/oe-connected-browser"
       - name: Independently replay browser downloads in Python
         run: python -B tools/studios/verify_connected_workspace.py --html "${{ runner.temp }}/OpenEnviro_Connected_Material_Workspace.html" --browser-dir "${{ runner.temp }}/oe-connected-browser" --out "${{ runner.temp }}/oe-connected-replay.json"
+      - name: Generate exact local residue workspace
+        run: node --import ./tools/connect/deny_net.mjs tools/facility/owned_residue.mjs workspace data/material/material-analytic.openenviro data/material/routing-analytic.plan.json data/material/connected-mrf-analytic.plan.json data/material/intake-analytic.plan.json data/material/owned-disposal-analytic.plan.json data/material/owned-ad-analytic.plan.json data/material/owned-compost-analytic.plan.json data/material/owned-residue-analytic.plan.json --out "${{ runner.temp }}/OpenEnviro_Residue_Workspace.html"
+      - name: Verify real offline residue decisions, downloads and responsive layouts
+        timeout-minutes: 5
+        run: node tools/studios/verify_residue_browser.mjs "${{ runner.temp }}/OpenEnviro_Residue_Workspace.html" "${{ runner.temp }}/oe-residue-browser"
+      - name: Preserve residue workspace and real browser evidence
+        uses: actions/upload-artifact@v7
+        with:
+          name: owned-residue-workspace-${{ matrix.os }}
+          path: |
+            ${{ runner.temp }}/OpenEnviro_Residue_Workspace.html
+            ${{ runner.temp }}/oe-residue-browser/report.json
+            ${{ runner.temp }}/oe-residue-browser/browser-startup.json
+            ${{ runner.temp }}/oe-residue-browser/residue-comparison-desktop.png
+            ${{ runner.temp }}/oe-residue-browser/residue-mobile-dark.png
+            ${{ runner.temp }}/oe-residue-browser/downloads/openenviro-residue.plan.json
+            ${{ runner.temp }}/oe-residue-browser/downloads/openenviro-residue.report.json
+          if-no-files-found: error
+          retention-days: 14
       - name: Preserve extended workspace and exact browser evidence
         uses: actions/upload-artifact@v7
         with:
@@ -444,5 +469,8 @@ jobs:
             ${{ runner.temp }}/oe-connected-legacy-browser/browser-startup.json
             ${{ runner.temp }}/oe-connected-legacy-browser/browser-stderr.log
             ${{ runner.temp }}/oe-connected-legacy-browser/layout-failure-*.png
+            ${{ runner.temp }}/oe-residue-browser/failure.json
+            ${{ runner.temp }}/oe-residue-browser/browser-startup.json
+            ${{ runner.temp }}/oe-residue-browser/browser-stderr.log
           if-no-files-found: warn
           retention-days: 7

@@ -1,33 +1,33 @@
 {
   "schemaVersion": 1,
   "acceptedBaseline": {
-    "commit": "6426799b34da7c7cea677278127951de6e0cb23f8fd49f2a6e56552d2a47ea45",
-    "tree": "15e2e5146685cf43e42211a6f5f6aec98e8d97bf2546585235e3a546a5eb93e7",
-    "sourceCount": 1051,
+    "commit": "1df9fb335a9f24b85443dd8eea23335424bd94672c0f35f707744ce50c4fb431",
+    "tree": "0ded86aa96a181e93da6d88b31cd57c9919b2df040540187fbb94a8588ebd557",
+    "sourceCount": 1057,
     "nativeStatus": "DEPLOYED_VERIFIED",
-    "sourceZipSha256": "5746c5486fdabafd589d2702dc424870dc2542a8ea98a50502c0151c7d87c17a",
+    "sourceZipSha256": "7c419161e1c1f4ec96419f218ecc372e171ded7b4c136ce3f6af60bd0b07c16e",
     "ciRuns": {
-      "web": 49109867228,
-      "sdk": 49109867230
+      "web": 49116532203,
+      "sdk": 49116532195
     },
-    "typescriptTests": 3963,
+    "typescriptTests": 3991,
     "pythonTests": 448,
     "browserChecks": 248,
     "connectTools": 27,
     "shell": "285faf96d558b92cf3917eadd5072d34",
     "sourceZipScope": "CI_DEVELOPMENT_HANDOFF",
-    "sourceArtifactId": 16675075395,
+    "sourceArtifactId": 16676864352,
     "nativeReceiptPublished": true
   },
   "increment": {
-    "name": "PR38D / OE-210 owned WtE and direct landfill with four-process preview",
+    "name": "PR38E-F / OE-210 owned residue storage and local decision workspace",
     "status": "CANDIDATE_UNTIL_EXACT_COMMIT_EVIDENCE",
     "scope": [
-      "Bind one thermal and one direct landfill owned destination to unchanged WtE and landfill capacity engines. Require aggregate heating value and fossil share, explicit inert P/unknown dry and no chlorine assumption; no auxiliary fuel or reagent. Refuse actual throughput shortfall.",
-      "One common AD, compost, WtE, direct storage and pending mass/element boundary. Distinguish storage from emissions or treatment; use only explicit represented-year repeat for landfill airspace, never annualize energy or biological output.",
-      "Preserve all 3963 prior core identities; add 28 tests, 7 valid and 27 refusal parity cases, 1706 numeric fields, 24 actual CLI checks. Preserve mandatory native/CI/live gates and frozen web/studio bytes. Keep measured serial schedule; no performance gain claimed."
+      "Exact-source four-process outputs: split four transformed residues once, exclude gas and stack dust, close mass and six elements. Daily combined receiving and explicitly repeated annual storage with separate densities, no annual process production or approval.",
+      "Generate self-contained EN/TR/DE offline decision workspace with separate blank alternative, review, baseline comparison, stale-result invalidation, plan and report export and canonical plan reopen. No live mutation or hosted asset addition.",
+      "Retain 3991 prior case identities; add 42 core cases, independent 8 valid/28 refusal/1990 numeric/14 CLI parity and 8 new real offline browser tasks on native and CI. Keep hard budgets and prior full gates."
     ],
-    "next": "OE-210 continuation: transformed-output ownership, explicit residue transfer and a user-facing integrated visual preview within measured budgets; other thermal modes and landfill gas/leachate remain open. Durable whole-live ownership, external scientific evidence and real provider integration remain separate."
+    "next": "OE-210: additional admissible residue destinations, further process models and broader accessible user-facing integration. External science, durable live ownership and real provider integration remain open."
   },
   "scientific": {
     "reference": "OPEN_REFERENCE_DISCREPANCY",

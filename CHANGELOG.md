@@ -2,7 +2,14 @@
 
 ## Unreleased — Development continuity and attribution
 
-### PR38D / OE-210 owned WtE, direct landfill and four-process preview (candidate)
+### PR38E-F / OE-210 secondary storage ownership and local decision workspace (candidate)
+
+- Bind digestate, provisional compost reaction remainder, bottom ash and captured fly ash to exact replayed four-process outputs; split each once between combined landfill intake and remaining material. Keep gas and stack dust outside the transferable inventory.
+- Compare declared daily receiving capacity and explicit represented-year airspace with per-residue density and existing cover/reserve. Missing capacity remains unknown; overload remains visible, never auto-applied.
+- Generate a self-contained local EN/TR/DE workspace from exact source files, with blank alternative, editable shares and densities, baseline comparison, explicit review, canonical plan/report download, reopen and stale-input refusal. No hosted expansion, live mutation or annual process output.
+- Add 42 core cases, independent parity and real offline browser gates on native and both CI operating systems; retain all earlier gates and scientific limitations.
+
+### PR38D / OE-210 owned WtE, direct landfill and four-process preview (deployed)
 
 - Bind owned thermal and landfill destinations to unchanged WtE and landfill capacity engines; explicitly declare aggregate heating value, fossil carbon share, inert residual/P assumption, operation, density, cover and reserve. Refuse unowned inputs and insufficient thermal throughput.
 - Combine WtE, direct stored waste, AD, compost and unprocessed destinations in one selected design-day mass and six-element boundary; account for dry air and consumed oxygen separately. Annual landfill airspace only under the represented-year repeat assumption. No process output reuse, compliance or annual energy estimate.

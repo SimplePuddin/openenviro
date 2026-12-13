@@ -1,6 +1,6 @@
 {
   "schemaVersion": 1,
-  "reviewScope": "PR38D_CANDIDATE_SOURCE",
+  "reviewScope": "PR38EF_CANDIDATE_SOURCE",
   "items": [
     {
       "id": "OE-100",
@@ -58,15 +58,15 @@
     },
     {
       "id": "OE-210",
-      "status": "CANDIDATE_OWNED_FOUR_PROCESS_DESIGN_DAY",
+      "status": "CANDIDATE_OWNED_RESIDUE_STORAGE_AND_LOCAL_WORKSPACE",
       "dependsOn": [
         "OE-130"
       ],
-      "scope": "PR38A/B/C deployed: terminal ledger, owned AD and compost joint preview. PR38D adds bounded WtE oxidation and direct landfill represented-year capacity. One shared mass and six-element inventory; ash and biological products remain separate, no secondary allocation or annual process yields. UI remains open.",
+      "scope": "PR38A-D deployed: terminal intake ownership, AD, compost, WtE and direct landfill in one selected boundary. PR38E-F splits four transformed residues to combined landfill or remaining material; declared daily limit and explicit represented-year airspace, local editable offline review/export/reopen. Other destinations, further thermal modes, landfill gas/leachate, hosted integration and external science remain open.",
       "findings": [
         "F09"
       ],
-      "acceptance": "28 additive core cases; 7 valid and 27 refusal cross-language cases, 1706 numeric fields, 24 actual CLI checks, independent thermal and landfill airspace oracles. Exact source, all prior gates and frozen web/studio bytes. Output ownership, other thermal models, landfill gas/leachate, UI and external science remain open."
+      "acceptance": "42 additive core cases, 8 valid and 28 refusal parity cases, 1990 numeric fields and 14 actual CLI checks; independent daily and annual storage/element oracles, 8 additional real offline browser tasks on native and both CI platforms. Preserve earlier identities, all gates and hard budgets. No live write or annual process yield."
     },
     {
       "id": "OE-220",
