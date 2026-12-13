@@ -1,6 +1,7 @@
 import {useEffect,useRef,useState} from 'react'
 import {PROJECT_PARAMETER_KEYS,PROJECT_PARAMETERS,type ProjectParameter} from '../../../../packages/core/src/projectContracts'
-import {parseProjectDocument,editProjectDocument,forkProjectDocument,replayProjectDocument,type ProjectDocument,type ProjectReplay} from '../../../../packages/core/src/projectDocument'
+import {parseProjectDocument,editProjectDocument,forkProjectDocument,type ProjectDocument,type ProjectReplay} from '../../../../packages/core/src/projectDocument'
+import {replayKernelProject} from '../../../../packages/core/src/projectDependency'
 import {encodeProjectArchive,inspectProjectArchive,PROJECT_ARCHIVE_MAX_BYTES,PROJECT_ARCHIVE_MIME} from '../../../../packages/core/src/projectArchive'
 import {parseCanonicalEngineeringNumber} from '../../../../packages/core/src/localizedNumber'
 import {readCheckpoint,writeCheckpoint,PROJECT_CHECKPOINT_KEY,type Checkpoint} from '../localProjectCheckpoint'
@@ -26,7 +27,7 @@ function preview(draft:Draft,previous?:ProjectReplay|null):Preview{
   for(const key of PROJECT_PARAMETER_KEYS){const raw=draft.raw[key];if(!raw.trim())errors[key]='MISSING';if(!draft.touched[key])continue;const n=parseCanonicalEngineeringNumber(raw),value=isPercent(key)?n/100:n,s=PROJECT_PARAMETERS[key];if(raw.trim()&&(!Number.isFinite(n)||(n!==0&&value===0)||value<s.minimum||(key!=='basePopulation'&&(value>s.maximum||(s.integer&&!Number.isSafeInteger(value))))))errors[key]='INVALID';changes[key]=raw.trim()?value:null}
   if(Object.values(errors).includes('INVALID'))throw new RangeError('Invalid field')
   const document=dirty?editProjectDocument(draft.base,changes,draft.identity):parseProjectDocument(draft.base)
-  return {draft,document,replay:replayProjectDocument(document,previous??undefined),invalid:false,dirty,errors}
+  return {draft,document,replay:replayKernelProject(document,previous??undefined),invalid:false,dirty,errors}
  }catch{return {draft,document:null,replay:null,invalid:true,dirty,errors}}
 }
 const format=(n:number)=>n.toLocaleString(oeLocale(),{maximumFractionDigits:3})
@@ -48,7 +49,7 @@ export default function ProjectWorkspace({onApply,onNavigate,openRequest,onClose
  const resume=()=>{try{const saved=readCheckpoint(localStorage,PROJECT_CHECKPOINT_KEY,parseProjectDocument);setCheckpoint(saved);if(!saved.value){setNotice(t.empty);return}replace(saved.value);setNotice(t.resumed)}catch{setFailure(t.failure)}}
  const exportFile=async()=>{if(!current.document||busy)return;setBusy(true);clear();try{const bytes=await encodeProjectArchive(current.document),blob=new Blob([Uint8Array.from(bytes)],{type:PROJECT_ARCHIVE_MIME}),url=URL.createObjectURL(blob),a=document.createElement('a');a.href=url;a.download='openenviro-project.openenviro';document.body.append(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(url),1000)}catch{setFailure(t.failure)}finally{setBusy(false)}}
  const importFile=async(file:File|undefined)=>{const request=++importSequence.current;setImported(null);clear();if(!file)return;setBusy(true);try{if(file.size>PROJECT_ARCHIVE_MAX_BYTES)throw new RangeError('Oversized file');const result=await inspectProjectArchive(new Uint8Array(await file.arrayBuffer()));if(request===importSequence.current)setImported(result)}catch{if(request===importSequence.current)setFailure(t.failure)}finally{if(request===importSequence.current)setBusy(false)}}
- const applyImport=()=>{if(imported?.replay.status!=='READY')return;try{const copy=forkProjectDocument(imported.document,'project-'+crypto.randomUUID()),r=replayProjectDocument(copy);if(!onApply(r.scenario!,copy,active.revision))return;setImported(null);setCurrent(preview(draftOf({...copy,revision:active.revision+1},active.revision+1)));clear();setNotice(t.applied)}catch{setFailure(t.failure)}}
+ const applyImport=()=>{if(imported?.replay.status!=='READY')return;try{const copy=forkProjectDocument(imported.document,'project-'+crypto.randomUUID()),r=replayKernelProject(copy);if(!onApply(r.scenario!,copy,active.revision))return;setImported(null);setCurrent(preview(draftOf({...copy,revision:active.revision+1},active.revision+1)));clear();setNotice(t.applied)}catch{setFailure(t.failure)}}
  const editImport=()=>{if(!imported)return;try{replace(forkProjectDocument(imported.document,'project-'+crypto.randomUUID()))}catch{setFailure(t.failure)}}
  const doc=current.document??current.draft.base
  return <dialog ref={dialog} className="oe-guide-dialog oe-project-dialog" aria-labelledby="oe-project-title" onClose={onClose} data-oe-project-workspace="READY" data-oe-project-revision={active.revision} data-oe-project-dirty={current.dirty?'true':'false'}>

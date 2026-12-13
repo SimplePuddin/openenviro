@@ -1,6 +1,6 @@
 {
   "schemaVersion": 1,
-  "reviewScope": "PR35C_CANDIDATE_SOURCE",
+  "reviewScope": "PR36A_CANDIDATE_SOURCE",
   "items": [
     {
       "id": "OE-100",
@@ -16,7 +16,7 @@
     },
     {
       "id": "OE-110",
-      "status": "CANDIDATE_UNTIL_EXACT_COMMIT_EVIDENCE",
+      "status": "DEPLOYED_VERIFIED",
       "dependsOn": [
         "OE-100"
       ],
@@ -32,11 +32,11 @@
     },
     {
       "id": "OE-120",
-      "status": "AWAITING_PROTOTYPE_REVIEW",
+      "status": "CANDIDATE_BOUNDED_SLICE",
       "dependsOn": [
         "OE-110"
       ],
-      "scope": "Parameter and dependency engine",
+      "scope": "Live direct-reader registry, ordered affected nodes, reuse contract and independent equivalence; numerical boundary migration remains open",
       "findings": [
         "F04",
         "F05",

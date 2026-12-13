@@ -2,6 +2,12 @@
 
 ## Unreleased — Development continuity and attribution
 
+### PR36A / OE-120 live dependency contract candidate
+
+- Share direct parameter readers and transitive invalidation between the live project preview and Connect explanations.
+- Verify full/incremental equality using the unchanged numerical executor, with 17 new cases; preserve historical archive source pins and studio bytes.
+- Keep numerical boundary migration and generalized physical-flow ownership open.
+
 ### PR35A / OE-100 evidence continuity candidate
 
 - Verify fresh core TAP and structured test events against full file/suite/case identities and exact test blob inventory.

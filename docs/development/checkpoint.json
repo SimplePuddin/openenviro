@@ -1,33 +1,33 @@
 {
   "schemaVersion": 1,
   "acceptedBaseline": {
-    "commit": "8e6bb6ee37f246a2b853625f76e952fea831c13e68b10e460e45dcd601f567dd",
-    "tree": "0fea64c7031dad91ac1d6a657f5f9f328b56ac6c8f877e3926bf7714b6392ae3",
-    "sourceCount": 1003,
+    "commit": "8f2ba4acde0524004b06f4e62d8f7d2c921f3c1ad85d52818075b8a04a0905a2",
+    "tree": "d4ef97cc6d0dc1dae934dc91119ec9395c4b975fbd1d8a03134df2f05cedf1f5",
+    "sourceCount": 1009,
     "nativeStatus": "DEPLOYED_VERIFIED",
-    "sourceZipSha256": "29b4cb40702678b76142da6f64625c4fa3a6d7767474f52ee942207c4222d6e4",
+    "sourceZipSha256": "3b9adaf5c5e48c608615bfa4510ac509c162de8a2e225ffefb7f0ecdfebca77d",
     "ciRuns": {
-      "web": 49057509025,
-      "sdk": 49057508997
+      "web": 49066781562,
+      "sdk": 49066781507
     },
     "typescriptTests": 3732,
     "pythonTests": 440,
-    "browserChecks": 247,
+    "browserChecks": 248,
     "connectTools": 27,
-    "shell": "79634b9340099976ae1b0ee8ed9c6038",
+    "shell": "f871afea3daea90777b236fa610d0bf9",
     "sourceZipScope": "CI_DEVELOPMENT_HANDOFF",
-    "sourceArtifactId": 16652845587,
+    "sourceArtifactId": 16657055168,
     "nativeReceiptPublished": true
   },
   "increment": {
-    "name": "PR35C / OE-110 connected study discovery",
+    "name": "PR36A / OE-120 live dependency contract",
     "status": "CANDIDATE_UNTIL_EXACT_COMMIT_EVIDENCE",
     "scope": [
-      "Integrate FIX2 laboratory-verified immutable source identity and exact plan replay, reversible capacity study and explicit decision without application.",
-      "Serve the byte-pinned connected workspace at the existing material-routing URL; keep original standalone material build and Connect replay.",
-      "Provide localized online catalog discovery from the application in a separate tab; keep all hard production budgets and native/CI/live gates."
+      "Derive a live direct-reader registry and ordered transitive invalidation from the three-node project graph; validate actual execution against the graph.",
+      "Use the adapter for live project drafts and Connect parameter explanations, reusing the historical executor without altering pinned archived calculations or public SDK exports.",
+      "Preserve all 3732 accepted core case identities and add 17 equivalence and independent mass-balance cases; retain all native, installed, candidate CI and deployment gates."
     ],
-    "next": "OE-120: review the separate universal kernel prototype and implement a bounded parameter/dependency engine slice only after exact acceptance."
+    "next": "OE-120 continuation: resolve remaining numeric boundary differences with versioned contracts, then OE-130 transaction ownership; no automatic archive migration."
   },
   "scientific": {
     "reference": "OPEN_REFERENCE_DISCREPANCY",

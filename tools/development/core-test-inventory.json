@@ -2880,6 +2880,25 @@
       ["test",[["stale-tab token detects intervening write and retains the other record",1]]],
       ["test",[["unfinished guided raw edits including invalid input survive exact save/resume without a result",1]]]
     ],
+    "packages/core/tests/projectDependency.test.ts": [
+      ["test",[["OE120 deterministic mixed-edit histories agree for every synthetic profile",1]]],
+      ["test",[["OE120 imported cache and invalid or missing intermediate project cannot return stale outputs",1]]],
+      ["test",[["OE120 provenance-only changes refresh project identity without executing numerical adapters",1]]],
+      ["test",[["OE120 registry direct readers, annual contract and graph agree exactly",1]]],
+      ["test",[["OE120 single-parameter full and incremental equivalence: annualPopulationGrowth",1]]],
+      ["test",[["OE120 single-parameter full and incremental equivalence: annualWasteRateGrowth",1]]],
+      ["test",[["OE120 single-parameter full and incremental equivalence: basePopulation",1]]],
+      ["test",[["OE120 single-parameter full and incremental equivalence: baseWasteRate",1]]],
+      ["test",[["OE120 single-parameter full and incremental equivalence: baseYear",1]]],
+      ["test",[["OE120 single-parameter full and incremental equivalence: compostFractionOfResidual",1]]],
+      ["test",[["OE120 single-parameter full and incremental equivalence: compostRejectFraction",1]]],
+      ["test",[["OE120 single-parameter full and incremental equivalence: daysInYear",1]]],
+      ["test",[["OE120 single-parameter full and incremental equivalence: designYear",1]]],
+      ["test",[["OE120 single-parameter full and incremental equivalence: endYear",1]]],
+      ["test",[["OE120 single-parameter full and incremental equivalence: recyclingFraction",1]]],
+      ["test",[["OE120 single-parameter full and incremental equivalence: startYear",1]]],
+      ["test",[["OE120 union of direct changes and transitive edges is ordered and deduplicated",1]]]
+    ],
     "packages/core/tests/projectDocument.test.ts": [
       ["test",[["bounded text, revisions and parameter scalar domains are checked before computation",1]]],
       ["test",[["graph is topological and rejects duplicate producers, missing dependencies and cycles",1]]],
@@ -4108,6 +4127,7 @@
     "packages/core/tests/projectArchive.test.ts": "57b956f0bba7a26952e040d9df87f3423ad2c42507a004a1989283950263434c",
     "packages/core/tests/projectArchiveFormat.test.ts": "7981cae45f50ff2566ec0da52ee1ac455fcaf836f6c95240c135f3838a442013",
     "packages/core/tests/projectCheckpoint.test.ts": "ce94d6059376fb80ec6d7d90e979fd349c5fe6d3a14313075acd02610a8dfd80",
+    "packages/core/tests/projectDependency.test.ts": "6f97c1cfb4896dea96fe099195b2a247ddefe994e3b976142183a5e724607d3d",
     "packages/core/tests/projectDocument.test.ts": "481c9cb16a0be7d9ff7a299f4da0d3596c1c11e9e22c7b65bff19fdcac13a319",
     "packages/core/tests/projectStarter.test.ts": "75a5192aaf04099bded3d6d7ceaca285ed6bdf546227a00042902d89f85baa4e",
     "packages/core/tests/projectStarterCompatibility.test.ts": "c84fff4bf283ea2fb70d991bb27954e2ea860f61800db764963a1db40a827bb2",

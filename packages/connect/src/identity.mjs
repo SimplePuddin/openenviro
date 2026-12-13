@@ -91,7 +91,9 @@ export const MODEL_SOURCES = {
     "landfillGas.ts": "fb4d45ddb17b5937816c62c43e9c08cc37c33bd89dbeceadb710a9ed6b17a6ac"
   },
   "explain_parameter": {
-    "projectContracts.ts": "e6e9f0813cb6ad50c58b722885e22c995b1e5289657a12397255d8d6b9065459"
+    "projectContracts.ts": "e6e9f0813cb6ad50c58b722885e22c995b1e5289657a12397255d8d6b9065459",
+    "projectDependency.ts": "ccd65c1fccf656f24e0182e9ee0e0dba6390099ab8dd4a7a5af1cf751f0994f8",
+    "../../connect/src/models.mjs": "886bc8f074f6d6b26292ee85fef3ad8ff431a47defb75a404e6669ba641f97b0"
   },
   "calculate_water_balance": {
     "leachate.ts": "89c87635fe322ba1737d0d638e12badc140b6e0632b7764258b5d4d92269b1b4"
@@ -126,7 +128,7 @@ export const MODEL_FINGERPRINTS = {
   "calculate_waste": "sha256:d7de68d9406f174a3d442220a2a6c7982ba0fbb12347b6138680e8c8523fcd53",
   "design_landfill": "sha256:3183e7a5ba7101b5a8e377c55a0deed57e75d9b82bf3ff6333ad6012930e63cd",
   "simulate_methane": "sha256:6a8939200642d944437ba24a98ef71ac22dc2cfcafd2379f2616fd5803b03b4a",
-  "explain_parameter": "sha256:eedcbdc075819a8fb118da59ff25e95ba5d7b91079f1998c2b87016c8d81fff8",
+  "explain_parameter": "sha256:6eac9cb0b78df5b74c1dc3aa3ed0c83740352e32243095164d9aecc08e98229d",
   "calculate_water_balance": "sha256:938d775b2f891bbd37a9b61c34794f2fbc9b0ee01e6b9c4f2659df75772e8a59",
   "calculate_leachate_loads": "sha256:938d775b2f891bbd37a9b61c34794f2fbc9b0ee01e6b9c4f2659df75772e8a59",
   "screen_leachate_treatment": "sha256:938d775b2f891bbd37a9b61c34794f2fbc9b0ee01e6b9c4f2659df75772e8a59",

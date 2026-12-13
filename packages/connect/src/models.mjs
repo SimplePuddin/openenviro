@@ -2,7 +2,8 @@ import {projectPopulation} from '../../core/src/population.ts';
 import {dailyWaste} from '../../core/src/waste.ts';
 import {calculateLandfillSizing} from '../../core/src/landfillSizing.ts';
 import {projectLandfillGas} from '../../core/src/landfillGas.ts';
-import {PROJECT_PARAMETERS,MODEL_CONTRACTS} from '../../core/src/projectContracts.ts';
+import {MODEL_CONTRACTS} from '../../core/src/projectContracts.ts';
+import {KERNEL_PARAMETERS} from '../../core/src/projectDependency.ts';
 import {fail} from './safety.mjs';
 import {waterTools} from './waterModels.mjs';
 import {mrfTools} from './mrfModels.mjs';
@@ -85,6 +86,6 @@ const translations={
 modelTools.explain_parameter={
   description:'Explain a shared-project parameter or an explicit direct-tool parameter, including units, constraints and model limitations. Never supply a guessed value.',
   inputSchema:object({parameter:{type:'string',minLength:1,maxLength:120,description:'Shared parameter key/id, or tool_name.parameter such as simulate_methane.decayRate.'}}),modelId:'openenviro-parameter-catalog-v1',modelVersion:1,
-  run:a=>{const locale=a.locale??'en';const item=Object.entries(PROJECT_PARAMETERS).find(([key,s])=>key===a.parameter||s.id===a.parameter);if(item){const [key,s]=item;return {parameter:key,specification:{...s,description:translations[locale]?.[key]??s.description},source:'packages/core/src/projectContracts.ts',suggestedValue:null,limitations:[scientific]};}const split=a.parameter.indexOf('.');const tool=a.parameter.slice(0,split),field=a.parameter.slice(split+1);const properties=Object.hasOwn(modelTools,tool)?modelTools[tool].inputSchema.properties:null;const spec=properties&&Object.hasOwn(properties,field)?properties[field]:null;if(split<0||!spec)fail('UNSUPPORTED_PARAMETER','Unknown parameter; use catalog to discover supported inputs.','/parameter');return {parameter:a.parameter,specification:spec,source:tool,suggestedValue:null,limitations:[scientific]};}
+  run:a=>{const locale=a.locale??'en';const item=Object.entries(KERNEL_PARAMETERS).find(([key,s])=>key===a.parameter||s.id===a.parameter);if(item){const [key,s]=item;return {parameter:key,specification:{...s,description:translations[locale]?.[key]??s.description},source:'packages/core/src/projectDependency.ts',suggestedValue:null,limitations:[scientific]};}const split=a.parameter.indexOf('.');const tool=a.parameter.slice(0,split),field=a.parameter.slice(split+1);const properties=Object.hasOwn(modelTools,tool)?modelTools[tool].inputSchema.properties:null;const spec=properties&&Object.hasOwn(properties,field)?properties[field]:null;if(split<0||!spec)fail('UNSUPPORTED_PARAMETER','Unknown parameter; use catalog to discover supported inputs.','/parameter');return {parameter:a.parameter,specification:spec,source:tool,suggestedValue:null,limitations:[scientific]};}
 };
 export const directSchemas=Object.fromEntries(Object.entries(modelTools).map(([k,v])=>[k,v.inputSchema]));
