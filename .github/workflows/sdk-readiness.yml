@@ -431,6 +431,28 @@ jobs:
             ${{ runner.temp }}/oe-residue-browser/downloads/openenviro-residue.report.json
           if-no-files-found: error
           retention-days: 14
+      - name: Build blank own-project file workspace
+        run: node --import ./tools/connect/deny_net.mjs tools/studios/build_owned_project_workspace.mjs . "${{ runner.temp }}/OpenEnviro_Own_Project_Workspace.html"
+      - name: Verify exact portable replay and template engine
+        run: node --import ./tools/connect/deny_net.mjs --experimental-vm-modules tools/studios/verify_owned_project_embedded.mjs "${{ runner.temp }}/OpenEnviro_Own_Project_Workspace.html"
+      - name: Verify actual own-project offline file selection and downloads
+        timeout-minutes: 5
+        run: node tools/studios/verify_owned_project_browser.mjs "${{ runner.temp }}/OpenEnviro_Own_Project_Workspace.html" "${{ runner.temp }}/oe-own-project-browser"
+      - name: Preserve own-project workspace and actual browser evidence
+        uses: actions/upload-artifact@v7
+        with:
+          name: own-project-workspace-${{ matrix.os }}
+          path: |
+            ${{ runner.temp }}/OpenEnviro_Own_Project_Workspace.html
+            ${{ runner.temp }}/oe-own-project-browser/report.json
+            ${{ runner.temp }}/oe-own-project-browser/browser-startup.json
+            ${{ runner.temp }}/oe-own-project-browser/own-project-mobile-dark.png
+            ${{ runner.temp }}/oe-own-project-browser/own-project-blank-desktop.png
+            ${{ runner.temp }}/oe-own-project-browser/changed-disposal.plan.json
+            ${{ runner.temp }}/oe-own-project-browser/downloads/
+            ${{ runner.temp }}/oe-own-project-browser/alternate/
+          if-no-files-found: error
+          retention-days: 14
       - name: Preserve extended workspace and exact browser evidence
         uses: actions/upload-artifact@v7
         with:
