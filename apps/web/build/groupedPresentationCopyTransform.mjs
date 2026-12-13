@@ -64,6 +64,8 @@ export const PRESENTATION_COPY_GROUPS=Object.freeze({
   wte:['apps/web/src/wteCopy.ts','apps/web/src/thermalCopy.ts'],
   report:['packages/core/src/engineeringReport.ts','packages/core/src/engineeringReportPrint.ts','apps/web/src/components/EngineeringReportPanel.tsx'],
   sensitivity:['apps/web/src/components/GasSensitivityPanel.tsx'],
+  // Both project dialogs already use these tables; remain outside startup.
+  project:['apps/web/src/guidedProjectCopy.ts','apps/web/src/projectWorkspaceCopy.ts'],
 });
 
 export function createGroupedPresentationCopies(options={}){

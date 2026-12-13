@@ -8,6 +8,7 @@ import {encodeProjectArchive,inspectProjectArchive} from '../packages/core/src/p
 import {decodeProjectZip,encodeProjectZip,projectJsonBytes,readProjectJson,projectSha256} from '../packages/core/src/projectArchiveFormat.ts'
 import {projectDocumentFromDraft,editProjectDocument} from '../packages/core/src/projectDocument.ts'
 import {syntheticProjectDraft} from '../packages/core/src/projectStarter.ts'
+import {newGuidedDraft} from '../apps/web/src/guidedProject.ts'
 import {EXPERT_LABS,PR06_EXPERT_BROWSER_CHECK_COUNT,checkExpertStatuses} from './expert_defaults_browser_checks.mjs'
 
 export const PR06_PROJECT_ONLINE_CHECK_COUNT=8
@@ -18,6 +19,14 @@ const root='[data-oe-project-workspace]'
 const archiveFilename='openenviro-project.openenviro'
 const checkpointKey='openenviro.shared-project.v1'
 const guidedCheckpointKey='openenviro.guided-draft.v1'
+// A distinct same-origin Window uses the native lock manager and shared storage.
+// No network, no mocked application state, and no unlocked writer in this fixture.
+async function holdCheckpoint(cdp,key,raw){
+ await cdp.eval(`(async()=>{const frame=document.createElement('iframe');frame.hidden=true;document.body.append(frame);const other=frame.contentWindow;let release,entered;const gate=new Promise(r=>release=r),ready=new Promise(r=>entered=r);const task=other.navigator.locks.request(${lit(key)},async()=>{entered();await gate;other.localStorage.setItem(${lit(key)},${lit(raw)})});window.__oeCheckpointRelease=async()=>{release();try{await task}finally{frame.remove();delete window.__oeCheckpointRelease}};await Promise.race([ready,task.then(()=>{throw Error('Competing lock finished before release')})]);return true})()`)
+}
+const releaseCheckpoint=cdp=>cdp.eval(`(async()=>{await window.__oeCheckpointRelease();return true})()`)
+const saveReady=(cdp,until,selector)=>until(()=>cdp.eval(`!document.querySelector(${lit(selector)}).disabled`),'checkpoint save settled')
+const projectSaved=(cdp,until)=>until(()=>cdp.eval(`!document.querySelector('[data-oe-project-save]').disabled&&Array.from(document.querySelectorAll('[data-oe-project-workspace] [role="status"]')).some(e=>e.textContent==='Preview saved in this browser.')`),'actual project save notice')
 const parameterKeys=['baseYear','basePopulation','annualPopulationGrowth','startYear','endYear','designYear','baseWasteRate','annualWasteRateGrowth','recyclingFraction','compostFractionOfResidual','compostRejectFraction','daysInYear']
 const parameterUnits={baseYear:'year',basePopulation:'person',annualPopulationGrowth:'fraction/year',startYear:'year',endYear:'year',designYear:'year',baseWasteRate:'kg/person/day',annualWasteRateGrowth:'fraction/year',recyclingFraction:'fraction',compostFractionOfResidual:'fraction',compostRejectFraction:'fraction',daysInYear:'day/year'}
 const summaryKeys=['population','dailyGenerated','annualGenerated','annualLandfill','lifetimeLandfill','operatingYears']
@@ -270,6 +279,23 @@ export async function verifyProjectWorkspace({cdp,viewport,language,setInput,unt
  assert.deepEqual(imported.inspection.document.parameters,document.parameters)
  await click(cdp,'[data-oe-project-save]')
  const savedRaw=await until(()=>cdp.eval(`localStorage.getItem(${lit(checkpointKey)})`),'explicit local project checkpoint')
+ await projectSaved(cdp,until)
+ const competingRaw=JSON.stringify({...JSON.parse(savedRaw),title:'PR37B competing preview'})+'\n'
+ await holdCheckpoint(cdp,checkpointKey,competingRaw)
+ try{
+  await click(cdp,'[data-oe-project-save]');await until(async()=>{const p=await project(cdp);return p.error?.startsWith('Not saved')},'busy native checkpoint lock refuses actual UI save')
+  await saveReady(cdp,until,'[data-oe-project-save]');assert.equal(await cdp.eval(`localStorage.getItem(${lit(checkpointKey)})`),savedRaw)
+ }finally{await releaseCheckpoint(cdp)}
+ assert.equal(await cdp.eval(`localStorage.getItem(${lit(checkpointKey)})`),competingRaw)
+ await click(cdp,'[data-oe-project-save]');await saveReady(cdp,until,'[data-oe-project-save]')
+ await until(async()=>{const p=await project(cdp);return p.error?.startsWith('Not saved')},'stale checkpoint refuses save after competing lock released')
+ assert.equal(await value(cdp,'oe-project-identity-title'),imported.inspection.document.title);assert.equal(await cdp.eval(`localStorage.getItem(${lit(checkpointKey)})`),competingRaw)
+ await click(cdp,'[data-oe-project-resume]');await until(async()=>await value(cdp,'oe-project-identity-title')==='PR37B competing preview','explicit resume of competing preview')
+ assert.equal((await active(cdp)).name,imported.inspection.document.title)
+ await click(cdp,'[data-oe-project-save]');await projectSaved(cdp,until);assert.equal((await project(cdp)).error,null);assert.equal(await cdp.eval(`localStorage.getItem(${lit(checkpointKey)})`),competingRaw)
+ // Restore original historical test fixture through the other native writer.
+ await holdCheckpoint(cdp,checkpointKey,savedRaw);await releaseCheckpoint(cdp)
+ await click(cdp,'[data-oe-project-resume]');await until(async()=>await value(cdp,'oe-project-identity-title')===imported.inspection.document.title,'restore original checkpoint preview only')
  assert.deepEqual(withoutCheckpoint(await stored(cdp)),withoutCheckpoint(initialStorage));assert.equal((await active(cdp)).library,original.library);assert.equal(await independent(cdp),labs)
  await writeFile(join(profile,'oe-pr06-online','saved-document.json'),JSON.stringify(imported.inspection.document),'utf8')
  await writeFile(join(profile,'oe-pr06-online','saved-checkpoint.txt'),savedRaw,'utf8')
@@ -317,8 +343,20 @@ export async function verifyProjectWorkspace({cdp,viewport,language,setInput,unt
  await click(cdp,'[data-oe-guided-next]');await until(()=>cdp.eval(`!!document.querySelector('#oe-guided-project [data-oe-guided-step="2"]')`),'unfinished guide schedule')
  await setInput('oe-guide-basePopulation','12345');await setInput('oe-guide-baseYear','20e')
  await until(()=>cdp.eval(`document.getElementById('oe-guide-baseYear').value==='20e'&&document.getElementById('oe-guide-baseYear').getAttribute('aria-invalid')==='true'`),'invalid raw guided text retained')
+ // A newer draft arrives after this guide was opened, before its first Save.
+ const competingGuide={kind:'openenviro-guided-draft',schemaVersion:1,step:2,draft:newGuidedDraft('pr37b-other-guide')}
+ competingGuide.draft.identity.name='PR06 unfinished draft'
+ const otherGuideRaw=JSON.stringify(competingGuide)
+ await holdCheckpoint(cdp,guidedCheckpointKey,otherGuideRaw);await releaseCheckpoint(cdp)
+ await click(cdp,'[data-oe-guided-save]');await saveReady(cdp,until,'[data-oe-guided-save]')
+ await until(()=>cdp.eval(`Array.from(document.querySelectorAll('#oe-guided-project [role="status"]')).some(e=>e.textContent.startsWith('Not saved'))`),'stale first guided save refuses competing draft')
+ assert.equal(await cdp.eval(`localStorage.getItem(${lit(guidedCheckpointKey)})`),otherGuideRaw);assert.equal(await value(cdp,'oe-guide-baseYear'),'20e')
+ await click(cdp,'[data-oe-guided-resume-saved]');await until(async()=>await value(cdp,'oe-guide-basePopulation')==='','explicit competing guided resume')
+ await setInput('oe-guide-basePopulation','12345');await setInput('oe-guide-baseYear','20e')
+ await until(()=>cdp.eval(`document.getElementById('oe-guide-baseYear').value==='20e'&&document.getElementById('oe-guide-baseYear').getAttribute('aria-invalid')==='true'`),'recover original raw guided draft')
  await click(cdp,'[data-oe-guided-save]')
- const guidedRaw=await until(()=>cdp.eval(`localStorage.getItem(${lit(guidedCheckpointKey)})`),'explicit unfinished guided checkpoint')
+ const guidedRaw=await until(async()=>{const raw=await cdp.eval(`localStorage.getItem(${lit(guidedCheckpointKey)})`);return raw!==otherGuideRaw&&raw},'explicit unfinished guided checkpoint')
+ await saveReady(cdp,until,'[data-oe-guided-save]')
  const savedGuide=JSON.parse(guidedRaw);assert.equal(savedGuide.step,2);assert.equal(savedGuide.draft.raw.baseYear,'20e');assert.equal(savedGuide.draft.raw.basePopulation,'12345');assert.equal(savedGuide.draft.identity.name,'PR06 unfinished draft')
  const afterGuideStorage=JSON.parse(await stored(cdp));delete afterGuideStorage[guidedCheckpointKey];delete beforeGuideStorage[guidedCheckpointKey];assert.deepEqual(afterGuideStorage,beforeGuideStorage)
  await writeFile(join(profile,'oe-pr06-online','guided-checkpoint.txt'),guidedRaw,'utf8')
@@ -344,6 +382,7 @@ export async function verifyProjectWorkspaceOffline({cdp,viewport,language,until
  assert.equal(await cdp.eval(`localStorage.getItem(${lit(checkpointKey)})`),savedRaw)
  await open(cdp,until);await click(cdp,'[data-oe-project-resume]')
  const resumed=await waitProject(cdp,until);assert.equal(Number(resumed.fields.baseWasteRate),1.5);matchesSummary(resumed.results,savedDocument)
+ await click(cdp,'[data-oe-project-save]');await projectSaved(cdp,until);assert.equal((await project(cdp)).error,null);assert.equal(await cdp.eval(`localStorage.getItem(${lit(checkpointKey)})`),savedRaw)
  assert.deepEqual(await active(cdp),initial);assert.equal(await independent(cdp),labs);assert.equal(await stored(cdp),raw)
  const output=await downloaded(cdp,until,join(profile,'oe-pr06-offline-resume'))
  assert.deepEqual(output.inspection.document,savedDocument)
@@ -351,6 +390,7 @@ export async function verifyProjectWorkspaceOffline({cdp,viewport,language,until
  await click(cdp,'[data-oe-guided-open]');await until(()=>cdp.eval(`!!document.querySelector('#oe-guided-project[open] [data-oe-guided-blank]')`),'offline guide does not auto-resume its saved raw draft')
  await click(cdp,'[data-oe-guided-resume-saved]');await until(()=>cdp.eval(`!!document.querySelector('#oe-guided-project [data-oe-guided-step="2"]')`),'offline explicit guided resume')
  assert.equal(await value(cdp,'oe-guide-baseYear'),'20e');assert.equal(await value(cdp,'oe-guide-basePopulation'),'12345')
+ await click(cdp,'[data-oe-guided-save]');await saveReady(cdp,until,'[data-oe-guided-save]');await until(()=>cdp.eval(`Array.from(document.querySelectorAll('#oe-guided-project [role="status"]')).some(e=>e.textContent.includes('Unfinished draft saved'))`),'native offline guided save');assert.equal(await cdp.eval(`localStorage.getItem(${lit(guidedCheckpointKey)})`),guidedRaw)
  await click(cdp,'[data-oe-guided-next]');await until(()=>cdp.eval(`!!document.querySelector('#oe-guided-project [data-oe-guided-step="3"]')`),'resumed raw draft waste step')
  await click(cdp,'[data-oe-guided-next]');await until(()=>cdp.eval(`document.querySelector('#oe-guided-project [data-oe-guided-preview]')?.dataset.oeGuidedPreview==='INVALID'`),'invalid saved raw draft remains blocked')
  assert.ok(await cdp.eval(`document.querySelector('[data-oe-guided-apply]').disabled&&!document.querySelector('[data-oe-guide-result]')`))

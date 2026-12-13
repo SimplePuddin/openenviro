@@ -1,33 +1,33 @@
 {
   "schemaVersion": 1,
   "acceptedBaseline": {
-    "commit": "3d5446f14076c33d5a4752592c44a7a91badb9fc44260a8a575a22f19ace3850",
-    "tree": "35809d86b9c1b997a291594a6c6966fa63ee6f9216fb5d004adef747374261e5",
-    "sourceCount": 1019,
+    "commit": "35d21dfd7a2c16a3e16f43cd383abf3d8d424fbc4436277f02afbd1d3b52dd96",
+    "tree": "3c348a6e655ee3ee6a350986d8a20a4f8eca0035e9aaeeaef1535b06e6aceadc",
+    "sourceCount": 1022,
     "nativeStatus": "DEPLOYED_VERIFIED",
-    "sourceZipSha256": "b0381b2c54ed4988e57ef28485c677f145ec689bfad438f325bf1de46a809e9e",
+    "sourceZipSha256": "928016fd04ff79f755cc5c01b5bb7a5fe1d4e91370b75af78a76d87e76c0c699",
     "ciRuns": {
-      "web": 49078604571,
-      "sdk": 49078604643
+      "web": 49081073798,
+      "sdk": 49081073897
     },
-    "typescriptTests": 3782,
+    "typescriptTests": 3799,
     "pythonTests": 448,
     "browserChecks": 248,
     "connectTools": 27,
-    "shell": "cfb6f6e2e234bcb378615e699cd097ec",
+    "shell": "921c001a0a11898e1d38ffaeaad3d0dd",
     "sourceZipScope": "CI_DEVELOPMENT_HANDOFF",
-    "sourceArtifactId": 16661387854,
+    "sourceArtifactId": 16661684718,
     "nativeReceiptPublished": true
   },
   "increment": {
-    "name": "PR37A / OE-130 live city transaction owner",
+    "name": "PR37B / OE-130 locked explicit project checkpoints",
     "status": "CANDIDATE_UNTIL_EXACT_COMMIT_EVIDENCE",
     "scope": [
-      "Route live shared-city writes through one in-memory owner. Prepare a frozen revision-bound candidate and publish only the exact pending object from the existing explicit UI apply path; preserve the old history and archived model sources.",
-      "Enforce the checked city calculation boundary at the actual live write, including direct expert edits and saved scenario loads. Refuse stale and foreign candidates; use captured actual committed revisions and block stale imported previews.",
-      "Preserve all 3782 accepted core test identities and add 17 owner cases. Extend the existing browser case with a newer expert edit invalidating older project and file previews. Preserve all native, installed, candidate CI and deployment gates."
+      "Serialize the existing explicit project preview and guided draft save operations under separate native browser Web Locks. Compare exact previously read bytes inside the exclusive lock, and reject contention or unavailable coordination without an unlocked fallback.",
+      "Capture the initial guided checkpoint before editing and snapshot save data before lock acquisition. Preserve V1 bytes, storage keys, historical replay, drafts on failure and explicit review/apply. Localized recovery and lossless grouped project copy packing retain existing hard budgets.",
+      "Preserve 3799 accepted core test identities and add 12 lock cases and one copy packing case; extend existing online/offline browser tasks with actual same-origin lock contention and stale save refusal. Retain all native, installed, candidate CI and deployment gates."
     ],
-    "next": "OE-130 continuation: consolidate separately owned facility/lab mutations and durable multi-writer revision-bound transactions; explicit approval interface for external proposals remains pending. General solver bounds and OE-210 remain open."
+    "next": "OE-130 continuation: consolidate separate facility/lab writers and design durable versioned live revision ownership with migration and explicit external proposal consent. Exact-byte checkpoint protection is limited to participating writers; ABA and legacy tabs remain open. OE-210 and external review remain open."
   },
   "scientific": {
     "reference": "OPEN_REFERENCE_DISCREPANCY",

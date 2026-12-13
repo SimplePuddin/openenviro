@@ -2787,6 +2787,7 @@
       ["test",[["grouping rejects stale or unsupported source and leaves unrelated modules untouched",1]]],
       ["test",[["inline packing accepts only the fixed files and fully literal three-argument calls",1]]],
       ["test",[["inline packing preserves actual function calls, arguments, return values and call order",1]]],
+      ["test",[["project copy group saves emitted data bytes without moving either table into startup",1]]],
       ["test",[["sharing fixed copy payloads reduces emitted bytes without dropping any group member",1]]],
       ["test",[["startup and lazy presentation groups are distinct and introduce only the existing decoder dependency",1]]]
     ],
@@ -2900,6 +2901,20 @@
       ["test",[["quota/access failure cannot replace existing saved data",1]]],
       ["test",[["stale-tab token detects intervening write and retains the other record",1]]],
       ["test",[["unfinished guided raw edits including invalid input survive exact save/resume without a result",1]]]
+    ],
+    "packages/core/tests/projectCheckpointLock.test.ts": [
+      ["test",[["busy same-key lock refuses without reading or touching storage",1]]],
+      ["test",[["checkpoint request captures the candidate and expected bytes before asynchronous lock grant",1]]],
+      ["test",[["corrupt or changed storage bytes under the lock cannot be overwritten",1]]],
+      ["test",[["guided and project checkpoint keys are independent under competing locks",1]]],
+      ["test",[["locked checkpoint writes exact legacy V1 bytes and returns a detached value",1]]],
+      ["test",[["quota failure releases lock and preserves previous bytes for a safe retry",1]]],
+      ["test",[["resuming actual newest guided record enables an explicit save without applying a project",1]]],
+      ["test",[["same-key simultaneous checkpoint writers cannot both win",1]]],
+      ["test",[["stale exact checkpoint bytes cannot overwrite the other writer after lock release",1]]],
+      ["test",[["strict invalid candidate fails before lock or checkpoint mutation",1]]],
+      ["test",[["unavailable lock never attempts an unlocked checkpoint write",1]]],
+      ["test",[["unreadable starting checkpoint cannot be silently recaptured at save time",1]]]
     ],
     "packages/core/tests/projectDependency.test.ts": [
       ["test",[["OE120 deterministic mixed-edit histories agree for every synthetic profile",1]]],
@@ -4176,7 +4191,7 @@
     "packages/core/tests/presentationBuildTransforms.test.ts": "ed06c11600bba697108860ba8b740043566646a7fd8dc08bebfed6ed3e7c3621",
     "packages/core/tests/presentationCatalogBundle.test.ts": "dd9d8d3e9749afc5a0d23d4e046522d42d1e1a653522bb5ec5d349170f3f6840",
     "packages/core/tests/presentationDataAssets.test.ts": "38ee8103272e7eadead38be1f0c50eb3462eb008229d96f34ae9eabd241d7fa0",
-    "packages/core/tests/presentationGroupedCopies.test.ts": "6f5d011c289f84f42f4014d6fcf7fbf5ebf5d53aa7d7523e7e3db515d573dc4c",
+    "packages/core/tests/presentationGroupedCopies.test.ts": "6cd0afa95b73b76104ae8bc064cd02f133006a2a8a7a41f209436e5945a77f1e",
     "packages/core/tests/presentationLiteralPools.test.ts": "21d880e4fdc30cd668a7b7e9a2a69250a3cb1da8eb7039c3b6a06fa6345caf41",
     "packages/core/tests/productReliabilityIntegration.test.ts": "5a61b22c287ec0e73fd69516f0ec4f38f320955aa9d120ff7cfecca0820490a9",
     "packages/core/tests/productionJsx.test.ts": "4dd8d6bf8e24a8625262183cd47633e5ae247533bfa17a59cc76b8aaef4e1607",
@@ -4184,6 +4199,7 @@
     "packages/core/tests/projectArchive.test.ts": "57b956f0bba7a26952e040d9df87f3423ad2c42507a004a1989283950263434c",
     "packages/core/tests/projectArchiveFormat.test.ts": "7981cae45f50ff2566ec0da52ee1ac455fcaf836f6c95240c135f3838a442013",
     "packages/core/tests/projectCheckpoint.test.ts": "ce94d6059376fb80ec6d7d90e979fd349c5fe6d3a14313075acd02610a8dfd80",
+    "packages/core/tests/projectCheckpointLock.test.ts": "4b89695849582b700455d60354db5244dea2c727bfbe8f1646bd941cb916a23b",
     "packages/core/tests/projectDependency.test.ts": "6f97c1cfb4896dea96fe099195b2a247ddefe994e3b976142183a5e724607d3d",
     "packages/core/tests/projectDocument.test.ts": "481c9cb16a0be7d9ff7a299f4da0d3596c1c11e9e22c7b65bff19fdcac13a319",
     "packages/core/tests/projectNumeric.test.ts": "05e0124432a27a56a82197c41d6369816d1ccd356297ba0e929bab8bdd18fd18",

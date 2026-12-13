@@ -8,7 +8,7 @@ import { useOpenEnviroLanguage, oeLocale } from '../i18n/languageStore'
 import LocalizedNumberInput, { LocalizedNumberHint } from './LocalizedNumberInput'
 import './guidedProject.css'
 import {parseGuidedCheckpoint,type GuidedCheckpoint} from '../guidedCheckpoint'
-import {readCheckpoint,writeCheckpoint,GUIDED_CHECKPOINT_KEY,type Checkpoint} from '../localProjectCheckpoint'
+import {readCheckpoint,writeLockedCheckpoint,GUIDED_CHECKPOINT_KEY,type Checkpoint} from '../localProjectCheckpoint'
 import {projectWorkspaceCopy} from '../projectWorkspaceCopy'
 import {displayDecimalDraft} from '../../../../packages/core/src/localizedNumber'
 
@@ -20,7 +20,7 @@ export default function GuidedProject({onApply,openRequest,onClose}:Props){
  const [step,setStep]=useState(0),[draft,setDraft]=useState(()=>newGuidedDraft('guided-project')),[failure,setFailure]=useState(false)
  const [storageMessage,setStorageMessage]=useState('')
  const [trialRaw,setTrialRaw]=useState<string|null>(null),trialStart=useRef<HTMLButtonElement>(null)
- const checkpoint=useRef<Checkpoint<GuidedCheckpoint>|null>(null)
+ const [checkpoint,setCheckpoint]=useState<Checkpoint<GuidedCheckpoint>|null>(()=>{try{return readCheckpoint(localStorage,GUIDED_CHECKPOINT_KEY,parseGuidedCheckpoint)}catch{return null}}),[saving,setSaving]=useState(false)
  const dialog=useRef<HTMLDialogElement>(null),heading=useRef<HTMLHeadingElement>(null)
  useEffect(()=>{if(openRequest&&dialog.current&&!dialog.current.open&&!document.querySelector('dialog[open]'))dialog.current.showModal()},[openRequest])
  useEffect(()=>{if(dialog.current?.open)heading.current?.focus({preventScroll:true})},[step])
@@ -34,8 +34,8 @@ export default function GuidedProject({onApply,openRequest,onClose}:Props){
   const p=guidedPreview(draft);if(p.status!=='READY')return
   try{if(!onApply(p.scenario,guidedProjectDraft(draft)))return;setDraft(newGuidedDraft('guided-project'));setFailure(false);setTrialRaw(null);setStep(0);close()}catch{setFailure(true)}
  }
- const saveDraft=()=>{try{if(!checkpoint.current)checkpoint.current=readCheckpoint(localStorage,GUIDED_CHECKPOINT_KEY,parseGuidedCheckpoint);checkpoint.current=writeCheckpoint(localStorage,GUIDED_CHECKPOINT_KEY,checkpoint.current,{kind:'openenviro-guided-draft',schemaVersion:1,step,draft},parseGuidedCheckpoint);setStorageMessage(c.draftSaved)}catch{setStorageMessage(c.failure)}}
- const resumeDraft=()=>{try{const saved=readCheckpoint(localStorage,GUIDED_CHECKPOINT_KEY,parseGuidedCheckpoint);checkpoint.current=saved;if(!saved.value){setStorageMessage(c.empty);return}setDraft(saved.value.draft);setStep(saved.value.step);setFailure(false);setTrialRaw(null);setStorageMessage(c.resumed)}catch{setStorageMessage(c.failure)}}
+ const saveDraft=async()=>{if(saving)return;setSaving(true);setStorageMessage('');try{setCheckpoint(await writeLockedCheckpoint(localStorage,GUIDED_CHECKPOINT_KEY,checkpoint,{kind:'openenviro-guided-draft',schemaVersion:1,step,draft},parseGuidedCheckpoint));setStorageMessage(c.draftSaved)}catch{setStorageMessage(c.saveFailure)}finally{setSaving(false)}}
+ const resumeDraft=()=>{try{const saved=readCheckpoint(localStorage,GUIDED_CHECKPOINT_KEY,parseGuidedCheckpoint);setCheckpoint(saved);if(!saved.value){setStorageMessage(c.empty);return}setDraft(saved.value.draft);setStep(saved.value.step);setFailure(false);setTrialRaw(null);setStorageMessage(c.resumed)}catch{setStorageMessage(c.failure)}}
  const discardTrial=()=>{setTrialRaw(null);trialStart.current?.focus()}
  const format=(n:number)=>n.toLocaleString(oeLocale(),{maximumFractionDigits:2})
  const numeric=(key:ProjectParameter)=>{
@@ -68,7 +68,7 @@ export default function GuidedProject({onApply,openRequest,onClose}:Props){
    </div>
    <div className="oe-guide-actions"><button type="button" data-oe-guided-restart onClick={restart}>{t.restart}</button>{step>1&&<button type="button" data-oe-guided-back onClick={()=>setStep(s=>s-1)}>{t.previous}</button>}{step===1&&assumptions>0&&<button type="button" data-oe-guided-quick-review onClick={()=>setStep(4)}>{t.quickReview}</button>}{step<4?<button type="button" data-oe-guided-next onClick={()=>setStep(s=>s+1)}>{t.next}</button>:<button type="button" data-oe-guided-apply disabled={preview?.status!=='READY'} onClick={apply}>{t.apply}</button>}</div>
    </>}
-   <div className="oe-guide-actions"><button type="button" data-oe-guided-save onClick={saveDraft}>{c.draftSave}</button><button type="button" data-oe-guided-resume-saved onClick={resumeDraft}>{c.draftResume}</button></div>
+   <div className="oe-guide-actions"><button type="button" data-oe-guided-save disabled={saving} onClick={saveDraft}>{c.draftSave}</button><button type="button" data-oe-guided-resume-saved disabled={saving} onClick={resumeDraft}>{c.draftResume}</button></div>
    {storageMessage&&<p role="status">{storageMessage}</p>}
    <p className="oe-guide-foot">{c.draftLocal}</p>
   </dialog>

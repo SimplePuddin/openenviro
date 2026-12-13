@@ -5,6 +5,7 @@ import {fileURLToPath} from 'node:url';
 import ts from '../../../apps/web/node_modules/typescript/lib/typescript.js';
 import {CATALOG_DECODER_MODULE,catalogDecoderModule} from '../../../apps/web/build/presentationCatalogCodec.mjs';
 import {PRESENTATION_COPY_TABLES,compilePresentationCopies} from '../../../apps/web/build/presentationCopyTransform.mjs';
+import {compilePresentationAssets} from '../../../apps/web/build/compactPresentationAssets.mjs';
 import {INLINE_TRANSLATION_COMPONENTS,compileInlineTranslations} from '../../../apps/web/build/inlineTranslationTransform.mjs';
 import {compilePresentationProse} from '../../../apps/web/build/presentationLiteralTransform.mjs';
 import {PRESENTATION_GROUP_PREFIX,PRESENTATION_COPY_GROUPS,PRESENTATION_EXTRA_COPY_TABLES,createGroupedPresentationCopies} from '../../../apps/web/build/groupedPresentationCopyTransform.mjs';
@@ -30,14 +31,16 @@ const moduleUrl=(source:string,id:string,overrides:Record<string,string>={})=>{
   return dataUrl(code);
 };
 const overrides=Object.fromEntries(Object.keys(PRESENTATION_COPY_GROUPS).map(group=>{const id=PRESENTATION_GROUP_PREFIX+group;return [id,moduleUrl(groups.load(id)!,group+'.ts')]}));
-const evaluate=(source:string,id:string)=>import(moduleUrl(source,id,overrides));
+const entryPath='apps/web/src/projectEntryCopy.ts';
+const entryModule=(packed:boolean)=>moduleUrl(packed?groups.transform(sources.get(entryPath)!,entryPath)!.code:sources.get(entryPath)!,entryPath,overrides);
+const evaluate=(source:string,id:string,packed=false)=>import(moduleUrl(source,id,id==='apps/web/src/guidedProjectCopy.ts'?{...overrides,'./projectEntryCopy.ts':entryModule(packed)}:overrides));
 const fileFor=(source:string,id:string)=>ts.createSourceFile(id,source,ts.ScriptTarget.Latest,true,id.endsWith('.tsx')?ts.ScriptKind.TSX:ts.ScriptKind.TS);
 // Evaluate only the authored data declarations and generated data imports, never
 // component hooks or JSX. The normal browser gate exercises their real UI use.
 function dataDeclarations(source:string,id:string,names:readonly string[]){
   const file=fileFor(source,id),parts:string[]=[];
   for(const statement of file.statements){
-    if(ts.isImportDeclaration(statement)&&ts.isStringLiteral(statement.moduleSpecifier)&&statement.moduleSpecifier.text.startsWith('virtual:openenviro-presentation-'))parts.push(statement.getText(file));
+    if(ts.isImportDeclaration(statement)&&ts.isStringLiteral(statement.moduleSpecifier)&&(statement.moduleSpecifier.text.startsWith('virtual:openenviro-presentation-')||statement.moduleSpecifier.text==='./projectEntryCopy.ts'))parts.push(statement.getText(file));
     if(ts.isVariableStatement(statement))for(const declaration of statement.declarationList.declarations){
       if(ts.isIdentifier(declaration.name)&&declaration.initializer&&(names.includes(declaration.name.text)||declaration.name.text.startsWith('__oePresentationCopies')||declaration.name.text.startsWith('__oeTranslationTriples')))parts.push('const '+declaration.name.text+'='+declaration.initializer.getText(file)+';');
     }
@@ -65,7 +68,7 @@ test('grouped data preserves every authored string, array, field order and parti
     const source=sources.get(relative)!,packed=groups.transform(source,pathFor(relative));assert.ok(packed,relative);
     const expose='\nexport const values={'+names.join(',')+'};';
     const original=await evaluate(dataDeclarations(source,relative,names)+expose,relative);
-    const actual=await evaluate(dataDeclarations(packed.code,relative,names)+expose,relative);
+    const actual=await evaluate(dataDeclarations(packed.code,relative,names)+expose,relative,true);
     assert.deepEqual(actual.values,original.values,relative);
     assert.equal(JSON.stringify(actual.values),JSON.stringify(original.values),relative+' key and array order');
     for(const name of names)assert.equal(Object.getPrototypeOf(actual.values[name]),Object.getPrototypeOf(original.values[name]),relative+' '+name);
@@ -91,8 +94,10 @@ test('all packed inline EN/TR/DE arguments equal the originals at every current 
 
 test('startup and lazy presentation groups are distinct and introduce only the existing decoder dependency',()=>{
   assert.equal(new Set(allPaths).size,allPaths.length);
-  assert.deepEqual(Object.keys(PRESENTATION_COPY_GROUPS),['startup','engineering','policy','academy','water','mrf','ad','wte','report','sensitivity']);
+  assert.deepEqual(Object.keys(PRESENTATION_COPY_GROUPS),['startup','engineering','policy','academy','water','mrf','ad','wte','report','sensitivity','project']);
   assert.deepEqual(PRESENTATION_COPY_GROUPS.wte,['apps/web/src/wteCopy.ts','apps/web/src/thermalCopy.ts']);
+  assert.deepEqual(PRESENTATION_COPY_GROUPS.project,['apps/web/src/guidedProjectCopy.ts','apps/web/src/projectWorkspaceCopy.ts']);
+  for(const name of PRESENTATION_COPY_GROUPS.project)assert.ok(!PRESENTATION_COPY_GROUPS.startup.includes(name),name);
   assert.ok(!PRESENTATION_COPY_GROUPS.startup.includes('apps/web/src/thermalCopy.ts'));
   assert.ok(!PRESENTATION_COPY_GROUPS.startup.includes('apps/web/src/wteCopy.ts'));
   assert.ok(PRESENTATION_COPY_GROUPS.ad.includes('apps/web/src/adWorkspaceCopy.ts'));
@@ -175,3 +180,12 @@ test('sharing fixed copy payloads reduces emitted bytes without dropping any gro
   for(const group of Object.keys(PRESENTATION_COPY_GROUPS))grouped+=Buffer.byteLength(groups.load(PRESENTATION_GROUP_PREFIX+group)!);
   assert.ok(grouped+5000<independent,'Shared history yields substantial emitted-byte headroom');
 });
+
+test('project copy group saves emitted data bytes without moving either table into startup',()=>{
+  const emitted=(code:string,path:string)=>{let bytes=0;const result=compilePresentationAssets(code,path,(payload:Uint8Array)=>{bytes+=payload.length;return 'fixture'});assert.ok(result&&bytes>0,path);return bytes;};
+  const paths=PRESENTATION_COPY_GROUPS.project;
+  const separate=paths.reduce((sum,path)=>sum+emitted(compilePresentationCopies(sources.get(path)!,path)!.code,path),0);
+  const id=PRESENTATION_GROUP_PREFIX+'project',combined=emitted(groups.load(id)!,id);
+  assert.ok(combined+350<=separate,`Grouped ${combined}, separate ${separate}`);
+  for(const path of paths)assert.ok(groups.transform(sources.get(path)!,path)!.code.includes(JSON.stringify(id)));
+ });

@@ -2,7 +2,14 @@
 
 ## Unreleased — Development continuity and attribution
 
-### PR37A / OE-130 live city transaction owner (candidate)
+### PR37B / OE-130 locked project checkpoints (candidate)
+
+- Protect both explicit local checkpoint writes with native Web Locks and an exact-byte comparison inside the lock; refuse stale, busy or unsupported writes without dropping the draft.
+- Keep the V1 keys, archives, historical engines and explicit preview/apply flow. Capture the guided draft baseline before editing.
+- Group the two lazy project copy tables without losing authored strings or increasing hard budgets; add 13 core cases and extend existing online/offline browser checks.
+- Persistent live multi-writer transactions, legacy writers and external proposal approval remain separate work.
+
+### PR37A / OE-130 live city transaction owner (deployed)
 
 - Route shared city updates through a single in-memory owner; prepare an immutable, revision-bound candidate and consume it only through the explicit application action.
 - Reject stale, foreign and repeated candidate objects, and guard expert/saved scenario writes with the checked numerical boundary. Disable stale project and imported-file previews; read the actual committed revision.
