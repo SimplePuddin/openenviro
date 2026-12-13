@@ -126,6 +126,9 @@ jobs:
       - name: Verify owned compost and simultaneous biological design-day parity
         timeout-minutes: 5
         run: python -B tools/facility/verify_owned_compost.py --out "$RUNNER_TEMP/oe-projects/owned-compost-parity.json" --example-out "$RUNNER_TEMP/oe-projects/owned-compost-example.json" --joint-out "$RUNNER_TEMP/oe-projects/owned-biological-example.json"
+      - name: Verify owned thermal, direct landfill and four-process design-day parity
+        timeout-minutes: 5
+        run: python -B tools/facility/verify_owned_disposal.py --out "$RUNNER_TEMP/oe-projects/owned-disposal-parity.json" --example-out "$RUNNER_TEMP/oe-projects/owned-disposal-example.json" --joint-out "$RUNNER_TEMP/oe-projects/owned-four-process-example.json"
       - name: Verify V8 AD project archives and independent CLI replay
         run: python tools/projects/verify_ad_project.py --out "$RUNNER_TEMP/oe-projects/ad-project-archive.json"
       - name: Verify portable AD workbench controller
@@ -167,6 +170,9 @@ jobs:
             ${{ runner.temp }}/oe-projects/owned-compost-parity.json
             ${{ runner.temp }}/oe-projects/owned-compost-example.json
             ${{ runner.temp }}/oe-projects/owned-biological-example.json
+            ${{ runner.temp }}/oe-projects/owned-disposal-parity.json
+            ${{ runner.temp }}/oe-projects/owned-disposal-example.json
+            ${{ runner.temp }}/oe-projects/owned-four-process-example.json
             ${{ runner.temp }}/oe-projects/wte-project-archive.json
             ${{ runner.temp }}/oe-projects/OpenEnviro_AD_V8.html
           if-no-files-found: error

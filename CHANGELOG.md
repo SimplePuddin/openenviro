@@ -2,7 +2,13 @@
 
 ## Unreleased — Development continuity and attribution
 
-### PR38C / OE-210 owned compost and joint biological preview (candidate)
+### PR38D / OE-210 owned WtE, direct landfill and four-process preview (candidate)
+
+- Bind owned thermal and landfill destinations to unchanged WtE and landfill capacity engines; explicitly declare aggregate heating value, fossil carbon share, inert residual/P assumption, operation, density, cover and reserve. Refuse unowned inputs and insufficient thermal throughput.
+- Combine WtE, direct stored waste, AD, compost and unprocessed destinations in one selected design-day mass and six-element boundary; account for dry air and consumed oxygen separately. Annual landfill airspace only under the represented-year repeat assumption. No process output reuse, compliance or annual energy estimate.
+- Add 28 core cases and independent exact-source parity with 7 valid and 27 refusal cases. Preserve prior gates, archived engines and hosted bytes.
+
+### PR38C / OE-210 owned compost and joint biological preview (deployed)
 
 - Bind one owned compost feed to the existing mixing and CHON screening models with explicit water, oxidation and air declarations; preserve the six-element inventory and distinguish residual mass from finished compost.
 - Joint AD and compost preview counts the shared selected intake once, includes external water and consumed oxygen, and leaves all other destinations unprocessed. No annual estimate, residue credit or writeback.

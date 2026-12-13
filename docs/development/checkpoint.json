@@ -1,33 +1,33 @@
 {
   "schemaVersion": 1,
   "acceptedBaseline": {
-    "commit": "50dc554c68d2b84e1ec088166df49e6a9db0e804a7482c984d9821bf93e182ad",
-    "tree": "462830d8fd633cf0589966b6bf05e8e8170e71915a91564a5a7d70a6f7b31be5",
-    "sourceCount": 1045,
+    "commit": "6426799b34da7c7cea677278127951de6e0cb23f8fd49f2a6e56552d2a47ea45",
+    "tree": "15e2e5146685cf43e42211a6f5f6aec98e8d97bf2546585235e3a546a5eb93e7",
+    "sourceCount": 1051,
     "nativeStatus": "DEPLOYED_VERIFIED",
-    "sourceZipSha256": "baf50229074fb7ea7b1ccbe034b199c4c7dcf0efd4941ec9fb782546b027f9fb",
+    "sourceZipSha256": "5746c5486fdabafd589d2702dc424870dc2542a8ea98a50502c0151c7d87c17a",
     "ciRuns": {
-      "web": 49106577490,
-      "sdk": 49106577488
+      "web": 49109867228,
+      "sdk": 49109867230
     },
-    "typescriptTests": 3933,
+    "typescriptTests": 3963,
     "pythonTests": 448,
     "browserChecks": 248,
     "connectTools": 27,
     "shell": "285faf96d558b92cf3917eadd5072d34",
     "sourceZipScope": "CI_DEVELOPMENT_HANDOFF",
-    "sourceArtifactId": 16672982771,
+    "sourceArtifactId": 16675075395,
     "nativeReceiptPublished": true
   },
   "increment": {
-    "name": "PR38C / OE-210 owned compost and joint biological design-day preview",
+    "name": "PR38D / OE-210 owned WtE and direct landfill with four-process preview",
     "status": "CANDIDATE_UNTIL_EXACT_COMMIT_EVIDENCE",
     "scope": [
-      "Bind one owned compost destination to the unchanged mixing and CHON screening engines with exact four-input provenance, explicit oxidation proxy, pure added water and dry-air declarations. Conserve mass and six elements, retaining S, P and unknown dry inventory. No finished compost or annual estimate.",
-      "Replay both AD and compost plans on the same exact intake alternative; count selected waste once, convert AD kg/day to t/day, account for external water and consumed oxygen, preserve other destinations and outside selection.",
-      "Preserve all 3933 previous core identities; add 30 cases, 10 valid and 27 refusal cross-language comparisons, 2169 numeric fields and 24 actual CLI checks. Keep all native/CI/live gates and budgets. Print measured native resource schedule for throughput diagnosis without changing concurrency."
+      "Bind one thermal and one direct landfill owned destination to unchanged WtE and landfill capacity engines. Require aggregate heating value and fossil share, explicit inert P/unknown dry and no chlorine assumption; no auxiliary fuel or reagent. Refuse actual throughput shortfall.",
+      "One common AD, compost, WtE, direct storage and pending mass/element boundary. Distinguish storage from emissions or treatment; use only explicit represented-year repeat for landfill airspace, never annualize energy or biological output.",
+      "Preserve all 3963 prior core identities; add 28 tests, 7 valid and 27 refusal parity cases, 1706 numeric fields, 24 actual CLI checks. Preserve mandatory native/CI/live gates and frozen web/studio bytes. Keep measured serial schedule; no performance gain claimed."
     ],
-    "next": "OE-210 continuation: thermal and landfill adapters, transformed-output ownership, and an accessible user-facing integrated workflow within measured budgets. Durable global ledger, external scientific evidence and provider integration remain open."
+    "next": "OE-210 continuation: transformed-output ownership, explicit residue transfer and a user-facing integrated visual preview within measured budgets; other thermal modes and landfill gas/leachate remain open. Durable whole-live ownership, external scientific evidence and real provider integration remain separate."
   },
   "scientific": {
     "reference": "OPEN_REFERENCE_DISCREPANCY",
