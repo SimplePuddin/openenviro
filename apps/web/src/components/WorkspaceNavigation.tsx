@@ -66,6 +66,7 @@ export default function WorkspaceNavigation({connected,onNavigate}:{connected:bo
         {links.length===0&&<p className="oe-no-tools">{t.empty}</p>}
         {workspaceGroups.map(group=>{const entries=links.filter(item=>item.group===group);return entries.length>0&&<div className="oe-nav-group" key={group}><h2>{t[group]}</h2><ul>{entries.map(item=><li key={item.id}><a href={item.href} data-oe-nav={item.id} aria-current={current===item.id?'location':undefined} onClick={event=>navigate(event,item.href)}><Glyph name={item.icon}/><span>{item.title}</span><span className="oe-nav-chevron" aria-hidden="true">›</span></a></li>)}</ul></div>})}
       </nav>
+      <a data-oe-studios-link href={`${import.meta.env.BASE_URL}studios/`} target="_blank" rel="noopener noreferrer" className="oe-source-link"><span>{language === "tr" ? "Karar stüdyoları (çevrimiçi)" : language === "de" ? "Entscheidungsstudios (online)" : "Decision studios (online)"}</span><span aria-hidden="true">↗</span></a>
       <a href="https://github.com/SimplePuddin/openenviro" className="oe-source-link"><span>GitHub</span><span aria-hidden="true">↗</span></a>
     </div>
   </aside>

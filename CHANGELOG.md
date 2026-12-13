@@ -221,3 +221,9 @@ Public releases and their immutable source tags are the publication record. SDK 
 ## v0.1.0 — Public Preview
 
 - Population and waste calculation foundations with GitHub Pages deployment.
+
+## PR35C candidate (OE-110)
+
+- Preserve exact imported material bytes and reject invalid underflow. Add a reversible connected capacity study and replayable decision files.
+- Keep the existing material studio address, add localized main-workspace discovery, and retain standalone/Connect replay and all performance budgets.
+- Candidate only: publication and independent scientific acceptance require separate evidence.

@@ -2,12 +2,12 @@
 import {open,lstat,writeFile} from 'node:fs/promises';
 import {resolve} from 'node:path';
 import {fileURLToPath} from 'node:url';
-import {previewRouting} from '../studios/material-routing.mjs';
-import {readProjectJson,projectSha256} from '../../packages/core/src/projectArchiveFormat.ts';
+import {previewRouting,decodePlan} from '../studios/material-routing.mjs';
+import {projectSha256} from '../../packages/core/src/projectArchiveFormat.ts';
 import {calculateMrf} from '../../packages/core/src/mrf.ts';
 import {MRF_PROJECT_MODEL_FINGERPRINT} from '../../packages/core/src/mrfProjectIdentity.ts';
 import {createConnectedMaterialEngine} from '../studios/connected-material-engine.mjs';
-export const {inspectConnected,previewConnected}=createConnectedMaterialEngine({previewRouting,readProjectJson,projectSha256,calculateMrf,MRF_PROJECT_MODEL_FINGERPRINT});
+export const {inspectConnected,previewConnected}=createConnectedMaterialEngine({previewRouting,decodePlan,projectSha256,calculateMrf,MRF_PROJECT_MODEL_FINGERPRINT});
 const LIMIT=512*1024,OUTPUT_LIMIT=4*1024*1024;
 const need=(ok,msg)=>{if(!ok)throw new RangeError(msg);};
 async function inputFile(path,max){const s=await lstat(path);need(s.isFile()&&!s.isSymbolicLink()&&s.size<=max,'Invalid input file or size');const f=await open(path,'r');try{const b=Buffer.alloc(max+1);let n=0;while(n<b.length){const {bytesRead}=await f.read(b,n,b.length-n,null);if(!bytesRead)break;n+=bytesRead;}need(n<=max,'Input grew beyond size limit');return b.subarray(0,n);}finally{await f.close();}}

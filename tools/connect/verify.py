@@ -559,7 +559,7 @@ console.log(JSON.stringify({status:'PASS',resolved,catalog:catalog()}));
         digest = sha256(raw)
         expected = {"sha256": digest, "bytes": len(raw), "deltaWet": [-65, 75, 0, -10], "deltaWater": [-19, 24, 0, -5], "application": "NOT_APPLIED"}
         browser = read_json(report_file)
-        require(browser.get("status") == "PASS" and browser.get("scope") == "MATERIAL_ROUTING_STANDALONE_FILE_OFFLINE" and browser.get("checks") == 21 and browser.get("labSha256") == "b2b908ef2e92db58ae88026106bf49365b49b7735b44b098d9e1f33e35b4b379" and browser.get("decisionReplay") == expected, "Browser replay report differs from fresh downloaded record")
+        require(browser.get("status") == "PASS" and browser.get("scope") == "MATERIAL_ROUTING_STANDALONE_FILE_OFFLINE" and browser.get("checks") == 21 and browser.get("labSha256") == "06bcbb5ee7c2a814d1151a1d13e071cc6edd8792fca38bf3266632d54afb11b1" and browser.get("decisionReplay") == expected, "Browser replay report differs from fresh downloaded record")
         require(digest == "1704c587627dd0810251ba424199f05105a7d5134cd1f80110e6d75d2e8317d4" and raw == fixture.read_bytes(), "Synthetic browser decision differs from accepted exact fixture")
         parsed = read_json(decision)
         require(parsed["basis"]["archiveSha256"] == sha256(archive.read_bytes()) and parsed["application"] == "NOT_APPLIED" and parsed["authenticity"] == "NOT_ESTABLISHED" and [row["delta"]["wetMass"] for row in parsed["boundaries"]] == expected["deltaWet"] and [row["delta"]["waterMass"] for row in parsed["boundaries"]] == expected["deltaWater"], "Independent decision oracle mismatch")

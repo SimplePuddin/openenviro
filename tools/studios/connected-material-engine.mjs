@@ -1,5 +1,5 @@
 /** Portable exact connected-material solver. Node and browser supply the same model dependencies. */
-export function createConnectedMaterialEngine({previewRouting,readProjectJson,projectSha256,calculateMrf,MRF_PROJECT_MODEL_FINGERPRINT}){
+export function createConnectedMaterialEngine({previewRouting,decodePlan,projectSha256,calculateMrf,MRF_PROJECT_MODEL_FINGERPRINT}){
 const SCHEMA='openenviro-connected-material-plan-v1';
 const SCOPE='PROJECT_BOUND_CONNECTED_MATERIAL_PREVIEW';
 const LIMIT=512*1024;
@@ -18,12 +18,14 @@ function same(a,b){for(const [x,y] of [...FIELDS.map(k=>[a[k],b[k]]),...ELEMENTS
 function declaration(v){exact(v,['kind','citation'],'provenance');need(['SYNTHETIC','ASSUMPTION','MEASURED','PUBLISHED'].includes(v.kind)&&typeof v.citation==='string'&&v.citation.trim()&&[...v.citation].length<=512&&!/[\x00-\x1f\x7f]/.test(v.citation),'Explicit facility provenance required');return v;}
 function allocation(v){for(const a of rows(v,1,30,'allocations')){exact(a,['componentId','fraction'],'allocation');id(a.componentId);}}
 function validateStage(s){exact(s,['id','capacityTonnesPerHour','operatingHours','availabilityFraction','products','otherOutflow'],'stage');id(s.id);for(const p of rows(s.products,1,8,'products')){exact(p,['id','targetComponentIds','allocations'],'product');id(p.id);for(const c of rows(p.targetComponentIds,1,30,'targets'))id(c);allocation(p.allocations);}exact(s.otherOutflow,['id','allocations'],'other outflow');id(s.otherOutflow.id);allocation(s.otherOutflow.allocations);}
-function boundPlan(bytes){need(bytes instanceof Uint8Array&&bytes.length>0&&bytes.length<=LIMIT,'Invalid connected plan size');return readProjectJson(bytes);}
+function boundPlan(bytes){need(bytes instanceof Uint8Array&&bytes.length>0&&bytes.length<=LIMIT,'Invalid connected plan size');return decodePlan(bytes);}
 function basis(r){return {archiveSha256:r.basis.archiveSha256,routingPlanSha256:r.planSha256,mrfProjectFingerprint:MRF_PROJECT_MODEL_FINGERPRINT,periodDays:1,unit:'t/day'};}
 function componentMap(r){return r.source.components.map(c=>({id:`c${c.componentIndex}`,componentIndex:c.componentIndex,componentName:c.componentName}));}
 async function inspectConnected(archive,routingPlan){const r=await previewRouting(archive,routingPlan);return {status:'PLAN_REQUIRED',scope:SCOPE,basis:basis(r),projectBasis:r.basis,components:componentMap(r),inlets:r.destinations.filter(d=>d.disposition==='FACILITY_INLET'),planTemplate:{schema:SCHEMA,basis:basis(r),entryRoutes:[],facilities:[]}};}
 async function previewConnected(archive,routingPlan,planBytes){
- const r=await previewRouting(archive,routingPlan),b=basis(r),p=exact(boundPlan(planBytes),['schema','basis','entryRoutes','facilities'],'connected plan');
+ need(planBytes instanceof Uint8Array&&planBytes.length>0&&planBytes.length<=LIMIT,'Invalid connected plan size');planBytes=new Uint8Array(planBytes);
+ const p=exact(boundPlan(planBytes),['schema','basis','entryRoutes','facilities'],'connected plan');
+ const r=await previewRouting(archive,routingPlan),b=basis(r);
  need(p.schema===SCHEMA,'Unsupported connected plan');exact(p.basis,Object.keys(b),'basis');need(Object.keys(b).every(k=>p.basis[k]===b[k]),'Stale or mismatched connected plan basis');
  const cmap=componentMap(r),initial=()=>cmap.map(c=>({id:c.id,...zero()}));
  const facilities=rows(p.facilities,1,4,'facilities'),index=new Map(),incoming=new Map(),inCount=new Map();let stages=0;

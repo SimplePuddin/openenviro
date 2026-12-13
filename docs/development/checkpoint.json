@@ -1,14 +1,14 @@
 {
   "schemaVersion": 1,
   "acceptedBaseline": {
-    "commit": "8d5797e02637c152586fe84a005ed9eed6156ff987d39625482b146df4a6601f",
-    "tree": "c463d2c1f1309ee6a29d4b9406fd952792d25382c8118028e2c2f82e4f1add27",
-    "sourceCount": 996,
+    "commit": "8e6bb6ee37f246a2b853625f76e952fea831c13e68b10e460e45dcd601f567dd",
+    "tree": "0fea64c7031dad91ac1d6a657f5f9f328b56ac6c8f877e3926bf7714b6392ae3",
+    "sourceCount": 1003,
     "nativeStatus": "DEPLOYED_VERIFIED",
-    "sourceZipSha256": "aef8ad211b15a5d44af1db252b5bd4f68c5f1dea102cd915a3297b0519bddb1b",
+    "sourceZipSha256": "29b4cb40702678b76142da6f64625c4fa3a6d7767474f52ee942207c4222d6e4",
     "ciRuns": {
-      "web": 49050785788,
-      "sdk": 49050785761
+      "web": 49057509025,
+      "sdk": 49057508997
     },
     "typescriptTests": 3732,
     "pythonTests": 440,
@@ -16,19 +16,18 @@
     "connectTools": 27,
     "shell": "79634b9340099976ae1b0ee8ed9c6038",
     "sourceZipScope": "CI_DEVELOPMENT_HANDOFF",
-    "sourceArtifactId": 16649840473,
+    "sourceArtifactId": 16652845587,
     "nativeReceiptPublished": true
   },
   "increment": {
-    "name": "PR35A / OE-100 evidence continuity",
+    "name": "PR35C / OE-110 connected study discovery",
     "status": "CANDIDATE_UNTIL_EXACT_COMMIT_EVIDENCE",
     "scope": [
-      "Bind every core case and source file to a reviewed identity inventory; require fresh TAP and event evidence.",
-      "Read exact committed Git blobs in bounded batches.",
-      "Separate remote acceptance, local synchronization, post-sync verification and backup completion.",
-      "Preserve all PR34B performance and acceptance gates, with no product byte changes."
+      "Integrate FIX2 laboratory-verified immutable source identity and exact plan replay, reversible capacity study and explicit decision without application.",
+      "Serve the byte-pinned connected workspace at the existing material-routing URL; keep original standalone material build and Connect replay.",
+      "Provide localized online catalog discovery from the application in a separate tab; keep all hard production budgets and native/CI/live gates."
     ],
-    "next": "OE-110: close immutable source and exact imported-plan replay defects, add reversible study decisions and hosted discovery under the existing material URL and budgets."
+    "next": "OE-120: review the separate universal kernel prototype and implement a bounded parameter/dependency engine slice only after exact acceptance."
   },
   "scientific": {
     "reference": "OPEN_REFERENCE_DISCREPANCY",
@@ -36,9 +35,9 @@
     "stable": "BLOCKED_EXTERNAL_ACCEPTANCE"
   },
   "compatibility": {
-    "webBytesFrozen": true,
+    "webBytesFrozen": false,
     "archives": "V1-V9",
-    "connect": "0.1.0-alpha.9 accepted, 27 read-only tools; unchanged",
+    "connect": "0.1.0-alpha.9 local candidate, 27 read-only tools; no registry publication",
     "publishedTagsUnchanged": true,
     "rename": "deferred until approved final migration",
     "license": "INTERIM_PUBLIC_SOURCE_NEW_RIGHTS_RESERVED_PRIOR_MIT_PRESERVED"
