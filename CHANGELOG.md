@@ -2,7 +2,13 @@
 
 ## Unreleased — Development continuity and attribution
 
-### PR38B / OE-210 owned AD reactor preview (candidate)
+### PR38C / OE-210 owned compost and joint biological preview (candidate)
+
+- Bind one owned compost feed to the existing mixing and CHON screening models with explicit water, oxidation and air declarations; preserve the six-element inventory and distinguish residual mass from finished compost.
+- Joint AD and compost preview counts the shared selected intake once, includes external water and consumed oxygen, and leaves all other destinations unprocessed. No annual estimate, residue credit or writeback.
+- Add 30 core tests and source-bound independent parity, retain every acceptance gate and budget. Print measured native execution schedule; no unmeasured speedup asserted.
+
+### PR38B / OE-210 owned AD reactor preview (deployed)
 
 - Replay one owned AD destination from the exact four upstream inputs and a strict fifth declaration file; preserve the existing AD calculation and archive identities.
 - Verify owned VS and CHONS limits, external water, pre-combustion reactor mass and six elemental balances. Leave other terminal allocations unprocessed; no annual process extrapolation or reuse credit.

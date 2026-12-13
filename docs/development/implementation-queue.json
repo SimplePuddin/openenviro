@@ -1,6 +1,6 @@
 {
   "schemaVersion": 1,
-  "reviewScope": "PR38B_CANDIDATE_SOURCE",
+  "reviewScope": "PR38C_CANDIDATE_SOURCE",
   "items": [
     {
       "id": "OE-100",
@@ -50,7 +50,7 @@
       "dependsOn": [
         "OE-120"
       ],
-      "scope": "PR37A\u2013E deployed: city owner, locked revisioned explicit checkpoints, compensated V2-V7 lab operations and external city edit consent. Durable whole-live ledger, uncoordinated writers, detached V8/V9 and provider integration remain open.",
+      "scope": "PR37A–E deployed: city owner, locked revisioned explicit checkpoints, compensated V2-V7 lab operations and external city edit consent. Durable whole-live ledger, uncoordinated writers, detached V8/V9 and provider integration remain open.",
       "findings": [
         "F08"
       ],
@@ -58,15 +58,15 @@
     },
     {
       "id": "OE-210",
-      "status": "CANDIDATE_OWNED_AD_REACTOR",
+      "status": "CANDIDATE_JOINT_BIOLOGICAL_DESIGN_DAY",
       "dependsOn": [
         "OE-130"
       ],
-      "scope": "PR38A deployed exhaustive terminal ledger. PR38B binds one owned AD destination to the existing AD solver with explicit VS/CHONS settings, independently closes reactor and selected mass and six element inventories. Other destinations unprocessed; no annual process output or writeback.",
+      "scope": "PR38A/B deployed terminal intake and owned AD. PR38C adds existing compost mixing/CHON reaction screening and a single common AD+compost preview with mass/element conservation and no duplicate destination spending. No finished compost yield, annual operation, residue reuse or UI.",
       "findings": [
         "F09"
       ],
-      "acceptance": "28 additive core cases, six positive and 22 refusal cross-language cases, 2027 numeric fields, 14 CLI checks, independent glucose and cysteine molar oracles and exact-source native and SDK CI evidence. All prior gates and budgets preserved; other process adapters, transformed output ownership and UI remain open."
+      "acceptance": "30 additive core cases, 10 valid and 27 refusal cross-language cases, 2169 numeric fields, 24 real CLI checks, independent mix and CHON arithmetic and joint mass/element oracles. Prior source and browser identities, exact native and CI/live gates and hard budgets retained. Thermal/landfill adapters and transformed outputs remain open."
     },
     {
       "id": "OE-220",
