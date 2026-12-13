@@ -34,3 +34,7 @@ The project is public and the official application is free to use. Follow [the i
 - Read [compiler lab](docs/development/compiler-lab.md). The static preflight is additive to the browser gate. At 90% of any production budget plan headroom before large new features; never raise hard limits silently. Hosted cache replay must not publish dependency tarballs or runtimes until redistribution rights and corresponding-source obligations are resolved.
 
 - Keep the [deployment verification contract](docs/development/deployment-verification.md) synchronized with the actual production wire format. Exercise the real decoder on each built distribution in static preflight; require complete local/live byte equality and strictly parsed raw native browser evidence. Normalize Windows CRLF without loosening result acceptance.
+
+## Throughput without weaker acceptance
+
+Use the [verification throughput contract](docs/development/verification-throughput.md). Group tightly coupled user-facing work (engine, editor, export, replay and tests) in a single candidate whenever its failure boundaries are diagnosable. Do not create separate commits merely to inflate counts. Keep the acceptance transaction isolated and exact: bounded native/hosted overlap, source/installed protocol checks with a resource-aware serial fallback, lockfile-keyed dependency downloads only, one fresh native production build with a second independent CI build and exact live byte comparison. No cached test results.

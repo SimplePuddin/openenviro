@@ -102,4 +102,85 @@ class RemoteGateTests(unittest.TestCase):
         self.assertEqual(data[EXPECTED_WORKFLOWS[0]]['status'],'FAIL')
         self.assertEqual(data[EXPECTED_WORKFLOWS[1]]['status'],'MISSING')
 
+
+
+class ReusedPreflightTests(unittest.TestCase):
+    def test_exact_fresh_same_transaction_receipt(self):
+        from quality import verify_reused_preflight
+        with tempfile.TemporaryDirectory() as tmp:
+            base=Path(tmp); root=base/'repo';root.mkdir();path=base/'early.json'
+            fresh={'status':'PASS','commit':'a'*64,'tree':'b'*64,'distSha256':'c'*64}
+            path.write_text(json.dumps(fresh),encoding='utf-8');verify_reused_preflight(root,path,fresh)
+            for change in ({'distSha256':'d'*64},{'tree':'d'*64},{'commit':'d'*64},{'status':'FAIL'}):
+                with self.subTest(change=change),self.assertRaises(ValueError):verify_reused_preflight(root,path,{**fresh,**change})
+            local=root/'early.json';local.write_text(json.dumps(fresh),encoding='utf-8')
+            with self.assertRaises(ValueError):verify_reused_preflight(root,local,fresh)
+            with self.assertRaises(ValueError):verify_reused_preflight(root,base/'missing.json',fresh)
+
+class NativeScheduleTests(unittest.TestCase):
+    def test_low_memory_fallback_and_failure(self):
+        from quality import run_native_pair
+        calls=[]
+        def web(n):
+            calls.append(('web',n))
+            return 'checked'
+        def connect(n):
+            calls.append(('connect',n))
+            return 'accepted'
+        products,acceptance,timing=run_native_pair(web,connect,1)
+        self.assertEqual((products,acceptance),('checked','accepted'))
+        self.assertEqual(calls,[('web',1),('connect',1)])
+        self.assertFalse(timing['parallel'])
+        with self.assertRaises(ValueError):
+            run_native_pair(web,connect,5)
+        def fail(n):
+            raise RuntimeError('gate failed')
+        with self.assertRaisesRegex(RuntimeError,'gate failed'):
+            run_native_pair(fail,connect,2)
+        self.assertEqual(len(calls),2)
+
+    def test_budget_is_shared_and_failure_propagates(self):
+        from quality import run_native_pair
+        from threading import Barrier
+        for cap in (3,4):
+            barrier=Barrier(2,timeout=10)
+            def operation(n):
+                barrier.wait()
+                return n
+            w,c,timing=run_native_pair(operation,operation,cap)
+            self.assertTrue(timing['parallel'])
+            self.assertEqual((w+c,c),(cap,2))
+        def fail(n):
+            raise RuntimeError('failure')
+        for pair in [(fail,lambda n: n),(lambda n:n,fail)]:
+            with self.assertRaisesRegex(RuntimeError,'failure'):
+                run_native_pair(*pair,4)
+
+
+    def test_joint_run_rejects_mixed_transactions_before_launch(self):
+        from quality import native_web_and_connect
+        from types import SimpleNamespace
+        with tempfile.TemporaryDirectory() as tmp:
+            base=Path(tmp)
+            for name in ('repo','run','other'):
+                (base/name).mkdir()
+            early=base/'run/early.json'
+            early.write_text('{}')
+            args=SimpleNamespace(serial=False,connect_browser=base/'other',reuse_preflight=early)
+            with self.assertRaisesRegex(ValueError,'one transaction'):
+                native_web_and_connect(base/'repo',base/'run/quality',args,'a'*64)
+
+    def test_failure_notifies_other_lane(self):
+        from quality import run_native_pair
+        from threading import Event
+        stop=Event()
+        def web(n):
+            raise RuntimeError('web failed')
+        def connect(n):
+            self.assertTrue(stop.wait(5))
+        with self.assertRaisesRegex(RuntimeError,'web failed'):
+            run_native_pair(web,connect,4,stop)
+        self.assertTrue(stop.is_set())
+
+
 if __name__=='__main__': unittest.main()

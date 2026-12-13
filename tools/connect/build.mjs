@@ -48,6 +48,17 @@ const skill=join(root,'skills/openenviro');if(!existsSync(join(skill,'SKILL.md')
 const lock=JSON.parse(readFileSync(join(app,'package-lock.json'),'utf8'));
 for(const [path,meta] of Object.entries(lock.packages??{})){if(!path||meta.dev===true||!path.startsWith('node_modules/'))continue;if(!existsSync(join(app,path)))throw new Error('Locked production dependency is not installed: '+path);cpSync(join(app,path),join(output,path),{recursive:true,filter:path=>!path.includes(sep+'.cache'+sep)});}
 const built=await import(pathToFileURL(join(dest,'facade.mjs')).href);
+const Ajv2020=createRequire(join(output,'package.json'))('ajv/dist/2020.js').default;
+const ajv=new Ajv2020({allErrors:true,strict:true,allowUnionTypes:true,validateFormats:false});
+for(const tool of built.listTools()){ajv.compile(tool.inputSchema);ajv.compile(tool.outputSchema);}
+ajv.compile(built.RESULT_SCHEMA);
+// Fail the build even for an unused schema rejected by the actual MCP SDK.
+const {AjvJsonSchemaValidator}=await import(pathToFileURL(createRequire(join(output,'package.json')).resolve('@modelcontextprotocol/server/validators/ajv')).href);
+const sdkValidator=new AjvJsonSchemaValidator();
+for(const tool of built.listTools()){
+  const validate=sdkValidator.getValidator(tool.outputSchema);
+  if(validate({}).valid!==false)throw Error('MCP schema accepted an empty envelope: '+tool.name);
+}
 writeFileSync(join(output,'TOOL_CATALOG.json'),JSON.stringify(built.catalog(),null,2)+'\n');
 for(const name of [...sourceFiles,'sharedMaterialRouting.mjs','sharedMaterialDecision.mjs']){const result=spawnSync(process.execPath,['--check',join(dest,name)],{encoding:'utf8'});if(result.status!==0)throw new Error('Built module syntax failed: '+name+' '+result.stderr);}
 console.log(JSON.stringify({status:'PASS',package:pkg.name,version:pkg.version,tools:built.listTools().map(t=>t.name),coreModules:walk(coreDest).filter(p=>p.endsWith('.js')).length,sourceFiles:sourceFiles.length,output}));

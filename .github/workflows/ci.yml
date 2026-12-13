@@ -47,7 +47,7 @@ jobs:
           python-version: "3.13"
 
       - name: Install dependencies
-        run: npm --prefix apps/web ci
+        run: npm --prefix apps/web ci --prefer-offline
 
       - name: Test development evidence tooling
         run: python -B tools/development/ci_preflight.py
@@ -73,11 +73,8 @@ jobs:
           if-no-files-found: warn
           retention-days: 14
 
-      - name: Build exact optional Studio for hosted catalog
-        run: node tools/studios/build_city_thermal.mjs . "$RUNNER_TEMP/OpenEnviro_City_Thermal_Studio.html"
-
-      - name: Build exact material routing Studio for hosted catalog
-        run: node tools/studios/build_material_routing.mjs . "$RUNNER_TEMP/OpenEnviro_Material_Routing_Studio.html"
+      - name: Compile both hosted studios in one TypeScript program
+        run: node tools/studios/build_studios.mjs . "$RUNNER_TEMP/OpenEnviro_City_Thermal_Studio.html" "$RUNNER_TEMP/OpenEnviro_Material_Routing_Studio.html"
 
       - name: Stage core-identical Pages and separate optional catalog
         run: python -B tools/studios/hosted_catalog.py --dist apps/web/dist --studio "$RUNNER_TEMP/OpenEnviro_City_Thermal_Studio.html" --material-studio "$RUNNER_TEMP/OpenEnviro_Material_Routing_Studio.html" --out "$RUNNER_TEMP/oe-pages" --commit "$GITHUB_SHA" --report "$RUNNER_TEMP/oe-hosted-catalog.json"

@@ -34,3 +34,11 @@ test('canonical input hash ignores object key order',async()=>{const a=await exe
 test('catalog is exactly twenty-seven pure local tools',()=>{const tools=listTools();assert.equal(tools.length,27);assert.equal(new Set(tools.map(t=>t.name)).size,27);assert.ok(tools.every(t=>t.annotations.readOnlyHint&&!t.annotations.destructiveHint&&!t.annotations.openWorldHint));assert.equal(catalog().networkRequired,false);});
 test('tool catalog snapshots are independent copies',()=>{const copy=listTools();copy[0].name='corrupt';assert.ok(!listTools().some(t=>t.name==='corrupt'));});
 test('model fingerprints match actual frozen LF numerical sources',()=>{for(const [tool,sources] of Object.entries(MODEL_SOURCES)){for(const [name,hash] of Object.entries(sources)){const text=readFileSync(new URL('../../core/src/'+name,import.meta.url),'utf8').replaceAll('\r\n','\n');assert.equal(createHash('sha256').update(text).digest('hex'),hash);}assert.equal(MODEL_FINGERPRINTS[tool],digest(sources));}});
+
+// Lazy runtime compilation must not hide an invalid unused catalog schema.
+test('all 54 advertised schemas compile under the exact runtime policy',()=>{
+  const ajv=new Ajv2020({allErrors:true,strict:true,allowUnionTypes:true,validateFormats:false});
+  const tools=listTools();assert.equal(tools.length,27);
+  for(const tool of tools){assert.equal(typeof ajv.compile(tool.inputSchema),'function');assert.equal(typeof ajv.compile(tool.outputSchema),'function');}
+  assert.equal(typeof ajv.compile(RESULT_SCHEMA),'function');
+});

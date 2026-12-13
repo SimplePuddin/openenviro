@@ -22,7 +22,8 @@ const waste = { population: 100000, wasteRate: 0.85 };
 const modelCases = JSON.parse(await readFile(new URL('../../../data/connect/model-cases.json', import.meta.url), 'utf8')).cases;
 
 async function connect(t, era = 'modern', target = entry) {
-  const env = { ...getDefaultEnvironment(), ...(process.env.NODE_OPTIONS ? { NODE_OPTIONS: process.env.NODE_OPTIONS } : {}) };
+  const env = { ...getDefaultEnvironment(),
+    ...(process.env.NODE_COMPILE_CACHE ? { NODE_COMPILE_CACHE: process.env.NODE_COMPILE_CACHE } : {}), ...(process.env.NODE_OPTIONS ? { NODE_OPTIONS: process.env.NODE_OPTIONS } : {}) };
   const transport = new StdioClientTransport({ command: process.execPath, args: [target], env, stderr: 'pipe', maxBufferSize: 3 * LIMITS.outputBytes + 65536 });
   let stderr = '';
   transport.stderr.on('data', (data) => { stderr += data.toString(); });

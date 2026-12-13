@@ -8,6 +8,9 @@ pack/install/audit are deliberately separate package-management operations.
 from __future__ import annotations
 
 import argparse
+from concurrent.futures import FIRST_COMPLETED, ThreadPoolExecutor, wait
+import tempfile
+import threading
 from datetime import datetime, timezone
 import hashlib
 import json
@@ -20,6 +23,9 @@ import subprocess
 import sys
 import time
 from typing import Any
+
+sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "development"))
+from task_runner import worker_budget
 
 ACCEPTED_BASE = "605cdbf202bc4d34adc406cd7e6b15ce60fd3fb84d3277ecbdf653dbc888e310"
 PACKAGE_NAME = "@simplepuddin/openenviro-connect"
@@ -102,7 +108,7 @@ def source_snapshot(root: Path) -> dict[str, Any]:
     return {"sourceDigest": sha256(digest_input), "files": {key: files[key] for key in sorted(files)}, "fileCount": len(files)}
 
 
-def parse_tap(stdout: str) -> dict[str, int]:
+def parse_tap(stdout: str) -> dict[str, Any]:
     values = {}
     for name in ("tests", "pass", "fail", "cancelled", "skipped", "todo"):
         matches = re.findall(rf"^# {name} (\d+)\s*$", stdout, flags=re.MULTILINE)
@@ -110,7 +116,23 @@ def parse_tap(stdout: str) -> dict[str, int]:
         values[name] = int(matches[0])
     require(values["tests"] > 0 and values["pass"] == values["tests"], "TAP tests did not all pass")
     require(all(values[name] == 0 for name in ("fail", "cancelled", "skipped", "todo")), "TAP suite contains failures, cancellations, skipped or todo cases")
-    return {"tests": values["tests"], "passed": values["pass"], "failed": 0, "cancelled": 0, "skipped": 0, "todo": 0}
+    text = stdout.replace("\r\n", "\n")
+    require(text.startswith("TAP version 13\n") and text.count("TAP version 13\n") == 1,
+            "Expected a single Node TAP stream")
+    require(re.findall(r"^1\.\.(\d+)[ \t]*$", text, re.M) == [str(values["tests"])],
+            "TAP plan is missing or inconsistent")
+    require(re.findall(r"^# suites (\d+)$", text, re.M) == ["0"] and
+            re.search(r"^# duration_ms [0-9]+(?:\.[0-9]+)?\n?\Z", text, re.M),
+            "Truncated or nested TAP stream")
+    require(not re.search(r"^\s*(?:not ok\b|Bail out!|ok .* # (?:SKIP|TODO)\b)", text, re.I | re.M),
+            "Rejected negative or skipped TAP event")
+    rows = re.findall(r"^ok (\d+) - (.+)$", text, re.M)
+    require([i for i, _ in rows] == [str(i) for i in range(1, values["tests"]+1)],
+            "Missing, duplicated or misnumbered TAP events")
+    names = sorted(name for _, name in rows)
+    require(len(set(names)) == len(names), "Duplicate test identity")
+    identity = sha256(("\n".join(names)+"\n").encode("utf-8"))
+    return {"namesSha256": identity, "tests": values["tests"], "passed": values["pass"], "failed": 0, "cancelled": 0, "skipped": 0, "todo": 0}
 
 
 def failure_excerpt(stdout: str, stderr: str) -> str:
@@ -144,8 +166,15 @@ def failure_excerpt(stdout: str, stderr: str) -> str:
 
 
 class Verifier:
-    def __init__(self, root: Path, output: Path, browser_dir: Path):
+    def __init__(self, root: Path, output: Path, browser_dir: Path, serial: bool = False, max_workers: int = 4):
         self.root, self.output, self.browser_dir = root, output, browser_dir
+        self.workers = 1 if serial else worker_budget(cap=max_workers)
+        self.pair_workers = min(self.workers, 2)
+        self.inventory = read_json(Path(__file__).with_name("test-inventory.json"))
+        self.event_lock = threading.Lock()
+        self.process_lock = threading.RLock()
+        self.active = set()
+        self.stopping = False
         self.logs = output / "logs"
         self.logs.mkdir()
         self.node = shutil.which("node")
@@ -155,7 +184,7 @@ class Verifier:
         self.base_env = dict(os.environ)
         # Host proxy spelling can produce npm warnings before its JSON output.
         for key in list(self.base_env):
-            if key.upper() in {"NPM_CONFIG_HTTP_PROXY", "NODE_OPTIONS", "OE_CONNECT_PACKAGE_ROOT", "OPENENVIRO_CONNECT_CLI", "OPENENVIRO_CONNECT_CLI_ENTRY", "OPENENVIRO_CONNECT_MCP_ENTRY"}:
+            if key.upper() in {"NPM_CONFIG_HTTP_PROXY", "NODE_OPTIONS", "NODE_COMPILE_CACHE", "OE_CONNECT_PACKAGE_ROOT", "OPENENVIRO_CONNECT_CLI", "OPENENVIRO_CONNECT_CLI_ENTRY", "OPENENVIRO_CONNECT_MCP_ENTRY"}:
                 self.base_env.pop(key)
         self.base_env.update({"NO_COLOR": "1", "npm_config_update_notifier": "false", "npm_config_fund": "false", "PYTHONDONTWRITEBYTECODE": "1"})
         self.runtime_env = dict(self.base_env)
@@ -168,19 +197,44 @@ class Verifier:
             "source": {"baseCommit": None, "acceptedBase": ACCEPTED_BASE, "sourceDigest": None},
             "suites": {}, "toolNames": [], "requiredCaseIds": [], "package": None,
             "networkDuringRuntime": False, "runtimeNetworkBarrier": "tools/connect/deny_net.mjs",
-            "events": [], "errors": [],
+            "events": [], "errors": [], "parallelGroups": [], "workGroups": [],
         }
         self.current_step = "initialization"
         self.before: dict[str, Any] | None = None
         self.write_report()
 
     def write_report(self) -> None:
-        write_json(self.output / "report.json", self.report)
+        temporary = self.output / "report.json.tmp"
+        write_json(temporary, self.report)
+        os.replace(temporary, self.output / "report.json")
+
+    @staticmethod
+    def terminate(process):
+        if process.poll() is not None:
+            return
+        try:
+            if os.name == "nt":
+                subprocess.run(["taskkill", "/PID", str(process.pid), "/T", "/F"],
+                               stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL, timeout=15, check=False)
+            else:
+                os.killpg(process.pid, signal.SIGKILL)
+        except (OSError, subprocess.SubprocessError):
+            pass
+        if process.poll() is None:
+            process.kill()
+
+    def cancel(self):
+        with self.process_lock:
+            self.stopping = True
+            active = list(self.active)
+        for process in active:
+            self.terminate(process)
 
     def run(self, name: str, command: list[str | Path], *, cwd: Path | None = None,
             env: dict[str, str] | None = None, input_text: str | None = None,
             expected: tuple[int, ...] = (0,), timeout: int = 180) -> subprocess.CompletedProcess[str]:
-        self.current_step = name
+        if threading.current_thread() is threading.main_thread():
+            self.current_step = name
         args = [str(value) for value in command]
         stdout_path, stderr_path = self.logs / f"{name}.stdout.txt", self.logs / f"{name}.stderr.txt"
         require(not stdout_path.exists() and not stderr_path.exists(), f"Duplicate gate command name: {name}")
@@ -190,25 +244,32 @@ class Verifier:
             options["creationflags"] = subprocess.CREATE_NEW_PROCESS_GROUP
         else:
             options["start_new_session"] = True
-        process = subprocess.Popen(args, **options)
+        with self.process_lock:
+            require(not self.stopping, "Verification cancelled")
+            process = subprocess.Popen(args, **options)
+            self.active.add(process)
         timed_out = False
         try:
+            if self.stopping:
+                self.terminate(process)
             stdout, stderr = process.communicate(input_text, timeout=timeout)
         except subprocess.TimeoutExpired:
             timed_out = True
-            if os.name == "nt":
-                subprocess.run(["taskkill", "/PID", str(process.pid), "/T", "/F"], stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL, timeout=15, check=False)
-            else:
-                try:
-                    os.killpg(process.pid, signal.SIGKILL)
-                except ProcessLookupError:
-                    pass
+            self.terminate(process)
             stdout, stderr = process.communicate(timeout=15)
+        except BaseException:
+            self.terminate(process)
+            process.wait(timeout=15)
+            raise
+        finally:
+            with self.process_lock:
+                self.active.discard(process)
         stdout_path.write_text(stdout, encoding="utf-8", newline="\n")
         stderr_path.write_text(stderr, encoding="utf-8", newline="\n")
         event = {"command": name, "returncode": process.returncode, "seconds": round(time.monotonic() - started, 3), "stdout": stdout_path.relative_to(self.output).as_posix(), "stderr": stderr_path.relative_to(self.output).as_posix(), "runtimeNetworkDenied": env is not None and env.get("NODE_OPTIONS") == self.runtime_env["NODE_OPTIONS"]}
-        self.report["events"].append(event)
-        self.write_report()
+        with self.event_lock:
+            self.report["events"].append(event)
+            self.write_report()
         if timed_out or process.returncode not in expected:
             detail = failure_excerpt(stdout, stderr)
             if detail:
@@ -225,9 +286,95 @@ class Verifier:
         self.write_report()
         print(f"CONNECT {case_id}: PASS", flush=True)
 
-    def node_tests(self, name: str, files: list[str], env: dict[str, str]) -> dict[str, int]:
-        result = self.run(name, [self.node, "--test", "--test-reporter=tap", *files], env=env, timeout=600)
-        return parse_tap(result.stdout)
+    def group(self, name, keys, execute, limit=None):
+        """Submit only a bounded window. Drain running commands on failure, never retry."""
+        keys = tuple(keys)
+        require(keys and len(keys) == len(set(keys)), "Missing or duplicate group commands")
+        workers = min(limit or self.workers, self.workers, len(keys))
+        self.current_step = name
+        start = time.monotonic()
+        pending, results = {}, {}
+        iterator = iter(keys)
+        try:
+            with ThreadPoolExecutor(max_workers=workers) as pool:
+                while True:
+                    while len(pending) < workers:
+                        key = next(iterator, None)
+                        if key is None:
+                            break
+                        pending[pool.submit(execute, key)] = key
+                    if not pending:
+                        break
+                    for future in wait(pending, return_when=FIRST_COMPLETED).done:
+                        key = pending.pop(future)
+                        try:
+                            results[key] = future.result()
+                        except BaseException:
+                            self.cancel()
+                            raise
+            require(set(results) == set(keys), "Incomplete command group: " + name)
+        finally:
+            self.report["workGroups"].append({
+                "name": name, "workers": workers, "planned": len(keys),
+                "verified": [key for key in keys if key in results],
+                "seconds": round(time.monotonic()-start, 3),
+                "status": "PASS" if len(results) == len(keys) else "FAIL",
+            })
+            self.write_report()
+        return {key: results[key] for key in keys}
+
+    def node_tests(self, name, files, env):
+        # No test-result reuse. Each suite starts with a private empty V8 cache,
+        # removed before the next distribution and never included in artifacts.
+        with tempfile.TemporaryDirectory(prefix="oe-suite-") as temp:
+            isolated = dict(env, TMPDIR=temp, TEMP=temp, TMP=temp)
+            if name.endswith(("-cli-tests", "-mcp-tests")):
+                isolated["NODE_COMPILE_CACHE"] = str(Path(temp) / "bytecode")
+            result = self.run(name, [self.node, "--test", "--test-concurrency=1",
+                                    "--test-reporter=tap", *files], env=isolated, timeout=600)
+        counts = parse_tap(result.stdout)
+        require(self.inventory.get(name) == {k: counts[k] for k in ("tests", "namesSha256")},
+                "Test identities or count changed: " + name)
+        return counts
+
+    def model_suites(self, prefix, env):
+        # Long groups run first. Each Node parent executes one file at a time.
+        common = {
+            "wte": ["wteModels", "wteProjects"],
+            "ad": ["adModels", "adProjects"],
+            "mrf": ["mrfModels", "mrfProjects"],
+            "water": ["waterModels", "waterProjects"],
+            "thermal-routing": ["thermalModels"],
+            "city-thermal": ["cityThermalModels"],
+            "material-routing": ["materialRoutingModels"],
+            "material-decision": ["materialDecisionModels"],
+        }
+        if prefix == "source":
+            common["wte"].append("wteAdapter")
+            common = {"project": ["projects", "contracts"], **common, "model": ["models", "audit"]}
+        def execute(key):
+            return self.node_tests(f"{prefix}-{key}-tests",
+                [f"packages/connect/tests/{file}.test.mjs" for file in common[key]], env)
+        return self.group(prefix + "-models", common, execute)
+
+    def paired_protocol_tests(self, prefix: str, env: dict[str, str]) -> tuple[dict[str, Any], dict[str, Any]]:
+        # Each original suite has a private temp directory and independent CLI/MCP
+        # processes. Both read the same immutable source/installed package.
+        # No parallel compilation, installation, mutable fixture or audit work.
+        start = time.monotonic()
+        def execute(kind):
+            return self.node_tests(f"{prefix}-{kind}-tests", [f"packages/connect/tests/{kind}.test.mjs"], dict(env))
+        try:
+            pair = self.group(prefix+"-protocol-pair", ("cli", "mcp"), execute, self.pair_workers)
+            cli, mcp = pair["cli"], pair["mcp"]
+            require(cli["tests"] == 67 and mcp["tests"] == 43, "Protocol suite inventory changed")
+        except BaseException:
+            self.current_step = f"{prefix}-protocol-pair"
+            raise
+        self.report["parallelGroups"].append({"name": prefix, "workers": self.pair_workers,
+            "seconds": round(time.monotonic()-start, 3), "cliTests": cli["tests"], "mcpTests": mcp["tests"]})
+        self.write_report()
+        return cli, mcp
 
     def initialize(self) -> None:
         self.before = source_snapshot(self.root)
@@ -260,31 +407,31 @@ console.log(JSON.stringify({status:'PASS',checks:passed,fetchMarker:globalThis.f
         source_env = dict(self.runtime_env)
         source_env["OPENENVIRO_CONNECT_CLI_ENTRY"] = str(self.root / "packages/connect/src/cli.mjs")
         source_env["OPENENVIRO_CONNECT_MCP_ENTRY"] = str(self.root / "packages/connect/src/mcp.mjs")
-        models = self.node_tests("source-model-tests", ["packages/connect/tests/models.test.mjs", "packages/connect/tests/audit.test.mjs"], source_env)
+        groups = self.model_suites("source", source_env)
+        models = groups["model"]
         self.passed("source-models", **models)
-        water = self.node_tests("source-water-tests", ["packages/connect/tests/waterModels.test.mjs", "packages/connect/tests/waterProjects.test.mjs"], source_env)
+        water = groups["water"]
         self.passed("source-water-models", **water)
-        mrf = self.node_tests("source-mrf-tests", ["packages/connect/tests/mrfModels.test.mjs", "packages/connect/tests/mrfProjects.test.mjs"], source_env)
+        mrf = groups["mrf"]
         self.passed("source-mrf-models", **mrf)
-        ad = self.node_tests("source-ad-tests", ["packages/connect/tests/adModels.test.mjs", "packages/connect/tests/adProjects.test.mjs"], source_env)
+        ad = groups["ad"]
         self.passed("source-ad-models-v8", **ad)
-        wte = self.node_tests("source-wte-tests", ["packages/connect/tests/wteModels.test.mjs", "packages/connect/tests/wteProjects.test.mjs"], source_env)
+        wte = groups["wte"]
         self.passed("source-wte-models-v9", **wte)
-        thermal = self.node_tests("source-thermal-routing-tests", ["packages/connect/tests/thermalModels.test.mjs"], source_env)
+        thermal = groups["thermal-routing"]
         self.passed("source-thermal-routing", **thermal)
-        city_thermal = self.node_tests("source-city-thermal-tests", ["packages/connect/tests/cityThermalModels.test.mjs"], source_env)
+        city_thermal = groups["city-thermal"]
         self.passed("source-city-thermal-alternative", **city_thermal)
-        material = self.node_tests("source-material-routing-tests", ["packages/connect/tests/materialRoutingModels.test.mjs"], source_env)
+        material = groups["material-routing"]
         self.passed("source-material-routing", **material)
-        decision = self.node_tests("source-material-decision-tests", ["packages/connect/tests/materialDecisionModels.test.mjs"], source_env)
+        decision = groups["material-decision"]
         self.passed("source-material-decision", **decision)
-        projects = self.node_tests("source-project-tests", ["packages/connect/tests/projects.test.mjs", "packages/connect/tests/contracts.test.mjs"], source_env)
+        projects = groups["project"]
         self.passed("source-projects-v1-v7", **projects)
         self.report["suites"]["unit"] = {"tests": models["tests"] + projects["tests"] + water["tests"] + mrf["tests"] + ad["tests"] + wte["tests"] + thermal["tests"] + city_thermal["tests"] + material["tests"] + decision["tests"], "passed": models["passed"] + projects["passed"] + water["passed"] + mrf["passed"] + ad["passed"] + wte["passed"] + thermal["passed"] + city_thermal["passed"] + material["passed"] + decision["passed"], "failed": 0, "skipped": 0}
-        cli = self.node_tests("source-cli-tests", ["packages/connect/tests/cli.test.mjs"], source_env)
+        cli, mcp = self.paired_protocol_tests("source", source_env)
         self.report["suites"]["cli"] = {"cases": cli["tests"], "passed": cli["passed"], "failed": 0, "skipped": 0}
         self.passed("source-cli", **cli)
-        mcp = self.node_tests("source-mcp-tests", ["packages/connect/tests/mcp.test.mjs"], source_env)
         self.report["suites"]["mcp"] = {"cases": mcp["tests"], "passed": mcp["passed"], "failed": 0, "skipped": 0, "protocolVersions": PROTOCOL_VERSIONS}
         self.passed("source-mcp-modern-legacy", **mcp, protocolVersions=PROTOCOL_VERSIONS)
 
@@ -309,10 +456,12 @@ console.log(JSON.stringify({status:'PASS',checks:passed,fetchMarker:globalThis.f
         self.report["toolNames"] = names
         write_json(self.output / "source-catalog.json", catalog)
         self.passed("catalog-schema", tools=len(names), schemas="exact executable catalog and common output schema match repository snapshots")
-        for tool in ("project_population", "calculate_waste", "design_landfill", "simulate_methane", "calculate_water_balance", "calculate_leachate_loads", "screen_leachate_treatment", "calculate_mrf", "estimate_mrf_revenue", "calculate_anaerobic_digestion", "calculate_waste_to_energy", "calculate_pyrolysis", "calculate_gasification", "validate_facility_network", "route_thermal_facility", "screen_city_thermal_alternative", "inspect_material_routing", "preview_material_routing", "compare_material_routing", "replay_material_decision"):
+        probes = ("project_population", "calculate_waste", "design_landfill", "simulate_methane", "calculate_water_balance", "calculate_leachate_loads", "screen_leachate_treatment", "calculate_mrf", "estimate_mrf_revenue", "calculate_anaerobic_digestion", "calculate_waste_to_energy", "calculate_pyrolysis", "calculate_gasification", "validate_facility_network", "route_thermal_facility", "screen_city_thermal_alternative", "inspect_material_routing", "preview_material_routing", "compare_material_routing", "replay_material_decision")
+        def probe(tool):
             outcome = self.run(f"missing-{tool}", [self.node, cli, "run", tool, "--input", "-"], env=self.runtime_env, input_text="{}", expected=(2,))
             value = json.loads(outcome.stdout)
-            require(value["status"] == "MISSING_INPUT" and value["data"] is None and value["issues"], f"{tool} fabricated a missing input")
+            require(value["tool"] == tool and value["status"] == "MISSING_INPUT" and value["data"] is None and value["issues"], f"{tool} fabricated a missing input")
+        self.group("missing-inputs", probes, probe)
         self.passed("no-implicit-inputs", models=20, expectedStatus="MISSING_INPUT", numericalResult=None)
         return catalog
 
@@ -355,9 +504,8 @@ console.log(JSON.stringify({status:'PASS',checks:passed,fetchMarker:globalThis.f
     def installed_suites(self, installed: Path, source_catalog: dict[str, Any]) -> None:
         env = dict(self.runtime_env)
         env["OE_CONNECT_PACKAGE_ROOT"] = str(installed)
-        cli = self.node_tests("installed-cli-tests", ["packages/connect/tests/cli.test.mjs"], env)
+        cli, mcp = self.paired_protocol_tests("installed", env)
         self.passed("offline-installed-cli", **cli)
-        mcp = self.node_tests("installed-mcp-tests", ["packages/connect/tests/mcp.test.mjs"], env)
         self.passed("offline-installed-mcp", **mcp, protocolVersions=PROTOCOL_VERSIONS)
         script = r"""
 import assert from 'node:assert/strict'; import {realpathSync} from 'node:fs';
@@ -376,21 +524,22 @@ console.log(JSON.stringify({status:'PASS',resolved,catalog:catalog()}));
         shim_version = self.run("installed-cli-shim", [shim, "--version"], cwd=installed.parents[2], env=env).stdout.strip()
         require(shim_version == PACKAGE_VERSION, "Installed CLI shim selected the wrong engine")
         self.passed("installed-esm", checks=2, resolved=imported["resolved"], cliShimVersion=shim_version)
-        water = self.node_tests("installed-water-tests", ["packages/connect/tests/waterModels.test.mjs", "packages/connect/tests/waterProjects.test.mjs"], env)
+        groups = self.model_suites("installed", env)
+        water = groups["water"]
         self.passed("offline-installed-water-models", **water)
-        mrf = self.node_tests("installed-mrf-tests", ["packages/connect/tests/mrfModels.test.mjs", "packages/connect/tests/mrfProjects.test.mjs"], env)
+        mrf = groups["mrf"]
         self.passed("offline-installed-mrf-models", **mrf)
-        ad = self.node_tests("installed-ad-tests", ["packages/connect/tests/adModels.test.mjs", "packages/connect/tests/adProjects.test.mjs"], env)
+        ad = groups["ad"]
         self.passed("offline-installed-ad-models-v8", **ad)
-        wte = self.node_tests("installed-wte-tests", ["packages/connect/tests/wteModels.test.mjs", "packages/connect/tests/wteProjects.test.mjs"], env)
+        wte = groups["wte"]
         self.passed("offline-installed-wte-models-v9", **wte)
-        thermal = self.node_tests("installed-thermal-routing-tests", ["packages/connect/tests/thermalModels.test.mjs"], env)
+        thermal = groups["thermal-routing"]
         self.passed("offline-installed-thermal-routing", **thermal)
-        city_thermal = self.node_tests("installed-city-thermal-tests", ["packages/connect/tests/cityThermalModels.test.mjs"], env)
+        city_thermal = groups["city-thermal"]
         self.passed("offline-installed-city-thermal-alternative", **city_thermal)
-        material = self.node_tests("installed-material-routing-tests", ["packages/connect/tests/materialRoutingModels.test.mjs"], env)
+        material = groups["material-routing"]
         self.passed("offline-installed-material-routing", **material)
-        decision = self.node_tests("installed-material-decision-tests", ["packages/connect/tests/materialDecisionModels.test.mjs"], env)
+        decision = groups["material-decision"]
         self.passed("offline-installed-material-decision", **decision)
         count = cli["tests"] + mcp["tests"] + water["tests"] + mrf["tests"] + ad["tests"] + wte["tests"] + thermal["tests"] + city_thermal["tests"] + material["tests"] + decision["tests"] + 2
         self.report["suites"]["installed"] = {"cases": count, "passed": count, "failed": 0, "skipped": 0, "cliCases": cli["tests"], "mcpCases": mcp["tests"], "waterCases": water["tests"], "mrfCases": mrf["tests"], "adCases": ad["tests"], "wteCases": wte["tests"], "thermalCases": thermal["tests"], "cityThermalCases": city_thermal["tests"], "materialRoutingCases": material["tests"], "materialDecisionCases": decision["tests"], "esmAndShimChecks": 2}
@@ -676,6 +825,8 @@ console.log(JSON.stringify({status:'PASS',resolved,catalog:catalog()}));
         self.freeze()
         require(set(self.report["requiredCaseIds"]) == set(REQUIRED_CASE_IDS), "Required gate case coverage is incomplete")
         require(set(self.report["suites"]) == {"unit", "cli", "mcp", "installed", "skill"}, "Standalone application suite coverage is incomplete")
+        executed = [row["command"] for row in self.report["events"] if row["command"].endswith("-tests")]
+        require(sorted(executed) == sorted(self.inventory), "Some pinned Node suites did not run exactly once")
         self.report["requiredCaseIds"] = REQUIRED_CASE_IDS
         self.report["status"] = "PASS"
         self.report["completedAtUtc"] = datetime.now(timezone.utc).isoformat()
@@ -688,6 +839,9 @@ def main() -> int:
     parser.add_argument("--root", type=Path, required=True)
     parser.add_argument("--output", type=Path, required=True)
     parser.add_argument("--browser-dir", type=Path, required=True, help="Fresh material studio browser evidence directory")
+    parser.add_argument("--serial", action="store_true", help="Run every command group with one worker")
+    parser.add_argument("--max-workers", type=int, choices=range(1, 5), default=4,
+                        help="Lower the automatic concurrency ceiling for shared hosts")
     options = parser.parse_args()
     root = options.root.resolve(strict=True)
     output = options.output.absolute()
@@ -702,7 +856,9 @@ def main() -> int:
     try:
         browser_dir = options.browser_dir.resolve(strict=True)
         require(browser_dir.is_dir() and not browser_dir.is_relative_to(root) and not browser_dir.is_relative_to(output), "Browser evidence must be a separate directory outside the repository")
-        verifier = Verifier(root, output, browser_dir)
+        verifier = Verifier(root, output, browser_dir, serial=options.serial, max_workers=options.max_workers)
+        if os.name != "nt":
+            signal.signal(signal.SIGTERM, lambda *_: verifier.cancel())
         verifier.verify()
         return 0
     except Exception as error:

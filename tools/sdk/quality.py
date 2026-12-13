@@ -3,6 +3,9 @@
 from __future__ import annotations
 import argparse, base64, hashlib, json, os, re, shutil, subprocess, sys, tarfile, tempfile, zipfile
 from datetime import datetime, timezone
+from concurrent.futures import ThreadPoolExecutor
+import time
+import threading
 from pathlib import Path, PurePosixPath
 from html.parser import HTMLParser
 
@@ -251,15 +254,27 @@ console.log('Installed ESM package PASS; '+'''+str(len(specs))+'''+' entry point
         shutil.copyfile(pkg/'package.json',dest/'package-metadata.json')
     return {'name':metadata['name'],'version':metadata['version'],'entry_points':len(specs),'sha256':sha(artifact.read_bytes()),'mrf_reference_vectors':10,'ad_reference_vectors':3,'wte_reference_vectors':6,'thermal_reference_vectors':7}
 
-def web_gate(root,out,*,browser):
+def verify_reused_preflight(root, path, fresh):
+    require(path.is_file() and not path.is_symlink() and not path.resolve().is_relative_to(root), 'Invalid same-transaction preflight path')
+    require(fresh.get('status')=='PASS' and read_json(path)==fresh,'Same-transaction production bytes or source differ')
+
+
+def web_gate(root,out,*,browser,reuse_preflight=None,test_workers=None):
     run(['npm','--prefix','apps/web','run','lint'],root,log=out/'web-lint.log')
-    run(['npm','--prefix','apps/web','run','build'],root,log=out/'web-build.log')
+    if reuse_preflight is None:
+        run(['npm','--prefix','apps/web','run','build'],root,log=out/'web-build.log')
+    else:
+        require(browser, 'Prebuilt native distribution requires full browser regression')
+        require(reuse_preflight.is_file() and not reuse_preflight.is_symlink() and not reuse_preflight.resolve().is_relative_to(root), 'Invalid same-transaction preflight path')
+        (out/'web-build.log').write_text('Same-transaction production build; fresh static hash, lint, full regression and browser gates follow. Independent CI builds remain mandatory.\n',encoding='utf-8')
     dist=root/'apps/web/dist'; shell=check_shell(dist,root/'apps/web/build/openenviro-sw.txt')
     require((dist/'license.txt').read_bytes()==(root/'LICENSE').read_bytes().replace(b'\r\n',b'\n'),'Public rights notice differs from root')
     run([sys.executable,'-B',root/'tools/development/product_preflight.py','--out',out/'production-preflight.json'],root,log=out/'production-preflight.log',timeout=120)
     preflight=read_json(out/'production-preflight.json');require(preflight['status']=='PASS' and preflight['shell']==shell,'Static production preflight mismatch')
     require(preflight['commit']==run(['git','rev-parse','HEAD'],root).stdout.strip() and preflight['tree']==run(['git','rev-parse','HEAD^{tree}'],root).stdout.strip(),'Static preflight source identity differs')
-    p=run(['node','--test','--test-reporter=tap','--experimental-test-coverage','packages/core/tests/*.test.ts'],root,log=out/'typescript-coverage.tap',timeout=1200)
+    if reuse_preflight is not None: verify_reused_preflight(root,reuse_preflight,preflight)
+    limits=[] if test_workers is None else ['--test-concurrency='+str(test_workers)]
+    p=run(['node','--test',*limits,'--test-reporter=tap','--experimental-test-coverage','packages/core/tests/*.test.ts'],root,log=out/'typescript-coverage.tap',timeout=1200)
     count=node_count(p.stdout)
     browser_checks=0
     if browser:
@@ -298,9 +313,104 @@ def registry_probe():
         except (OSError,URLError): result[name]={'status':'UNAVAILABLE'}
     return {'note':'Read-only public endpoint probe; NOT_FOUND is not ownership or publishing authorization.', 'registries':result}
 
+def run_native_pair(web, connect, budget, stop=None):
+    """Share a single budget. Never overlap numerical parity or Python packaging."""
+    require(type(budget) is int and 1 <= budget <= 4, 'Invalid native worker budget')
+    parallel = budget >= 3
+    started = time.monotonic()
+
+    def measured(function, workers):
+        start = time.monotonic()
+        try:
+            value = function(workers)
+        except BaseException:
+            if stop is not None:
+                stop.set()
+            raise
+        return value, round(time.monotonic() - start, 3)
+
+    if parallel:
+        with ThreadPoolExecutor(max_workers=1) as executor:
+            future = executor.submit(measured, connect, 2)
+            products, web_seconds = measured(web, budget - 2)
+            acceptance, connect_seconds = future.result()
+    else:
+        products, web_seconds = measured(web, budget)
+        acceptance, connect_seconds = measured(connect, budget)
+    return products, acceptance, {
+        'parallel': parallel, 'budget': budget, 'webSeconds': web_seconds,
+        'connectSeconds': connect_seconds, 'wallSeconds': round(time.monotonic() - started, 3),
+    }
+
+
+def native_web_and_connect(root, out, args, commit):
+    sys.path.insert(0, str(ROOT/'tools/development'))
+    from task_runner import worker_budget
+    budget = 1 if args.serial else worker_budget()
+    target = out.parent/'connect'
+    browser = args.connect_browser.resolve(strict=True)
+    require(not target.exists() and not target.is_symlink() and not target.is_relative_to(root),
+            'Connect evidence must have a fresh private directory')
+    require(browser.parent == out.parent and browser != out and
+            args.reuse_preflight.resolve(strict=True).parent == out.parent,
+            'Native evidence must come from one transaction directory')
+
+    stop = threading.Event()
+
+    def web(workers):
+        checks = web_gate(root, out, browser=True, reuse_preflight=args.reuse_preflight,
+                          test_workers=workers)
+        require(not stop.is_set(), 'Connect failed during web checks. See quality/connect.log')
+        return {'web': checks, 'npm_candidate': npm_package(root, out)}
+
+    def connect(workers):
+        command = [sys.executable, '-B', root/'tools/connect/verify.py', '--root', root,
+                   '--output', target, '--browser-dir', browser, '--max-workers', workers]
+        # npm pack/install/audit already have their own fresh per-operation caches.
+        with (out/'connect.log').open('xb') as log:
+            with subprocess.Popen(list(map(str,command)), cwd=root, env=clean_env(),
+                                  stdout=log, stderr=subprocess.STDOUT) as process:
+                deadline=time.monotonic()+3600
+                try:
+                    while process.poll() is None:
+                        require(not stop.is_set(), 'Web checks failed while Connect was running')
+                        require(time.monotonic()<deadline, 'Connect timed out')
+                        try:
+                            process.wait(timeout=1)
+                        except subprocess.TimeoutExpired:
+                            continue
+                    code = process.returncode
+                except BaseException:
+                    if process.poll() is None:
+                        try:
+                            if os.name=='nt':
+                                subprocess.run(['taskkill','/PID',str(process.pid),'/T','/F'],
+                                               stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL, timeout=15)
+                            else:
+                                process.terminate()
+                            process.wait(timeout=15)
+                        except (OSError,subprocess.SubprocessError):
+                            process.kill()
+                    raise
+        require(code == 0, 'Connect failed. See quality/connect.log and connect/report.json')
+        report = read_json(target/'report.json')
+        require(report['status']=='PASS' and report['source']['baseCommit']==commit and
+                report['source']['freeze']['unchanged'] is True, 'Connect source or status differs')
+        return report['source']['sourceDigest']
+
+    checks, digest, timing = run_native_pair(web, connect, budget, stop)
+    return checks, dict(timing, connectSourceDigest=digest)
+
+
 def main():
-    ap=argparse.ArgumentParser(description=__doc__);ap.add_argument('--mode',choices=('all','python','parity','web-sdk'),default='all');ap.add_argument('--out',required=True);ap.add_argument('--root',default=str(ROOT));args=ap.parse_args()
+    ap=argparse.ArgumentParser(description=__doc__);ap.add_argument('--mode',choices=('all','python','parity','web-sdk'),default='all');ap.add_argument('--out',required=True);ap.add_argument('--root',default=str(ROOT));ap.add_argument('--reuse-preflight',type=Path,help='Fresh native build preflight from this same exact candidate transaction')
+    ap.add_argument('--connect-browser',type=Path,help='Verify Connect with this transaction’s material browser download')
+    ap.add_argument('--serial',action='store_true',help='Serialize the native groups for diagnostics')
+    args=ap.parse_args()
     root=Path(args.root).resolve(); out=Path(args.out).resolve()
+    require(args.connect_browser is None or (args.mode=='all' and args.reuse_preflight is not None),
+            'Joint verification requires a fresh native production build')
+    require(args.reuse_preflight is None or args.mode=='all','Reuse is restricted to full native verification')
     require(not out.is_relative_to(root),'Evidence directory must be outside the source tree')
     out.mkdir(parents=True,exist_ok=False)
     report={'schema_version':1,'status':'IN_PROGRESS','mode':args.mode,'created_utc':datetime.now(timezone.utc).isoformat(),'base_commit':run(['git','rev-parse','HEAD'],root).stdout.strip(),'python':sys.version.split()[0],'checks':{},'registry_publication':'NOT_PERFORMED'}
@@ -309,8 +419,12 @@ def main():
             require(shutil.which('node') is not None and shutil.which('npm') is not None,'Node and npm required')
             report['node']=run(['node','--version'],root).stdout.strip()
             if not (root/'apps/web/node_modules/typescript').is_dir(): run(['npm','--prefix','apps/web','ci'],root,log=out/'npm-ci.log')
-            report['checks']['web']=web_gate(root,out,browser=args.mode=='all')
-            report['checks']['npm_candidate']=npm_package(root,out)
+            if args.connect_browser is not None:
+                checks, report['nativeSchedule'] = native_web_and_connect(root,out,args,report['base_commit'])
+                report['checks'].update(checks)
+            else:
+                report['checks']['web']=web_gate(root,out,browser=args.mode=='all',reuse_preflight=args.reuse_preflight)
+                report['checks']['npm_candidate']=npm_package(root,out)
         if args.mode in ('all','parity'): report['checks']['parity']=parity(root,out)
         if args.mode in ('all','python'): report['checks']['python_candidate']=python_package(root,out)
         if args.mode=='all': json_write(out/'registry-readiness.json',registry_probe())

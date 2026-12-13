@@ -39,8 +39,23 @@ def available_memory():
     except (OSError,ValueError,AttributeError):return None
 
 
+def available_cpu():
+    count = getattr(os, 'process_cpu_count', os.cpu_count)() or 1
+    try:
+        if hasattr(os, 'sched_getaffinity'):
+            count = min(count, len(os.sched_getaffinity(0)))
+        quota = Path('/sys/fs/cgroup/cpu.max')
+        if quota.is_file():
+            value, period = quota.read_text().split()
+            if value != 'max':
+                count = min(count, int(value) // int(period))
+    except (OSError, ValueError, ZeroDivisionError):
+        return 1
+    return max(count, 1)
+
+
 def worker_budget(cpu=None,memory=None,cap=4):
-    if cpu is None:cpu=getattr(os,'process_cpu_count',os.cpu_count)() or 1
+    if cpu is None:cpu=available_cpu()
     if memory is None:memory=available_memory()
     require(type(cpu) is int and cpu>0 and type(cap) is int and 1<=cap<=4,'Invalid worker limits')
     if memory is None:return 1

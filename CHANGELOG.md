@@ -2,6 +2,15 @@
 
 ## Unreleased — Development continuity and attribution
 
+### PR34B verification throughput candidate
+
+- Load the CLI model graph in the calculation worker and compile only requested MCP validators at runtime. Verify all schemas at build time.
+- Run independent Connect suites and missing-input checks within a shared resource budget. Verify raw test names and counts for both distributions.
+- Compile optional studios together, verify one fresh native web build twice and preserve independent CI and Pages checks.
+- Separate dependency downloads by runtime and lock inputs. Keep isolated installation and audit checks.
+
+### Development continuity
+
 - Add repository-local roadmap, development guide, exact-commit source/evidence handoff, and preserved technical task register.
 - Publish only allowlisted CI evidence; keep native raw logs and personal plans in private local backups. Record native acceptance separately from CI and external scientific validation.
 - Clarify maintainer attribution, candidate SDK metadata and published release scope; preserve prior tags, scientific engines and production web assets.

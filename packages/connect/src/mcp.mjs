@@ -18,7 +18,8 @@ export function createMcpServer() {
   const tools = listTools();
   const registry = new Map(tools.map((tool) => [tool.name, tool]));
   const validator = new AjvJsonSchemaValidator();
-  const outputs = new Map(tools.map((tool) => [tool.name, validator.getValidator(tool.outputSchema)]));
+  // Resolve only after registry lookup. Cache validators, never results.
+  const outputs = new Map();
   const server = new Server({ name: 'openenviro-connect', version: PACKAGE_VERSION }, {
     capabilities: { tools: { listChanged: false } },
     instructions: 'Local, read-only OpenEnviro calculations. Supply explicit inputs and units. No network, filesystem, shell, optimization or unimplemented engineering tools are exposed. Inspect status, issues, warnings, provenance and model in every result.',
@@ -32,6 +33,7 @@ export function createMcpServer() {
     const tool = registry.get(name);
     if (!tool) throw new ProtocolError(ProtocolErrorCode.InvalidParams, `Unknown OpenEnviro tool: ${name}`);
     const completed = (result) => {
+      if (!outputs.has(name)) outputs.set(name, validator.getValidator(tool.outputSchema));
       if (!outputs.get(name)(result).valid) throw new ProtocolError(ProtocolErrorCode.InternalError, 'The calculation returned an invalid output envelope.');
       const text = serializeBoundedJson(result, EXECUTION_LIMITS.resultBytes, 'OUTPUT');
       return server.projectCallToolResult({ content: [{ type: 'text', text }], structuredContent: result, isError: result.status !== 'READY' }, tool.outputSchema);

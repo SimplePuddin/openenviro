@@ -2,7 +2,12 @@
 import {open,lstat,realpath} from 'node:fs/promises';
 import {resolve} from 'node:path';
 import {fileURLToPath} from 'node:url';
-import {catalog,listTools,failureResult} from './facade.mjs';
+// Normal execution loads the model graph only in the bounded worker. Discovery
+// and failure envelopes still come from the exact same facade as the worker.
+const facade = () => import('./facade.mjs');
+async function failureResult(...args) {
+  return (await facade()).failureResult(...args);
+}
 import {runToolBounded} from './execution.mjs';
 import {LIMITS,parseJson,checkedJson,fail} from './safety.mjs';
 import {PACKAGE_VERSION} from './identity.mjs';
@@ -54,15 +59,15 @@ export async function main(argv=process.argv.slice(2)) {
     opts=options([...argv]);
     if(['help','--help','-h'].includes(opts.command)){process.stdout.write(usage);return 0;}
     if(opts.command==='--version'){process.stdout.write(PACKAGE_VERSION+'\n');return 0;}
-    if(opts.command==='catalog'){process.stdout.write(JSON.stringify(catalog())+'\n');return 0;}
-    if(opts.command==='schema'){const tool=listTools().find(t=>t.name===opts.tool);if(!tool)fail('USAGE','Unknown tool.');process.stdout.write(JSON.stringify(tool)+'\n');return 0;}
+    if(opts.command==='catalog'){process.stdout.write(JSON.stringify((await facade()).catalog())+'\n');return 0;}
+    if(opts.command==='schema'){const tool=(await facade()).listTools().find(t=>t.name===opts.tool);if(!tool)fail('USAGE','Unknown tool.');process.stdout.write(JSON.stringify(tool)+'\n');return 0;}
     const args=await input(opts);
     if(opts.command==='batch') {
       if(!Array.isArray(args)||args.length<1||args.length>LIMITS.batch)fail('USAGE','Batch requires 1..16 explicit {tool,args} objects.');
       const results=[];
-      for(const job of args){if(!job||typeof job!=='object'||Object.keys(job).sort().join(',')!=='args,tool'||typeof job.tool!=='string')fail('USAGE','Invalid batch request.');try{results.push(await runToolBounded(job.tool,job.args,{timeoutMs:opts.timeout}));}catch(error){results.push(failureResult(job.tool,error.code??'EXECUTION_ERROR',job.args?.locale));}}
+      for(const job of args){if(!job||typeof job!=='object'||Object.keys(job).sort().join(',')!=='args,tool'||typeof job.tool!=='string')fail('USAGE','Invalid batch request.');try{results.push(await runToolBounded(job.tool,job.args,{timeoutMs:opts.timeout}));}catch(error){results.push(await failureResult(job.tool,error.code??'EXECUTION_ERROR',job.args?.locale));}}
       result={schemaVersion:'openenviro-batch-result-v1',status:results.every(r=>r.status==='READY')?'READY':'ERROR',results};
-    }else{try{result=await runToolBounded(opts.tool,args,{timeoutMs:opts.timeout});}catch(error){result=failureResult(opts.tool,error.code??'EXECUTION_ERROR',args?.locale);}}
+    }else{try{result=await runToolBounded(opts.tool,args,{timeoutMs:opts.timeout});}catch(error){result=await failureResult(opts.tool,error.code??'EXECUTION_ERROR',args?.locale);}}
     checkedJson(result,{maxBytes:LIMITS.outputBytes});
     const json=JSON.stringify(result)+'\n';
     const draft=opts.command==='export'&&opts['--allow-draft']&&result.status==='MISSING_INPUT'&&typeof result.data?.archiveBase64==='string';
@@ -76,6 +81,6 @@ export async function main(argv=process.argv.slice(2)) {
     process.stdout.write(json);
     if(result.status!=='READY')process.stderr.write('OpenEnviro: '+result.status+'; see JSON issues.\n');
     return exitFor(result.status);
-  }catch(error){const code=error?.code??'CLI_ERROR';process.stderr.write('OpenEnviro: '+code+'; '+(code==='USAGE'?usage:'operation did not complete.\n'));process.stdout.write(JSON.stringify(failureResult(opts?.tool??'cli',String(code),opts?.['--locale']))+'\n');return 5;}
+  }catch(error){const code=error?.code??'CLI_ERROR';process.stderr.write('OpenEnviro: '+code+'; '+(code==='USAGE'?usage:'operation did not complete.\n'));process.stdout.write(JSON.stringify(await failureResult(opts?.tool??'cli',String(code),opts?.['--locale']))+'\n');return 5;}
 }
 if(process.argv[1]&&await realpath(resolve(process.argv[1])).catch(()=>null)===fileURLToPath(import.meta.url))process.exitCode=await main();

@@ -10,21 +10,24 @@ const messages={en:{missing:'Required input is missing.',invalid:'Input is inval
 const issueSchema={type:'object',properties:{path:{type:'string'},code:{type:'string'},message:{type:'string'}},required:['path','code','message'],additionalProperties:false};
 export const RESULT_SCHEMA=freeze({$schema:'https://json-schema.org/draft/2020-12/schema',type:'object',properties:{schemaVersion:{const:RESULT_VERSION},tool:{type:'string'},status:{enum:['READY','MISSING_INPUT','INVALID','UNSUPPORTED','ERROR']},locale:{enum:['en','tr','de']},data:{type:['object','null']},issues:{type:'array',items:issueSchema},warnings:{type:'array',items:{type:'string'}},provenance:{type:'object',properties:{inputSha256:{type:['string','null']},verification:{const:'USER_SUPPLIED_UNVERIFIED'},declarations:{type:'array'},project:{type:['object','array','null']}},required:['inputSha256','verification','declarations','project'],additionalProperties:false},model:{type:'object',properties:{package:{const:'@simplepuddin/openenviro-connect'},packageVersion:{const:PACKAGE_VERSION},id:{type:'string'},version:{type:['integer','string']},fingerprint:{type:['string','null']}},required:['package','packageVersion','id','version','fingerprint'],additionalProperties:false}},required:['schemaVersion','tool','status','locale','data','issues','warnings','provenance','model'],additionalProperties:false});
 const definitions={...modelTools,...projectTools};
-const ajv=new Ajv2020({allErrors:true,strict:true,allowUnionTypes:true,validateFormats:false});
-const validators=new Map();
-const outputs=ajv.compile(RESULT_SCHEMA);
-const outputValidators=new Map();
+// Compile only schemas required by this process. Every actual input and output
+// still uses the same strict Ajv options and complete published schemas.
+let ajv;
+const validators=new Map(),outputValidators=new Map();
+const validator=(cache,key,schema)=>{
+  if(!cache.has(key)){ajv??=new Ajv2020({allErrors:true,strict:true,allowUnionTypes:true,validateFormats:false});cache.set(key,ajv.compile(schema));}
+  return cache.get(key);
+};
 export const TOOL_CATALOG=freeze(Object.entries(definitions).sort(([a],[b])=>a.localeCompare(b,'en')).map(([name,definition])=>{
   const schema={...definition.inputSchema,$schema:'https://json-schema.org/draft/2020-12/schema',properties:{...definition.inputSchema.properties,...COMMON_INPUT}};
-  validators.set(name,ajv.compile(schema));
   const outputSchema={...RESULT_SCHEMA,properties:{...RESULT_SCHEMA.properties,tool:{const:name},data:{anyOf:[DATA_SCHEMAS[name],{type:'null'}]}},allOf:[{if:{properties:{status:{const:'READY'}},required:['status']},then:{properties:{data:{type:'object'}}}}]};
-  outputValidators.set(name,ajv.compile(outputSchema));
   return {name,description:definition.description,inputSchema:schema,outputSchema,annotations:{readOnlyHint:true,destructiveHint:false,idempotentHint:true,openWorldHint:false}};
 }));
+const schemas=new Map(TOOL_CATALOG.map(tool=>[tool.name,tool]));
 export function listTools(){return checkedJson(TOOL_CATALOG);}
 export function catalog(){return {schemaVersion:'openenviro-tool-catalog-v1',package:'@simplepuddin/openenviro-connect',version:PACKAGE_VERSION,tools:listTools(),limits:LIMITS,scientificStatus:'BLOCKED_EXTERNAL_ACCEPTANCE',networkRequired:false};}
 function envelope(name,locale,definition,input) {return {schemaVersion:RESULT_VERSION,tool:typeof name==='string'?name:'',status:'ERROR',locale,data:null,issues:[],warnings:[messages[locale].unverified],provenance:{inputSha256:input?digest(input):null,verification:'USER_SUPPLIED_UNVERIFIED',declarations:Array.isArray(input?.sourceDeclarations)?input.sourceDeclarations:[],project:null},model:{package:'@simplepuddin/openenviro-connect',packageVersion:PACKAGE_VERSION,id:definition?.modelId??'connected-project-replay-v1',version:definition?.modelVersion??1,fingerprint:MODEL_FINGERPRINTS[name]??null}};}
-function complete(result){const value=checkedJson(result,{maxBytes:LIMITS.outputBytes});if(!(outputValidators.get(result.tool)??outputs)(value))throw new Error('Internal tool result violates the published result schema.');return value;}
+function complete(result){const value=checkedJson(result,{maxBytes:LIMITS.outputBytes});if(!validator(outputValidators,schemas.has(result.tool)?result.tool:null,schemas.get(result.tool)?.outputSchema??RESULT_SCHEMA)(value))throw new Error('Internal tool result violates the published result schema.');return value;}
 export function failureResult(name,code,locale='en') {if(!Object.hasOwn(messages,locale))locale='en';const result=envelope(name,locale,Object.hasOwn(definitions,name)?definitions[name]:null,null);result.issues=[{path:'',code,message:messages[locale][code==='CANCELLED'?'aborted':'failed']}];return complete(result);}
 /** Sole calculation boundary for CLI, Skill and MCP. No file, shell, URL or network operations. */
 export async function executeTool(name,args,options={}) {
@@ -34,7 +37,7 @@ export async function executeTool(name,args,options={}) {
     result=envelope(name,locale,definition,input);
     if(options.signal?.aborted){result.issues=[{path:'',code:'CANCELLED',message:messages[locale].aborted}];return complete(result);}
     if(!definition){result.status='UNSUPPORTED';result.issues=[{path:'/tool',code:'UNSUPPORTED_TOOL',message:messages[locale].unsupported}];return complete(result);}
-    const validate=validators.get(name);
+    const validate=validator(validators,name,schemas.get(name).inputSchema);
     if(!validate(input)) {
       const errs=validate.errors??[];const onlyMissing=errs.length>0&&errs.every(e=>e.keyword==='required'||e.keyword==='oneOf');
       result.status=onlyMissing?'MISSING_INPUT':'INVALID';result.issues=errs.slice(0,64).map(e=>({path:e.instancePath+(e.keyword==='required'?'/'+e.params.missingProperty:''),code:e.keyword==='required'?'MISSING':'SCHEMA',message:messages[locale][e.keyword==='required'?'missing':'invalid']}));return complete(result);

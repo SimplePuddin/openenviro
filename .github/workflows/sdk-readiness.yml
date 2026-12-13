@@ -30,6 +30,10 @@ jobs:
       - uses: actions/setup-python@v7
         with:
           python-version: ${{ matrix.python-version }}
+          cache: pip
+          cache-dependency-path: |
+            packages/python/pyproject.toml
+            tools/sdk/ci_bootstrap.py
       - name: Install release tooling and source SDK
         run: python tools/sdk/ci_bootstrap.py --root .
       - name: Build and verify source and installed SDK
@@ -65,13 +69,19 @@ jobs:
       - uses: actions/setup-node@v7
         with:
           node-version: '24'
+          cache: npm
+          cache-dependency-path: apps/web/package-lock.json
       - uses: actions/setup-python@v7
         with:
           python-version: '3.13'
+          cache: pip
+          cache-dependency-path: |
+            packages/python/pyproject.toml
+            tools/sdk/ci_bootstrap.py
       - name: Install source SDK and release tooling
         run: python tools/sdk/ci_bootstrap.py --root .
       - name: Install locked web dependencies for full TypeScript regression
-        run: npm --prefix apps/web ci
+        run: npm --prefix apps/web ci --prefer-offline
       - name: Run verification tooling tests
         run: python -B -m unittest discover -s tools/sdk -p 'test_*.py'
       - name: Run reproducibility replay tests
@@ -194,7 +204,7 @@ jobs:
       - uses: actions/setup-python@v7
         with:
           python-version: '3.13'
-      - run: npm --prefix apps/web ci
+      - run: npm --prefix apps/web ci --prefer-offline
       - name: Check coverage, offline build and installed TypeScript SDK
         run: python tools/sdk/quality.py --mode web-sdk --out "$RUNNER_TEMP/oe-web"
       - uses: actions/upload-artifact@v7
@@ -238,15 +248,15 @@ jobs:
         with:
           python-version: '3.13'
       - name: Install locked TypeScript build tooling
-        run: npm --prefix apps/web ci
+        run: npm --prefix apps/web ci --prefer-offline
       - name: Install locked connection dependencies without lifecycle scripts
-        run: npm --prefix packages/connect ci --ignore-scripts
+        run: npm --prefix packages/connect ci --ignore-scripts --prefer-offline
       - name: Verify Chromium transport framing and startup policy
         run: node --test --test-reporter=tap tools/studios/browser_transport.test.mjs
       - name: Verify shared city thermal studio controller against Connect
         run: node --import ./tools/connect/deny_net.mjs --test --test-reporter=tap tools/studios/city-thermal.test.mjs
-      - name: Build optional offline city thermal studio
-        run: node tools/studios/build_city_thermal.mjs . "${{ runner.temp }}/OpenEnviro_City_Thermal_Studio.html"
+      - name: Compile both offline studios in one TypeScript program
+        run: node tools/studios/build_studios.mjs . "${{ runner.temp }}/OpenEnviro_City_Thermal_Studio.html" "${{ runner.temp }}/OpenEnviro_Material_Routing_Studio.html"
       - name: Verify embedded studio calculation
         run: node --experimental-vm-modules tools/studios/verify_embedded.mjs "${{ runner.temp }}/OpenEnviro_City_Thermal_Studio.html"
       - name: Verify real offline studio browser
@@ -279,8 +289,6 @@ jobs:
         run: node --import ./tools/connect/deny_net.mjs --test --test-reporter=tap tools/studios/material-routing.test.mjs
       - name: Verify same-project alternative comparison and strict replay
         run: node --import ./tools/connect/deny_net.mjs --test --test-reporter=tap tools/studios/material-decision.test.mjs
-      - name: Build optional offline material routing studio
-        run: node tools/studios/build_material_routing.mjs . "${{ runner.temp }}/OpenEnviro_Material_Routing_Studio.html"
       - name: Verify embedded material routing engine
         run: node --experimental-vm-modules tools/studios/verify_material_embedded.mjs "${{ runner.temp }}/OpenEnviro_Material_Routing_Studio.html"
       - name: Verify real offline material routing browser
@@ -351,7 +359,7 @@ jobs:
         with:
           python-version: '3.13'
       - name: Install locked TypeScript build tooling
-        run: npm --prefix apps/web ci
+        run: npm --prefix apps/web ci --prefer-offline
       - name: Verify connected editor declarations without network
         run: node --import ./tools/connect/deny_net.mjs --test --test-reporter=tap tools/studios/connected-material-editor.test.mjs
       - name: Build extended material workspace

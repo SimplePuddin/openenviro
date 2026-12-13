@@ -1,0 +1,90 @@
+{
+  "installed-ad-tests": {
+    "tests": 82,
+    "namesSha256": "99d9e957ee111a7c2f9385469109e5e7288de6295235830aa38c95c633e436a3"
+  },
+  "installed-city-thermal-tests": {
+    "tests": 35,
+    "namesSha256": "d13243f66ee283d21310f54f8bf92c7e04133207f910a86862f24508a9c4167f"
+  },
+  "installed-cli-tests": {
+    "tests": 67,
+    "namesSha256": "596028d592d002bf3178d3fe018a1a17a0691e2e472ba835e96859bad8659f92"
+  },
+  "installed-material-decision-tests": {
+    "tests": 28,
+    "namesSha256": "64919aba18836b347049d7b27550fc215b13d40aaf2535d3413c1a3207fd3fef"
+  },
+  "installed-material-routing-tests": {
+    "tests": 30,
+    "namesSha256": "ca8235bfd77694b4b5997539ba3e50fb174201bb63fb093f7f3b56676e168d8a"
+  },
+  "installed-mcp-tests": {
+    "tests": 43,
+    "namesSha256": "315e6dfecf14c97af8c46874a003e907c995763584133a656430528bb05c3603"
+  },
+  "installed-mrf-tests": {
+    "tests": 44,
+    "namesSha256": "539b14908d39578c42d0a88ef68f16716e2b0dd4099233d508d1e32980eda89a"
+  },
+  "installed-thermal-routing-tests": {
+    "tests": 29,
+    "namesSha256": "dabb755fde64fd2b08dbc01229ed487681bbb36b210d363217b942c96cdaa0e2"
+  },
+  "installed-water-tests": {
+    "tests": 39,
+    "namesSha256": "803db245c38f3f46b87a300b0b550ba723ce9f16a1c467fd2414fdb976c5f3f3"
+  },
+  "installed-wte-tests": {
+    "tests": 219,
+    "namesSha256": "5bdeca24f774cdf7a05ddb4f75bbc94a23fe87b5dfd898c0acfed565eac5e144"
+  },
+  "source-ad-tests": {
+    "tests": 82,
+    "namesSha256": "99d9e957ee111a7c2f9385469109e5e7288de6295235830aa38c95c633e436a3"
+  },
+  "source-city-thermal-tests": {
+    "tests": 35,
+    "namesSha256": "d13243f66ee283d21310f54f8bf92c7e04133207f910a86862f24508a9c4167f"
+  },
+  "source-cli-tests": {
+    "tests": 67,
+    "namesSha256": "596028d592d002bf3178d3fe018a1a17a0691e2e472ba835e96859bad8659f92"
+  },
+  "source-material-decision-tests": {
+    "tests": 28,
+    "namesSha256": "64919aba18836b347049d7b27550fc215b13d40aaf2535d3413c1a3207fd3fef"
+  },
+  "source-material-routing-tests": {
+    "tests": 30,
+    "namesSha256": "ca8235bfd77694b4b5997539ba3e50fb174201bb63fb093f7f3b56676e168d8a"
+  },
+  "source-mcp-tests": {
+    "tests": 43,
+    "namesSha256": "315e6dfecf14c97af8c46874a003e907c995763584133a656430528bb05c3603"
+  },
+  "source-model-tests": {
+    "tests": 87,
+    "namesSha256": "57f206b1af65180d5270b0b6fc1be72e7dd369011309aa85723c06e0b8ad1fb1"
+  },
+  "source-mrf-tests": {
+    "tests": 44,
+    "namesSha256": "539b14908d39578c42d0a88ef68f16716e2b0dd4099233d508d1e32980eda89a"
+  },
+  "source-project-tests": {
+    "tests": 68,
+    "namesSha256": "7635d330c90cc5c72cb2d5efe48716d9e3b09857b62565bb77802e1b489a5c1d"
+  },
+  "source-thermal-routing-tests": {
+    "tests": 29,
+    "namesSha256": "dabb755fde64fd2b08dbc01229ed487681bbb36b210d363217b942c96cdaa0e2"
+  },
+  "source-water-tests": {
+    "tests": 39,
+    "namesSha256": "803db245c38f3f46b87a300b0b550ba723ce9f16a1c467fd2414fdb976c5f3f3"
+  },
+  "source-wte-tests": {
+    "tests": 424,
+    "namesSha256": "3db3b5dc6715f6daab988b36d2935e2fccbb7b8a6272cea87e6a86a87af15107"
+  }
+}
