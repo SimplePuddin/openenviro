@@ -1,6 +1,6 @@
 /** PR06 actual shared-project files, explicit commits, revision history and cached use. */
 import assert from 'node:assert/strict'
-import {createHash} from 'node:crypto'
+import {createHash,randomUUID} from 'node:crypto'
 import {mkdir,readFile,writeFile} from 'node:fs/promises'
 import {join,resolve} from 'node:path'
 import {fileURLToPath} from 'node:url'
@@ -19,6 +19,18 @@ const root='[data-oe-project-workspace]'
 const archiveFilename='openenviro-project.openenviro'
 const checkpointKey='openenviro.shared-project.v1'
 const guidedCheckpointKey='openenviro.guided-draft.v1'
+const revisioned=value=>JSON.stringify({kind:'openenviro-local-checkpoint',schemaVersion:2,revision:randomUUID(),value})
+function checkpoint(raw){
+ const envelope=JSON.parse(raw)
+ assert.equal(envelope.kind,'openenviro-local-checkpoint');assert.equal(envelope.schemaVersion,2)
+ assert.match(envelope.revision,/^[0-9a-f]{8}-[0-9a-f]{4}-4[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/)
+ assert.deepEqual(Object.keys(envelope).sort(),['kind','revision','schemaVersion','value'])
+ return envelope
+}
+function renewed(before,after){
+ const old=checkpoint(before),next=checkpoint(after)
+ assert.notEqual(next.revision,old.revision);assert.deepEqual(next.value,old.value)
+}
 // A distinct same-origin Window uses the native lock manager and shared storage.
 // No network, no mocked application state, and no unlocked writer in this fixture.
 async function holdCheckpoint(cdp,key,raw){
@@ -278,9 +290,11 @@ export async function verifyProjectWorkspace({cdp,viewport,language,setInput,unt
  assert.notEqual(imported.inspection.document.id,document.id,'Import must fork a new project identity')
  assert.deepEqual(imported.inspection.document.parameters,document.parameters)
  await click(cdp,'[data-oe-project-save]')
- const savedRaw=await until(()=>cdp.eval(`localStorage.getItem(${lit(checkpointKey)})`),'explicit local project checkpoint')
+ let savedRaw=await until(()=>cdp.eval(`localStorage.getItem(${lit(checkpointKey)})`),'explicit local project checkpoint')
  await projectSaved(cdp,until)
- const competingRaw=JSON.stringify({...JSON.parse(savedRaw),title:'PR37B competing preview'})+'\n'
+ assert.deepEqual(checkpoint(savedRaw).value,imported.inspection.document)
+ const competingValue={...checkpoint(savedRaw).value,title:'PR37B competing preview'}
+ let competingRaw=revisioned(competingValue)
  await holdCheckpoint(cdp,checkpointKey,competingRaw)
  try{
   await click(cdp,'[data-oe-project-save]');await until(async()=>{const p=await project(cdp);return p.error?.startsWith('Not saved')},'busy native checkpoint lock refuses actual UI save')
@@ -290,10 +304,22 @@ export async function verifyProjectWorkspace({cdp,viewport,language,setInput,unt
  await click(cdp,'[data-oe-project-save]');await saveReady(cdp,until,'[data-oe-project-save]')
  await until(async()=>{const p=await project(cdp);return p.error?.startsWith('Not saved')},'stale checkpoint refuses save after competing lock released')
  assert.equal(await value(cdp,'oe-project-identity-title'),imported.inspection.document.title);assert.equal(await cdp.eval(`localStorage.getItem(${lit(checkpointKey)})`),competingRaw)
+ // A-B-A: the other participating writer restores exactly the old document,
+ // but its newly issued checkpoint revision must prevent the stale UI save.
+ const restoredRaw=revisioned(checkpoint(savedRaw).value)
+ renewed(savedRaw,restoredRaw)
+ await holdCheckpoint(cdp,checkpointKey,restoredRaw);await releaseCheckpoint(cdp)
+ await click(cdp,'[data-oe-project-save]');await saveReady(cdp,until,'[data-oe-project-save]')
+ await until(async()=>{const p=await project(cdp);return p.error?.startsWith('Not saved')},'same-content ABA still refuses stale save')
+ assert.equal(await cdp.eval(`localStorage.getItem(${lit(checkpointKey)})`),restoredRaw)
+ competingRaw=revisioned(competingValue)
+ await holdCheckpoint(cdp,checkpointKey,competingRaw);await releaseCheckpoint(cdp)
  await click(cdp,'[data-oe-project-resume]');await until(async()=>await value(cdp,'oe-project-identity-title')==='PR37B competing preview','explicit resume of competing preview')
  assert.equal((await active(cdp)).name,imported.inspection.document.title)
- await click(cdp,'[data-oe-project-save]');await projectSaved(cdp,until);assert.equal((await project(cdp)).error,null);assert.equal(await cdp.eval(`localStorage.getItem(${lit(checkpointKey)})`),competingRaw)
- // Restore original historical test fixture through the other native writer.
+ await click(cdp,'[data-oe-project-save]');await projectSaved(cdp,until);assert.equal((await project(cdp)).error,null)
+ renewed(competingRaw,await cdp.eval(`localStorage.getItem(${lit(checkpointKey)})`))
+ // Restore original historical test fixture with a fresh storage revision.
+ savedRaw=revisioned(checkpoint(savedRaw).value)
  await holdCheckpoint(cdp,checkpointKey,savedRaw);await releaseCheckpoint(cdp)
  await click(cdp,'[data-oe-project-resume]');await until(async()=>await value(cdp,'oe-project-identity-title')===imported.inspection.document.title,'restore original checkpoint preview only')
  assert.deepEqual(withoutCheckpoint(await stored(cdp)),withoutCheckpoint(initialStorage));assert.equal((await active(cdp)).library,original.library);assert.equal(await independent(cdp),labs)
@@ -357,7 +383,7 @@ export async function verifyProjectWorkspace({cdp,viewport,language,setInput,unt
  await click(cdp,'[data-oe-guided-save]')
  const guidedRaw=await until(async()=>{const raw=await cdp.eval(`localStorage.getItem(${lit(guidedCheckpointKey)})`);return raw!==otherGuideRaw&&raw},'explicit unfinished guided checkpoint')
  await saveReady(cdp,until,'[data-oe-guided-save]')
- const savedGuide=JSON.parse(guidedRaw);assert.equal(savedGuide.step,2);assert.equal(savedGuide.draft.raw.baseYear,'20e');assert.equal(savedGuide.draft.raw.basePopulation,'12345');assert.equal(savedGuide.draft.identity.name,'PR06 unfinished draft')
+ const savedGuide=checkpoint(guidedRaw).value;assert.equal(savedGuide.step,2);assert.equal(savedGuide.draft.raw.baseYear,'20e');assert.equal(savedGuide.draft.raw.basePopulation,'12345');assert.equal(savedGuide.draft.identity.name,'PR06 unfinished draft')
  const afterGuideStorage=JSON.parse(await stored(cdp));delete afterGuideStorage[guidedCheckpointKey];delete beforeGuideStorage[guidedCheckpointKey];assert.deepEqual(afterGuideStorage,beforeGuideStorage)
  await writeFile(join(profile,'oe-pr06-online','guided-checkpoint.txt'),guidedRaw,'utf8')
  await confirmClick(cdp,'[data-oe-guided-restart]',true);await until(()=>cdp.eval(`!!document.querySelector('#oe-guided-project[open] [data-oe-guided-blank]')`),'original guided chooser restored')
@@ -382,33 +408,35 @@ export async function verifyProjectWorkspaceOffline({cdp,viewport,language,until
  assert.equal(await cdp.eval(`localStorage.getItem(${lit(checkpointKey)})`),savedRaw)
  await open(cdp,until);await click(cdp,'[data-oe-project-resume]')
  const resumed=await waitProject(cdp,until);assert.equal(Number(resumed.fields.baseWasteRate),1.5);matchesSummary(resumed.results,savedDocument)
- await click(cdp,'[data-oe-project-save]');await projectSaved(cdp,until);assert.equal((await project(cdp)).error,null);assert.equal(await cdp.eval(`localStorage.getItem(${lit(checkpointKey)})`),savedRaw)
- assert.deepEqual(await active(cdp),initial);assert.equal(await independent(cdp),labs);assert.equal(await stored(cdp),raw)
+ await click(cdp,'[data-oe-project-save]');await projectSaved(cdp,until);assert.equal((await project(cdp)).error,null)
+ const offlineProjectRaw=await cdp.eval(`localStorage.getItem(${lit(checkpointKey)})`);renewed(savedRaw,offlineProjectRaw)
+ const expectedStorage=JSON.parse(raw);expectedStorage[checkpointKey]=offlineProjectRaw
+ assert.deepEqual(await active(cdp),initial);assert.equal(await independent(cdp),labs);assert.deepEqual(JSON.parse(await stored(cdp)),expectedStorage)
  const output=await downloaded(cdp,until,join(profile,'oe-pr06-offline-resume'))
  assert.deepEqual(output.inspection.document,savedDocument)
  await shut(cdp,until)
  await click(cdp,'[data-oe-guided-open]');await until(()=>cdp.eval(`!!document.querySelector('#oe-guided-project[open] [data-oe-guided-blank]')`),'offline guide does not auto-resume its saved raw draft')
  await click(cdp,'[data-oe-guided-resume-saved]');await until(()=>cdp.eval(`!!document.querySelector('#oe-guided-project [data-oe-guided-step="2"]')`),'offline explicit guided resume')
  assert.equal(await value(cdp,'oe-guide-baseYear'),'20e');assert.equal(await value(cdp,'oe-guide-basePopulation'),'12345')
- await click(cdp,'[data-oe-guided-save]');await saveReady(cdp,until,'[data-oe-guided-save]');await until(()=>cdp.eval(`Array.from(document.querySelectorAll('#oe-guided-project [role="status"]')).some(e=>e.textContent.includes('Unfinished draft saved'))`),'native offline guided save');assert.equal(await cdp.eval(`localStorage.getItem(${lit(guidedCheckpointKey)})`),guidedRaw)
+ await click(cdp,'[data-oe-guided-save]');await saveReady(cdp,until,'[data-oe-guided-save]');await until(()=>cdp.eval(`Array.from(document.querySelectorAll('#oe-guided-project [role="status"]')).some(e=>e.textContent.includes('Unfinished draft saved'))`),'native offline guided save');const offlineGuideRaw=await cdp.eval(`localStorage.getItem(${lit(guidedCheckpointKey)})`);renewed(guidedRaw,offlineGuideRaw);expectedStorage[guidedCheckpointKey]=offlineGuideRaw
  await click(cdp,'[data-oe-guided-next]');await until(()=>cdp.eval(`!!document.querySelector('#oe-guided-project [data-oe-guided-step="3"]')`),'resumed raw draft waste step')
  await click(cdp,'[data-oe-guided-next]');await until(()=>cdp.eval(`document.querySelector('#oe-guided-project [data-oe-guided-preview]')?.dataset.oeGuidedPreview==='INVALID'`),'invalid saved raw draft remains blocked')
  assert.ok(await cdp.eval(`document.querySelector('[data-oe-guided-apply]').disabled&&!document.querySelector('[data-oe-guide-result]')`))
- assert.equal(await cdp.eval(`localStorage.getItem(${lit(guidedCheckpointKey)})`),guidedRaw);assert.deepEqual(await active(cdp),initial);assert.equal(await independent(cdp),labs);assert.equal(await stored(cdp),raw)
+ assert.equal(await cdp.eval(`localStorage.getItem(${lit(guidedCheckpointKey)})`),offlineGuideRaw);assert.deepEqual(await active(cdp),initial);assert.equal(await independent(cdp),labs);assert.deepEqual(JSON.parse(await stored(cdp)),expectedStorage)
  await click(cdp,'[data-oe-guided-close]');await until(()=>cdp.eval(`!document.getElementById('oe-guided-project').open`),'offline guide closed');await open(cdp,until)
  pass('PR06 real offline reload does not auto-apply saved data; explicit typed-project and unfinished guided-draft resume preserve sources, invalid raw text and all six legacy records')
 
  await pick(cdp,join(profile,'oe-pr06-online',archiveFilename));const importedPreview=await incoming(cdp,until)
  await checkIncomingParameters(cdp,savedDocument)
- assert.deepEqual(await active(cdp),initial);assert.equal(await stored(cdp),raw)
+ assert.deepEqual(await active(cdp),initial);assert.deepEqual(JSON.parse(await stored(cdp)),expectedStorage)
  await confirmClick(cdp,'[data-oe-project-import-apply]',true)
  await until(async()=>{const a=await active(cdp);return a.name===savedDocument.title&&a.rate==='1.5'},'offline explicit new-copy apply')
  const applied=await downloaded(cdp,until,join(profile,'oe-pr06-offline-applied'))
  assert.notEqual(applied.inspection.document.id,importedPreview.id,'Offline apply forks the actual incoming identity');assert.notEqual(applied.inspection.document.id,savedDocument.id);matchesSummary(applied.inspection.replay.summary,savedDocument)
- assert.equal(await cdp.eval('navigator.onLine'),false);assert.equal(await independent(cdp),labs);assert.equal(await stored(cdp),raw)
+ assert.equal(await cdp.eval('navigator.onLine'),false);assert.equal(await independent(cdp),labs);assert.deepEqual(JSON.parse(await stored(cdp)),expectedStorage)
  await confirmClick(cdp,'[data-oe-project-undo]',true);await until(async()=>{const a=await active(cdp);return a.name===initial.name&&a.rate===initial.rate},'offline project undo')
  await shut(cdp,until)
- assert.deepEqual(await active(cdp),initial);assert.equal(await independent(cdp),labs);assert.equal(await stored(cdp),raw)
+ assert.deepEqual(await active(cdp),initial);assert.equal(await independent(cdp),labs);assert.deepEqual(JSON.parse(await stored(cdp)),expectedStorage)
  pass('PR06 cached archive reader, numerical replay, explicit new-copy apply, real export and undo all work offline without changing expert inputs or saved records')
 }
 

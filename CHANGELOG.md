@@ -2,7 +2,13 @@
 
 ## Unreleased — Development continuity and attribution
 
-### PR37C FIX1 / OE-130 staged laboratory transactions (candidate)
+### PR37D / OE-130 versioned local checkpoints (candidate)
+
+- Save project and guided checkpoints in one versioned envelope with a fresh opaque revision. Refuse same-content stale writes among cooperating browser writers.
+- Read old bare V1 records without migration; explicit save upgrades only the local record. Keep the underlying project and archive schemas, localized recovery, offline behavior and all prior acceptance gates.
+- Add 12 core cases and strengthen existing online/offline browser checks. Older app versions cannot read migrated local records; durable whole-project transactions and external proposal consent remain separate.
+
+### PR37C FIX1 / OE-130 staged laboratory transactions (deployed)
 
 - Preserve the original exception as the aggregate cause when compensation fails; check error identity in the existing test. Run locked web lint before expensive acceptance gates.
 

@@ -1,6 +1,6 @@
 import test from 'node:test'
 import assert from 'node:assert/strict'
-import {readCheckpoint,writeCheckpoint,writeLockedCheckpoint,PROJECT_CHECKPOINT_KEY,GUIDED_CHECKPOINT_KEY,type CheckpointStorage} from '../../../apps/web/src/localProjectCheckpoint.ts'
+import {readCheckpoint,writeCheckpoint,writeLockedCheckpoint,writeRevisionCheckpoint,PROJECT_CHECKPOINT_KEY,GUIDED_CHECKPOINT_KEY,type CheckpointStorage} from '../../../apps/web/src/localProjectCheckpoint.ts'
 import {projectDocumentFromDraft,parseProjectDocument} from '../src/projectDocument.ts'
 import {syntheticProjectDraft} from '../src/projectStarter.ts'
 import {parseGuidedCheckpoint,type GuidedCheckpoint} from '../../../apps/web/src/guidedCheckpoint.ts'
@@ -80,4 +80,87 @@ test('resuming actual newest guided record enables an explicit save without appl
  const {store}=storage(),{locks}=mutex(),old=readCheckpoint(store,g,parseGuidedCheckpoint),first=await writeLockedCheckpoint(store,g,old,guide(),parseGuidedCheckpoint,locks)
  const second={...guide(),step:3};await assert.rejects(writeLockedCheckpoint(store,g,old,second,parseGuidedCheckpoint,locks),/another tab/)
  const resumed=readCheckpoint(store,g,parseGuidedCheckpoint);assert.equal(resumed.raw,first.raw);assert.equal((await writeLockedCheckpoint(store,g,resumed,second,parseGuidedCheckpoint,locks)).value!.step,3);assert.equal(store.getItem(p),null)
+})
+
+// V2 changes only the local storage envelope. Both historical payloads and all
+// original V1 writer cases above remain intact.
+const v2=(raw:string)=>JSON.parse(raw) as {kind:string;schemaVersion:number;revision:string;value:unknown}
+test('revision checkpoint migrates a legacy document only on explicit save',async()=>{
+ const {store,writes}=storage(),{locks}=mutex(),d=doc()
+ const legacy=writeCheckpoint(store,p,{raw:null,value:null},d,parseProjectDocument)
+ const old=readCheckpoint(store,p,parseProjectDocument);assert.deepEqual(old,legacy);assert.equal(writes(),1)
+ const saved=await writeRevisionCheckpoint(store,p,old,d,parseProjectDocument,locks),envelope=v2(saved.raw!)
+ assert.equal(envelope.kind,'openenviro-local-checkpoint');assert.equal(envelope.schemaVersion,2);assert.match(envelope.revision,/^[0-9a-f-]{36}$/)
+ assert.deepEqual(envelope.value,d);assert.deepEqual(saved.value,d);assert.equal(writes(),2);assert.deepEqual(readCheckpoint(store,p,parseProjectDocument),saved)
+ assert.throws(()=>parseProjectDocument(envelope),'Historical bare reader must not misinterpret the envelope')
+})
+test('revision checkpoint migrates legacy unfinished guided input without normalizing raw text',async()=>{
+ const {store,writes}=storage(),{locks}=mutex(),d=guide()
+ const legacy=writeCheckpoint(store,g,{raw:null,value:null},d,parseGuidedCheckpoint)
+ const old=readCheckpoint(store,g,parseGuidedCheckpoint);assert.equal(old.raw,legacy.raw);assert.equal(writes(),1)
+ const next=await writeRevisionCheckpoint(store,g,old,d,parseGuidedCheckpoint,locks)
+ assert.deepEqual(v2(next.raw!).value,d);assert.equal(next.value!.draft.raw.baseYear,'20e');assert.equal(store.getItem(p),null)
+})
+test('revision checkpoint gives every same-content save a distinct durable revision',async()=>{
+ const {store,writes}=storage(),{locks}=mutex(),d=doc(),ids=new Set<string>()
+ let before=readCheckpoint(store,p,parseProjectDocument)
+ for(let i=0;i<8;i++){before=await writeRevisionCheckpoint(store,p,before,d,parseProjectDocument,locks);ids.add(v2(before.raw!).revision);assert.deepEqual(before.value,d)}
+ assert.equal(ids.size,8);assert.equal(writes(),8)
+})
+test('revision checkpoint rejects stale A-B-A even after the exact payload returns',async()=>{
+ const {store,writes}=storage(),{locks}=mutex(),d=doc()
+ const a=await writeRevisionCheckpoint(store,p,readCheckpoint(store,p,parseProjectDocument),d,parseProjectDocument,locks)
+ const b=await writeRevisionCheckpoint(store,p,a,{...d,title:'B'},parseProjectDocument,locks)
+ const a2=await writeRevisionCheckpoint(store,p,b,d,parseProjectDocument,locks)
+ assert.deepEqual(a.value,a2.value);assert.notEqual(a.raw,a2.raw)
+ await assert.rejects(writeRevisionCheckpoint(store,p,a,{...d,title:'Stale'},parseProjectDocument,locks),/another tab/)
+ assert.equal(store.getItem(p),a2.raw);assert.equal(writes(),3)
+})
+test('revision checkpoint refuses a stale writer across explicit deletion and recreation',async()=>{
+ const {store,rows,writes}=storage(),{locks}=mutex(),d=doc()
+ const a=await writeRevisionCheckpoint(store,p,readCheckpoint(store,p,parseProjectDocument),d,parseProjectDocument,locks)
+ rows.delete(p);const recreated=await writeRevisionCheckpoint(store,p,readCheckpoint(store,p,parseProjectDocument),d,parseProjectDocument,locks)
+ assert.notEqual(a.raw,recreated.raw);await assert.rejects(writeRevisionCheckpoint(store,p,a,d,parseProjectDocument,locks),/another tab/);assert.equal(writes(),2)
+})
+test('revision checkpoint rejects a stale participating V1 writer after migration',async()=>{
+ const {store,writes}=storage(),{locks}=mutex(),d=doc(),legacy=writeCheckpoint(store,p,{raw:null,value:null},d,parseProjectDocument)
+ const saved=await writeRevisionCheckpoint(store,p,legacy,d,parseProjectDocument,locks)
+ await assert.rejects(writeLockedCheckpoint(store,p,legacy,d,parseProjectDocument,locks),/another tab/)
+ assert.equal(store.getItem(p),saved.raw);assert.equal(writes(),2)
+})
+test('revision checkpoint rejects malformed envelopes without permitting a replacement',async()=>{
+ const {store,rows,writes}=storage(),{locks,requests}=mutex(),d=doc()
+ const valid={kind:'openenviro-local-checkpoint',schemaVersion:2,revision:crypto.randomUUID(),value:d}
+ const corrupt=[{...valid,schemaVersion:3},{...valid,revision:'old'},{...valid,extra:true},{...valid,value:guide()},{...valid,value:undefined},{...valid,revision:null}].map(v=>JSON.stringify(v))
+ corrupt.push(JSON.stringify(valid).replace('"revision":','"revision":"duplicate","revision":'))
+ for(const raw of corrupt){rows.set(p,raw);assert.throws(()=>readCheckpoint(store,p,parseProjectDocument));await assert.rejects(writeRevisionCheckpoint(store,p,{raw,value:null},d,parseProjectDocument,locks));assert.equal(store.getItem(p),raw)}
+ assert.equal(writes(),0);assert.equal(requests.length,0)
+})
+test('revision checkpoint snapshots the candidate and prior bytes before waiting for a lock',async()=>{
+ const {store}=storage(),{locks}=mutex(),d=doc(),title=d.title,old=readCheckpoint(store,p,parseProjectDocument)
+ const pending=writeRevisionCheckpoint(store,p,old,d,parseProjectDocument,locks);d.title='later';old.raw='later'
+ const saved=await pending;assert.equal(saved.value!.title,title);assert.equal(readCheckpoint(store,p,parseProjectDocument).value!.title,title)
+ saved.value!.title='caller mutation';assert.equal(readCheckpoint(store,p,parseProjectDocument).value!.title,title)
+})
+test('revision checkpoint refuses concurrent same-key writes and leaves the other key independent',async()=>{
+ const {store,writes}=storage(),{locks}=mutex(),old=readCheckpoint(store,p,parseProjectDocument),d=doc()
+ const results=await Promise.allSettled([writeRevisionCheckpoint(store,p,old,d,parseProjectDocument,locks),writeRevisionCheckpoint(store,p,old,{...d,title:'Other'},parseProjectDocument,locks),writeRevisionCheckpoint(store,g,readCheckpoint(store,g,parseGuidedCheckpoint),guide(),parseGuidedCheckpoint,locks)])
+ assert.deepEqual(results.map(r=>r.status),['fulfilled','rejected','fulfilled']);assert.equal(writes(),2);assert.equal(readCheckpoint(store,p,parseProjectDocument).value!.title,d.title)
+})
+test('revision checkpoint cannot write without available coordination or a valid prior snapshot',async()=>{
+ const {store,writes}=storage(),{locks,held}=mutex(),d=doc(),old=readCheckpoint(store,p,parseProjectDocument)
+ await assert.rejects(writeRevisionCheckpoint(store,p,old,d,parseProjectDocument,null),/coordination unavailable/)
+ await assert.rejects(writeRevisionCheckpoint(store,p,null,d,parseProjectDocument,locks),/coordination unavailable/)
+ held.add(p);await assert.rejects(writeRevisionCheckpoint(store,p,old,d,parseProjectDocument,locks),/busy/);assert.equal(writes(),0)
+})
+test('revision checkpoint preserves saved bytes on quota failure and releases the lock',async()=>{
+ const {store,writes}=storage(),{locks,held}=mutex(),d=doc(),a=await writeRevisionCheckpoint(store,p,readCheckpoint(store,p,parseProjectDocument),d,parseProjectDocument,locks)
+ const quota={...store,setItem(){throw new DOMException('Quota','QuotaExceededError')}}
+ await assert.rejects(writeRevisionCheckpoint(quota,p,a,d,parseProjectDocument,locks),/Quota/);assert.equal(store.getItem(p),a.raw);assert.equal(held.size,0);assert.equal(writes(),1)
+ const b=await writeRevisionCheckpoint(store,p,a,d,parseProjectDocument,locks);assert.notEqual(b.raw,a.raw)
+})
+test('revision checkpoint never requests a lock for an invalid candidate',async()=>{
+ const {store,writes}=storage(),{locks,requests}=mutex(),d=doc()
+ await assert.rejects(writeRevisionCheckpoint(store,p,readCheckpoint(store,p,parseProjectDocument),{...d,schemaVersion:99} as never,parseProjectDocument,locks))
+ assert.equal(requests.length,0);assert.equal(writes(),0)
 })

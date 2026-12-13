@@ -8,7 +8,7 @@ import { useOpenEnviroLanguage, oeLocale } from '../i18n/languageStore'
 import LocalizedNumberInput, { LocalizedNumberHint } from './LocalizedNumberInput'
 import './guidedProject.css'
 import {parseGuidedCheckpoint,type GuidedCheckpoint} from '../guidedCheckpoint'
-import {readCheckpoint,writeLockedCheckpoint,GUIDED_CHECKPOINT_KEY,type Checkpoint} from '../localProjectCheckpoint'
+import {readCheckpoint,writeRevisionCheckpoint,GUIDED_CHECKPOINT_KEY,type Checkpoint} from '../localProjectCheckpoint'
 import {projectWorkspaceCopy} from '../projectWorkspaceCopy'
 import {displayDecimalDraft} from '../../../../packages/core/src/localizedNumber'
 
@@ -34,7 +34,7 @@ export default function GuidedProject({onApply,openRequest,onClose}:Props){
   const p=guidedPreview(draft);if(p.status!=='READY')return
   try{if(!onApply(p.scenario,guidedProjectDraft(draft)))return;setDraft(newGuidedDraft('guided-project'));setFailure(false);setTrialRaw(null);setStep(0);close()}catch{setFailure(true)}
  }
- const saveDraft=async()=>{if(saving)return;setSaving(true);setStorageMessage('');try{setCheckpoint(await writeLockedCheckpoint(localStorage,GUIDED_CHECKPOINT_KEY,checkpoint,{kind:'openenviro-guided-draft',schemaVersion:1,step,draft},parseGuidedCheckpoint));setStorageMessage(c.draftSaved)}catch{setStorageMessage(c.saveFailure)}finally{setSaving(false)}}
+ const saveDraft=async()=>{if(saving)return;setSaving(true);setStorageMessage('');try{setCheckpoint(await writeRevisionCheckpoint(localStorage,GUIDED_CHECKPOINT_KEY,checkpoint,{kind:'openenviro-guided-draft',schemaVersion:1,step,draft},parseGuidedCheckpoint));setStorageMessage(c.draftSaved)}catch{setStorageMessage(c.saveFailure)}finally{setSaving(false)}}
  const resumeDraft=()=>{try{const saved=readCheckpoint(localStorage,GUIDED_CHECKPOINT_KEY,parseGuidedCheckpoint);setCheckpoint(saved);if(!saved.value){setStorageMessage(c.empty);return}setDraft(saved.value.draft);setStep(saved.value.step);setFailure(false);setTrialRaw(null);setStorageMessage(c.resumed)}catch{setStorageMessage(c.failure)}}
  const discardTrial=()=>{setTrialRaw(null);trialStart.current?.focus()}
  const format=(n:number)=>n.toLocaleString(oeLocale(),{maximumFractionDigits:2})
