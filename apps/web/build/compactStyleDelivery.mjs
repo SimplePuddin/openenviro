@@ -43,19 +43,12 @@ export function encodeStyleGroup(paths,readSource){
 }
 
 export function styleRuntimeModule(){
-  return `import {decodeCatalogPayload} from ${JSON.stringify(CATALOG_DECODER_MODULE)};
+  return `import {decodeCatalogBytes} from ${JSON.stringify(CATALOG_DECODER_MODULE)};
 const groups=new Map(),styles=new Map();let previous=Promise.resolve();
-function decodeStyleBytes(buffer){
-  const bytes=new Uint8Array(buffer);if(bytes.length<4||bytes.length>266240)throw Error('Invalid packed style byte length');
-  const alphabet='!#$%&()*+,-./0123456789:;<=>?@ABCDEFGHIJKLMNOPQRSTUVWXYZ[]^_abcdefghijklmnopqrstuvwxy',words=[];
-  const append=value=>{let word='';for(let i=0;i<5;i++){word=alphabet[value%85]+word;value=Math.floor(value/85);}words.push(word);};append(bytes.length);
-  for(let i=0;i<bytes.length;i+=4)append(bytes[i]*16777216+(bytes[i+1]??0)*65536+(bytes[i+2]??0)*256+(bytes[i+3]??0));
-  return decodeCatalogPayload(words.join(''));
-}
 export function installStyle(id,url,index){
   const known=styles.get(id);if(known){if(known.url!==url||known.index!==index)throw Error('Conflicting packed style');return known.ready;}
   let loaded=groups.get(url);
-  if(!loaded){loaded=fetch(url,{credentials:'same-origin'}).then(response=>{if(!response.ok)throw Error('Style asset could not be loaded');return response.arrayBuffer();}).then(encoded=>{const rows=JSON.parse(decodeStyleBytes(encoded));if(!Array.isArray(rows)||rows.length>64||rows.some(row=>!Array.isArray(row)||row.length!==2||row.some(x=>typeof x!=='string')))throw Error('Invalid packed style asset');return rows;});groups.set(url,loaded);}
+  if(!loaded){loaded=fetch(url,{credentials:'same-origin'}).then(response=>{if(!response.ok)throw Error('Style asset could not be loaded');return response.arrayBuffer();}).then(encoded=>{const rows=JSON.parse(decodeCatalogBytes(new Uint8Array(encoded)));if(!Array.isArray(rows)||rows.length>64||rows.some(row=>!Array.isArray(row)||row.length!==2||row.some(x=>typeof x!=='string')))throw Error('Invalid packed style asset');return rows;});groups.set(url,loaded);}
   const ready=Promise.all([previous,loaded]).then(([,rows])=>{const row=rows[index];if(!row||row[0]!==id)throw Error('Packed style identity changed');const element=document.createElement('style');element.dataset.openenviroStyle=id;const meta=document.querySelector('meta[property=csp-nonce]'),nonce=meta?.nonce||meta?.getAttribute('nonce');if(nonce)element.setAttribute('nonce',nonce);element.textContent=row[1];document.head.append(element);});
   previous=ready;styles.set(id,{url,index,ready});return ready;
 }

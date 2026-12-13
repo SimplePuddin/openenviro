@@ -29,8 +29,13 @@ export function decodeCatalogPayload(encoded) {
       else if (byte !== 0) throw new Error('Invalid presentation catalog padding');
     }
   }
-  if (source.length < 4) throw new Error('Missing presentation catalog header');
-  const length = new DataView(source.buffer).getUint32(0);
+  return decodeCatalogBytes(source);
+}
+
+/** Direct bounded binary transport for fixed generated assets. */
+export function decodeCatalogBytes(source) {
+  if (!(source instanceof Uint8Array) || source.length < 4 || source.length > 266240) throw new Error('Invalid presentation catalog byte length');
+  const length = new DataView(source.buffer,source.byteOffset,source.byteLength).getUint32(0);
   if (length > 262144) throw new Error('Presentation catalog exceeds its byte limit');
   const output = new Uint8Array(length);
   let input=4,written=0,buffer=0,available=0,last=0;
@@ -117,12 +122,12 @@ export function encodeCatalogPayload(text) {
 
 export const CATALOG_DECODER_MODULE = 'virtual:openenviro-presentation-catalog-decoder';
 
-export function catalogDecoderModule() { return `export ${decodeCatalogPayload.toString()}\n`; }
+export function catalogDecoderModule() { return `export ${decodeCatalogBytes.toString()}\nexport ${decodeCatalogPayload.toString()}\n`; }
 
 const expression = (value, sharedDecoder) => {
   const original = JSON.stringify(value), encoded = encodeCatalogPayload(original);
   if (decodeCatalogPayload(encoded) !== original) throw new Error('Presentation catalog did not reproduce exactly');
-  return `JSON.parse(${sharedDecoder ? 'decodeCatalogPayload' : `(${decodeCatalogPayload.toString()})`}(${JSON.stringify(encoded)}))`;
+  return `JSON.parse(${sharedDecoder ? 'decodeCatalogPayload' : `((decodeCatalogBytes)=>(${decodeCatalogPayload.toString()}))(${decodeCatalogBytes.toString()})`}(${JSON.stringify(encoded)}))`;
 };
 const imports = sharedDecoder => sharedDecoder ? `import {decodeCatalogPayload} from ${JSON.stringify(CATALOG_DECODER_MODULE)};\n` : '';
 

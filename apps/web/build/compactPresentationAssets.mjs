@@ -18,16 +18,10 @@ export function catalogPayloadBytes(payload){
 }
 
 export function presentationDataModule(){
-  return `import {decodeCatalogPayload} from ${JSON.stringify(CATALOG_DECODER_MODULE)};
+  return `import {decodeCatalogBytes} from ${JSON.stringify(CATALOG_DECODER_MODULE)};
 const requests=new Map();
 export function loadPresentationData(url){
-  if(!requests.has(url))requests.set(url,fetch(url,{credentials:'same-origin'}).then(response=>{if(!response.ok)throw Error('Presentation data could not be loaded');return response.arrayBuffer();}).then(buffer=>{
-    const bytes=new Uint8Array(buffer);if(bytes.length<4||bytes.length>266240)throw Error('Invalid presentation data byte length');
-    const alphabet='!#$%&()*+,-./0123456789:;<=>?@ABCDEFGHIJKLMNOPQRSTUVWXYZ[]^_abcdefghijklmnopqrstuvwxy',words=[];
-    const append=value=>{let word='';for(let i=0;i<5;i++){word=alphabet[value%85]+word;value=Math.floor(value/85);}words.push(word);};append(bytes.length);
-    for(let i=0;i<bytes.length;i+=4)append(bytes[i]*16777216+(bytes[i+1]??0)*65536+(bytes[i+2]??0)*256+(bytes[i+3]??0));
-    return decodeCatalogPayload(words.join(''));
-  }));
+  if(!requests.has(url))requests.set(url,fetch(url,{credentials:'same-origin'}).then(response=>{if(!response.ok)throw Error('Presentation data could not be loaded');return response.arrayBuffer();}).then(buffer=>decodeCatalogBytes(new Uint8Array(buffer))));
   // Distinct declarations keep distinct JSON objects, even for equal payloads.
   return requests.get(url).then(text=>JSON.parse(text));
 }

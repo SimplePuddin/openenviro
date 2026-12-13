@@ -2,7 +2,13 @@
 
 ## Unreleased — Development continuity and attribution
 
-### PR37D / OE-130 versioned local checkpoints (candidate)
+### PR37E / OE-130 external city proposal consent (candidate)
+
+- Review strict external city edit files against the complete active V1 document identity; recalculate checked results locally, require explicit owner approval and preserve ordinary archive import, drafts, sources and undo.
+- Add a local read-only archive-to-proposal producer and direct decoding of unchanged binary presentation assets to reduce redundant runtime conversion.
+- Add 22 core cases and strengthen existing browser tasks. All hard budgets and native/CI/live acceptance gates remain mandatory. No real provider or global durable transaction claim.
+
+### PR37D / OE-130 versioned local checkpoints (deployed)
 
 - Save project and guided checkpoints in one versioned envelope with a fresh opaque revision. Refuse same-content stale writes among cooperating browser writers.
 - Read old bare V1 records without migration; explicit save upgrades only the local record. Keep the underlying project and archive schemas, localized recovery, offline behavior and all prior acceptance gates.

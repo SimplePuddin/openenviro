@@ -536,6 +536,27 @@
       ["test",[["the immutable historical reference remains compatible; year order and 200-year limit are separate checks",1]]],
       ["test",[["validate existing city domain without imposing whole-person guided starter limits",1]]]
     ],
+    "packages/core/tests/cityProposal.test.ts": [
+      ["test",[["proposal allows explicit physical zero rather than treating it as missing",1]]],
+      ["test",[["proposal base comparison and changed values are detached from mutable input",1]]],
+      ["test",[["proposal base identity covers metadata and source declarations, not only numerical inputs",1]]],
+      ["test",[["proposal cannot apply a reviewed candidate after a newer city commit",1]]],
+      ["test",[["proposal checked replay matches independent daily and annual mass oracle before any approval",1]]],
+      ["test",[["proposal checked replay refuses a lost-positive annual flow and cannot reach owner commit",1]]],
+      ["test",[["proposal consent uses the existing exact owner commit and monotonic undo history",1]]],
+      ["test",[["proposal invalid cross-field schedule remains an unapplicable preview",1]]],
+      ["test",[["proposal parameter bounds are enforced by the existing project document contract",1]]],
+      ["test",[["proposal preview changes only declared inputs and preserves active project identity and provenance",1]]],
+      ["test",[["proposal producer consumes a real V1 archive and writes exclusive review-only files",1]]],
+      ["test",[["proposal producer never writes output for an invalid checked projection",1]]],
+      ["test",[["proposal refuses stale fingerprints even after undo returns to identical input values",1]]],
+      ["test",[["proposal rejects malformed decimals, underflow to zero, nonfinite values and oversized strings",1]]],
+      ["test",[["proposal rejects nonnumeric operations, unapproved parameter names, empty and unchanged edits",1]]],
+      ["test",[["proposal rejects unknown schema, kind, fields, absent or incorrect digest and nonobject payloads",1]]],
+      ["test",[["proposal rejects unsafe JSON keys and duplicates including escaped duplicates",1]]],
+      ["test",[["proposal size and strict UTF8 boundaries reject corrupted data without modifying inputs",1]]],
+      ["test",[["proposal uses canonical fractions, exact decimal strings and finite fractional population",1]]]
+    ],
     "packages/core/tests/cityScenario.test.ts": [
       ["test",[["200 operating years accepted; 201 rejected",1]]],
       ["test",[["Adapters distinguish reference year and design year",1]]],
@@ -2764,6 +2785,11 @@
       ["test",[["Unknown text is returned without modification",1]]],
       ["test",[["Whitespace at inline boundaries survives",1]]]
     ],
+    "packages/core/tests/presentationBinaryTransport.test.ts": [
+      ["test",[["direct presentation binary decoder accepts independent DEFLATE frames and nonzero byte offsets",1]]],
+      ["test",[["direct presentation binary decoder preserves strict bounds, truncation, trailing bytes and input types",1]]],
+      ["test",[["fixed presentation assets use unchanged binary bytes without the redundant base85 runtime round trip",1]]]
+    ],
     "packages/core/tests/presentationBuildTransforms.test.ts": [
       ["test",[["actual 907-key virtual modules load through Windows drive, UNC and POSIX aliases with identical immutable results",1]]],
       ["test",[["copy allowlist, top-level const restriction and collision-safe deterministic emission are explicit",1]]],
@@ -4158,6 +4184,7 @@
     "packages/core/tests/checkedWaste.test.ts": "cc03162cb08448f7bfbbf644cbff574f55618aa27302181ef99bc359f69cd6dc",
     "packages/core/tests/cityDashboard.test.ts": "ac422f9300026b8308955235d3c49f306cc1ff8831d9d5c5ccdb954d88c6ae8e",
     "packages/core/tests/cityFormPresentation.test.ts": "f6d78861166c8c35a7d69513381fe54fe72488f265574279dde9ba72c4621172",
+    "packages/core/tests/cityProposal.test.ts": "9adb2b957ee92ee0a27b5e101851eae732a5fc25ca20cb979262a9ef90ba60fb",
     "packages/core/tests/cityScenario.test.ts": "038a7a187dc11d8d405a553a09dc81b59edfb8fdadd78e439ad851708fbb4158",
     "packages/core/tests/cityWorkspace.test.ts": "b14b72827046f6723890511864aa42bbf9aa049b4f47f665e0d4cb221c9e563c",
     "packages/core/tests/classroomPack.test.ts": "ff220a839a10e30ec96ad70da159511949caef66a6534849893f8ef64a3fd422",
@@ -4233,6 +4260,7 @@
     "packages/core/tests/populationTemplates.test.ts": "49cb6ecbbe24bda4391330f53e53e6d826f905ca950e42e880453eb0165dc813",
     "packages/core/tests/populationXlsx.test.ts": "3baf559ba0863f5f072a1c56a029319496dae64eb82f20b78b50feacc93c07ab",
     "packages/core/tests/presentation.test.ts": "0ee786c39ec880a32a6e3f6e7ceb1042ded00a5b5791c77fa1f114b71de87940",
+    "packages/core/tests/presentationBinaryTransport.test.ts": "ef3a1f02e9a7363b910085bfe87b2c1f28e4a7ebef7bf788d0a8c160c516dd53",
     "packages/core/tests/presentationBuildTransforms.test.ts": "ed06c11600bba697108860ba8b740043566646a7fd8dc08bebfed6ed3e7c3621",
     "packages/core/tests/presentationCatalogBundle.test.ts": "dd9d8d3e9749afc5a0d23d4e046522d42d1e1a653522bb5ec5d349170f3f6840",
     "packages/core/tests/presentationDataAssets.test.ts": "38ee8103272e7eadead38be1f0c50eb3462eb008229d96f34ae9eabd241d7fa0",

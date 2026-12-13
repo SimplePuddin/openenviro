@@ -1,6 +1,6 @@
 {
   "schemaVersion": 1,
-  "reviewScope": "PR37D_CANDIDATE_SOURCE",
+  "reviewScope": "PR37E_CANDIDATE_SOURCE",
   "items": [
     {
       "id": "OE-100",
@@ -46,15 +46,15 @@
     },
     {
       "id": "OE-130",
-      "status": "CANDIDATE_VERSIONED_CHECKPOINTS",
+      "status": "CANDIDATE_EXTERNAL_CITY_CONSENT",
       "dependsOn": [
         "OE-120"
       ],
-      "scope": "PR37A/B/C FIX1 deployed: city owner, locked explicit checkpoints, compensated V2-V7 live lab execution. PR37D adds a versioned local save envelope with fresh revision UUID; same-content ABA among participating writers is refused. Durable whole-live project ownership and external proposal approval remain open.",
+      "scope": "PR37A/B/C FIX1/D deployed: city owner, locked revisioned checkpoints and compensated V2-V7 live lab execution. PR37E adds a read-only strict external city proposal file and owner-bound explicit approval. Durable whole-live ledger, uncoordinated writers and detached V8/V9 remain open.",
       "findings": [
         "F08"
       ],
-      "acceptance": "12 additive revision cases; explicit V1-to-V2 save migration without archive changes; real browser contention, ABA, guided migration, offline renewal, unrelated-record preservation; all prior case identities, locked lint, hard budgets and native/CI/live gates. No durable ACID, uncoordinated writer protection or old-reader compatibility asserted for migrated local checkpoints."
+      "acceptance": "19 proposal and 3 direct binary transport cases; prior identities, actual exported archive and external proposal import, independent preview calculation, decline/apply/undo/stale refusal, exact old archive behavior and all native/CI/live and hard budget gates. No real provider, cross-device ledger or durable global ACID asserted."
     },
     {
       "id": "OE-210",
