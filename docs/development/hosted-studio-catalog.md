@@ -29,3 +29,11 @@ The catalog manifest retains its versioned list and adds `material-routing.html`
 ## PR32A candidate
 
 The material studio gains a same-project [decision comparison](material-routing-decision.md); its new candidate HTML pin is 480,183 bytes, SHA-256 `b2b908ef2e92db58ae88026106bf49365b49b7735b44b098d9e1f33e35b4b379`. The prior accepted pin above is historical. New exact Windows/Linux browser and hosted gates must pass before promotion. The thermal HTML and main PWA are unchanged.
+
+## OE-110 / PR35C candidate
+
+The existing `studios/material-routing.html` URL and download filename now point to the extended connected study, with the original standalone build retained for the installed Connect replay. The FIX2 laboratory reported 599,001 bytes and SHA-256 `3c6d89cff5f954527c1a7d5d7f40fbb6ca6368dfcce7b9d98e4be88d5655c038` for the extended file, and 482,167 bytes for the original routing variant. These pins are not deployment evidence. The source changes include a localized separate-tab catalog link from the main application; production size limits, explicit offline download, and independent exact-byte live acceptance remain mandatory. No application to the original project, recovery claim, scientific acceptance or registry publication is implied.
+
+### PR35C FIX2: browser count contract
+
+The FIX1 candidate (`9484266398020ebc1de3b17ec6527eea8ae2a877f17c789639adf8b1f26dcc02`) passed SDK Readiness ([49065070830](https://github.com/SimplePuddin/openenviro/actions/runs/49065070830)); its web CI failed the production browser gate ([49065070817](https://github.com/SimplePuddin/openenviro/actions/runs/49065070817)). The supplied native log ended with `248 !== 247`. The one new discovery check was absent from the aggregate acceptance formula. FIX2 explicitly declares the additive group, retains the previous 247-check requirement, verifies the seven exact workspace check identities and rejects missing, duplicate, replaced or extra checks in the early UX test. The production runtime still requires exactly 248 successful checks and all previous release gates. This is a verification repair, not a new product feature or a deployment receipt.

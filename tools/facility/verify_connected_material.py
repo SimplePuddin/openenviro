@@ -64,6 +64,9 @@ def verify():
         a=positive('analytic-two-facilities',PLAN,[65,29],dict(DISPOSAL=34.5,OTHER_BOUNDARY=41,UNRESOLVED=24.5))
         for k,v in dict(DISPOSAL=11.4,OTHER_BOUNDARY=9.7,UNRESOLVED=10.9).items():near(a['closure']['byDisposition'][k]['waterMass'],v)
         near(a['facilities'][0]['productWetMass'],36);near(a['facilities'][1]['capacityBypassWetMass'],14.5);near(a['facilities'][1]['productWetMass'],5)
+        alt=deepcopy(original);alt['facilities'][1]['stages'][0]['capacityTonnesPerHour']=2.9
+        raised=positive('study-polish-capacity-2.9',alt,[65,29],dict(DISPOSAL=44,OTHER_BOUNDARY=46,UNRESOLVED=10))
+        near(raised['facilities'][1]['capacityBypassWetMass'],0)
         z=deepcopy(original);z['facilities'][0]['stages'][0]['capacityTonnesPerHour']=0
         positive('zero-capacity-and-zero-downstream-feed',z,[65,0],dict(DISPOSAL=25,OTHER_BOUNDARY=0,UNRESOLVED=75))
         m=deepcopy(original);set_target(m['facilities'][0],'product',target('FACILITY','polish'));full_reject(m['facilities'][1])
@@ -132,6 +135,9 @@ def verify():
         refuse('duplicate-json-key',b'{"schema":"a","schema":"b"}')
         refuse('oversized-connected-plan',b' '*(shared.MAX_PART+1))
         refuse('nonfinite-json',b'{"x":1e999}')
+        underflow=shared.json_bytes(original).replace(b'1.45',b'1e-400',1)
+        require(underflow!=shared.json_bytes(original),'Underflow fixture did not modify plan')
+        refuse('capacity-underflow',underflow)
         refuse('stale-routing-bytes',PLAN.read_bytes(),rp)
         damaged=d/'damaged.openenviro';raw=bytearray(ARCHIVE.read_bytes());raw[100]^=1;damaged.write_bytes(raw);refuse('corrupt-archive',PLAN.read_bytes(),archive_path=damaged)
     # One process for the full JS case inventory; each request still performs a fresh

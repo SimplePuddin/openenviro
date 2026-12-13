@@ -249,6 +249,8 @@ jobs:
       - uses: actions/setup-python@v7
         with:
           python-version: '3.13'
+      - name: Verify frozen Connect model source identities
+        run: node --import ./tools/connect/deny_net.mjs tools/connect/verify_model_identity.mjs
       - name: Install locked TypeScript build tooling
         run: npm --prefix apps/web ci --prefer-offline
       - name: Install locked connection dependencies without lifecycle scripts
@@ -364,6 +366,10 @@ jobs:
         run: npm --prefix apps/web ci --prefer-offline
       - name: Verify connected editor declarations without network
         run: node --import ./tools/connect/deny_net.mjs --test --test-reporter=tap tools/studios/connected-material-editor.test.mjs
+      - name: Verify immutable inputs and study session
+        run: node --import ./tools/connect/deny_net.mjs --test --test-reporter=tap tools/studios/connected-session.test.mjs
+      - name: Verify independent replay contract including failure fixtures
+        run: python -B tools/studios/test_connected_workspace_replay.py
       - name: Build extended material workspace
         run: node tools/studios/build_connected_workspace.mjs . "${{ runner.temp }}/OpenEnviro_Connected_Material_Workspace.html"
       - name: Verify original embedded routing and alternative behavior
@@ -389,6 +395,12 @@ jobs:
             ${{ runner.temp }}/oe-connected-browser/connected-editor-desktop.png
             ${{ runner.temp }}/oe-connected-browser/connected-result-desktop.png
             ${{ runner.temp }}/oe-connected-browser/connected-result-mobile-dark.png
+            ${{ runner.temp }}/oe-connected-browser/study-comparison-desktop.png
+            ${{ runner.temp }}/oe-connected-browser/study-mobile.png
+            ${{ runner.temp }}/oe-connected-browser/downloads/study-v1.json
+            ${{ runner.temp }}/oe-connected-browser/downloads/study-source.openenviro
+            ${{ runner.temp }}/oe-connected-browser/downloads/study-routing.plan.json
+            ${{ runner.temp }}/oe-connected-browser/downloads/study-connected.plan.json
             ${{ runner.temp }}/oe-connected-browser/downloads/openenviro-material-routing.plan.json
             ${{ runner.temp }}/oe-connected-browser/downloads/openenviro-connected-material.plan.json
             ${{ runner.temp }}/oe-connected-browser/downloads/openenviro-connected-material.report.json

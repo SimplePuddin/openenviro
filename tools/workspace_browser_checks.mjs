@@ -3,6 +3,8 @@ import assert from 'node:assert/strict'
 import {mkdir,writeFile} from 'node:fs/promises'
 import {resolve,join} from 'node:path'
 
+export const PR35C_BROWSER_CHECK_COUNT=1
+
 export async function verifyWorkspace({cdp,viewport,language,setInput,until,pass,delay}) {
   const click = key => cdp.eval(`(()=>{const a=document.querySelector('[data-oe-nav="${key}"]');if(!a)throw Error('Missing navigation: ${key}');a.click();return true})()`)
   const search = value => setInput('oe-tool-query',value)
@@ -13,6 +15,12 @@ export async function verifyWorkspace({cdp,viewport,language,setInput,until,pass
   const routes = await cdp.eval(`(()=>[...document.querySelectorAll('[data-oe-nav]')].map(a=>({id:a.dataset.oeNav,href:a.getAttribute('href'),count:document.querySelectorAll('[id="'+a.hash.slice(1)+'"]').length,visible:!!document.getElementById(a.hash.slice(1))?.getClientRects().length})))()`)
   assert.equal(routes.length,15);assert.equal(new Set(routes.map(r=>r.href)).size,15);assert.ok(routes.every(r=>r.count===1&&r.visible),JSON.stringify(routes))
   pass('Fifteen workspace destinations exist exactly once and are reachable')
+  for(const [lang,label] of [['en','Decision studios (online)'],['tr','Karar stüdyoları (çevrimiçi)'],['de','Entscheidungsstudios (online)']]) {
+    await language(lang)
+    const link=await cdp.eval(`(()=>{const a=document.querySelector('[data-oe-studios-link]');return a&&{label:a.querySelector('span').textContent,href:a.href,target:a.target,rel:a.rel,height:a.getBoundingClientRect().height}})()`)
+    assert.ok(link&&link.label===label&&new URL(link.href).origin===new URL(await cdp.eval('location.href')).origin&&new URL(link.href).pathname.endsWith('/studios/')&&link.target==='_blank'&&link.rel==='noopener noreferrer'&&link.height>=44,JSON.stringify(link))
+  }
+  pass('Localized online decision studio discovery opens a separate tab without changing project state')
   await language('tr');await search('nufus');await until(async()=>await linkCount()===1,'Turkish diacritic-insensitive navigation')
   assert.equal(await cdp.eval(`document.querySelector('[data-oe-nav]')?.dataset.oeNav`),'population')
   await language('de');await search('deponie');await until(async()=>await linkCount()===1,'German navigation search')

@@ -17,7 +17,7 @@ function add(a,b){for(const k of FIELDS)a[k]=finite(a[k]+b[k]);for(const k of EL
 function balance(v){close(v.wetMass,v.waterMass+v.dryMass);close(v.dryMass,v.uncharacterizedDryMass+ELEMENTS.reduce((s,k)=>s+v.elementMasses[k],0));close(v.dryMass,v.biodegradableDryMass+v.remainingDryMass);return v;}
 function equalVector(a,b){for(const k of FIELDS)close(a[k],b[k]);for(const k of ELEMENTS)close(a.elementMasses[k],b.elementMasses[k]);}
 function destinationId(s){need(typeof s==='string'&&s.length<=64&&/^[A-Za-z]/.test(s)&&!/[^A-Za-z0-9_-]/.test(s),'Invalid destination ID');return s;}
-async function source(archive){const {document,replay}=await inspectMaterialArchive(archive);need(replay.status==='READY'&&replay.result,'V5 project replay must be READY');const r=replay.result,p=document.transport.operations.engineering.project,s=r.source;
+async function source(archive){archive=ownMaterialBytes(archive,1048576);const {document,replay}=await inspectMaterialArchive(archive);need(replay.status==='READY'&&replay.result,'V5 project replay must be READY');const r=replay.result,p=document.transport.operations.engineering.project,s=r.source;
  need(s.unit==='t/day'&&s.stream.startsWith('municipal.'),'Overlapping fleet/service load is not a municipal routing source');
  finite(s.availableWetMass);finite(s.effectiveWetMass);finite(s.share,1);need(s.effectiveWetMass<=s.availableWetMass,'Selected mass exceeds available mass');
  const basis={archiveSha256:await projectSha256(archive),projectId:p.id,projectRevision:p.revision,designYear:r.designYear,representedDays:r.representedDays,materialModelFingerprint:document.model.fingerprint,sourceStream:s.stream,selectedShare:s.share,unit:'t/day'};
@@ -28,7 +28,7 @@ async function source(archive){const {document,replay}=await inspectMaterialArch
  return {basis,source:{availableWetMass:s.availableWetMass,selectedWetMass:s.effectiveWetMass,outsideSelectionWetMass:s.availableWetMass-s.effectiveWetMass,vector:total,components,provenance:document.provenance}};
 }
 export async function inspectRouting(archive){const s=await source(archive);return {status:'PLAN_REQUIRED',scope:SCOPE,...s,planTemplate:{schema:SCHEMA,basis:s.basis,destinations:[],allocations:s.source.components.map(c=>({componentIndex:c.componentIndex,componentName:c.componentName,shares:[]}))}};}
-export async function previewRouting(archive,planBytes){const s=await source(archive),p=exact(readProjectJson(planBytes),['schema','basis','destinations','allocations'],'plan');need(p.schema===SCHEMA,'Unsupported plan schema');
+export async function previewRouting(archive,planBytes){archive=ownMaterialBytes(archive,1048576);planBytes=ownMaterialBytes(planBytes,524288);const p=exact(decodePlan(planBytes),['schema','basis','destinations','allocations'],'plan');const s=await source(archive);need(p.schema===SCHEMA,'Unsupported plan schema');
  exact(p.basis,Object.keys(s.basis),'basis');need(Object.keys(s.basis).every(k=>p.basis[k]===s.basis[k]),'Stale or mismatched project/source basis');
  need(Array.isArray(p.destinations)&&p.destinations.length>=1&&p.destinations.length<=16,'One to sixteen explicit destinations required');
  const dest=new Map();for(const raw of p.destinations){const d=exact(raw,['id','disposition'],'destination'),id=destinationId(d.id);need(!dest.has(id)&&DISPOSITIONS.includes(d.disposition),'Duplicate destination or invalid disposition');dest.set(id,{id,disposition:d.disposition,vector:zero()});}
@@ -61,5 +61,18 @@ export function editorPlan(inspection,destinations,rows){
   return {componentIndex:c.componentIndex,componentName:c.componentName,shares};
  });return {schema:SCHEMA,basis:inspection.basis,destinations:destinations.map(d=>({id:d.id,disposition:d.disposition})),allocations};
 }
-export function encodePlan(plan){return projectJsonBytes(plan);}
-export function decodePlan(bytes){return readProjectJson(bytes);}
+// TextEncoder may be supplied by another realm (the embedded VM harness).
+// Return a local Uint8Array so the strict byte-ingress checks remain valid.
+export function encodePlan(plan){return new Uint8Array(projectJsonBytes(plan));}
+/** Snapshot before any await; never hash caller-owned mutable buffers. */
+export function ownMaterialBytes(bytes,max){need(bytes instanceof Uint8Array&&bytes.length>0&&bytes.length<=max,'Invalid material file size');return new Uint8Array(bytes);}
+/** The shared archive reader normalizes signed zero. Plan ingestion must also
+ * reject a mathematically nonzero numeric token that rounded to zero. Strings
+ * are skipped; existing strict JSON syntax/duplicate-key checks remain intact. */
+export function decodePlan(bytes){
+ const owned=ownMaterialBytes(bytes,524288),p=readProjectJson(owned);
+ const text=new TextDecoder('utf-8',{fatal:true}).decode(owned);
+ for(const m of text.matchAll(/"(?:[^"\\]|\\[\s\S])*"|-?(?:0|[1-9]\d*)(?:\.\d+)?(?:[eE][+-]?\d+)?/g)){
+  const token=m[0];if(token[0]!=='"')need(Number(token)!==0||!/[1-9]/.test(token.split(/[eE]/)[0]),'Numeric plan token underflow');
+ }return p;
+}

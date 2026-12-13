@@ -84,9 +84,20 @@ def inspect_routing(archive):
     s = source(archive)
     return dict(status='PLAN_REQUIRED', scope=SCOPE, **s, planTemplate=dict(schema=SCHEMA, basis=s['basis'], destinations=[], allocations=[dict(componentIndex=c['componentIndex'], componentName=c['componentName'], shares=[]) for c in s['source']['components']]))
 
+def read_plan(data):
+    """Strict shared JSON plus reject nonzero tokens rounded to signed/unsigned zero."""
+    value = shared.read_json(data)
+    for match in re.finditer(rb'"(?:[^"\\]|\\[\s\S])*"|-?(?:0|[1-9]\d*)(?:\.\d+)?(?:[eE][+-]?\d+)?', data):
+        token = match.group()
+        if not token.startswith(b'"'):
+            significand = re.split(rb'[eE]', token, maxsplit=1)[0]
+            need(float(token) != 0 or re.search(rb'[1-9]', significand) is None, 'Numeric plan token underflow')
+    return value
+
+
 def preview_routing(archive, plan_bytes):
     s = source(archive)
-    p = shared.exact(shared.read_json(plan_bytes), ('schema','basis','destinations','allocations'), 'plan')
+    p = shared.exact(read_plan(plan_bytes), ('schema','basis','destinations','allocations'), 'plan')
     need(p['schema'] == SCHEMA, 'Unsupported plan schema')
     shared.exact(p['basis'], s['basis'].keys(), 'basis')
     for k, v in s['basis'].items():

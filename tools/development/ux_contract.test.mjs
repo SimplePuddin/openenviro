@@ -32,9 +32,39 @@ test('guided trial readiness predicates return serializable booleans for EN/TR/D
  }
 })
 
+// Keep the six accepted workspace checks and the new discovery check distinct.
+// Static inventory only; the actual assertions must still run in Chromium.
+const WORKSPACE_CHECKS = [
+ 'Fifteen workspace destinations exist exactly once and are reachable',
+ 'Localized online decision studio discovery opens a separate tab without changing project state',
+ 'Localized search, empty state, clear action and Enter navigation',
+ 'Mode-aware links, focus and independent input preservation',
+ 'Mobile menu disclosure, Escape, focus return, navigation and 44px targets',
+ 'No page horizontal overflow at five widths in all three languages',
+ 'Workspace visual evidence and production controls ready',
+];
+function verifyWorkspaceCheckInventory(source){
+ const names=[...source.matchAll(/\bpass\('([^'\r\n]+)'\)/g)].map(match=>match[1]);
+ assert.equal([...source.matchAll(/\bpass\s*\(/g)].length,names.length,'Workspace checks must have reviewable literal identities');
+ assert.deepEqual(names,WORKSPACE_CHECKS,'Workspace browser check inventory changed');
+ return names.length;
+}
+test('workspace keeps the six accepted check identities and the one OE-110 discovery check',()=>{
+ const workspace=readFileSync(new URL('../workspace_browser_checks.mjs',import.meta.url),'utf8');
+ assert.equal(verifyWorkspaceCheckInventory(workspace),7);
+});
+test('workspace inventory rejects missing, duplicate, replaced and unregistered checks',()=>{
+ const workspace=readFileSync(new URL('../workspace_browser_checks.mjs',import.meta.url),'utf8');
+ const marker=`pass('${WORKSPACE_CHECKS[1]}')`;
+ assert.throws(()=>verifyWorkspaceCheckInventory(workspace.replace(marker,'')));
+ assert.throws(()=>verifyWorkspaceCheckInventory(workspace.replace(marker,marker+';'+marker)));
+ assert.throws(()=>verifyWorkspaceCheckInventory(workspace.replace(marker,"pass('Different check')")));
+ assert.throws(()=>verifyWorkspaceCheckInventory(workspace+"\npass('Extra check')"));
+});
+
 // Fail early when a browser group adds checks but the release total is stale.
 // This tests the count contract, not the browser behavior itself.
-test('browser release total includes every declared additive group and all five PR29B checks',async()=>{
+test('browser release total includes every declared additive group and the OE-110 discovery check',async()=>{
  const tools=new URL('../',import.meta.url);
  const guided=readFileSync(new URL('guided_project_browser_checks.mjs',tools),'utf8');
  assert.equal([...guided.matchAll(/\bpass\('PR29B /g)].length,5);
@@ -56,5 +86,6 @@ test('browser release total includes every declared additive group and all five 
  assert.deepEqual(terms.filter(term=>!/^\d+$/.test(term)).sort(),[...counts.keys()].sort(),'Missing or duplicate additive browser group');
  assert.ok(release.includes("verifyGuidedProjectOffline,PR29B_BROWSER_CHECK_COUNT} from './guided_project_browser_checks.mjs'"),'Guided count must be imported into the actual gate');
  const total=terms.reduce((sum,term)=>sum+(/^\d+$/.test(term)?Number(term):counts.get(term)),0);
- assert.equal(total,242+PR29B_BROWSER_CHECK_COUNT,'All accepted and five new browser checks must run');
+ assert.equal(counts.get('PR35C_BROWSER_CHECK_COUNT'),1,'OE-110 discovery count must be explicitly declared');
+ assert.equal(total,247+1,'All 247 accepted browser checks and the new OE-110 discovery check must run');
 });

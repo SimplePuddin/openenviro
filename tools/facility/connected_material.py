@@ -5,7 +5,7 @@ import json
 from pathlib import Path
 import sys
 import re
-from material_routing import preview_routing, digest, shared, zero, add, equal_vector, need
+from material_routing import preview_routing, read_plan, digest, shared, zero, add, equal_vector, need
 from mrf_archive import calculate, calculate_mrf, MODEL
 
 SCHEMA = 'openenviro-connected-material-plan-v1'
@@ -52,7 +52,7 @@ def inspect_connected(archive, routing_plan):
 def preview_connected(archive, routing_plan, plan_bytes):
     r = preview_routing(archive, routing_plan)
     b = basis(r)
-    p = shared.exact(shared.read_json(plan_bytes), ('schema','basis','entryRoutes','facilities'), 'connected plan')
+    p = shared.exact(read_plan(plan_bytes), ('schema','basis','entryRoutes','facilities'), 'connected plan')
     need(p['schema']==SCHEMA, 'Unsupported connected plan')
     shared.exact(p['basis'], b.keys(), 'basis')
     for k, expected in b.items():

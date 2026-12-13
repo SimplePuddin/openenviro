@@ -1,0 +1,25 @@
+<section id="studySection" aria-labelledby="studyTitle">
+ <p class="eyebrow" id="studyEyebrow"></p><h2 id="studyTitle"></h2><p id="studyIntro"></p>
+ <div class="actions"><button id="studyExample" class="primary"></button></div>
+ <details id="studyFiles"><summary id="studyFilesLabel"></summary><p id="studyFileHelp" class="muted"></p>
+  <div class="grid">
+   <label><span id="studyArchiveLabel"></span><input id="studyArchive" type="file" accept=".openenviro"></label>
+   <label><span id="studyRoutingLabel"></span><input id="studyRouting" type="file" accept=".json"></label>
+   <label><span id="studyConnectedLabel"></span><input id="studyConnected" type="file" accept=".json"></label>
+   <label><span id="studySideLabel"></span><input id="studySide" type="file" accept=".json"></label>
+  </div><div class="actions"><button id="studyOpen"></button></div>
+ </details>
+ <p id="studyStatus" role="status" aria-live="polite"></p>
+ <div id="studyActive" hidden>
+  <div class="study-source"><p class="eyebrow" id="studySource"></p><h3 id="studyCurrentTitle"></h3><p id="studyState" class="muted"></p></div>
+  <div class="grid" id="studyMetrics"></div>
+  <p id="studyBalance" class="muted"></p>
+  <div class="study-edit"><h3 id="studyEditTitle"></h3><p id="studyEditHelp" class="muted"></p>
+   <div class="grid"><label><span id="studyStageLabel"></span><select id="studyStage"></select></label><label><span id="studyCapacityLabel"></span><input id="studyCapacity" type="text" inputmode="decimal" maxlength="40"></label></div>
+   <div class="actions"><button id="studyCompare" class="primary"></button></div>
+  </div>
+  <div id="studyComparison" hidden><h3 id="studyComparisonTitle"></h3><div id="studyDifferences" class="study-difference"></div><div id="studyFacilityDiff" class="study-difference"></div><p id="studyWarning" class="warning"></p><div class="actions"><button class="primary" id="studyApprove"></button><button id="studyReject"></button></div></div>
+  <div class="actions"><button id="studyUndo"></button><button id="studyRedo"></button></div>
+  <details><summary id="studyExportLabel"></summary><p id="studyExportHelp" class="muted"></p><div class="actions"><button id="studySaveArchive"></button><button id="studySaveRouting"></button><button id="studySaveConnected"></button><button id="studySaveSide"></button></div></details>
+ </div><p class="warning" id="studyLimit"></p>
+</section>

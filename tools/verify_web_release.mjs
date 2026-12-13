@@ -1,6 +1,6 @@
 /** Production browser gate. No npm additions; uses a fresh local Chromium/Edge profile. */
 import assert from 'node:assert/strict'
-import {verifyWorkspace} from './workspace_browser_checks.mjs'
+import {verifyWorkspace,PR35C_BROWSER_CHECK_COUNT} from './workspace_browser_checks.mjs'
 import {verifyDesign, verifyChunkBudget} from './design_browser_checks.mjs'
 import {verifyStudio, verifyStudioOffline} from './studio_browser_checks.mjs'
 import {verifyAcademy, verifyAcademyOffline} from './academy_browser_checks.mjs'
@@ -235,7 +235,7 @@ try {
   await verifyThermalWorkspaceOffline({cdp,viewport,language,until,pass,profile})
   assert.equal(exceptions.length,0,exceptions.join('\n'))
   pass('No uncaught browser runtime exception')
-  assert.equal(passed,126+PR06_BROWSER_CHECK_COUNT+PR07_BROWSER_CHECK_COUNT+PR08_BROWSER_CHECK_COUNT+PR09_BROWSER_CHECK_COUNT+PR10_BROWSER_CHECK_COUNT+PR12_BROWSER_CHECK_COUNT+PR13_BROWSER_CHECK_COUNT+PR17_BROWSER_CHECK_COUNT+PR21_BROWSER_CHECK_COUNT+PR26_BROWSER_CHECK_COUNT+6+PR28B_BROWSER_CHECK_COUNT+PR29B_BROWSER_CHECK_COUNT,'All accepted browser checks, thermal checks and five additive guided decision checks must run')
+  assert.equal(passed,126+PR06_BROWSER_CHECK_COUNT+PR07_BROWSER_CHECK_COUNT+PR08_BROWSER_CHECK_COUNT+PR09_BROWSER_CHECK_COUNT+PR10_BROWSER_CHECK_COUNT+PR12_BROWSER_CHECK_COUNT+PR13_BROWSER_CHECK_COUNT+PR17_BROWSER_CHECK_COUNT+PR21_BROWSER_CHECK_COUNT+PR26_BROWSER_CHECK_COUNT+6+PR28B_BROWSER_CHECK_COUNT+PR29B_BROWSER_CHECK_COUNT+PR35C_BROWSER_CHECK_COUNT,'All 247 accepted browser checks and the additive OE-110 discovery check must run')
   console.log(`OPENENVIRO BROWSER GATE PASS: ${passed} checks; ${warnings.length} responsive audit warning(s).`)
 } catch(error) {
   console.error('OPENENVIRO BROWSER GATE FAILED:',error.message)

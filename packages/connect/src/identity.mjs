@@ -57,7 +57,7 @@ const MATERIAL_ROUTING_SOURCES = {
   "transportValidation.ts": "7b7d64224f3944ef6505690bae5c97e5716d45927ce65f0e6ecf275b1cf855a3",
   "wasteCharacterization.ts": "550832750b871b0a5932c5d031815cf8be732289e007020238d13797f5107b1e",
   "windrowGeometry.ts": "6c85de24b8445642095f307b3d4b80a0682be8a81c9877d5ae35090822666f74",
-  "../../../tools/studios/material-routing.mjs": "14ef8dd9ac217ef99f7f3a4ac615a394fa341a02f3e94ff0a334ac6d2e02c733",
+  "../../../tools/studios/material-routing.mjs": "f35ceb2008a70ebb61c435a33deb0fd05303a3f743568d35d8c5850d6210c74d",
   "../../connect/src/materialRoutingModels.mjs": "edff200913ca53a64281501f60c7be1cc1a28df23ea1212e6e332734c0071305"
 };
 const MATERIAL_DECISION_SOURCES = {...MATERIAL_ROUTING_SOURCES,
@@ -110,10 +110,10 @@ export const MODEL_SOURCES = {
   }
 };
 export const MODEL_FINGERPRINTS = {
-  compare_material_routing: "sha256:76ce12bb8767038b7e073491048f3c7003b578cd8faae61e96b5b029d9f394dd",
-  replay_material_decision: "sha256:76ce12bb8767038b7e073491048f3c7003b578cd8faae61e96b5b029d9f394dd",
-  inspect_material_routing: "sha256:48640678d43b4c78066a5f8cbea919476cb7a54f5d18284974af54f48d28a5b6",
-  preview_material_routing: "sha256:48640678d43b4c78066a5f8cbea919476cb7a54f5d18284974af54f48d28a5b6",
+  compare_material_routing: "sha256:031295ea1064406e22b08eb62895998cf89d8ad2b33f78473b56759207cdddc5",
+  replay_material_decision: "sha256:031295ea1064406e22b08eb62895998cf89d8ad2b33f78473b56759207cdddc5",
+  inspect_material_routing: "sha256:e0607601ab19c53e2f5b15934d1cb924695326252d66754d94f54b4b30a637a2",
+  preview_material_routing: "sha256:e0607601ab19c53e2f5b15934d1cb924695326252d66754d94f54b4b30a637a2",
   "screen_city_thermal_alternative": "sha256:35e3f51e1bdde0ac58ff67372b794627ed58dfa05f7bd214a8d53b2f6d742103",
   "calculate_pyrolysis": "sha256:2ee84f2d6a275cb47e6f88adbf3bd92813a7e41a8ad1af938747939904758df0",
   "calculate_gasification": "sha256:2ee84f2d6a275cb47e6f88adbf3bd92813a7e41a8ad1af938747939904758df0",
