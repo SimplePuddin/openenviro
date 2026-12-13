@@ -52,8 +52,13 @@ PR38B / OE-210 is deployed and verified by exact main runs 49106577490 and 49106
 
 PR38C / OE-210 is deployed and verified by exact main runs 49109867228 and 49109867230 and native receipt. [PR38D owned disposal and four-process preview](docs/development/owned-disposal.md) connects the unchanged WtE and landfill capacity engines to exclusive owned destinations and closes one selected design-day boundary with AD and compost. Candidate until exact native, CI and deployment evidence. Direct landfill annual airspace requires explicit represented-year repetition; process output ownership, thermal residue routing, gas/leachate models, integrated visual workflow and external science remain separate.
 
-### PR38E-F / OE-210 candidate
+### PR38E-F / OE-210 deployed
 
 - Secondary storage ownership and complete selected-boundary reconciliation; explicit daily receiving limit and represented-year airspace alternatives.
 - Offline residue decision workspace: exact-source replay, compare, localized review and export/reopen. Native and both CI browser gates mandatory; no new hosted asset.
-- Next: admissible non-storage residue destinations and further process models, broader user-facing integration and independent scientific acceptance.
+- Exact main web/SDK workflows 49120654660 and 49120654606 plus maintainer-native receipt accepted this bounded increment.
+
+### PR39A / OE-210 candidate
+
+- Publish the exact synthetic residue workspace in the existing optional catalog without changing core web assets, archived models or the automatic PWA cache. Retain actual offline residue tasks and require hosted navigation, exact download, independent calculation and five-file live comparison.
+- Next: project-specific upstream plan assembly in a user-facing workflow; admissible additional destinations, further process models, gas/leachate, broader integration and independent scientific acceptance.

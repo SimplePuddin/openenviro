@@ -1,6 +1,6 @@
 # Owned residue storage decision workspace (PR38E-F)
 
-This local, self-contained HTML is generated from exact archive, routing, connected MRF, intake, disposal, AD, compost and residue plan bytes. It is not a hosted feature, a permit, a waste acceptance determination, a live project edit or an optimized plant design. The upstream design-day process engines and published archives are unchanged.
+This local, self-contained HTML is generated from exact archive, routing, connected MRF, intake, disposal, AD, compost and residue plan bytes. In the original PR38E-F scope it was local-only. It is not a permit, a waste acceptance determination, a live project edit or an optimized plant design. The upstream design-day process engines and published archives are unchanged.
 
 ## Review workflow
 
@@ -19,3 +19,7 @@ The synthetic example has 34.5 t/day direct storage plus 0.2475 t/day digestate 
 ## Acceptance
 
 Require previous exact source/test evidence, 42 additive core cases, independent TS/Python 8 accepted and 28 refused cases, 1990 numeric comparisons and 14 CLI checks. New native and Linux/Windows CI real offline browser checks cover review, independent arithmetic, exact download replay, invalid/stale inputs, reopening, three languages/nine layouts and no network. Keep all existing native, SDK, CI, deployment, browser and asset gates. Browser and external scientific acceptance must not be inferred from source or numerical parity.
+
+## PR39A optional hosted candidate
+
+The public catalog gains an explicit **fixed synthetic upstream** example with online opening and standalone download. The separate local CLI remains the way to generate an exact workspace from a different user's compatible upstream inputs. There is no upload of private source files to the public catalog, nor a live project write. The generated synthetic HTML is pinned at 40,351 bytes, SHA-256 `4a1a7acca17f5c2991d112bb4549c2fd20d55933c6e940c5ac9829be62b50134`, independently matched in accepted Windows and Ubuntu SDK artifacts 16678189779 and 16678912477 (eight real offline tasks on each). A new catalog gate requires actual online review, the independent daily 34.9485 t/day and annual 20,097.557 m3 oracle, exact download, blank review state and prior catalog tasks. The unchanged core shell excludes the annex. The existing 1 MiB + 32 KiB optional annex cap still applies. This is a candidate until new native, exact CI and live gates pass.

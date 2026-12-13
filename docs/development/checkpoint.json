@@ -1,33 +1,33 @@
 {
   "schemaVersion": 1,
   "acceptedBaseline": {
-    "commit": "1df9fb335a9f24b85443dd8eea23335424bd94672c0f35f707744ce50c4fb431",
-    "tree": "0ded86aa96a181e93da6d88b31cd57c9919b2df040540187fbb94a8588ebd557",
-    "sourceCount": 1057,
+    "commit": "086246f59c68107202e2dba635309088b3a9cc6f08bf74bd602453966c06dccb",
+    "tree": "3f105b7889ff5867801d040adf4a31ed4390e6e99d1ba06de97d3c3df894af7e",
+    "sourceCount": 1066,
     "nativeStatus": "DEPLOYED_VERIFIED",
-    "sourceZipSha256": "7c419161e1c1f4ec96419f218ecc372e171ded7b4c136ce3f6af60bd0b07c16e",
+    "sourceZipSha256": "fadf500d4f60f4f2e144d010842829b268da21a0153262f35a764ecb94fea4fa",
     "ciRuns": {
-      "web": 49116532203,
-      "sdk": 49116532195
+      "web": 49120654660,
+      "sdk": 49120654606
     },
-    "typescriptTests": 3991,
+    "typescriptTests": 4033,
     "pythonTests": 448,
     "browserChecks": 248,
     "connectTools": 27,
     "shell": "285faf96d558b92cf3917eadd5072d34",
     "sourceZipScope": "CI_DEVELOPMENT_HANDOFF",
-    "sourceArtifactId": 16676864352,
+    "sourceArtifactId": 16679370960,
     "nativeReceiptPublished": true
   },
   "increment": {
-    "name": "PR38E-F / OE-210 owned residue storage and local decision workspace",
+    "name": "PR39A / OE-210 hosted synthetic residue decision workspace",
     "status": "CANDIDATE_UNTIL_EXACT_COMMIT_EVIDENCE",
     "scope": [
-      "Exact-source four-process outputs: split four transformed residues once, exclude gas and stack dust, close mass and six elements. Daily combined receiving and explicitly repeated annual storage with separate densities, no annual process production or approval.",
-      "Generate self-contained EN/TR/DE offline decision workspace with separate blank alternative, review, baseline comparison, stale-result invalidation, plan and report export and canonical plan reopen. No live mutation or hosted asset addition.",
-      "Retain 3991 prior case identities; add 42 core cases, independent 8 valid/28 refusal/1990 numeric/14 CLI parity and 8 new real offline browser tasks on native and CI. Keep hard budgets and prior full gates."
+      "Expose the exact accepted PR38EF 40351-byte synthetic residue workspace through the existing three-language online studio catalog, with explicit standalone download. Generate it from the tracked synthetic sources, require the existing Windows and Ubuntu accepted SHA-256; no scientific solver, core web or archive changes.",
+      "Five-file annex within the existing 1 MiB + 32 KiB cap, no PWA automatic cache. Keep every previous catalog task and add actual residue download, blank review state and online arithmetic; compare all five live files with manifest bracketing.",
+      "Preserve 4033 core cases and 148 test source blobs. Add five Python staging/live refusal cases and strengthen existing catalog assertions; retain all prior native and SDK/CI gates, exact core shell and previous offline residue tasks."
     ],
-    "next": "OE-210: additional admissible residue destinations, further process models and broader accessible user-facing integration. External science, durable live ownership and real provider integration remain open."
+    "next": "OE-210: integrate project-specific plan assembly and user-provided upstream data without CLI where feasible, further admissible residue destinations, gas/leachate and broader scientific/AI workflows. The hosted example is fixed synthetic upstream, not live application state."
   },
   "scientific": {
     "reference": "OPEN_REFERENCE_DISCREPANCY",

@@ -22,7 +22,10 @@ STUDIO_BYTES = 251229
 # OE-110 FIX2 native laboratory bytes; candidate SDK and hosted gates remain mandatory.
 MATERIAL_SHA = '3c6d89cff5f954527c1a7d5d7f40fbb6ca6368dfcce7b9d98e4be88d5655c038'
 MATERIAL_BYTES = 599001
-EXTRAS = {'studios/index.html', 'studios/city-thermal.html', 'studios/material-routing.html', 'studios/manifest.json'}
+# Exact offline workspace accepted on both OS jobs in PR38EF.
+RESIDUE_SHA = '4a1a7acca17f5c2991d112bb4549c2fd20d55933c6e940c5ac9829be62b50134'
+RESIDUE_BYTES = 40351
+EXTRAS = {'studios/residue-storage.html', 'studios/index.html', 'studios/city-thermal.html', 'studios/material-routing.html', 'studios/manifest.json'}
 MAX_ANNEX = 1024 * 1024 + 32 * 1024
 
 
@@ -47,14 +50,15 @@ def valid_commit(commit):
     require(isinstance(commit, str) and re.fullmatch(r'[0-9a-f]{64}', commit), 'Invalid exact source commit')
 
 
-def annex_bytes(studio, material, template, commit):
+def annex_bytes(studio, material, residue, template, commit):
     valid_commit(commit)
     require(len(studio) == STUDIO_BYTES and sha(studio) == STUDIO_SHA, 'Studio bytes differ from exact accepted HTML')
     require(len(material) == MATERIAL_BYTES and sha(material) == MATERIAL_SHA, 'Material routing Studio bytes differ from exact accepted HTML')
+    require(len(residue) == RESIDUE_BYTES and sha(residue) == RESIDUE_SHA, 'Residue workspace bytes differ from exact accepted HTML')
     require(0 < len(studio) <= 1024*1024 and 0 < len(material) <= 1024*1024, 'Individual Studio exceeds file bound')
     require(len(template.encode('utf-8')) <= 32768, 'Catalog template exceeds bound')
     text = template
-    for marker, value, count in [('@@SHA256@@', STUDIO_SHA, 1), ('@@COMMIT@@', commit, 1), ('@@SIZE@@', f'{len(studio)/1024:.1f}', 3), ('@@MATERIAL_SHA256@@', MATERIAL_SHA, 1), ('@@MATERIAL_SIZE@@', f'{len(material)/1024:.1f}', 3)]:
+    for marker, value, count in [('@@SHA256@@', STUDIO_SHA, 1), ('@@COMMIT@@', commit, 1), ('@@SIZE@@', f'{len(studio)/1024:.1f}', 3), ('@@MATERIAL_SHA256@@', MATERIAL_SHA, 1), ('@@MATERIAL_SIZE@@', f'{len(material)/1024:.1f}', 3), ('@@RESIDUE_SHA256@@', RESIDUE_SHA, 1), ('@@RESIDUE_SIZE@@', f'{len(residue)/1024:.1f}', 3)]:
         require(text.count(marker) == count, 'Invalid catalog marker inventory')
         text = text.replace(marker, value)
     require('@@' not in text, 'Unresolved catalog marker')
@@ -66,8 +70,11 @@ def annex_bytes(studio, material, template, commit):
                                        'automaticCache': False},
                                       {'id': 'material-routing', 'path': 'material-routing.html', **ident(material),
                                        'languages': ['en', 'tr', 'de'], 'offlineUse': 'EXPLICIT_HTML_DOWNLOAD',
+                                       'automaticCache': False},
+                                      {'id': 'residue-storage', 'path': 'residue-storage.html', **ident(residue),
+                                       'languages': ['en', 'tr', 'de'], 'offlineUse': 'EXPLICIT_HTML_DOWNLOAD',
                                        'automaticCache': False}]})
-    files = {'studios/index.html': index, 'studios/city-thermal.html': studio, 'studios/material-routing.html': material, 'studios/manifest.json': manifest}
+    files = {'studios/index.html': index, 'studios/city-thermal.html': studio, 'studios/material-routing.html': material, 'studios/residue-storage.html': residue, 'studios/manifest.json': manifest}
     require(sum(map(len, files.values())) <= MAX_ANNEX, 'Hosted annex exceeds separate bound')
     return files
 
@@ -95,15 +102,16 @@ def inspect_stage(dist, staged, files):
             'annexBytes': sum(map(len, files.values())), 'automaticCache': False}
 
 
-def stage(root, dist, studio, material, out, commit):
-    root, dist, studio, material, out = map(Path, (root, dist, studio, material, out))
+def stage(root, dist, studio, material, residue, out, commit):
+    root, dist, studio, material, residue, out = map(Path, (root, dist, studio, material, residue, out))
     root, dist = root.resolve(strict=True), dist.resolve(strict=True)
     require(studio.is_file() and not studio.is_symlink() and studio.stat().st_size == STUDIO_BYTES, 'Invalid studio source file')
     require(material.is_file() and not material.is_symlink() and material.stat().st_size == MATERIAL_BYTES, 'Invalid material routing Studio source file')
+    require(residue.is_file() and not residue.is_symlink() and residue.stat().st_size == RESIDUE_BYTES, 'Invalid residue workspace source file')
     require(not out.exists() and not out.is_symlink(), 'Staging output must be new')
     out = out.resolve()
     require(not out.is_relative_to(root) and not out.is_relative_to(dist), 'Staging must remain outside source and core distribution')
-    files = annex_bytes(studio.read_bytes(), material.read_bytes(), (root/'tools/studios/catalog.html').read_text(encoding='utf-8'), commit)
+    files = annex_bytes(studio.read_bytes(), material.read_bytes(), residue.read_bytes(), (root/'tools/studios/catalog.html').read_text(encoding='utf-8'), commit)
     _, core = remote_gate.inspect_dist(dist)
     require(not any(n.casefold().startswith('studios/') or n.casefold() == 'studios' for n in core), 'Core/annex path collision')
     out.mkdir()
@@ -142,13 +150,14 @@ def verify_live(staged, report, commit, attempts=8, *, fetch=None, pause=None):
     require(sum(map(len, expected.values())) == report['annexBytes'] <= MAX_ANNEX, 'Invalid annex size evidence')
     require(ident(expected['studios/city-thermal.html']) == {'bytes': STUDIO_BYTES, 'sha256': STUDIO_SHA}, 'Unaccepted studio bytes')
     require(ident(expected['studios/material-routing.html']) == {'bytes': MATERIAL_BYTES, 'sha256': MATERIAL_SHA}, 'Unaccepted material routing Studio bytes')
+    require(ident(expected['studios/residue-storage.html']) == {'bytes': RESIDUE_BYTES, 'sha256': RESIDUE_SHA}, 'Unaccepted residue workspace bytes')
     fetch = fetch or remote_gate.fetch
     pause = pause or time.sleep
     last = {'status': 'UNAVAILABLE'}
     for i in range(attempts):
         query = f'?oe={commit}&verify={i}-{time.time_ns()}'
         try:
-            order = ['studios/manifest.json', 'studios/index.html', 'studios/city-thermal.html', 'studios/material-routing.html', 'studios/manifest.json']
+            order = ['studios/manifest.json', 'studios/index.html', 'studios/city-thermal.html', 'studios/material-routing.html', 'studios/residue-storage.html', 'studios/manifest.json']
             for name in order:
                 raw = fetch(remote_gate.PAGES + quote(name, safe='/') + query, len(expected[name]))
                 if raw != expected[name]:
@@ -157,7 +166,7 @@ def verify_live(staged, report, commit, attempts=8, *, fetch=None, pause=None):
             else:
                 return {'status': 'PASS', 'scope': 'HOSTED_OPTIONAL_ANNEX_BYTE_MATCH', 'sourceCommit': commit,
                         'filesCompared': len(expected), 'annexBytes': report['annexBytes'], 'localByteMatch': True,
-                        'studioSha256': STUDIO_SHA, 'materialStudioSha256': MATERIAL_SHA, 'automaticCache': False}
+                        'studioSha256': STUDIO_SHA, 'materialStudioSha256': MATERIAL_SHA, 'residueStudioSha256': RESIDUE_SHA, 'automaticCache': False}
         except (OSError, ValueError, KeyError, TypeError) as exc:
             last = {'status': 'UNAVAILABLE', 'reason': type(exc).__name__}
         if i+1 < attempts:
@@ -171,11 +180,12 @@ def main():
     parser.add_argument('--dist', type=Path, required=True)
     parser.add_argument('--studio', type=Path, required=True)
     parser.add_argument('--material-studio', type=Path, required=True)
+    parser.add_argument('--residue-studio', type=Path, required=True)
     parser.add_argument('--out', type=Path, required=True)
     parser.add_argument('--commit', required=True)
     parser.add_argument('--report', type=Path, required=True)
     a = parser.parse_args()
-    report = stage(a.root, a.dist, a.studio, a.material_studio, a.out, a.commit)
+    report = stage(a.root, a.dist, a.studio, a.material_studio, a.residue_studio, a.out, a.commit)
     with a.report.open('xb') as f:
         f.write(canonical(report))
     print(json.dumps(report, sort_keys=True))

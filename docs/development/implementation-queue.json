@@ -1,6 +1,6 @@
 {
   "schemaVersion": 1,
-  "reviewScope": "PR38EF_CANDIDATE_SOURCE",
+  "reviewScope": "PR39A_CANDIDATE_SOURCE",
   "items": [
     {
       "id": "OE-100",
@@ -58,15 +58,15 @@
     },
     {
       "id": "OE-210",
-      "status": "CANDIDATE_OWNED_RESIDUE_STORAGE_AND_LOCAL_WORKSPACE",
+      "status": "CANDIDATE_HOSTED_SYNTHETIC_RESIDUE_WORKSPACE",
       "dependsOn": [
         "OE-130"
       ],
-      "scope": "PR38A-D deployed: terminal intake ownership, AD, compost, WtE and direct landfill in one selected boundary. PR38E-F splits four transformed residues to combined landfill or remaining material; declared daily limit and explicit represented-year airspace, local editable offline review/export/reopen. Other destinations, further thermal modes, landfill gas/leachate, hosted integration and external science remain open.",
+      "scope": "PR38A-F deployed bounded terminal ownership, AD/compost/WtE/direct storage, secondary residue capacity and local offline preview. PR39A adds discoverable exact synthetic workspace to existing online catalog; same source bytes offline, no automatic PWA cache or live project writes. Project-specific browser input workflow remains open.",
       "findings": [
         "F09"
       ],
-      "acceptance": "42 additive core cases, 8 valid and 28 refusal parity cases, 1990 numeric fields and 14 actual CLI checks; independent daily and annual storage/element oracles, 8 additional real offline browser tasks on native and both CI platforms. Preserve earlier identities, all gates and hard budgets. No live write or annual process yield."
+      "acceptance": "Retain 4033 core identities and all previous gates. Exact accepted 40351-byte workspace regenerated from sources, three-language catalog inventory, five additional staging/live refusal tests, 10 real catalog HTTP tasks, 8 separate offline residue tasks on both OS jobs and native, all five live optional bytes plus exact core deployment. Existing hard limits unchanged. External scientific validation and broader integration remain open."
     },
     {
       "id": "OE-220",

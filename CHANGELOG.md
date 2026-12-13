@@ -2,7 +2,12 @@
 
 ## Unreleased — Development continuity and attribution
 
-### PR38E-F / OE-210 secondary storage ownership and local decision workspace (candidate)
+### PR39A / OE-210 discoverable residue decision studio (candidate)
+
+- Add the exact previously accepted synthetic residue workspace to the public optional catalog, with EN/TR/DE links and explicit online or offline download. Keep the existing two studio bytes and core shell unchanged.
+- Pin all three HTML identities; expand staging/live checks, actual catalog download and independent online arithmetic. Keep prior offline tasks, core identities and separate annex budget. No automatic cache, live project edits or additional scientific acceptance.
+
+### PR38E-F / OE-210 secondary storage ownership and local decision workspace (deployed)
 
 - Bind digestate, provisional compost reaction remainder, bottom ash and captured fly ash to exact replayed four-process outputs; split each once between combined landfill intake and remaining material. Keep gas and stack dust outside the transferable inventory.
 - Compare declared daily receiving capacity and explicit represented-year airspace with per-residue density and existing cover/reserve. Missing capacity remains unknown; overload remains visible, never auto-applied.
