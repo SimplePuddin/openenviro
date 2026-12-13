@@ -111,7 +111,7 @@ jobs:
       - name: Run scientific calculation tests
         run: |
           set -o pipefail
-          node --test --test-reporter=tap "packages/core/tests/*.test.ts" | tee "$RUNNER_TEMP/oe-typescript.tap"
+          python -B tools/development/core_test_evidence.py run --root . --tap "$RUNNER_TEMP/oe-typescript.tap" --events "$RUNNER_TEMP/oe-core-events.jsonl" --report "$RUNNER_TEMP/oe-core-identity.json"
 
       - name: Run product acceptance unit tests
         run: node --test tools/product_audit.test.mjs tools/product_assets.test.mjs
@@ -154,7 +154,7 @@ jobs:
 
       - name: Create exact-commit development handoff
         if: github.event_name != 'pull_request' && (github.ref == 'refs/heads/main' || startsWith(github.ref, 'refs/heads/candidate/'))
-        run: python -B tools/development/evidence.py --root . --commit "$GITHUB_SHA" --ts-log "$RUNNER_TEMP/oe-typescript.tap" --browser-log "$RUNNER_TEMP/oe-browser.log" --out "$RUNNER_TEMP/oe-handoff"
+        run: python -B tools/development/evidence.py --root . --commit "$GITHUB_SHA" --ts-log "$RUNNER_TEMP/oe-typescript.tap" --ts-events "$RUNNER_TEMP/oe-core-events.jsonl" --ts-identity "$RUNNER_TEMP/oe-core-identity.json" --browser-log "$RUNNER_TEMP/oe-browser.log" --out "$RUNNER_TEMP/oe-handoff"
 
       - name: Preserve source and web acceptance evidence
         if: github.event_name != 'pull_request' && (github.ref == 'refs/heads/main' || startsWith(github.ref, 'refs/heads/candidate/'))
@@ -162,6 +162,16 @@ jobs:
         with:
           name: development-handoff
           path: ${{ runner.temp }}/oe-handoff
+          if-no-files-found: error
+          retention-days: 30
+
+      - name: Preserve core test identity sidecar
+        uses: actions/upload-artifact@v7
+        with:
+          name: core-test-identities
+          path: |
+            ${{ runner.temp }}/oe-core-events.jsonl
+            ${{ runner.temp }}/oe-core-identity.json
           if-no-files-found: error
           retention-days: 30
 

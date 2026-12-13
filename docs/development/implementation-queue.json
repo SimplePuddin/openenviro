@@ -1,0 +1,12 @@
+{
+  "schemaVersion": 1,
+  "reviewScope": "PR34B_SOURCE",
+  "items": [
+    {"id":"OE-100","status":"CANDIDATE_UNTIL_EXACT_COMMIT_EVIDENCE","dependsOn":[],"scope":"Test identity, exact source evidence, separate deployment/local/backup states","findings":["F07","F10","F13"],"acceptance":"Fresh complete case identities on both mandatory CI workflows and native, exact source and live bytes, verified private backup"},
+    {"id":"OE-110","status":"BLOCKED_ON_OE-100","dependsOn":["OE-100"],"scope":"Connected material study and main-workflow discovery","findings":["F01","F02","F03","F06","F12"],"acceptance":"Exact external V5/routing/connected triple, immutable inputs, strict new plan ingestion, replayable study decisions, compare/undo, old and new real browser tasks, existing URL and unchanged budgets"},
+    {"id":"OE-120","status":"AWAITING_PROTOTYPE_REVIEW","dependsOn":["OE-110"],"scope":"Parameter and dependency engine","findings":["F04","F05","F06"],"acceptance":"Independent full-versus-incremental equivalence and explicit domain/units"},
+    {"id":"OE-130","status":"AWAITING_PROTOTYPE_REVIEW","dependsOn":["OE-120"],"scope":"Project transaction ownership and history","findings":["F08"],"acceptance":"Atomic revision-bound proposals and reversible updates with old archive compatibility"},
+    {"id":"OE-210","status":"AWAITING_PROTOTYPE_REVIEW","dependsOn":["OE-130"],"scope":"Physical flow ownership and model adapters","findings":["F09"],"acceptance":"Independent conservation and overlapping demand rejection under explicit model boundaries"},
+    {"id":"OE-220","status":"OPEN_EXTERNAL_EVIDENCE","dependsOn":[],"scope":"Scientific reference reconciliation","findings":["F11"],"acceptance":"Traceable reference data and independent review; no tuning to an unexplained target"}
+  ]
+}

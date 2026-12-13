@@ -48,7 +48,7 @@ class GateTests(unittest.TestCase):
         for n in ('../foo','/foo','a/../b','a\\b','.env','a//b','C:/x'):
             self.assertFalse(safe_name(n),n)
     def test_valid_tap(self): self.assertEqual(node_count(self.tap()),BASE_TS)
-    def tap(self,tests=BASE_TS,passed=BASE_TS,fail=0,skip=0): return f'# tests {tests}\n# pass {passed}\n# fail {fail}\n# cancelled 0\n# skipped {skip}\n# todo 0\n'
+    def tap(self,tests=BASE_TS,passed=BASE_TS,fail=0,skip=0): return 'TAP version 13\n'+''.join(f'ok {i} - fixture {i}\n' for i in range(1,tests+1))+f'1..{tests}\n# tests {tests}\n# suites 0\n# pass {passed}\n# fail {fail}\n# cancelled 0\n# skipped {skip}\n# todo 0\n# duration_ms 1\n'
     def test_skip_and_fail(self):
         for t in (self.tap(skip=1),self.tap(passed=BASE_TS-1,fail=1),self.tap(tests=BASE_TS-1,passed=BASE_TS-1)):
             with self.assertRaises(ValueError): node_count(t)

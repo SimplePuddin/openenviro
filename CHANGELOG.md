@@ -2,7 +2,13 @@
 
 ## Unreleased — Development continuity and attribution
 
-### PR34B verification throughput candidate
+### PR35A / OE-100 evidence continuity candidate
+
+- Verify fresh core TAP and structured test events against full file/suite/case identities and exact test blob inventory.
+- Preserve source snapshots from bounded, verified Git blob reads and record remote, local and backup acceptance separately.
+- Retain PR34B throughput, all mandatory gates and frozen product bytes.
+
+### PR34B verification throughput (accepted)
 
 - Load the CLI model graph in the calculation worker and compile only requested MCP validators at runtime. Verify all schemas at build time.
 - Run independent Connect suites and missing-input checks within a shared resource budget. Verify raw test names and counts for both distributions.

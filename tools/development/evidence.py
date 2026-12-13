@@ -104,25 +104,33 @@ def source_snapshot(root, commit, out):
     require(algo in ('sha1', 'sha256'), 'Unsupported object format')
     entries = inventory(root, commit)
     out.mkdir(parents=True, exist_ok=False)
-    # Verify the Git archive against the blob inventory; normalize the final ZIP
-    # to regular files with explicit modes (Git ZIP uses DOS attributes for some files).
+    # Obtain committed object bytes directly, rather than git archive's checkout
+    # conversion. Bound sizes first, then verify every batch header and blob.
     archive = out / 'source.zip'
-    with tempfile.TemporaryDirectory(prefix='oe-source-') as tmp:
-        raw_archive = Path(tmp) / 'git-source.zip'
-        git(root, 'archive', '--format=zip', '--output=' + str(raw_archive), commit)
-        require(0 < raw_archive.stat().st_size <= MAX_SOURCE, 'Source archive exceeds bound')
-        with zipfile.ZipFile(raw_archive) as z, zipfile.ZipFile(archive,'x',compression=zipfile.ZIP_DEFLATED,compresslevel=9) as result:
-            files = [i for i in z.infolist() if not i.is_dir()]
-            require(len(files) == len(entries) and {i.filename for i in files} == set(entries), 'Archive inventory differs')
-            require(sum(i.file_size for i in files) <= MAX_SOURCE, 'Source archive too large')
-            for item in sorted(files,key=lambda i:i.filename):
-                name = safe_path(item.filename)
-                data = z.read(item)
-                require(blob_hash(data, algo) == entries[name]['oid'], 'Archive blob differs')
-                info = zipfile.ZipInfo(name)
-                info.create_system = 3
-                info.external_attr = int(entries[name]['mode'],8) << 16
-                result.writestr(info,data,compress_type=zipfile.ZIP_DEFLATED,compresslevel=9)
+    ordered = sorted(entries)
+    query = b''.join(entries[name]['oid'].encode('ascii')+b'\n' for name in ordered)
+    headers = git(root, 'cat-file', '--batch-check', data=query).splitlines()
+    require(len(headers)==len(ordered),'Incomplete Git object size inventory')
+    sizes=[]
+    for name,header in zip(ordered,headers):
+        fields=header.split(b' ')
+        require(len(fields)==3 and fields[0].decode('ascii')==entries[name]['oid'] and fields[1]==b'blob' and re.fullmatch(rb'\d+',fields[2]),'Invalid Git object size response')
+        sizes.append(int(fields[2]))
+    require(sum(sizes)<=MAX_SOURCE,'Source archive too large')
+    raw = git(root, 'cat-file', '--batch', data=query)
+    require(len(raw)<=MAX_SOURCE+len(ordered)*128,'Oversized Git object response')
+    offset=0
+    with zipfile.ZipFile(archive,'x',compression=zipfile.ZIP_DEFLATED,compresslevel=9) as result:
+        for name,header,size in zip(ordered,headers,sizes):
+            end=offset+len(header)
+            require(raw[offset:end]==header and raw[end:end+1]==b'\n','Git blob header differs')
+            start=end+1;offset=start+size+1
+            require(offset<=len(raw) and raw[offset-1:offset]==b'\n','Truncated Git blob or delimiter')
+            data=raw[start:start+size]
+            require(blob_hash(data,algo)==entries[name]['oid'],'Git blob identity differs')
+            info=zipfile.ZipInfo(name);info.create_system=3;info.external_attr=int(entries[name]['mode'],8)<<16
+            result.writestr(info,data,compress_type=zipfile.ZIP_DEFLATED,compresslevel=9)
+    require(offset==len(raw),'Unexpected trailing Git blob data')
     with zipfile.ZipFile(archive) as z:
         require(z.testzip() is None and len(z.infolist())==len(entries), 'Normalized source archive corrupt')
     index = canonical(entries)
@@ -131,13 +139,18 @@ def source_snapshot(root, commit, out):
 
 
 def tap_count(log):
-    counts = {}
-    for key in ('tests', 'pass', 'fail', 'cancelled', 'skipped', 'todo'):
-        values = re.findall(r'^# ' + key + r' (\d+)\s*$', log, re.M)
-        require(len(values) == 1, 'Incomplete or ambiguous TAP summary')
-        counts[key] = int(values[0])
-    require(counts['tests'] > 0 and counts['pass'] == counts['tests'] and all(counts[k] == 0 for k in ('fail', 'cancelled', 'skipped', 'todo')), 'TypeScript checks not fully passed')
-    return counts['tests']
+    """Strict flat Node TAP diagnostic. Core acceptance also requires case identities."""
+    from core_test_evidence import tap_check
+    text=log.replace('\r\n','\n')
+    counts={}
+    for key,label in [('tests','tests'),('passed','pass'),('failed','fail'),('cancelled','cancelled'),('skipped','skipped'),('todo','todo'),('suites','suites')]:
+        values=re.findall(r'^# '+label+r' (\d+)[ \t]*$',text,re.M)
+        require(len(values)==1,'Incomplete or ambiguous TAP summary')
+        counts[key]=int(values[0])
+    require(counts['suites']==0 and counts['tests']>0 and counts['passed']==counts['tests'] and all(counts[k]==0 for k in ('failed','cancelled','skipped','todo')),'TypeScript checks not fully passed')
+    rows=[(0,int(n),name) for n,name in re.findall(r'^ok (\d+) - (.+)$',text,re.M)]
+    require([r[1] for r in rows]==list(range(1,counts['tests']+1)),'Missing/duplicated flat TAP results')
+    return tap_check(text.encode('utf-8'),{**counts,'topLevel':counts['tests']},rows)
 
 
 def browser_count(log):
@@ -152,14 +165,18 @@ def browser_count(log):
     return int(found[0][0])
 
 
-def ci_receipt(root, commit, ts_log, browser_log, out):
-    # Parse actual test output before creating any publishable evidence.
-    tests, browser = tap_count(Path(ts_log).read_text(encoding='utf-8')), browser_count(Path(browser_log).read_text(encoding='utf-8'))
+def ci_receipt(root, commit, ts_log, browser_log, out, *, events, identity_report):
+    # Both raw streams and the reviewed source-bound inventory must match.
+    from core_test_evidence import verify
+    identity = verify(root, ts_log, events, identity_report)
+    require(identity['commit']==commit,'Core identity commit differs from handoff')
+    tests, browser = identity['tests'], browser_count(Path(browser_log).read_text(encoding='utf-8'))
     shell = read_json(Path(root) / 'apps/web/dist/openenviro-shell.json')
     version = shell['version']
     require(isinstance(version, str) and re.fullmatch('[0-9a-f]{32}', version), 'Invalid shell')
     source = source_snapshot(root, commit, out)
     receipt = {'schemaVersion': 1, 'scope': 'ci-web-quality', 'status': 'PASSED', **source, 'typescriptTests': tests, 'browserChecks': browser, 'responsiveWarnings': 0, 'shell': version, 'nativeAcceptance': 'NOT_ASSERTED', 'externalScientificAcceptance': 'NOT_ASSERTED'}
+    require(identity['tree']==source['tree'],'Core identity tree differs from handoff')
     write_new(Path(out) / 'receipt.json', canonical(receipt))
     return receipt
 
@@ -251,9 +268,11 @@ def main():
     parser.add_argument('--commit',required=True)
     parser.add_argument('--ts-log',type=Path,required=True)
     parser.add_argument('--browser-log',type=Path,required=True)
+    parser.add_argument('--ts-events',type=Path,required=True)
+    parser.add_argument('--ts-identity',type=Path,required=True)
     parser.add_argument('--out',type=Path,required=True)
     args=parser.parse_args()
-    result=ci_receipt(args.root,args.commit,args.ts_log,args.browser_log,args.out)
+    result=ci_receipt(args.root,args.commit,args.ts_log,args.browser_log,args.out,events=args.ts_events,identity_report=args.ts_identity)
     print('Source and web evidence:',result['commit'],result['sourceCount'],result['typescriptTests'],result['browserChecks'])
 
 

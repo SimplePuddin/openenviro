@@ -216,6 +216,8 @@ jobs:
             ${{ runner.temp }}/oe-web/npm/API.json
             ${{ runner.temp }}/oe-web/npm/package-metadata.json
             ${{ runner.temp }}/oe-web/quality-report.json
+            ${{ runner.temp }}/oe-web/core-test-identity.json
+            ${{ runner.temp }}/oe-web/core-test-events.jsonl
             ${{ runner.temp }}/oe-web/SHA256SUMS.txt
             ${{ runner.temp }}/oe-web/web-dependency-inventory.json
             ${{ runner.temp }}/oe-web/production-preflight.json

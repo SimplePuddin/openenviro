@@ -94,12 +94,11 @@ def check_shell(dist, template):
     return {'status':'PASS','files':len(paths),'bytes':total,'version':version,'index_assets':len(refs.refs)}
 
 def node_count(text):
-    fields={}
-    for k in ('tests','pass','fail','cancelled','skipped','todo'):
-        matches=re.findall(r'^# '+k+r' (\d+)\s*$',text,re.M)
-        require(len(matches)==1,'Missing/ambiguous Node count: '+k); fields[k]=int(matches[0])
-    require(fields['tests']>=BASE_TS and fields['pass']==fields['tests'] and not any(fields[k] for k in ('fail','cancelled','skipped','todo')),'Node test baseline failed')
-    return fields['tests']
+    """Strict flat TAP diagnostic; the full gate requires the identity stream."""
+    sys.path.insert(0,str(ROOT/'tools/development'))
+    from evidence import tap_count
+    count=tap_count(text);require(count>=BASE_TS,'Node test baseline failed')
+    return count
 
 def parity(root,out):
     env=clean_env(); env['PYTHONPATH']=str(root/'packages/python/src')
@@ -273,9 +272,11 @@ def web_gate(root,out,*,browser,reuse_preflight=None,test_workers=None):
     preflight=read_json(out/'production-preflight.json');require(preflight['status']=='PASS' and preflight['shell']==shell,'Static production preflight mismatch')
     require(preflight['commit']==run(['git','rev-parse','HEAD'],root).stdout.strip() and preflight['tree']==run(['git','rev-parse','HEAD^{tree}'],root).stdout.strip(),'Static preflight source identity differs')
     if reuse_preflight is not None: verify_reused_preflight(root,reuse_preflight,preflight)
-    limits=[] if test_workers is None else ['--test-concurrency='+str(test_workers)]
-    p=run(['node','--test',*limits,'--test-reporter=tap','--experimental-test-coverage','packages/core/tests/*.test.ts'],root,log=out/'typescript-coverage.tap',timeout=1200)
-    count=node_count(p.stdout)
+    # A single fresh test stream emits TAP plus source-bound case identities.
+    sys.path.insert(0,str(root/'tools/development'))
+    from core_test_evidence import run_core
+    identity=run_core(root,out/'typescript-coverage.tap',out/'core-test-events.jsonl',out/'core-test-identity.json',coverage=True,workers=test_workers,env=clean_env())
+    count=identity['tests']; require(count>=BASE_TS,'Node test baseline failed')
     browser_checks=0
     if browser:
         browser_result=run(['node',root/'tools/verify_web_release.mjs'],root,log=out/'browser.log',timeout=1200)
@@ -297,7 +298,7 @@ def web_gate(root,out,*,browser,reuse_preflight=None,test_workers=None):
         vulnerabilities=result.get('metadata',{}).get('vulnerabilities')
         audit_status={'status':'REPORTED' if vulnerabilities is not None else 'UNAVAILABLE','vulnerabilities':vulnerabilities,'exit_code':audit.returncode}
     except (ValueError,OSError,subprocess.SubprocessError): audit_status={'status':'UNAVAILABLE'}
-    return {'typescript_tests':count,'shell':shell,'browser':'PASS' if browser else 'NOT_RUN_IN_THIS_JOB','browser_checks':browser_checks,'static_asset_preflight':preflight,'web_zip_sha256':sha(archive.read_bytes()),'dependency_audit':audit_status}
+    return {'typescript_tests':count,'core_test_identity':identity,'shell':shell,'browser':'PASS' if browser else 'NOT_RUN_IN_THIS_JOB','browser_checks':browser_checks,'static_asset_preflight':preflight,'web_zip_sha256':sha(archive.read_bytes()),'dependency_audit':audit_status}
 
 def registry_probe():
     from urllib.request import Request, urlopen
@@ -433,7 +434,7 @@ def main():
         report['status']='FAIL'; report['failure']={'type':type(exc).__name__,'message':str(exc)}; raise
     finally: json_write(out/'quality-report.json',report)
     # Distribute evidence, not raw console logs (which may include local paths).
-    files=[p for p in out.rglob('*') if p.is_file() and (p.suffix in ('.whl','.tgz','.zip') or p.name.endswith('.tar.gz') or p.name in ('quality-report.json','numerical-parity.json','m1408-release-report.json','API.json','package-metadata.json','web-dependency-inventory.json','registry-readiness.json','production-preflight.json'))]
+    files=[p for p in out.rglob('*') if p.is_file() and (p.suffix in ('.whl','.tgz','.zip') or p.name.endswith('.tar.gz') or p.name in ('quality-report.json','numerical-parity.json','m1408-release-report.json','API.json','package-metadata.json','web-dependency-inventory.json','registry-readiness.json','production-preflight.json','core-test-identity.json','core-test-events.jsonl'))]
     (out/'SHA256SUMS.txt').write_text(''.join(f'{sha(p.read_bytes())}  {p.relative_to(out).as_posix()}\n' for p in sorted(files)),encoding='ascii')
     print('QUALITY GATE PASS:',args.mode,flush=True)
     print('EVIDENCE:',out,flush=True)

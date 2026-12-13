@@ -13,6 +13,8 @@ Resolve the current `main` SHA on GitHub and compare it to these records. Inspec
 
 If the connector cannot materialize the source artifact, use the exact commit archive or the private backup ZIP (compare tree and blob inventory). If a native receipt is absent or inconsistent, ask for the private backup or the compact local checkpoint; do not rerun blindly. Failure diagnostics remain local by default. Never send raw credentials. A new chat can begin with the repository URL and a request to continue the accepted checkpoint. The private career plan is available from the owner's local handoff file and is not necessary for engineering continuation.
 
+The OE-100 [identity and continuity contract](evidence-continuity.md) adds a separate sanitized `core-test-identities` artifact and a reviewed file/case inventory without altering the three-file handoff. Local final state and verified private backup receipt are distinct from published remote acceptance. Follow the [implementation queue](implementation-queue.json) after checking actual evidence.
+
 ## Evidence levels
 
 - Candidate: tests performed in the preparation environment only.

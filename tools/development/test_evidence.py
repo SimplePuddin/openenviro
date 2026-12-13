@@ -10,7 +10,7 @@ from evidence import (BRANCH, SCIENCE, WORKFLOWS, blob_hash, browser_count, cano
 
 
 def tap(n=3):
-    return f'# tests {n}\n# pass {n}\n# fail 0\n# cancelled 0\n# skipped 0\n# todo 0\n'
+    return 'TAP version 13\n'+''.join(f'ok {i} - fixture {i}\n' for i in range(1,n+1))+f'1..{n}\n# tests {n}\n# suites 0\n# pass {n}\n# fail 0\n# cancelled 0\n# skipped 0\n# todo 0\n# duration_ms 1\n'
 
 
 def receipt_inputs():
@@ -26,7 +26,7 @@ def receipt_inputs():
 class ProtocolTests(unittest.TestCase):
     def test_tap_strict(self):
         self.assertEqual(tap_count(tap()),3)
-        for bad in (tap().replace('# pass 3','# pass 2'),tap().replace('# skipped 0','# skipped 1'),tap()+tap(),tap().replace('# todo 0',''),tap(0)):
+        for bad in (tap().replace('# pass 3','# pass 2'),tap().replace('# skipped 0','# skipped 1'),tap()+tap(),tap().replace('# todo 0',''),tap(0), '# tests 3\n# pass 3\n# fail 0\n# cancelled 0\n# skipped 0\n# todo 0\n'):
             with self.assertRaises(ValueError):tap_count(bad)
     def test_browser_strict(self):
         line='OPENENVIRO BROWSER GATE PASS: 227 checks; 0 responsive audit warning(s).'
@@ -88,12 +88,26 @@ class GitTests(unittest.TestCase):
         with self.assertRaises(ValueError):source_snapshot(self.root,'0'*64,self.base/'bad')
         with self.assertRaises(ValueError):source_snapshot(self.root,self.head,self.root/'out')
     def test_ci_scope_and_no_logs(self):
-        d=self.root/'apps/web/dist';d.mkdir(parents=True);(d/'openenviro-shell.json').write_text(json.dumps({'version':'2'*32}));ts=self.base/'ts.log';br=self.base/'browser.log';ts.write_text('PRIVATE LOG LINE\n'+tap());br.write_text('PRIVATE LOG LINE\nOPENENVIRO BROWSER GATE PASS: 227 checks; 0 responsive audit warning(s).\n');out=self.base/'handoff';r=ci_receipt(self.root,self.head,ts,br,out)
-        self.assertEqual(set(p.name for p in out.iterdir()),{'source.zip','source-inventory.json','receipt.json'});self.assertEqual(r['nativeAcceptance'],'NOT_ASSERTED');self.assertEqual(r['typescriptTests'],3);self.assertNotIn(b'PRIVATE', (out/'receipt.json').read_bytes())
+        from test_core_test_evidence import make_repo
+        from core_test_evidence import run_core
+        base=self.base/'core-fixture';base.mkdir();root,git=make_repo(base)
+        d=root/'apps/web/dist';d.mkdir(parents=True);(d/'openenviro-shell.json').write_text(json.dumps({'version':'2'*32}));git('add','.');git('commit','-qm','fixture shell')
+        head=git('rev-parse','HEAD').decode().strip();ts=base/'ts.tap';events=base/'events.jsonl';identity=base/'identity.json';br=base/'browser.log'
+        result=run_core(root,ts,events,identity,workers=2)
+        br.write_text('PRIVATE LOG LINE\nOPENENVIRO BROWSER GATE PASS: 227 checks; 0 responsive audit warning(s).\n')
+        out=base/'handoff';r=ci_receipt(root,head,ts,br,out,events=events,identity_report=identity)
+        self.assertEqual(set(p.name for p in out.iterdir()),{'source.zip','source-inventory.json','receipt.json'});self.assertEqual(r['nativeAcceptance'],'NOT_ASSERTED');self.assertEqual(r['typescriptTests'],5);self.assertEqual(json.loads(identity.read_bytes()),result);self.assertNotIn(b'PRIVATE',(out/'receipt.json').read_bytes())
     def test_ci_rejects_bad_log_before_writing(self):
         ts=self.base/'ts';br=self.base/'br';ts.write_text(tap());br.write_text('fail')
-        with self.assertRaises(ValueError):ci_receipt(self.root,self.head,ts,br,self.base/'out')
+        with self.assertRaises(ValueError):ci_receipt(self.root,self.head,ts,br,self.base/'out',events=self.base/'missing',identity_report=self.base/'identity')
         self.assertFalse((self.base/'out').exists())
+    def test_snapshot_ignores_crlf_export_conversion_and_keeps_duplicate_blobs(self):
+        (self.root/'.gitattributes').write_bytes(b'*.txt text eol=crlf\n');(self.root/'duplicate.txt').write_bytes(b'committed\n');(self.root/'empty.txt').write_bytes(b'')
+        gtext(self.root,'add','.');gtext(self.root,'commit','-m','CRLF archive fixture');head=gtext(self.root,'rev-parse','HEAD')
+        out=self.base/'crlf';r=source_snapshot(self.root,head,out)
+        with zipfile.ZipFile(out/'source.zip') as z:
+            self.assertEqual(z.read('a.txt'),b'committed\n');self.assertEqual(z.read('duplicate.txt'),b'committed\n');self.assertEqual(z.read('empty.txt'),b'')
+        inv=json.loads((out/'source-inventory.json').read_bytes());self.assertEqual(inv['a.txt']['oid'],inv['duplicate.txt']['oid']);self.assertEqual(r['tree'],gtext(self.root,'rev-parse','HEAD^{tree}'))
     def test_native_branch_is_separate_and_idempotent(self):
         before=gtext(self.root,'status','--porcelain');r=self.receipt();self.assertEqual(publish_native(self.root,r),'PUBLISHED');first=remote_tip(self.root,BRANCH);self.assertIsNotNone(first)
         self.assertEqual(remote_tip(self.root,'refs/heads/main'),self.head);self.assertEqual(gtext(self.root,'rev-parse','HEAD'),self.head);self.assertEqual(gtext(self.root,'status','--porcelain'),before)
