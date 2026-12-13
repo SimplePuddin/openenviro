@@ -2966,6 +2966,25 @@
       ["test",[["OE120 numeric underflow rejects erased nonzero but retains smallest representable fraction",1]]],
       ["test",[["OE120 numeric v1 declares both population domains without altering legacy metadata",1]]]
     ],
+    "packages/core/tests/projectOwner.test.ts": [
+      ["test",[["owner checks live numerical boundary even on expert scenario entry",1]]],
+      ["test",[["owner commits the exact preview once with current revision and granular sources",1]]],
+      ["test",[["owner detaches candidate values from mutable source objects",1]]],
+      ["test",[["owner invalidates pending proposal after failed replacement",1]]],
+      ["test",[["owner keeps bounded history and discards redo after new commit",1]]],
+      ["test",[["owner mode change invalidates prepared mode snapshot without editing revision",1]]],
+      ["test",[["owner no-op mode selection preserves current proposal",1]]],
+      ["test",[["owner prepares an immutable candidate without publishing or changing history",1]]],
+      ["test",[["owner recomputes physical daily and annual quantities without a second formula",1]]],
+      ["test",[["owner rejects candidate with mismatched document provenance without partial publish",1]]],
+      ["test",[["owner rejects cloned, forged and foreign proposals at identical revision",1]]],
+      ["test",[["owner rejects historic lost-positive document without changing live state",1]]],
+      ["test",[["owner rejects reentrant preparation when a getter changes the head",1]]],
+      ["test",[["owner rejects stale expected revision before computing a candidate",1]]],
+      ["test",[["owner stale or invalid history request fails without mutating active state",1]]],
+      ["test",[["owner supersedes a proposal with a later valid proposal",1]]],
+      ["test",[["owner undo and redo create fresh revisions even when returning to the same values",1]]]
+    ],
     "packages/core/tests/projectStarter.test.ts": [
       ["test",[["201-year horizon is refused before allocating an annual schedule",1]]],
       ["test",[["JSON roundtrip, Unicode names and explicit provenance",1]]],
@@ -4168,6 +4187,7 @@
     "packages/core/tests/projectDependency.test.ts": "6f97c1cfb4896dea96fe099195b2a247ddefe994e3b976142183a5e724607d3d",
     "packages/core/tests/projectDocument.test.ts": "481c9cb16a0be7d9ff7a299f4da0d3596c1c11e9e22c7b65bff19fdcac13a319",
     "packages/core/tests/projectNumeric.test.ts": "05e0124432a27a56a82197c41d6369816d1ccd356297ba0e929bab8bdd18fd18",
+    "packages/core/tests/projectOwner.test.ts": "e1e829b7f259edc673008f644461ff5f36d2c6f6bcf7792362987a36dc2655aa",
     "packages/core/tests/projectStarter.test.ts": "75a5192aaf04099bded3d6d7ceaca285ed6bdf546227a00042902d89f85baa4e",
     "packages/core/tests/projectStarterCompatibility.test.ts": "c84fff4bf283ea2fb70d991bb27954e2ea860f61800db764963a1db40a827bb2",
     "packages/core/tests/projectTransactions.test.ts": "80b69c08d5f66838b766f7dfc00c00ff2b5cb809aa319c7a15ce93675036e80e",

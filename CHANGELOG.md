@@ -2,7 +2,13 @@
 
 ## Unreleased — Development continuity and attribution
 
-### PR36C / OE-120 checked waste candidate
+### PR37A / OE-130 live city transaction owner (candidate)
+
+- Route shared city updates through a single in-memory owner; prepare an immutable, revision-bound candidate and consume it only through the explicit application action.
+- Reject stale, foreign and repeated candidate objects, and guard expert/saved scenario writes with the checked numerical boundary. Disable stale project and imported-file previews; read the actual committed revision.
+- Add 17 core cases and extend an existing browser task. Historical source pins, standalone studios, existing SDKs and all acceptance gates remain unchanged.
+
+### PR36C / OE-120 checked waste (deployed)
 
 - Add versioned TypeScript and Python checked waste calculation APIs; reject nonfinite and lost-positive flows without changing historical equations.
 - Guard new live and guided city projections and block activation of historical archives that fail the live boundary; version Connect direct waste.

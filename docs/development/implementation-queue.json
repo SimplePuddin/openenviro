@@ -1,6 +1,6 @@
 {
   "schemaVersion": 1,
-  "reviewScope": "PR36C_CANDIDATE_SOURCE",
+  "reviewScope": "PR37A_CANDIDATE_SOURCE",
   "items": [
     {
       "id": "OE-100",
@@ -32,11 +32,11 @@
     },
     {
       "id": "OE-120",
-      "status": "CANDIDATE_CHECKED_WASTE",
+      "status": "DEPLOYED_CHECKED_CITY_SLICE",
       "dependsOn": [
         "OE-110"
       ],
-      "scope": "PR36A/B deployed: live dependency and decimal ingress. PR36C opt-in checked waste v2, live/guided annual guards and versioned Connect direct waste. Other solver/direct-tool numeric migration remains open.",
+      "scope": "PR36A/B/C deployed: live dependency, decimal ingress and checked waste v2 plus live/guided annual guards. Other solver/direct-tool numeric migration remains open.",
       "findings": [
         "F04",
         "F05",
@@ -46,15 +46,15 @@
     },
     {
       "id": "OE-130",
-      "status": "AWAITING_PROTOTYPE_REVIEW",
+      "status": "CANDIDATE_CITY_OWNER",
       "dependsOn": [
         "OE-120"
       ],
-      "scope": "Project transaction ownership and history",
+      "scope": "Single in-memory shared city writer, exact pending preview identity, revision-bound prepare/commit and history, stale preview/file guard. Separate facility/lab ownership and durable multi-writer state remain open.",
       "findings": [
         "F08"
       ],
-      "acceptance": "Atomic revision-bound proposals and reversible updates with old archive compatibility"
+      "acceptance": "17 additive owner cases and old archive compatibility, stale UI/file preview browser assertions, all native/CI/live gates. Subsequent explicit external proposal approval and durable atomic ownership require separate evidence."
     },
     {
       "id": "OE-210",

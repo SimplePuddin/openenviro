@@ -1,33 +1,33 @@
 {
   "schemaVersion": 1,
   "acceptedBaseline": {
-    "commit": "83e633f31f0545392d1d50e675c323031a63c10e80e50d52bc4ef67bd7369a09",
-    "tree": "d9cbbde8d252f1239d269e4ca8e6da3027f2f2fd248a873ab04948df215234a3",
-    "sourceCount": 1014,
+    "commit": "3d5446f14076c33d5a4752592c44a7a91badb9fc44260a8a575a22f19ace3850",
+    "tree": "35809d86b9c1b997a291594a6c6966fa63ee6f9216fb5d004adef747374261e5",
+    "sourceCount": 1019,
     "nativeStatus": "DEPLOYED_VERIFIED",
-    "sourceZipSha256": "8bb2a2eb5d5ec8a76599592248f186755a81464a983c626e7a4f5effb644762f",
+    "sourceZipSha256": "b0381b2c54ed4988e57ef28485c677f145ec689bfad438f325bf1de46a809e9e",
     "ciRuns": {
-      "web": 49075827517,
-      "sdk": 49075827505
+      "web": 49078604571,
+      "sdk": 49078604643
     },
-    "typescriptTests": 3763,
-    "pythonTests": 440,
+    "typescriptTests": 3782,
+    "pythonTests": 448,
     "browserChecks": 248,
     "connectTools": 27,
-    "shell": "53b92530ff468c6bbf29bb2cebc8975b",
+    "shell": "cfb6f6e2e234bcb378615e699cd097ec",
     "sourceZipScope": "CI_DEVELOPMENT_HANDOFF",
-    "sourceArtifactId": 16659927292,
+    "sourceArtifactId": 16661387854,
     "nativeReceiptPublished": true
   },
   "increment": {
-    "name": "PR36C / OE-120 checked waste calculation boundary",
+    "name": "PR37A / OE-130 live city transaction owner",
     "status": "CANDIDATE_UNTIL_EXACT_COMMIT_EVIDENCE",
     "scope": [
-      "Add an opt-in checked waste v2 contract in both SDK languages; reject nonfinite and lost-positive flows with unchanged historical calculation order.",
-      "Guard freshly calculated live and guided project results, distinguish historic archive replay from live eligibility, and version the read-only Connect calculate_waste tool. Preserve V1-V9 archival replay and old engine source pins.",
-      "Preserve 3763 accepted core test identities; add 19 core and 8 Python cases, 24 cross-language examples, installed SDK smoke assertions and an expanded existing browser task. Keep all mandatory native and hosted acceptance gates."
+      "Route live shared-city writes through one in-memory owner. Prepare a frozen revision-bound candidate and publish only the exact pending object from the existing explicit UI apply path; preserve the old history and archived model sources.",
+      "Enforce the checked city calculation boundary at the actual live write, including direct expert edits and saved scenario loads. Refuse stale and foreign candidates; use captured actual committed revisions and block stale imported previews.",
+      "Preserve all 3782 accepted core test identities and add 17 owner cases. Extend the existing browser case with a newer expert edit invalidating older project and file previews. Preserve all native, installed, candidate CI and deployment gates."
     ],
-    "next": "After exact acceptance: OE-130 revision-bound transaction ownership for the checked city project slice. General solver underflow, raw V1 compatibility and direct-tool domain review remain open; no automatic archive migration."
+    "next": "OE-130 continuation: consolidate separately owned facility/lab mutations and durable multi-writer revision-bound transactions; explicit approval interface for external proposals remains pending. General solver bounds and OE-210 remain open."
   },
   "scientific": {
     "reference": "OPEN_REFERENCE_DISCREPANCY",
