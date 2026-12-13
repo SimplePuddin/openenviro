@@ -1,10 +1,11 @@
+import {labTransaction,type LabTransaction} from './labTransaction.ts'
 /** The MRF transaction includes water only when explicitly selected. */
 import type {MrfProject,MrfSettings} from '../../../packages/core/src/mrfProject'
 import type {EngineeringAdapter} from './engineeringBridge'
 import type {MaterialsBridge,MaterialsTokens} from './materialsBridge'
 import type {WaterBridge} from './waterBridge'
 export type MrfTokens={materials:MaterialsTokens;water:string|null;mrf:string}
-export type MrfCommit={nextTokens:MrfTokens;commit:(city:()=>void)=>void;revert:(city:()=>void)=>void}
+export type MrfCommit=LabTransaction<MrfTokens>
 export function createMrfBridge(materials:MaterialsBridge,water:WaterBridge){
  let adapter:EngineeringAdapter<MrfSettings>|null=null,requested=false
  const listeners=new Set<()=>void>(),waiting=new Set<()=>void>()
@@ -22,8 +23,7 @@ export function createMrfBridge(materials:MaterialsBridge,water:WaterBridge){
    if((next.water!==null)!==(expected.water!==null))throw new RangeError('MRF water scope changed. Inspect again.')
    guard(expected);const patch=current().prepare(next.mrf),base=next.water?water.prepare(next.water,{materials:expected.materials,water:expected.water!}):materials.prepare(next.material,expected.materials)
    const nextBase=next.water?(base as ReturnType<WaterBridge['prepare']>).nextTokens:null,after:MrfTokens={materials:nextBase?.materials??(base as ReturnType<MaterialsBridge['prepare']>).nextTokens,water:nextBase?.water??null,mrf:patch.nextToken}
-   let applied=false,restored=false
-   return {nextTokens:after,commit(city){if(applied)throw new RangeError('MRF transaction already applied.');guard(expected);base.commit(()=>{city();patch.apply()});applied=true},revert(city){if(!applied||restored)throw new RangeError('No MRF application to revert.');guard(after);base.revert(()=>{city();patch.restore()});restored=true}}
+   return labTransaction('MRF',guard,expected,after,[patch,...base.patches])
   }
  }
 }

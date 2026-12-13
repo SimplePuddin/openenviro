@@ -2,7 +2,15 @@
 
 ## Unreleased — Development continuity and attribution
 
-### PR37B / OE-130 locked project checkpoints (candidate)
+### PR37C FIX1 / OE-130 staged laboratory transactions (candidate)
+
+- Preserve the original exception as the aggregate cause when compensation fails; check error identity in the existing test. Run locked web lint before expensive acceptance gates.
+
+- Consolidate six connected lab bridge executors, with checked city proposal preparation before writes and city publication after lab writes.
+- Compensate attempted setters in reverse order on failure; retain exact draft snapshots and allow guarded retry after successful recovery. Distinguish uncertain compensation failure from ordinary refusal in EN/TR/DE.
+- Add 30 core cases, retaining all prior tests, scientific model source pins, archives, independent studios and hard production budgets. Durable cross-writer ownership remains open.
+
+### PR37B / OE-130 locked project checkpoints (deployed)
 
 - Protect both explicit local checkpoint writes with native Web Locks and an exact-byte comparison inside the lock; refuse stale, busy or unsupported writes without dropping the draft.
 - Keep the V1 keys, archives, historical engines and explicit preview/apply flow. Capture the guided draft baseline before editing.

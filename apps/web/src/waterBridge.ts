@@ -1,9 +1,10 @@
+import {labTransaction,type LabTransaction} from './labTransaction.ts'
 /** One concrete water laboratory composes with the existing material transaction. */
 import type {WaterProject,WaterSettings} from '../../../packages/core/src/waterProject'
 import type {EngineeringAdapter} from './engineeringBridge'
 import type {MaterialsBridge,MaterialsTokens} from './materialsBridge'
 export type WaterTokens={materials:MaterialsTokens;water:string}
-export type WaterCommit={nextTokens:WaterTokens;commit:(city:()=>void)=>void;revert:(city:()=>void)=>void}
+export type WaterCommit=LabTransaction<WaterTokens>
 export function createWaterBridge(materials:MaterialsBridge){
  let adapter:EngineeringAdapter<WaterSettings>|null=null,requested=false
  const listeners=new Set<()=>void>(),waiting=new Set<()=>void>()
@@ -26,11 +27,7 @@ export function createWaterBridge(materials:MaterialsBridge){
   capture(){const w=current().read();if(!w.input)throw new RangeError('Correct the water laboratory inputs before capture.');const base=materials.capture();return {materials:base,settings:structuredClone(w.input),status:w.status,tokens:{materials:base.tokens,water:w.token}}},
   prepare(next:WaterProject,expected:WaterTokens):WaterCommit{
    guard(expected);const w=current().prepare({hydrology:next.hydrology,quality:next.quality,treatment:next.treatment,metadata:next.metadata}),base=materials.prepare(next.material,expected.materials),after={materials:base.nextTokens,water:w.nextToken}
-   let applied=false,restored=false
-   return {nextTokens:after,
-    commit(city){if(applied)throw new RangeError('Water transaction already applied.');guard(expected);base.commit(()=>{city();w.apply()});applied=true},
-    revert(city){if(!applied||restored)throw new RangeError('No water application to revert.');guard(after);base.revert(()=>{city();w.restore()});restored=true}
-   }
+   return labTransaction('Water',guard,expected,after,[w,...base.patches])
   }
  }
 }

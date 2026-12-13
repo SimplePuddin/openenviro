@@ -1,33 +1,34 @@
 {
   "schemaVersion": 1,
   "acceptedBaseline": {
-    "commit": "35d21dfd7a2c16a3e16f43cd383abf3d8d424fbc4436277f02afbd1d3b52dd96",
-    "tree": "3c348a6e655ee3ee6a350986d8a20a4f8eca0035e9aaeeaef1535b06e6aceadc",
-    "sourceCount": 1022,
+    "commit": "2849fbdd510f680e3ad16b5b8359367bb38386643fed50843f693b75512acb05",
+    "tree": "e8bc5d3518f47036a3211bf1324c35e7955ca4bd96475b7eb60ce165facc5a4b",
+    "sourceCount": 1024,
     "nativeStatus": "DEPLOYED_VERIFIED",
-    "sourceZipSha256": "928016fd04ff79f755cc5c01b5bb7a5fe1d4e91370b75af78a76d87e76c0c699",
+    "sourceZipSha256": "a58834fefffc9e9e63c583268db6cb46da920842bf8c95864edcdf5f03de08ea",
     "ciRuns": {
-      "web": 49081073798,
-      "sdk": 49081073897
+      "web": 49085682778,
+      "sdk": 49085682700
     },
-    "typescriptTests": 3799,
+    "typescriptTests": 3812,
     "pythonTests": 448,
     "browserChecks": 248,
     "connectTools": 27,
-    "shell": "921c001a0a11898e1d38ffaeaad3d0dd",
+    "shell": "74f7ea4a888f3444446d3bf934e5594d",
     "sourceZipScope": "CI_DEVELOPMENT_HANDOFF",
-    "sourceArtifactId": 16661684718,
+    "sourceArtifactId": 16664596466,
     "nativeReceiptPublished": true
   },
   "increment": {
-    "name": "PR37B / OE-130 locked explicit project checkpoints",
+    "name": "PR37C FIX1 / OE-130 staged connected laboratory transactions",
     "status": "CANDIDATE_UNTIL_EXACT_COMMIT_EVIDENCE",
     "scope": [
-      "Serialize the existing explicit project preview and guided draft save operations under separate native browser Web Locks. Compare exact previously read bytes inside the exclusive lock, and reject contention or unavailable coordination without an unlocked fallback.",
-      "Capture the initial guided checkpoint before editing and snapshot save data before lock acquisition. Preserve V1 bytes, storage keys, historical replay, drafts on failure and explicit review/apply. Localized recovery and lossless grouped project copy packing retain existing hard budgets.",
-      "Preserve 3799 accepted core test identities and add 12 lock cases and one copy packing case; extend existing online/offline browser tasks with actual same-origin lock contention and stale save refusal. Retain all native, installed, candidate CI and deployment gates."
+      "Consolidate V2-V7 connected laboratory bridge execution into one synchronous reversible patch coordinator. Stage the checked city owner proposal and draft before any lab write; publish the city revision only after the prepared lab patches finish.",
+      "Compensate every attempted patch, including a patch that throws after a write, in reverse order. Successful compensation allows a guarded retry; a compensation exception poisons the plan, reports uncertain recovery in all three locales and requires recapture. Keep the preexisting direct callback ordering for internal compatibility tests; only the live staged path provides city-publication isolation.",
+      "Preserve all 3812 accepted core identities and add 30 staged execution, fault injection, rollback, and token guard cases; preserve prior real browser tasks, SDK and historical archive bytes, exact native and hosted gates and all hard budgets.",
+      "Repair the failed candidate lint gate by retaining the original caught error as AggregateError.cause; strengthen the existing rollback case and run locked web lint before expensive development checks."
     ],
-    "next": "OE-130 continuation: consolidate separate facility/lab writers and design durable versioned live revision ownership with migration and explicit external proposal consent. Exact-byte checkpoint protection is limited to participating writers; ABA and legacy tabs remain open. OE-210 and external review remain open."
+    "next": "OE-130 continuation: durable versioned live revision ownership and explicit external proposal consent. Synchronous compensation is not durable ACID; legacy tabs/ABA and detached V8/V9 apply, general solver bounds, OE-210 and external review remain separate work."
   },
   "scientific": {
     "reference": "OPEN_REFERENCE_DISCREPANCY",

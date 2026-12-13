@@ -1,10 +1,11 @@
+import {labTransaction,type LabTransaction} from './labTransaction.ts'
 /** Three actual characterization adapters compose with the eight existing model groups. */
 import type {MaterialProject} from '../../../packages/core/src/materialProject'
 import type {MaterialPhysicalSettings,MaterialElementalSettings,MaterialBiodegradabilitySettings,MaterialSettings} from '../../../packages/core/src/materialCharacterization'
 import type {EngineeringAdapter} from './engineeringBridge'
 import type {TransportBridge,TransportTokens} from './transportBridge'
 export type MaterialsTokens={transport:TransportTokens;physical:string;elemental:string;biodegradability:string}
-export type MaterialsCommit={nextTokens:MaterialsTokens;commit:(city:()=>void)=>void;revert:(city:()=>void)=>void}
+export type MaterialsCommit=LabTransaction<MaterialsTokens>
 export function createMaterialsBridge(transport:TransportBridge){
  let physical:EngineeringAdapter<MaterialPhysicalSettings>|null=null,elemental:EngineeringAdapter<MaterialElementalSettings>|null=null,biodegradability:EngineeringAdapter<MaterialBiodegradabilitySettings>|null=null
  let transferLoad:number|null=null
@@ -29,11 +30,7 @@ export function createMaterialsBridge(transport:TransportBridge){
   capture(){const a=adapters(),p=a.physical.read(),e=a.elemental.read(),b=a.biodegradability.read();if(!p.input||!e.input||!b.input)throw new RangeError('Correct all three material laboratories before capture.');const base=transport.capture();return {transport:base,settings:{physical:structuredClone(p.input),elemental:structuredClone(e.input),biodegradability:structuredClone(b.input)},statuses:{physical:p.status,elemental:e.status,biodegradability:b.status},tokens:{transport:base.tokens,physical:p.token,elemental:e.token,biodegradability:b.token}}},
   prepare(next:MaterialProject,expected:MaterialsTokens):MaterialsCommit{
    guard(expected);const a=adapters(),p=a.physical.prepare(next.physical),e=a.elemental.prepare(next.elemental),b=a.biodegradability.prepare(next.biodegradability),base=transport.prepare(next.transport,expected.transport),after={transport:base.nextTokens,physical:p.nextToken,elemental:e.nextToken,biodegradability:b.nextToken}
-   let applied=false,restored=false
-   return {nextTokens:after,
-    commit(city){if(applied)throw new RangeError('Material transaction already applied.');guard(expected);base.commit(()=>{city();p.apply();e.apply();b.apply()});applied=true},
-    revert(city){if(!applied||restored)throw new RangeError('No material application to revert.');guard(after);base.revert(()=>{city();p.restore();e.restore();b.restore()});restored=true}
-   }
+   return labTransaction('Material',guard,expected,after,[p,e,b,...base.patches])
   }
  }
 }
