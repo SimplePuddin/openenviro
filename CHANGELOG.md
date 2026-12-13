@@ -2,7 +2,13 @@
 
 ## Unreleased — Development continuity and attribution
 
-### PR36B / OE-120 live numeric boundary candidate
+### PR36C / OE-120 checked waste candidate
+
+- Add versioned TypeScript and Python checked waste calculation APIs; reject nonfinite and lost-positive flows without changing historical equations.
+- Guard new live and guided city projections and block activation of historical archives that fail the live boundary; version Connect direct waste.
+- Add 19 core and 8 Python cases, shared numerical parity and installed SDK/browser checks while preserving all previous identities.
+
+### PR36B / OE-120 live numeric boundary (deployed)
 
 - Share exact decimal/percent conversion between guided and existing project editors, retaining explicit missing and nonzero-underflow rejection.
 - Declare contextual population domains and localized Connect explanations; preserve historical model and archive bytes.

@@ -1,6 +1,6 @@
 /** New-project boundary, separate from the legacy, committed CityScenario V1 workspace. */
 import type { CityScenario } from './cityScenario.ts';
-import { projectLandfillSchedule } from './landfillWaste.ts';
+import { projectCheckedLandfillSchedule } from './checkedWaste.ts';
 import { PROJECT_CONTRACT_VERSION, PROJECT_PARAMETER_KEYS, validateProjectParameter, type ProjectParameter } from './projectContracts.ts';
 export type {DraftValue,ProjectDraft,SyntheticProfileId} from './projectTemplates.ts';
 import type {DraftValue,ProjectDraft} from './projectTemplates.ts';
@@ -50,7 +50,7 @@ export function previewProjectDraft(input:unknown):ProjectPreview {
   if(projection.endYear-projection.startYear+1>200)return failure([{field:'endYear',code:'HORIZON'}]);
   const scenario=completeProjectDraftScenario(input as ProjectDraft,values as Record<ProjectParameter,number>,synthetic);
   try{
-    const s=projectLandfillSchedule(projection),d=s.rows[designYear-s.startYear];
+    const s=projectCheckedLandfillSchedule(projection),d=s.rows[designYear-s.startYear];
     return {status:'READY',issues:[],scenario,summary:{population:d.population,dailyGenerated:d.dailyGenerated,annualGenerated:d.annualGenerated,annualLandfill:d.annualLandfill,lifetimeLandfill:s.totalLandfillMass,operatingYears:s.designYears}};
   }catch{return failure([{field:'projection',code:'CALCULATION'}]);}
 }

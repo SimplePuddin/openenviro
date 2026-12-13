@@ -28,3 +28,19 @@ print(project_population(2010, 500_000, 2020, 600_000, 2030))
 ```
 
 Population unit: persons; waste generation: kg/person/day; mass: wet metric tonnes; fractions: 0–1 unless a specific API states otherwise. These are engineering screening estimates, not measured city outcomes. Never treat a package smoke test as design approval.
+
+## Checked waste boundary v2 (local candidate)
+
+The legacy `dailyWaste`/`daily_waste` and historical annual projection APIs remain available with their original semantics. For new calculations use the explicitly checked boundary:
+
+```js
+import { checkedDailyWaste, projectCheckedLandfillSchedule } from '@simplepuddin/openenviro-core/checkedWaste';
+const tonnesPerDay = checkedDailyWaste(500000, 1.2); // 600 t/day
+```
+
+```python
+from openenviro.checked_waste import checked_daily_waste, project_checked_landfill_schedule
+assert checked_daily_waste(500000, 1.2) == 600
+```
+
+The checked schedule uses the same inputs, units and normal outputs as the historical schedule. Nonfinite quantities and positive physical flows rounded to zero are refused, not silently corrected. Actual zero remains valid. Extreme inputs are not rescaled; not all floating-point rounding losses are detected. The live project and Connect direct waste calculation use this bounded contract; old archives remain replayable without migration. This is a local SDK candidate, not a new npm/PyPI registry release or external scientific approval.

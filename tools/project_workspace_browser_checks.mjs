@@ -6,7 +6,7 @@ import {join,resolve} from 'node:path'
 import {fileURLToPath} from 'node:url'
 import {encodeProjectArchive,inspectProjectArchive} from '../packages/core/src/projectArchive.ts'
 import {decodeProjectZip,encodeProjectZip,projectJsonBytes,readProjectJson,projectSha256} from '../packages/core/src/projectArchiveFormat.ts'
-import {projectDocumentFromDraft} from '../packages/core/src/projectDocument.ts'
+import {projectDocumentFromDraft,editProjectDocument} from '../packages/core/src/projectDocument.ts'
 import {syntheticProjectDraft} from '../packages/core/src/projectStarter.ts'
 import {EXPERT_LABS,PR06_EXPERT_BROWSER_CHECK_COUNT,checkExpertStatuses} from './expert_defaults_browser_checks.mjs'
 
@@ -26,7 +26,7 @@ const value=(cdp,id)=>cdp.eval(`document.getElementById(${lit(id)})?.value`)
 const stored=cdp=>cdp.eval(`JSON.stringify(Object.fromEntries(Object.keys(localStorage).sort().map(k=>[k,localStorage.getItem(k)])))`)
 const independent=cdp=>cdp.eval(`JSON.stringify([...document.querySelectorAll(':is(#population-lab,#waste-lab,#waste-characterization,#fleet-lab,#compost-lab,#landfill-lab,#gas-lab) :is(input,textarea,select)')].map(e=>[e.id,e.name,e.getAttribute('aria-label'),e.type,e.value,e.checked]))`)
 const active=cdp=>cdp.eval(`({name:document.querySelector('.oe-library-active strong')?.textContent,city:document.querySelector('.oe-library-active span')?.textContent,country:document.getElementById('city-country')?.value,population:document.getElementById('city-basePopulation')?.value,rate:document.getElementById('city-baseWasteRate')?.value,library:localStorage.getItem('openenviro.city-scenarios.v1')})`)
-const project=cdp=>cdp.eval(`(()=>{const p=document.querySelector(${lit(root)});if(!p)return null;const preview=p.querySelector('[data-oe-project-preview]'),incoming=p.querySelector('[data-oe-project-import-preview]');return {revision:Number(p.getAttribute('data-oe-project-revision')??p.querySelector('[data-oe-project-revision]')?.getAttribute('data-oe-project-revision')),status:preview?.dataset.oeProjectPreview,dirty:p.dataset.oeProjectDirty,fields:Object.fromEntries([...p.querySelectorAll('[data-oe-project-field]')].map(e=>[e.dataset.oeProjectField,e.value])),sources:Object.fromEntries([...p.querySelectorAll('[data-oe-project-source]')].map(e=>[e.dataset.oeProjectSource,e.textContent.trim()])),results:Object.fromEntries([...p.querySelectorAll('[data-oe-project-result]')].map(e=>[e.dataset.oeProjectResult,Number(e.dataset.value)])),applyDisabled:p.querySelector('[data-oe-project-apply]')?.disabled,exportDisabled:p.querySelector('[data-oe-project-export]')?.disabled,error:p.querySelector('[data-oe-project-error]')?.textContent??null,incoming:incoming?{status:incoming.dataset.oeProjectImportPreview,integrity:incoming.dataset.integrity,resultStatus:incoming.dataset.resultStatus,id:incoming.dataset.projectId,revision:Number(incoming.dataset.projectRevision)}:null}})()`)
+const project=cdp=>cdp.eval(`(()=>{const p=document.querySelector(${lit(root)});if(!p)return null;const preview=p.querySelector('[data-oe-project-preview]'),incoming=p.querySelector('[data-oe-project-import-preview]');return {revision:Number(p.getAttribute('data-oe-project-revision')??p.querySelector('[data-oe-project-revision]')?.getAttribute('data-oe-project-revision')),status:preview?.dataset.oeProjectPreview,dirty:p.dataset.oeProjectDirty,fields:Object.fromEntries([...p.querySelectorAll('[data-oe-project-field]')].map(e=>[e.dataset.oeProjectField,e.value])),sources:Object.fromEntries([...p.querySelectorAll('[data-oe-project-source]')].map(e=>[e.dataset.oeProjectSource,e.textContent.trim()])),results:Object.fromEntries([...p.querySelectorAll('[data-oe-project-result]')].map(e=>[e.dataset.oeProjectResult,Number(e.dataset.value)])),applyDisabled:p.querySelector('[data-oe-project-apply]')?.disabled,exportDisabled:p.querySelector('[data-oe-project-export]')?.disabled,error:p.querySelector('[data-oe-project-error]')?.textContent??null,incoming:incoming?{status:incoming.dataset.oeProjectImportPreview,integrity:incoming.dataset.integrity,resultStatus:incoming.dataset.resultStatus,liveStatus:incoming.dataset.liveStatus,id:incoming.dataset.projectId,revision:Number(incoming.dataset.projectRevision)}:null}})()`)
 const close=(a,b,label='number')=>assert.ok(Number.isFinite(a)&&Math.abs(a-b)<=1e-7+1e-10*Math.max(Math.abs(a),Math.abs(b)),`${label}: ${a} != ${b}`)
 const confirmClick=(cdp,selector,choice)=>cdp.eval(`(()=>{const old=window.confirm;try{window.confirm=()=>${choice};const e=document.querySelector(${lit(selector)});if(!e||e.disabled)throw Error('Unavailable PR06 confirm action');e.click();return true}finally{window.confirm=old}})()`)
 async function pick(cdp,path){
@@ -160,6 +160,18 @@ export async function verifyProjectWorkspace({cdp,viewport,language,setInput,unt
  const underflow=await waitProject(cdp,until,'INVALID');assert.equal(underflow.applyDisabled,true);assert.equal(underflow.exportDisabled,true);assert.deepEqual(underflow.results,{})
  await click(cdp,'[data-oe-project-capture]');const recovered=await waitProject(cdp,until)
  assert.deepEqual(recovered.fields,initial.fields);assert.deepEqual(recovered.sources,initial.sources);assert.deepEqual(recovered.results,initial.results)
+ // A representable input may still lose a positive flow inside the historical solver.
+ await edit(cdp,setInput,until,'baseWasteRate','5e-324')
+ const lost=await waitProject(cdp,until,'INVALID');assert.equal(lost.applyDisabled,true);assert.equal(lost.exportDisabled,true);assert.deepEqual(lost.results,{})
+ await click(cdp,'[data-oe-project-capture]');await waitProject(cdp,until)
+ // Old V1 files remain inspectable but cannot activate a rejected live result.
+ const legacyLost=editProjectDocument(projectDocumentFromDraft(syntheticProjectDraft('medium','oe36c-legacy-loss')),{baseWasteRate:Number.MIN_VALUE})
+ const lostPath=join(profile,'oe-pr36b-precision','legacy-lost.openenviro')
+ const lostBytes=await encodeProjectArchive(legacyLost);assert.equal((await verifyArchiveBytes(lostBytes)).replay.summary.dailyGenerated,0)
+ await writeFile(lostPath,lostBytes);await pick(cdp,lostPath);const oldFile=await incoming(cdp,until);assert.equal(oldFile.liveStatus,'INVALID')
+ assert.equal(await cdp.eval(`document.querySelector('[data-oe-project-import-apply]').disabled`),true)
+ await click(cdp,'[data-oe-project-import-edit]');const oldDraft=await waitProject(cdp,until,'INVALID');assert.equal(oldDraft.exportDisabled,true);assert.deepEqual(oldDraft.results,{})
+ await click(cdp,'[data-oe-project-capture]');await waitProject(cdp,until)
  assert.deepEqual(await active(cdp),original);assert.equal(await stored(cdp),initialStorage)
  await edit(cdp,setInput,until,'title','PR06 QA Örnek München')
  await edit(cdp,setInput,until,'baseWasteRate','1.25')

@@ -2,6 +2,7 @@
 import {PROJECT_PARAMETERS,PROJECT_PARAMETER_KEYS,type ProjectParameter,type ParameterSpec} from './projectContracts.ts'
 import {parseProjectDocument,type ProjectDocument} from './projectSchema.ts'
 import {replayProjectDocument,type ProjectReplay} from './projectReplay.ts'
+import {assertCheckedProjectionRows} from './checkedWaste.ts'
 const invalid=(message:string):never=>{throw new RangeError(message)}
 const annualId='annual-waste-v1',designId='design-selection-v1',labsId='city-lab-inputs-v1'
 const annualReaders=Object.freeze([annualId]),designReaders=Object.freeze([designId])
@@ -41,6 +42,11 @@ export function replayKernelProject(value:ProjectDocument,previous?:ProjectRepla
  if(result.status==='READY'){
   // A divergent executor must not silently promise partial reuse.
   if(result.modelRun.executed.join('|')!==affected.join('|')||result.modelRun.reused.join('|')!==reusable.join('|'))return invalid('Project dependency and replay execution disagree')
+  // Guard only freshly executed annual rows; a trusted reused result already passed.
+  if(affected.includes(annualId)){
+   try{assertCheckedProjectionRows(result.scenario!.projection,result.annual!)}
+   catch{return {status:'INVALID',issues:[{field:'projection',code:'CALCULATION'}],scenario:null,summary:null,annual:null,labInputs:null,modelRun:{executed:[],reused:[]}}}
+  }
   trusted.set(result,values)
  }
  return result

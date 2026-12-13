@@ -1,33 +1,33 @@
 {
   "schemaVersion": 1,
   "acceptedBaseline": {
-    "commit": "5e42652841adfa46933251bec7e3e5d3885422d5b2892f0649fe0d0e0a0a960f",
-    "tree": "d21b1dab66c965ad9f81b92a49641679b4853e0de6679047a992ce5b71b023e0",
-    "sourceCount": 1012,
+    "commit": "83e633f31f0545392d1d50e675c323031a63c10e80e50d52bc4ef67bd7369a09",
+    "tree": "d9cbbde8d252f1239d269e4ca8e6da3027f2f2fd248a873ab04948df215234a3",
+    "sourceCount": 1014,
     "nativeStatus": "DEPLOYED_VERIFIED",
-    "sourceZipSha256": "95b3912a4460d3f9867db18a858ae8bb5db2da4dcd4bab1f0b094b4146d2e978",
+    "sourceZipSha256": "8bb2a2eb5d5ec8a76599592248f186755a81464a983c626e7a4f5effb644762f",
     "ciRuns": {
-      "web": 49070525054,
-      "sdk": 49070525099
+      "web": 49075827517,
+      "sdk": 49075827505
     },
-    "typescriptTests": 3749,
+    "typescriptTests": 3763,
     "pythonTests": 440,
     "browserChecks": 248,
     "connectTools": 27,
-    "shell": "82744859858e4e954d57aeafe6f6c2c5",
+    "shell": "53b92530ff468c6bbf29bb2cebc8975b",
     "sourceZipScope": "CI_DEVELOPMENT_HANDOFF",
-    "sourceArtifactId": 16658301484,
+    "sourceArtifactId": 16659927292,
     "nativeReceiptPublished": true
   },
   "increment": {
-    "name": "PR36B / OE-120 live numeric boundary",
+    "name": "PR36C / OE-120 checked waste calculation boundary",
     "status": "CANDIDATE_UNTIL_EXACT_COMMIT_EVIDENCE",
     "scope": [
-      "Share one versioned decimal input and display contract between the guided and existing project editors, without rounding through intermediate display doubles.",
-      "Declare guided whole-person and existing finite nonnegative population domains separately, with localized help and Connect metadata. Preserve all historical model and archive source pins.",
-      "Keep 3749 accepted core case identities and add 14 numerical-boundary tests; expand the existing browser project test with an actual high-precision export and underflow recovery."
+      "Add an opt-in checked waste v2 contract in both SDK languages; reject nonfinite and lost-positive flows with unchanged historical calculation order.",
+      "Guard freshly calculated live and guided project results, distinguish historic archive replay from live eligibility, and version the read-only Connect calculate_waste tool. Preserve V1-V9 archival replay and old engine source pins.",
+      "Preserve 3763 accepted core test identities; add 19 core and 8 Python cases, 24 cross-language examples, installed SDK smoke assertions and an expanded existing browser task. Keep all mandatory native and hosted acceptance gates."
     ],
-    "next": "OE-120 remaining: explicitly version raw SDK overflow/solver underflow contracts and review direct-tool domain changes; then OE-130 revision-bound ownership. No automatic archive migration."
+    "next": "After exact acceptance: OE-130 revision-bound transaction ownership for the checked city project slice. General solver underflow, raw V1 compatibility and direct-tool domain review remain open; no automatic archive migration."
   },
   "scientific": {
     "reference": "OPEN_REFERENCE_DISCREPANCY",

@@ -81,7 +81,10 @@ export const MODEL_SOURCES = {
     "population.ts": "3ce6a23f5632645ddf9bac4ce68f49a5cfffb2d56e3676612ade5e46430ecd4e"
   },
   "calculate_waste": {
-    "waste.ts": "2f7b267bcd192f8f781bbd217d89e8c66f396961765845e7562cae6b6d3b34df"
+    "waste.ts": "2f7b267bcd192f8f781bbd217d89e8c66f396961765845e7562cae6b6d3b34df",
+    "landfillWaste.ts": "37e6a5197960ffc64e827afd34fc653fc27cac9b7eec5008389cce9c9484bfbe",
+    "checkedWaste.ts": "d6e027489a550595bc32868eeffb92aea67ae56ce24f3bdfd8496358bd3f8ef3",
+    "../../connect/src/models.mjs": "76db0da3f1eac2aafab6b7354227c7c91c4cb4a44b4a1df464feadc134ec89e5"
   },
   "design_landfill": {
     "landfillGeometry.ts": "82fbb199c56f203f395f6b0f741fc214ac74c34057baa71ae5e5fd012f95d6dd",
@@ -92,10 +95,11 @@ export const MODEL_SOURCES = {
   },
   "explain_parameter": {
     "projectContracts.ts": "e6e9f0813cb6ad50c58b722885e22c995b1e5289657a12397255d8d6b9065459",
-    "projectDependency.ts": "ccd65c1fccf656f24e0182e9ee0e0dba6390099ab8dd4a7a5af1cf751f0994f8",
-    "../../connect/src/models.mjs": "fc087e80631277ba31452266fe939eb174c162b1a7d76661d30e09888a8c074b",
+    "projectDependency.ts": "358927e5137a6787f137e1102b2cc365128aa7d1d7c446853d1b3440658f77c0",
+    "../../connect/src/models.mjs": "76db0da3f1eac2aafab6b7354227c7c91c4cb4a44b4a1df464feadc134ec89e5",
     "projectNumeric.ts": "d8c52bb0f6549f4001854990f2af75cfeb17168082c35b924532d168c6dd0c99",
-    "localizedNumber.ts": "db84af4df123d7196a29a3a6ba2a545b6dac54690884236afa7660132ccf1912"
+    "localizedNumber.ts": "db84af4df123d7196a29a3a6ba2a545b6dac54690884236afa7660132ccf1912",
+    "checkedWaste.ts": "d6e027489a550595bc32868eeffb92aea67ae56ce24f3bdfd8496358bd3f8ef3"
   },
   "calculate_water_balance": {
     "leachate.ts": "89c87635fe322ba1737d0d638e12badc140b6e0632b7764258b5d4d92269b1b4"
@@ -127,10 +131,10 @@ export const MODEL_FINGERPRINTS = {
   "calculate_waste_to_energy": "sha256:f13b755a5e6816103853ec6254506be2ee90d25378646a3c636aa07121ac35a2",
   "calculate_anaerobic_digestion": "sha256:2068dacf04eb5c534af0dde92d3dcdcb79ca8ebdc685c9969c7e37dd376e2a04",
   "project_population": "sha256:14c722b62d8b4330abddcccb5107e626ffd5ab4a4ca563d29ebdce10072846d3",
-  "calculate_waste": "sha256:d7de68d9406f174a3d442220a2a6c7982ba0fbb12347b6138680e8c8523fcd53",
+  "calculate_waste": "sha256:d250de53915400a12fbd3a0fae0653cb74417d9f9541b1e648269c87d8ad5240",
   "design_landfill": "sha256:3183e7a5ba7101b5a8e377c55a0deed57e75d9b82bf3ff6333ad6012930e63cd",
   "simulate_methane": "sha256:6a8939200642d944437ba24a98ef71ac22dc2cfcafd2379f2616fd5803b03b4a",
-  "explain_parameter": "sha256:79a8ce9ac0046f329aaaca44472428e23c8306d040d25fcad7e32c6e2b85fbf2",
+  "explain_parameter": "sha256:b5aff50263ed657b5afe8283f374917ea738a89d8e62f42e1dcbad29936e8bb4",
   "calculate_water_balance": "sha256:938d775b2f891bbd37a9b61c34794f2fbc9b0ee01e6b9c4f2659df75772e8a59",
   "calculate_leachate_loads": "sha256:938d775b2f891bbd37a9b61c34794f2fbc9b0ee01e6b9c4f2659df75772e8a59",
   "screen_leachate_treatment": "sha256:938d775b2f891bbd37a9b61c34794f2fbc9b0ee01e6b9c4f2659df75772e8a59",

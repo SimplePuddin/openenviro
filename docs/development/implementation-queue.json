@@ -1,6 +1,6 @@
 {
   "schemaVersion": 1,
-  "reviewScope": "PR36B_CANDIDATE_SOURCE",
+  "reviewScope": "PR36C_CANDIDATE_SOURCE",
   "items": [
     {
       "id": "OE-100",
@@ -32,17 +32,17 @@
     },
     {
       "id": "OE-120",
-      "status": "CANDIDATE_NUMERIC_INGRESS",
+      "status": "CANDIDATE_CHECKED_WASTE",
       "dependsOn": [
         "OE-110"
       ],
-      "scope": "PR36A live dependency contract deployed. PR36B versioned decimal input/display and explicit population contexts; raw SDK and model-intermediate numeric migration remains open",
+      "scope": "PR36A/B deployed: live dependency and decimal ingress. PR36C opt-in checked waste v2, live/guided annual guards and versioned Connect direct waste. Other solver/direct-tool numeric migration remains open.",
       "findings": [
         "F04",
         "F05",
         "F06"
       ],
-      "acceptance": "Independent full-versus-incremental equivalence, round-trip exact binary64 display, explicit domains and units, historical archive compatibility; checked raw SDK numeric contract remains pending"
+      "acceptance": "Prior live dependency and numeric ingress acceptance, checked waste cross-language cases and independent mass oracle, old archive replay, live activation refusal, exact SDK/browser/native/CI/live gates. General scientific solver numerical range remains open."
     },
     {
       "id": "OE-130",

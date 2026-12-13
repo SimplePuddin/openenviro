@@ -204,7 +204,7 @@ def invoke(tool: str, args: dict[str, Any], sdk: Any) -> Any:
     if tool == "project_population":
         return sdk.project_population(args["firstYear"], args["firstPopulation"], args["baseYear"], args["basePopulation"], args["targetYear"])
     if tool == "calculate_waste":
-        return {"daily_waste": sdk.daily_waste(args["population"], args["wasteRate"])}
+        return {"daily_waste": importlib.import_module(sdk.__name__ + ".checked_waste").checked_daily_waste(args["population"], args["wasteRate"])}
     if tool == "design_landfill":
         explicit = {
             "occupied_volume": args["occupiedVolume"], "height": args["height"],
