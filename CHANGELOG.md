@@ -2,7 +2,12 @@
 
 ## Unreleased — Development continuity and attribution
 
-### PR39G / OE-210 guided upstream plans (candidate)
+### PR39H / OE-210 partial study continuity (candidate)
+
+- Save and restore validated incomplete source sets, including independently selected process plans. Reopen only after exact checksum and dependency validation; no final result until complete replay.
+- Preserve OEWORK1 full-study bytes; partial checkpoints use OEWORK2. Unapplied drafts remain excluded. All previous gates retained.
+
+### PR39G / OE-210 guided upstream plans (deployed)
 
 - Create primary material routing and a simple single-stage sorting network from the V5 material archive in the same study tab, using explicit shares and provenance. Advanced plan imports and JSON exports remain available.
 - Validate through the existing engines; changed routing/network clears only its descendants, identical bytes retain selections. No live-project mutation or new scientific model.

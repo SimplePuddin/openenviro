@@ -1,14 +1,14 @@
 {
   "schemaVersion": 1,
   "acceptedBaseline": {
-    "commit": "83d2f36392dc977d44eac96856d24cffc1f95aa16558fdeb1752afe0b7b26e15",
-    "tree": "db84d5f54ff595ece148b31c6f8fda09612c541399e674f46d94b84f5be2965d",
+    "commit": "31d915faa3302222a9f004ab3a493201c2d65d2c41b4ad37ee2112bea62a928a",
+    "tree": "6a113b8eb6212a716693d2bede18d3d600c7f935a6f617a0eba83589b07c64e7",
     "sourceCount": 1076,
     "nativeStatus": "DEPLOYED_VERIFIED",
-    "sourceZipSha256": "4a80e0cb3de891fc590d8507a83a8178ab8cd878ace54cde49800bf816114429",
+    "sourceZipSha256": "825b23ae3547b7e2ce358e07a21ea519d54179d6b64d9131135af489d412840d",
     "ciRuns": {
-      "web": 49200839834,
-      "sdk": 49200839786
+      "web": 49204714296,
+      "sdk": 49204714237
     },
     "typescriptTests": 4033,
     "pythonTests": 448,
@@ -16,18 +16,18 @@
     "connectTools": 27,
     "shell": "285faf96d558b92cf3917eadd5072d34",
     "sourceZipScope": "CI_DEVELOPMENT_HANDOFF",
-    "sourceArtifactId": 16713110316,
+    "sourceArtifactId": 16713449064,
     "nativeReceiptPublished": true
   },
   "increment": {
-    "name": "PR39G / OE-210 guided source-bound material routing and sorting network",
+    "name": "PR39H / OE-210 verified partial study continuity",
     "status": "CANDIDATE_UNTIL_EXACT_COMMIT_EVIDENCE",
     "scope": [
-      "Start with the exact V5 material archive. Create explicit component routing and a bounded one-facility, one-stage, one-product sorting network with declared capacity, shares, provenance and terminal classifications, using the existing replay engines. Keep advanced imports and optional JSON export.",
-      "Direct local stage rechecks source bytes; changed routing clears connected and all descendants, changed network clears intake and all descendants, identical bytes retain dependencies. No automatic rebasing, live mutation, solver or archive change.",
-      "54 emitted own-project checks, 36 real offline browser tasks, 81 responsive measurements; preserve 21 actual download receipts and two original study selections, all earlier core and hosted gates, unchanged hard budgets."
+      "Save an incomplete selection as OEWORK2 using exact validated archive and plan bytes, including sparse process plans. No unapplied drafts or result data. Require all dependencies and rerun their existing preview engines before saving or reopening.",
+      "Keep OEWORK1 complete study transport byte-identical. Partial reopening is transactional and blocks final output until required sources are present and full replay succeeds. Corruption, missing parents, stale bytes and late async actions fail closed.",
+      "60 emitted own-project checks, 39 real offline browser tasks, 90 responsive measurements, 23 original download completion receipts and three verified original file selections. Preserve all earlier core and hosted gates and fixed budgets."
     ],
-    "next": "OE-210: broader material/network and residue destinations, partial study continuity, landfill gas/leachate and accessible reports. A live shared project owner/bridge, provider and external science remain open."
+    "next": "OE-210: broader routing and sorting/residue destinations, landfill gas/leachate, accessible reporting, then a live shared-project bridge with explicit consent and revision checks. Provider and external science remain open."
   },
   "scientific": {
     "reference": "OPEN_REFERENCE_DISCREPANCY",

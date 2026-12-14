@@ -59,3 +59,8 @@ PR39E was accepted by main CI/CD 49195016311, SDK Readiness 49195016178 and the 
 ## PR39G candidate: guided upstream program refresh
 
 PR39F FIX1 accepted at 83d2f36392dc by exact main runs 49200839834 and 49200839786 plus native receipt. Only the fourth program is refreshed: 673,183 exact HTML bytes, 151,486 deterministic OEHOST1 bytes. Catalog and launcher copy identify the V5 starting point; all earlier standalone HTML identities, fixed annex and transport limits, PWA bytes, existing launcher routes and integrity gates remain unchanged. Real hosted acceptance is still required.
+
+
+## PR39H candidate: partial study program refresh
+
+PR39G accepted at 31d915faa330 by main runs 49204714296 and 49204714237 plus native receipt. Only the fourth program is refreshed: 680,350 exact HTML bytes, 147,514 deterministic OEHOST1 bytes. Older standalone HTML, PWA shell, archive versions and publication bounds remain unchanged; actual hosted acceptance is mandatory.

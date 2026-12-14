@@ -40,6 +40,7 @@ export async function packProjectBundle(files,optionalPlan=null){
 }
 export async function openProjectBundle(bytes){
  const raw=ownMaterialBytes(bytes,PROJECT_BUNDLE_MAX);
+ if(sameBytes(raw.subarray(0,8),PARTIAL_MAGIC))return openPartialBundle(raw);
  bundleRequire(raw.length>=12&&sameBytes(raw.subarray(0,8),BUNDLE_MAGIC),'unsupported magic/version');
  const size=new DataView(raw.buffer).getUint32(8,false);
  bundleRequire(size>0&&size<=BUNDLE_MANIFEST_MAX&&12+size<=raw.length,'manifest length');
@@ -54,6 +55,38 @@ export async function openProjectBundle(bytes){
  bundleRequire(pos===raw.length,'trailing bytes');
  const digests=await Promise.all(parts.map(projectSha256));bundleRequire(digests.every((d,i)=>d===manifest.slots[i].sha256),'source digest mismatch');
  const files=parts.slice(0,7),plan=parts[7]??null;const result=await assembleProject(files,plan);return {files,plan,result};
+}
+
+// Partial checkpoints carry verified source bytes only, not results or unvalidated drafts.
+const PARTIAL_MAGIC=new TextEncoder().encode('OEWORK2\n'),PARTIAL_SCHEMA='openenviro-own-project-partial-v2';
+async function validatePartial(f){
+ bundleRequire(f[0]!==null&&f.some(x=>x===null),'partial selection requires archive and a missing source');
+ for(let i=1;i<4;i++)bundleRequire(f[i]===null||f.slice(0,i).every(x=>x!==null),'missing upstream source');
+ bundleRequire(!f.slice(4).some(x=>x!==null)||f.slice(0,4).every(x=>x!==null),'missing intake source');
+ await inspectRouting(f[0]);
+ if(f[1])await previewRouting(...f.slice(0,2));
+ if(f[2])await previewConnected(...f.slice(0,3));
+ if(f[3])await previewIntake(...f.slice(0,4));
+ for(const [i,preview] of [[4,previewOwnedDisposal],[5,previewOwnedAd],[6,previewOwnedCompost]])if(f[i])await preview(...f.slice(0,4),f[i]);
+}
+export async function packPartialProjectBundle(files){
+ bundleRequire(Array.isArray(files)&&files.length===7&&SLOTS.every((_,i)=>Object.hasOwn(files,i)),'partial slots');
+ const f=files.map((v,i)=>v===null?null:ownMaterialBytes(v,i===0?1048576:524288));
+ await validatePartial(f);
+ const parts=f.flatMap((part,i)=>part===null?[]:[{slot:SLOTS[i],part}]);
+ const slots=await Promise.all(parts.map(async({slot,part})=>({slot,bytes:part.length,sha256:await projectSha256(part)})));
+ const manifest=projectJsonBytes({schema:PARTIAL_SCHEMA,slots});bundleRequire(manifest.length<=BUNDLE_MANIFEST_MAX,'manifest size');
+ const raw=new Uint8Array(12+manifest.length+parts.reduce((n,p)=>n+p.part.length,0));raw.set(PARTIAL_MAGIC);new DataView(raw.buffer).setUint32(8,manifest.length,false);raw.set(manifest,12);
+ let pos=12+manifest.length;for(const {part} of parts){raw.set(part,pos);pos+=part.length;}return raw;
+}
+async function openPartialBundle(raw){
+ bundleRequire(raw.length>=12,'partial header');const size=new DataView(raw.buffer).getUint32(8,false);
+ bundleRequire(size>0&&size<=BUNDLE_MANIFEST_MAX&&12+size<=raw.length,'manifest length');
+ const manifestBytes=raw.subarray(12,12+size),manifest=readProjectJson(manifestBytes);
+ bundleRequire(exactKeys(manifest,['schema','slots'])&&manifest.schema===PARTIAL_SCHEMA&&Array.isArray(manifest.slots)&&manifest.slots.length>=1&&manifest.slots.length<=6&&sameBytes(manifestBytes,projectJsonBytes(manifest)),'partial manifest schema');
+ const files=Array(7).fill(null);let pos=12+size,prev=-1;
+ for(const entry of manifest.slots){const i=SLOTS.indexOf(entry?.slot);bundleRequire(i>prev&&exactKeys(entry,['slot','bytes','sha256'])&&Number.isSafeInteger(entry.bytes)&&entry.bytes>0&&entry.bytes<=(i===0?1048576:524288)&&typeof entry.sha256==='string'&&/^[0-9a-f]{64}$/.test(entry.sha256),'partial slot declaration');prev=i;bundleRequire(pos+entry.bytes<=raw.length,'truncated slot');const part=raw.slice(pos,pos+entry.bytes);pos+=entry.bytes;bundleRequire(await projectSha256(part)===entry.sha256,'source digest mismatch');files[i]=part;}
+ bundleRequire(pos===raw.length,'trailing bytes');await validatePartial(files);return {files,plan:null,result:null};
 }
 
 // Editor schema is presentation-only. The existing exact-source adapters remain

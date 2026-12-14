@@ -29,3 +29,9 @@ export function studyBytes(parts,manifest=studyManifest(parts)){
 // Explicit synthetic values for the bounded upstream editor; not product defaults.
 export const guidedRoutingFields=()=>Object.fromEntries([['75','25','0','0'],['50','25','0','25']].flatMap((row,i)=>row.map((v,j)=>[`route.${i}.${j}`,v])));
 export const guidedNetworkFields=()=>({'stage.capacityTonnesPerHour':'6,5','stage.operatingHours':'10','stage.availability':'100','facility.kind':'SYNTHETIC','facility.citation':'Independent synthetic screening case, not measured.', 'component.0.target':'YES','component.0.product':'80','component.0.other':'0','component.1.target':'NO','component.1.product':'0','component.1.other':'10','output.product':'OTHER_BOUNDARY','output.other':'UNRESOLVED','output.capacity-bypass':'UNRESOLVED','output.final-reject':'DISPOSAL'});
+
+export function partialStudyBytes(parts,override){
+ const entries=parts.flatMap((p,i)=>p===null?[]:[{p,slot:studySlots[i]}]);
+ const manifest=override??{schema:'openenviro-own-project-partial-v2',slots:entries.map(({p,slot})=>({bytes:p.length,sha256:createHash('sha256').update(p).digest('hex'),slot}))};
+ const text=Buffer.from(typeof manifest==='string'?manifest:JSON.stringify(manifest)+'\n'),header=Buffer.alloc(12);header.write('OEWORK2\n');header.writeUInt32BE(text.length,8);return Buffer.concat([header,text,...entries.map(x=>x.p)]);
+}
