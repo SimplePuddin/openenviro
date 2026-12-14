@@ -1,0 +1,90 @@
+{
+  "schema": 1,
+  "groups": {
+    "unified": {
+      "files": [
+        "tools/unified/engine.test.mjs",
+        "tools/unified/interfaces.test.mjs",
+        "tools/unified/ownership.test.mjs",
+        "tools/unified/profile.test.mjs"
+      ],
+      "names": [
+        "topology rejects cycles, duplicate IDs, unknown readers and missing dependencies",
+        "schedule, conservation, consumption, gas and airspace over one project",
+        "selective replay, invalidation on removal and empty measurements",
+        "revision, superseded proposal, single use and history",
+        "failure atomicity, race, cold recovery and tampering",
+        "40 deterministic edits equal cold runs, including journal replay",
+        "real city owner, digest, proposal and stale or corrupted inputs",
+        "two-phase edit cannot leak partial invalid input",
+        "all historical versions replay through Connect without migration",
+        "original Connect facade, CLI and MCP stdio return the same replay",
+        "non-copyable ownership, atomic split, daily wet basis and duplicate consumption",
+        "V5 material and V6 water, exclusive city counterfactuals, exactly one routed scenario",
+        "missing, stale, changed source files or water belonging to another project cannot imply a result",
+        "forged balances and duplicate input fail independently of the archived results",
+        "canonical archive reconstructs expert inputs, sources, audit and monotonic restore",
+        "fresh edit after undo discards redo and stale navigation fails",
+        "missing dependencies, reused operation, unknown schema and false receipts fail even after rehash",
+        "truncated body, ZIP, duplicate property, secret, oversize, unsafe key and deep payload are denied",
+        "v2 migration is copy only, supports undo snapshots and interruption before publish",
+        "profile rejects hostile fields in a feasible facility plan and forged accounting after recomputing all outer hashes",
+        "incremental run reuses independent extensions, no foreign cache admitted"
+      ]
+    },
+    "intelligence": {
+      "files": [
+        "tools/intelligence/assistant.test.mjs",
+        "tools/intelligence/context.test.mjs"
+      ],
+      "names": [
+        "local classifier, 3 locales, real Connect and web engine",
+        "asks only for missing facts, malformed/duplicate units never call tools",
+        "classifier cannot supply numbers, permissions, tool names, citations or arbitrary arguments",
+        "Connect explanation and project replay use actual tool metadata",
+        "three explicit combinations via real worker, no mutation, independent owner consent",
+        "explicit consent, loopback fixed, mocked wire response, no network",
+        "external adapter with synthetic credential and mock transport rejects incomplete results",
+        "the model cannot attach unsupported facility, climate or price claims",
+        "signed, scaled or qualified inputs cannot trigger provider or engineering calls",
+        "M3 / warm and cold exact full context including all eight factors, origin and currency",
+        "mismatched or caller-forged context rejected before inference",
+        "Turkish grouped population, follow-up, conflicting unit and wrong locale",
+        "solver accepts only current run and a model cannot claim a result"
+      ]
+    },
+    "decision": {
+      "files": [
+        "tools/decision/grid.test.mjs"
+      ],
+      "names": [
+        "independent Python enumerator compares counts, every Pareto vector and assignment over 32 cases",
+        "cashflow revenue is discounted separately and no avoided emissions are invented",
+        "limits constrain the frontier and all discarded plans are explained",
+        "no upscaling of capacity, no stale identity, partial grid or false closure"
+      ]
+    },
+    "cross-boundary": {
+      "files": [
+        "tools/intelligence/local-context.test.mjs"
+      ],
+      "names": [
+        "offline full assumptions and proposal digest match the owner across a currency revision",
+        "stale assistant choice and caller forged context have no write authority",
+        "profile export captures one validated immutable snapshot before asynchronous replay",
+        "provider refusal precedes any transport and offline missing values stay unknown"
+      ]
+    }
+  },
+  "pythonNames": [
+    "test_network.Ledger.test_all_feasible_and_pareto_independent",
+    "test_network.Ledger.test_binding",
+    "test_network.Ledger.test_exclusive_sizes_limits_and_conservation",
+    "test_network.Ledger.test_hand_reference",
+    "test_network.Ledger.test_multiple_sources_and_forbidden_transport",
+    "test_network.Ledger.test_provenance_numbers_and_energy",
+    "test_network.Ledger.test_strict_file_and_large_grid",
+    "test_network.Solver.test_seeded_milp_vs_complete_enumeration",
+    "test_network.Solver.test_three_extremes"
+  ]
+}

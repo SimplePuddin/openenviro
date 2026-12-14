@@ -1,0 +1,19 @@
+# PR40A FIX1: detached unified engineering contracts
+
+This increment incorporates selected source from the separately supplied OpenEnviro Production Mastery package: `02-unified`, `03-decision`, `04-intelligence` and `09-persistence`. The actual base is the accepted PR39I source. The project maintainer integrates these AI-assisted contributions through exact source review and acceptance gates. No upstream package is claimed to have been included wholesale: experimental `tools/unified/{browser.mjs,build.mjs,screen.html,studio.mjs,bridge_test.py}` and `tools/decision/compare_wasm.mjs` are deferred. The original production PWA, old studios, model source, V1-V9 and OEWORK1/2 and installed SDK remain unchanged.
+
+The new modules live under `tools/unified`, `tools/intelligence` and `tools/decision`. A detached project run carries exact inputs, expert facts, a versioned result digest and local revisioned proposals. Ownership views explicitly identify their read-only scope. Profile serialization captures a validated snapshot synchronously before asynchronous replay; a later edit cannot contaminate the export. The assistant uses the same issued run and checks proposal identity. No automatic remote provider requests are made by the acceptance gate. The optimization sample and certificates are synthetic screening checks, not a facility design or independent scientific approval.
+
+`tools/unified/gate.py` is an additive mandatory source gate. Run from a clean exact candidate after locked web and Connect dependency installation, with Node 24 and supported Python:
+
+```sh
+python -B tools/unified/gate.py --bootstrap-solver --out /absolute/new/evidence-directory
+```
+
+The solver environment is isolated from the project Python SDK and removed at exit. It downloads pinned NumPy 2.3.5 and SciPy 1.17.0 wheels, with no project data or credentials sent to an AI provider. Tests run with the existing Node network-denial hook. The gate checks 42 pinned JavaScript case identities, nine pinned Python optimizer test identities, six optimal certificates and one infeasible case, TypeScript types, ownership replay, independent Python SDK replay and offline real Connect planner invocation. `--verify-only` rechecks the exact-source receipt and hashes before promotion and after synchronization. The two existing CI workflows require this additional test gate. Keep all prior acceptance checks and production budgets.
+
+Known limitations: no production UI or live project mutation, no change to the public SDK/API, no browser re-verification by this new gate alone, no real LLM provider access. The full existing Windows/CI and hosted byte-matching checks still determine deployment acceptance. Scientific Intelligence and LandGEM reference investigation remain deferred until separately justified. This is not a new scientific release.
+
+## FIX1: platform-neutral Python evidence
+
+The first native PR40A attempt stopped at the final textual Python optimizer summary check, after every individual unified command had exited successfully. The exact native transcript is not available for root-cause attribution. The gate no longer parses the human `unittest` presentation. It runs the unchanged nine optimizer tests through `optimizer_report.py`, records exact `startTest` and `addSuccess` identities, and requires an exact inventory, zero failures/errors/skips/expected failures/unexpected successes, and no interrupted or duplicate executions. `optimization.json` and the separate human-readable `optimization.json.stderr` are hashed in the gate receipt and preserved in the existing backup and CI artifacts. Regression tests exercise real unittest outcomes, missing/substituted identities and malformed evidence. No solver change, test removal, timeout or budget relaxation. The fixed tree still requires fresh complete native and CI acceptance.

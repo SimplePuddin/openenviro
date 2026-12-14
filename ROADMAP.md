@@ -105,3 +105,11 @@ PR38C / OE-210 is deployed and verified by exact main runs 49109867228 and 49109
 
 - Guided two-product single-stage sorting extends the current local workflow with explicit output classifications and exact partial-study continuity.
 - Preserve old engines, full and partial archives, PWA bytes and bounds. A live source bridge needs an explicitly measured migration of the frozen main application.
+
+### PR40A candidate: staged unified contracts
+
+Integrate the selected detached Production Mastery source contracts before changing the frozen web shell. The accepted PR39I baseline, old studio assets and all previous mandatory checks are retained. The [detached contract gate](docs/development/unified-contracts.md) must pass in native and CI before promotion. The next increment evaluates measured capacity and browser execution; production Studio, durable live ownership, Scientific Intelligence, external provider and scientific validation remain separate.
+
+### PR40A FIX1 candidate: strict Python outcome evidence
+
+The native detached gate stopped on Python textual summary verification. FIX1 preserves every existing test and uses a machine-readable result bound to the nine optimizer identities; human output is retained separately. No product, scientific or budget change relative to PR40A. PR40B remains blocked until fresh exact-source acceptance.

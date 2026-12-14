@@ -1,6 +1,6 @@
 {
   "schemaVersion": 1,
-  "reviewScope": "PR39I_CANDIDATE_SOURCE",
+  "reviewScope": "PR40A_FIX1_CANDIDATE_SOURCE",
   "items": [
     {
       "id": "OE-100",
@@ -50,23 +50,23 @@
       "dependsOn": [
         "OE-120"
       ],
-      "scope": "PR37A\u2013E deployed: city owner, locked revisioned explicit checkpoints, compensated V2-V7 lab operations and external city edit consent. Durable whole-live ledger, uncoordinated writers, detached V8/V9 and provider integration remain open.",
+      "scope": "PR37A\u2013E deployed: city owner, locked revisioned explicit checkpoints, compensated V2-V7 lab operations and external city edit consent. Durable whole-live ledger, uncoordinated writers, detached V8/V9 and provider integration remain open. PR40A candidate adds detached revisioned runs, proposal and journal replay, expert profile snapshots. No live owner migration.",
       "findings": [
         "F08"
       ],
-      "acceptance": "Exact accepted receipts for the bounded slices, prior archive and browser compatibility; durable ACID and provider integration require separate evidence."
+      "acceptance": "Exact accepted receipts for the bounded slices, prior archive and browser compatibility; durable ACID and provider integration require separate evidence. Detached contract gate is additive; live authority and durable product integration remain open."
     },
     {
       "id": "OE-210",
-      "status": "CANDIDATE_TWO_PRODUCT_SORTING",
+      "status": "DEPLOYED_TWO_PRODUCT_SORTING_PR40A_FIX1_CANDIDATE",
       "dependsOn": [
         "OE-130"
       ],
-      "scope": "PR38A-F and PR39A-H deployed: local validated staging, guided upstream routing/network and verified complete/partial studies. PR39I adds a two-product mode to the existing connected/MRF engine with separate target components, explicit outlet classification and exact local source preservation. Multi-facility guided editing, broader residue destinations, reports, live ownership and external science remain open.",
+      "scope": "PR38A-F and PR39A-H deployed: local validated staging, guided upstream routing/network and verified complete/partial studies. PR39I adds a two-product mode to the existing connected/MRF engine with separate target components, explicit outlet classification and exact local source preservation. Multi-facility guided editing, broader residue destinations, reports, live ownership and external science remain open. PR39I accepted. PR40A adds detached optimization, ownership and assistant contracts, not a hosted feature.",
       "findings": [
         "F09"
       ],
-      "acceptance": "63 emitted own-project checks, 42 actual browser tasks, 99 layouts, 25 download completion receipts and four exact selected original byte checks; 11 emitted launcher checks, 16 hosted browser tasks, nine launcher layouts, all previous gates and unchanged solver/archive/PWA budgets."
+      "acceptance": "63 emitted own-project checks, 42 actual browser tasks, 99 layouts, 25 download completion receipts and four exact selected original byte checks; 11 emitted launcher checks, 16 hosted browser tasks, nine launcher layouts, all previous gates and unchanged solver/archive/PWA budgets. Additionally require PR40A exact detached gate; all previous checks remain. FIX1 pins actual nine Python unittest identities, including zero non-passing outcomes."
     },
     {
       "id": "OE-220",

@@ -1,0 +1,137 @@
+{
+  "schema": "oe-network/1",
+  "boundary": "wet mixed feed, inbound freight, facility to exit gate",
+  "provenance": {
+    "kind": "synthetic",
+    "source": "OpenEnviro C analytic fixture, no local calibration"
+  },
+  "currency": "EUR",
+  "priceYear": 2030,
+  "years": 2,
+  "days": 300,
+  "realDiscount": 0.1,
+  "lotTonnes": 1,
+  "capexLimit": 15000,
+  "landfillExitLimitTDay": 4,
+  "gridPrice": 0.1,
+  "freightPrice": 0.2,
+  "gridKgCO2e": 0.4,
+  "freightKgCO2e": 0.05,
+  "ch4Factor": 25,
+  "loads": [
+    {
+      "id": "north",
+      "material": "mixed",
+      "lots": 4,
+      "km": {
+        "bury": 10,
+        "small": 20,
+        "large": 20,
+        "recover": 30
+      }
+    }
+  ],
+  "options": [
+    {
+      "id": "bury",
+      "site": "L",
+      "process": "landfill",
+      "accepts": [
+        "mixed"
+      ],
+      "capacity": 4,
+      "capex": 0,
+      "fixed": 0,
+      "variable": 5,
+      "product": 0,
+      "other": 0,
+      "feedKWh": 0,
+      "exportKWh": 0,
+      "lossKWh": 0,
+      "gridKWh": 4,
+      "waterM3": 0,
+      "co2Kg": 2,
+      "ch4Kg": 1
+    },
+    {
+      "id": "small",
+      "site": "M",
+      "process": "sorting",
+      "accepts": [
+        "mixed"
+      ],
+      "capacity": 2,
+      "capex": 1200,
+      "fixed": 90,
+      "variable": 6,
+      "product": 0.6,
+      "other": 0,
+      "feedKWh": 0,
+      "exportKWh": 0,
+      "lossKWh": 0,
+      "gridKWh": 2,
+      "waterM3": 0.1,
+      "co2Kg": 0.5,
+      "ch4Kg": 0.1
+    },
+    {
+      "id": "large",
+      "site": "M",
+      "process": "sorting",
+      "accepts": [
+        "mixed"
+      ],
+      "capacity": 4,
+      "capex": 3200,
+      "fixed": 140,
+      "variable": 7,
+      "product": 0.75,
+      "other": 0,
+      "feedKWh": 0,
+      "exportKWh": 0,
+      "lossKWh": 0,
+      "gridKWh": 2,
+      "waterM3": 0.1,
+      "co2Kg": 0.5,
+      "ch4Kg": 0.1
+    },
+    {
+      "id": "recover",
+      "site": "E",
+      "process": "energy recovery",
+      "accepts": [
+        "mixed"
+      ],
+      "capacity": 3,
+      "capex": 6000,
+      "fixed": 220,
+      "variable": 12,
+      "product": 0,
+      "other": 0.7,
+      "feedKWh": 300,
+      "exportKWh": 200,
+      "lossKWh": 100,
+      "gridKWh": 10,
+      "waterM3": 0.2,
+      "co2Kg": 4,
+      "ch4Kg": 0.05
+    }
+  ],
+  "stress": [
+    {
+      "id": "power-price",
+      "parameter": "gridPrice",
+      "value": 0.2
+    },
+    {
+      "id": "carbon",
+      "parameter": "gridKgCO2e",
+      "value": 0.7
+    },
+    {
+      "id": "discount",
+      "parameter": "realDiscount",
+      "value": 0
+    }
+  ]
+}

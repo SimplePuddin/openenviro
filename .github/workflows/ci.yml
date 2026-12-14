@@ -244,9 +244,40 @@ jobs:
           if-no-files-found: warn
           retention-days: 14
 
+  unified-contracts:
+    name: Detached unified engineering contracts (Linux)
+    runs-on: ubuntu-latest
+    timeout-minutes: 18
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v7
+        with:
+          node-version: '24'
+          cache: npm
+          cache-dependency-path: |
+            apps/web/package-lock.json
+            packages/connect/package-lock.json
+      - uses: actions/setup-python@v7
+        with:
+          python-version: '3.13'
+      - run: npm --prefix apps/web ci --prefer-offline
+      - run: npm --prefix packages/connect ci --ignore-scripts --prefer-offline
+      - name: Verify detached contracts and solver certificates
+        run: python -B tools/unified/gate.py --bootstrap-solver --out "$RUNNER_TEMP/oe-unified-contracts"
+      - name: Preserve exact-source contract evidence
+        if: always()
+        uses: actions/upload-artifact@v7
+        with:
+          name: unified-contracts-linux
+          path: ${{ runner.temp }}/oe-unified-contracts
+          if-no-files-found: warn
+          retention-days: 14
+
   deploy:
     name: Deploy to GitHub Pages
-    needs: [quality-check, development-portability, compiler-lab]
+    needs: [quality-check, development-portability, compiler-lab, unified-contracts]
 
     if: github.ref == 'refs/heads/main' && github.event_name != 'pull_request'
 

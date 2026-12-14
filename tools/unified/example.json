@@ -1,0 +1,10 @@
+{
+  "density":{"value":0.8,"unit":"t/m3","kind":"synthetic","source":"Teaching fixture A"},
+  "cover":{"value":0.1,"unit":"m3/m3","kind":"synthetic","source":"Teaching fixture A"},
+  "decay":{"value":0.04,"unit":"1/year","kind":"synthetic","source":"Teaching fixture A"},
+  "potential":{"value":80,"unit":"m3 CH4/t","kind":"synthetic","source":"Teaching fixture A"},
+  "methaneFraction":{"value":0.5,"unit":"fraction","kind":"synthetic","source":"Teaching fixture A"},
+  "electricity":{"value":4,"unit":"kWh/t","kind":"synthetic","source":"Teaching fixture A"},
+  "water":{"value":0.15,"unit":"m3/t","kind":"synthetic","source":"Teaching fixture A"},
+  "tariff":{"value":0.12,"unit":"currency/kWh","currency":"EUR","kind":"synthetic","source":"Teaching fixture A"}
+}

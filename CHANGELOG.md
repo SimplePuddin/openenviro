@@ -2,7 +2,13 @@
 
 ## Unreleased — Development continuity and attribution
 
-### PR39I / OE-210 guided two-product sorting (candidate)
+### PR40A FIX1 / OE-130 and OE-210 detached unified engineering contracts (candidate)
+
+- Integrate selected revisioned project, profile, ownership, optimizer and local assistant source modules from Production Mastery. Capture a validated snapshot before asynchronous profile export.
+- FIX1: capture exact Python unittest identities instead of parsing platform-dependent human test output. Keep all nine tests and hash the raw diagnostic log.
+- Require exact detached contract evidence on Windows/native and Linux CI in addition to all existing gates. No published SDK, solver, archive or PWA changes; no live AI or Studio claim.
+
+### PR39I / OE-210 guided two-product sorting (deployed)
 
 - Explicit two-product, single-stage mode using existing validated connected/MRF replay and per-component allocation. Independent exact-plan, mass-closure and partial-study checks; no recovery or live ownership claim.
 - Retain the single-product mode, advanced import, prior gates and hard bounds.
