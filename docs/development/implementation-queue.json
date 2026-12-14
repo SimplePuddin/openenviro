@@ -1,6 +1,6 @@
 {
   "schemaVersion": 1,
-  "reviewScope": "PR39B_FIX2_CANDIDATE_SOURCE",
+  "reviewScope": "PR39C_FIX1_CANDIDATE_SOURCE",
   "items": [
     {
       "id": "OE-100",
@@ -58,15 +58,15 @@
     },
     {
       "id": "OE-210",
-      "status": "CANDIDATE_OWN_PROJECT_FILE_WORKSPACE",
+      "status": "CANDIDATE_SOURCE_BOUND_DECLARATION_FORMS",
       "dependsOn": [
         "OE-130"
       ],
-      "scope": "PR38A-F and PR39A deployed bounded material ownership and hosted synthetic residue workspace. PR39B FIX2 provides a separate blank own-project offline file interface, strict seven-file replay and optional residue alternative, exact template creation and HTML export. Explicit optional-plan removal preserves required selections and rejects late results. Detailed JSON plan editing, hosted own-project flow, additional destinations and external science remain open.",
+      "scope": "PR38A–D and E/F, PR39A and PR39B FIX2 deployed: exact-source terminal ownership, joint AD/compost/WtE/landfill and residue allocation, hosted synthetic example, local project-specific workspace. PR39C adds four localized declaration editors with exact-source preview validation before plan download; no JSON editing for these bounded declarations, no live mutation. Existing archive/network inputs still required.",
       "findings": [
         "F09"
       ],
-      "acceptance": "Retain 14 emitted-engine checks and add two emitted-page state fixtures; retain all 10 real browser tasks and add selective removal (16 and 11 total). Exact original/changed CLI outputs, stale refusal and actual downloads on native and both SDK CI OS jobs. Preserve all 4033 prior core identities, old offline and hosted bytes, hard budgets and full gates. No new scientific acceptance or live writes. FIX2 retains populated EN/TR/DE 320/768/1280 checks and adds the blank-state matrix, no layout tolerance change; diagnostic screenshot and element bounds on failure."
+      "acceptance": "4033 prior core case identities unchanged. 28 emitted engine/page checks, 19 real offline browser tasks including four new editor nine-layout matrices plus populated/blank matrices, actual four plan downloads and exact combined HTML replay. All prior native/CI/live and hard budgets retained. Other destination layouts, hosted own-project delivery and further processes remain open. FIX1 requires real byte-distinct source selection, observed change event and stale connected-basis refusal; late editor tasks must not publish."
     },
     {
       "id": "OE-220",

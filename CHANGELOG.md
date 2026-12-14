@@ -2,7 +2,15 @@
 
 ## Unreleased — Development continuity and attribution
 
-### PR39B FIX2 / OE-210 own-project offline source assembly (candidate)
+### PR39C FIX1 / OE-210 source-bound engineering declaration forms (candidate)
+
+- Create terminal allocation and AD, compost, WtE/landfill plans with localized labeled inputs and units. One of each six destination types in the new intake form; exact integer ppm shares, explicit source and optional capacity.
+- Validate completed plans using existing exact-source adapters before downloading; keep template and import paths. Load and edit an existing matching process plan; no automatic application or storage.
+- Require 28 emitted checks and 19 real browser tasks with all four editor responsive matrices and exact new plan/HTML downloads; keep all historical core, native, CI and Pages gates.
+
+- FIX1: native browser stopped after 15 tasks because the source-change probe reselected the already selected routing path. Exercise a distinct path and exact changed bytes, capture actual change event and before/after control state, independently refuse the stale connected basis, and exercise late editor save/open invalidation. No solver, form behavior, responsive threshold or old gate change.
+
+### PR39B FIX2 / OE-210 own-project offline source assembly (deployed)
 
 - Provide a blank, multilingual, self-contained file workspace that replays seven compatible source files through the unchanged archived and current engines. Create intake and three process templates with exact basis and explicit destination selection; missing engineering data stays missing.
 - Replay an optional residue alternative or create a no-transfer baseline, then download the existing project-specific residue workspace. Invalidate output on source change; no uploads, automatic saves, writeback or source rebinding.

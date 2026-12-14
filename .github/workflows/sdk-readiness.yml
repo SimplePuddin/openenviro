@@ -449,8 +449,12 @@ jobs:
             ${{ runner.temp }}/oe-own-project-browser/own-project-mobile-dark.png
             ${{ runner.temp }}/oe-own-project-browser/own-project-blank-desktop.png
             ${{ runner.temp }}/oe-own-project-browser/changed-disposal.plan.json
+            ${{ runner.temp }}/oe-own-project-browser/changed-routing.plan.json
             ${{ runner.temp }}/oe-own-project-browser/downloads/
             ${{ runner.temp }}/oe-own-project-browser/alternate/
+            ${{ runner.temp }}/oe-own-project-browser/editor/
+            ${{ runner.temp }}/oe-own-project-browser/own-project-editor-mobile.png
+            ${{ runner.temp }}/oe-own-project-browser/own-project-editor-desktop.png
           if-no-files-found: error
           retention-days: 14
       - name: Preserve extended workspace and exact browser evidence
@@ -499,5 +503,6 @@ jobs:
             ${{ runner.temp }}/oe-own-project-browser/browser-stderr.log
             ${{ runner.temp }}/oe-own-project-browser/own-project-failure.png
             ${{ runner.temp }}/oe-own-project-browser/own-project-layout-failure-*.png
+            ${{ runner.temp }}/oe-own-project-browser/changed-routing.plan.json
           if-no-files-found: warn
           retention-days: 7

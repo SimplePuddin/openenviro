@@ -1,14 +1,14 @@
 {
   "schemaVersion": 1,
   "acceptedBaseline": {
-    "commit": "6beade4a24ced6e2c4237fc2dbd4e4007baf28fef48761bdf681fce26d038dbf",
-    "tree": "d702e955725afae5f7a0715f00731b1eb697fff107434754db2e299364f68edc",
-    "sourceCount": 1066,
+    "commit": "1d44e659ad71dcfa402d653ca1f6006adb0b1300d87d9d00c5b0ec9f0cd80486",
+    "tree": "ff094c01dee24e35e0517284ecab542a216432bed090517fcaa2979e574b760f",
+    "sourceCount": 1071,
     "nativeStatus": "DEPLOYED_VERIFIED",
-    "sourceZipSha256": "1a2b945471faa83cb25702b68d06ab55d941f25be71de733173a00102c1bab50",
+    "sourceZipSha256": "9bec9b5a5045fd12cd780f0cc0e6fa063f8b0025ea3ac90ad85251aa976965e8",
     "ciRuns": {
-      "web": 49127265464,
-      "sdk": 49127265454
+      "web": 49183533264,
+      "sdk": 49183533452
     },
     "typescriptTests": 4033,
     "pythonTests": 448,
@@ -16,20 +16,18 @@
     "connectTools": 27,
     "shell": "285faf96d558b92cf3917eadd5072d34",
     "sourceZipScope": "CI_DEVELOPMENT_HANDOFF",
-    "sourceArtifactId": 16681617721,
+    "sourceArtifactId": 16705268363,
     "nativeReceiptPublished": true
   },
   "increment": {
-    "name": "PR39B FIX2 / OE-210 own-project offline source assembly",
+    "name": "PR39C FIX1 / OE-210 source-bound engineering declaration forms",
     "status": "CANDIDATE_UNTIL_EXACT_COMMIT_EVIDENCE",
     "scope": [
-      "Compile unchanged portable archive/routing/connected/intake/process/residue engines into a separate no-network own-project workspace. Load seven exact source files plus an optional residue plan; recompute, refuse stale/missing input, and download an exact project-specific residue HTML. No fixed synthetic data in the new workspace.",
-      "Provide intake and three process templates from inspected source bytes, explicit destination selection and EN/TR/DE file workflow. Missing declarations remain missing; editing detailed plans still requires JSON; no live mutation or automatic save.",
-      "Preserve all 4033 core case identities, existing core/annex assets and budgets. Retain the original 14 emitted-engine checks and 10 real browser tasks. Add two emitted-page state fixtures and one real optional-plan removal task (16 and 11 total) on native and both SDK CI platforms; keep all earlier gates.",
-      "The first PR39B native run stopped before candidate push at the new project-specific blank-plan browser step. Introduce an explicit optional-file removal control, preserve seven source selections, invalidate in-flight work and expose status/file-count failure diagnostics. Do not weaken the exact replay, stale plan or download assertions.",
-      "FIX1 passed native and Windows CI. Ubuntu SDK job 151136809292 failed German 320 px populated layout (clientWidth 305, scrollWidth 318, touch height 44). FIX2 wraps localized words, constrains intrinsic control width and stacks narrow actions; retain exact no-overflow test and add blank-state nine-layout matrix. Capture offending bounds and screenshots on failure."
+      "Add EN/TR/DE field-based creation of terminal allocation and three owned process plans in the existing blank local own-project workspace. One destination per six supported types in the new allocation form; exact integer ppm, explicit used-destination provenance and optional capacity. All prior file import and template paths remain.",
+      "Create new AD, compost and WtE/landfill plans from actual inspected source identities and components. Load a selected matching validated process plan for editing; numeric and provenance checks use unchanged existing preview adapters before download. No default engineering values, no automatic staging, persistence or live changes. Re-select validated files explicitly; changed intake bytes invalidate dependent plans.",
+      "Retain all 4033 core identities and all prior gates. Preserve the 26 emitted and 18 browser acceptance intentions; correct the source replacement fixture to a distinct file with changed exact bytes, require one observed change and stale connected basis refusal, and test late save/open invalidation. 28 emitted checks, 19 real browser tasks and all 54 responsive layouts. No form runtime or solver change relative to PR39C."
     ],
-    "next": "OE-210: accessible field editors for intake and process declarations, then measured hosted delivery of the own-project flow, additional residue destinations and gas/leachate. External science, durable ownership and real provider remain open."
+    "next": "OE-210: measured hosted delivery of own-project workspace and simpler source-file handoff; broader allocation editor and additional residue destinations, landfill gas/leachate. Durable global ownership, real provider and external scientific evidence remain open."
   },
   "scientific": {
     "reference": "OPEN_REFERENCE_DISCREPANCY",
