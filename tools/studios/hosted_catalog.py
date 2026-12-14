@@ -28,10 +28,10 @@ MATERIAL_BYTES = 599001
 RESIDUE_SHA = '4a1a7acca17f5c2991d112bb4549c2fd20d55933c6e940c5ac9829be62b50134'
 RESIDUE_BYTES = 40351
 # PR39F candidate offline bytes; new offline and hosted acceptance required.
-OWN_SHA = '503fae1a495b4d479b658d62d37565bb15bcdc742b0951a89418c352c9397c9e'
-OWN_BYTES = 661819
-PACK_SHA = '758cece00314064c4d38d33691a75a7c0577d6782abea61358cb887880ce5513'
-PACK_BYTES = 142710
+OWN_SHA = 'e812d1024580396ff3a14f27d3e852f2085a65880bfca37f3f5010405e24b2e1'
+OWN_BYTES = 673183
+PACK_SHA = '33e047143e03aed8f58e05aabb23ee122d94e3ed0b34e1274ffcc315cbb946f4'
+PACK_BYTES = 151486
 EXTRAS = {'studios/own-project.html', 'studios/own-project.oehtml', 'studios/residue-storage.html', 'studios/index.html', 'studios/city-thermal.html', 'studios/material-routing.html', 'studios/manifest.json'}
 MAX_ANNEX = 1024 * 1024 + 32 * 1024
 

@@ -1,14 +1,14 @@
 {
   "schemaVersion": 1,
   "acceptedBaseline": {
-    "commit": "92a4cc0133a8733560c8bf126ad5a071bf35eae1959c5a5da52936aef93d84d8",
-    "tree": "45705c06e64909c282115769ade64da193114fba4edfc115a1bde9fbf2269991",
-    "sourceCount": 1075,
+    "commit": "83d2f36392dc977d44eac96856d24cffc1f95aa16558fdeb1752afe0b7b26e15",
+    "tree": "db84d5f54ff595ece148b31c6f8fda09612c541399e674f46d94b84f5be2965d",
+    "sourceCount": 1076,
     "nativeStatus": "DEPLOYED_VERIFIED",
-    "sourceZipSha256": "ffa1aa502ea6a4a6148eabec581124cb4d0b69b29baf6f24b0be27ec7b5436b8",
+    "sourceZipSha256": "4a80e0cb3de891fc590d8507a83a8178ab8cd878ace54cde49800bf816114429",
     "ciRuns": {
-      "web": 49195016311,
-      "sdk": 49195016178
+      "web": 49200839834,
+      "sdk": 49200839786
     },
     "typescriptTests": 4033,
     "pythonTests": 448,
@@ -16,19 +16,18 @@
     "connectTools": 27,
     "shell": "285faf96d558b92cf3917eadd5072d34",
     "sourceZipScope": "CI_DEVELOPMENT_HANDOFF",
-    "sourceArtifactId": 16710665127,
+    "sourceArtifactId": 16713110316,
     "nativeReceiptPublished": true
   },
   "increment": {
-    "name": "PR39F FIX1 / OE-210 direct validated plan staging and actual download completion",
+    "name": "PR39G / OE-210 guided source-bound material routing and sorting network",
     "status": "CANDIDATE_UNTIL_EXACT_COMMIT_EVIDENCE",
     "scope": [
-      "Explicitly use the validated allocation or process plan in the current study, without JSON download and reimport. Recheck current exact source bytes and discard late validation after a newer selection. Retain explicit JSON export.",
-      "A changed allocation clears dependent AD/compost/WtE-landfill and residue selections; changed process clears residue only. Identical bytes preserve dependencies. Replayed study and HTML downloads must match the manual form path.",
-      "Preserve 4033 core identities and all previous gates; 48 emitted own-project checks, 32 real offline browser tasks and 63 layout measurements; preserve all 16 hosted catalog browser tasks and nine launcher layouts. No solver, PWA or archive changes.",
-      "Keep all browser tasks. Require CDP completed download GUID, stable original on-disk bytes and exact browser-selected SHA-256 before reopening the actual saved studies. Retry only fresh selection of an unchanged file on NotReadableError; no fixture substitution. Native Windows outcome pending."
+      "Start with the exact V5 material archive. Create explicit component routing and a bounded one-facility, one-stage, one-product sorting network with declared capacity, shares, provenance and terminal classifications, using the existing replay engines. Keep advanced imports and optional JSON export.",
+      "Direct local stage rechecks source bytes; changed routing clears connected and all descendants, changed network clears intake and all descendants, identical bytes retain dependencies. No automatic rebasing, live mutation, solver or archive change.",
+      "54 emitted own-project checks, 36 real offline browser tasks, 81 responsive measurements; preserve 21 actual download receipts and two original study selections, all earlier core and hosted gates, unchanged hard budgets."
     ],
-    "next": "OE-210: source-bound in-tab material/network creation and broader allocation/residue destinations; landfill gas/leachate and accessible reporting. Durable live ownership, provider and external science remain open."
+    "next": "OE-210: broader material/network and residue destinations, partial study continuity, landfill gas/leachate and accessible reports. A live shared project owner/bridge, provider and external science remain open."
   },
   "scientific": {
     "reference": "OPEN_REFERENCE_DISCREPANCY",

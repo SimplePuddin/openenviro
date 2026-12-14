@@ -2,7 +2,13 @@
 
 ## Unreleased — Development continuity and attribution
 
-### PR39F FIX1 / OE-210 direct validated plan staging (candidate)
+### PR39G / OE-210 guided upstream plans (candidate)
+
+- Create primary material routing and a simple single-stage sorting network from the V5 material archive in the same study tab, using explicit shares and provenance. Advanced plan imports and JSON exports remain available.
+- Validate through the existing engines; changed routing/network clears only its descendants, identical bytes retain selections. No live-project mutation or new scientific model.
+- Require 54 emitted checks, 36 real offline browser tasks and 81 layout measurements in addition to all prior gates.
+
+### PR39F FIX1 / OE-210 direct validated plan staging (deployed)
 
 - Use a completed, validated plan directly in the current own-project study; keep JSON export optional and the existing import path.
 - Recheck exact source bytes and prevent late validation from replacing newer selections. Changed allocation clears dependent process and residue selections; changed process clears residue only. Identical bytes preserve dependencies. No disk or live-project mutation.

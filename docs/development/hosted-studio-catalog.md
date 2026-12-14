@@ -54,3 +54,8 @@ Acceptance requires 11 emitted launcher checks, all 16 catalog browser tasks and
 ## PR39F candidate: direct staging program refresh
 
 PR39E was accepted by main CI/CD 49195016311, SDK Readiness 49195016178 and the exact native receipt. PR39F changes the fourth studio only: 661,819 program bytes, 142,710 OEHOST1 bytes. The former 656,415-byte program remains in its accepted historical commit. The three earlier hosted HTML identities, PWA shell and both publication caps remain unchanged. All hosted transport, browser and live byte gates are mandatory for the new program identity.
+
+
+## PR39G candidate: guided upstream program refresh
+
+PR39F FIX1 accepted at 83d2f36392dc by exact main runs 49200839834 and 49200839786 plus native receipt. Only the fourth program is refreshed: 673,183 exact HTML bytes, 151,486 deterministic OEHOST1 bytes. Catalog and launcher copy identify the V5 starting point; all earlier standalone HTML identities, fixed annex and transport limits, PWA bytes, existing launcher routes and integrity gates remain unchanged. Real hosted acceptance is still required.

@@ -86,7 +86,12 @@ PR38C / OE-210 is deployed and verified by exact main runs 49109867228 and 49109
 - Add opt-in byte-exact hosted own-project delivery within the existing annex budget. Preserve the original program and previous studios. See [hosted catalog](docs/development/hosted-studio-catalog.md).
 - Accepted exact main web/SDK runs 49195016311 and 49195016178 plus native receipt.
 
-### PR39F FIX1 / OE-210 candidate
+### PR39F FIX1 / OE-210 deployed
 
 - Explicitly validate and use allocation and process plans in the current local study without intermediate JSON downloads. Clear only changed-source dependencies and keep export/reopen. Retain existing proof and hard budgets.
 - Next: source-bound material/network creation in the same workflow, further destinations, gas/leachate and external science.
+
+### PR39G / OE-210 candidate
+
+- Guided source-bound routing and one-stage sorting network in the own-project tab; existing exact-source preview engines, no new solver or live project writeback.
+- Preserve advanced imports and complete study format, 4033 core identities and all existing acceptance gates. Next: broader network/residue destinations, partial study continuity, gas/leachate, shared project ownership and external science.

@@ -6,7 +6,8 @@ import {inspectOwnedDisposal,previewOwnedDisposal} from '../../packages/core/src
 import {inspectOwnedResidue} from '../../packages/core/src/ownedResidue.ts';
 import {residueTemplate,previewResiduePlan} from '../../packages/core/src/residueLedger.ts';
 import {renderResidueWorkspace} from '../../packages/core/src/residueWorkspace.ts';
-import {ownMaterialBytes,decodePlan} from '../../packages/core/src/materialRouting.ts';
+import {ownMaterialBytes,decodePlan,inspectRouting,previewRouting,editorPlan,percentFraction} from '../../packages/core/src/materialRouting.ts';
+import {inspectConnected,previewConnected} from '../../packages/core/src/connectedMaterial.ts';
 import {projectSha256,projectJsonBytes,readProjectJson} from '../../packages/core/src/projectArchiveFormat.ts';
 export const SLOTS=['archive','routing','connected','intake','disposal','ad','compost'];
 function snapshot(files,count){if(!Array.isArray(files)||files.length!==count)throw Error('Required source files missing');return files.map((x,i)=>ownMaterialBytes(x,i===0?1048576:524288));}
@@ -78,11 +79,53 @@ function readAt(o,path){for(const p of path.split('.'))o=o?.[p];return o;}
 function putAt(o,path,value){const keys=path.split('.'),last=keys.pop();for(const k of keys){if(o[k]==null)o[k]={};o=o[k];}o[last]=value;}
 function decimal(raw){const s=String(raw).trim();if(s.length>128||!/^[-+]?(?:\d+(?:[.,]\d*)?|[.,]\d+)(?:e[-+]?\d+)?$/i.test(s))throw Error('Explicit decimal required');const n=Number(s.replace(',','.'));if(!Number.isFinite(n)||(n===0&&/[1-9]/.test(s.split(/e/i)[0])))throw Error('Decimal overflow or underflow');return n===0?0:n;}
 function percent(raw){const s=String(raw).trim().replace(',','.');if(s==='')return 0;if(!/^(?:\d{1,3})(?:\.\d{1,4})?$/.test(s))throw Error('Allocation percent requires at most four decimal places');const [whole,frac='']=s.split('.');const ppm=Number(whole)*10000+Number(frac.padEnd(4,'0'));if(ppm>1000000)throw Error('Allocation exceeds 100%');return ppm;}
-function valueOf(f,raw){if(f.type==='percent')return percent(raw);if(f.type==='nullable'&&String(raw).trim()==='')return null;if(f.type==='text'){if(!String(raw).trim())throw Error('Explicit declaration required');return String(raw).trim();}if(f.type==='choice'){if(!f.options.includes(raw))throw Error('Explicit selection required');return raw;}return decimal(raw);}
+function valueOf(f,raw){if(f.type==='percent')return percent(raw);if(f.type==='explicit-percent')return percentFraction(raw);if(f.type==='nullable'&&String(raw).trim()==='')return null;if(f.type==='text'){if(!String(raw).trim())throw Error('Explicit declaration required');return String(raw).trim();}if(f.type==='choice'){if(!f.options.includes(raw))throw Error('Explicit selection required');return raw;}return decimal(raw);}
 function valuesFor(groups,plan){return Object.fromEntries(groups.flatMap(g=>g.fields).map(f=>{const v=readAt(plan,f.path);return [f.path,v===undefined||v===null?'':String(v)];}));}
 function componentTitle(id){return labels('Component '+id,'Bileşen '+id,'Komponente '+id);}
+// The guided entry is deliberately bounded: one shared sorting facility, one
+// stage, one product, and explicit classifications for every terminal output.
+// Advanced plans still use their original import contract; no automatic rebase.
+export const editorSourceCount=kind=>kind==='ROUTING'?1:kind==='NETWORK'?2:kind==='INTAKE'?3:4;
+const routingChoices=[
+ ['sorting-inlet','FACILITY_INLET',labels('Sorting facility','Ayırma tesisi','Sortieranlage')],
+ ['disposal','DISPOSAL',labels('Direct disposal','Doğrudan bertaraf','Direkte Entsorgung')],
+ ['external','OTHER_BOUNDARY',labels('Other boundary','Diğer sınır','Andere Grenze')],
+ ['unresolved','UNRESOLVED',labels('Unresolved','Çözülmemiş','Ungeklärt')]
+];
+const terminalKinds=['DISPOSAL','OTHER_BOUNDARY','UNRESOLVED'];
+const networkOutputs=[['product','product',labels('Product stream','Ürün akımı','Produktstrom')],['other','other',labels('Other outflow','Diğer çıkış','Anderer Abfluss')],['capacity-bypass','capacity-bypass',labels('Capacity bypass','Kapasite aşımı','Kapazitätsumgehung')],['final-reject','final-reject',labels('Final reject','Nihai ret','Endrest')]];
+const blankFields=groups=>Object.fromEntries(groups.flatMap(g=>g.fields).map(f=>[f.path,'']));
+async function upstreamModel(f,kind){
+ if(kind==='ROUTING'){
+  const inspection=await inspectRouting(f[0]);
+  const groups=inspection.source.components.map((c,i)=>group(labels(c.componentName,c.componentName,c.componentName),routingChoices.map((d,j)=>field(['route',i,j],d[2],'%','explicit-percent'))));
+  return {kind,plan:inspection.planTemplate,inspection,groups,values:blankFields(groups)};
+ }
+ const inspection=await inspectConnected(...f);
+ if(!inspection.inlets.some(d=>d.vector.wetMass>0))throw Error('A positive sorting inlet is required for the guided network');
+ const groups=[group(labels('Single sorting facility','Tek ayırma tesisi','Eine Sortieranlage'),[...numberFields(['stage'],[['capacityTonnesPerHour','Wet feed capacity','Yaş besleme kapasitesi','Nassgutkapazität','t/h'],['operatingHours','Operating hours','Çalışma saati','Betriebsstunden','h/day']]),field(['stage','availability'],labels('Availability','Kullanılabilirlik','Verfügbarkeit'),'%','explicit-percent'),...sourceFields(['facility'])])];
+ for(const [i,c] of inspection.components.entries())groups.push(group(labels(c.componentName,c.componentName,c.componentName),[field(['component',i,'target'],labels('Target product component?','Hedef ürün bileşeni mi?','Zielproduktkomponente?'),'','choice',['YES','NO']),field(['component',i,'product'],labels('Share to product','Ürüne giden pay','Produktanteil'),'%','explicit-percent'),field(['component',i,'other'],labels('Share to other outflow','Diğer çıkışa giden pay','Anderer Abflussanteil'),'%','explicit-percent')]));
+ groups.push(group(labels('Classify every output (remaining share is final reject)','Her çıkışı sınıflandır (kalan pay nihai rettir)','Jeden Ausgang klassifizieren (Restanteil ist Endrest)'),networkOutputs.map(([key,_,title])=>field(['output',key],title,'','choice',terminalKinds))));
+ return {kind,plan:inspection.planTemplate,projectBasis:inspection.projectBasis,inspection,groups,values:blankFields(groups)};
+}
+function upstreamPlan(model,values){
+ const i=model.inspection;
+ if(model.kind==='ROUTING'){
+  const p=editorPlan(i,routingChoices.map(([id,disposition])=>({id,disposition})),i.source.components.map((_,n)=>routingChoices.map((_,j)=>values['route.'+n+'.'+j]??'')));
+  const used=new Set();for(const a of p.allocations){a.shares=a.shares.filter(x=>x.fraction>0);for(const x of a.shares)used.add(x.destinationId);}
+  p.destinations=p.destinations.filter(d=>used.has(d.id));return p;
+ }
+ const fields=Object.fromEntries(allFields(model).map(f=>[f.path,f]));
+ const v=key=>valueOf(fields[key],values[key]??'');
+ const targets=i.components.filter((_,n)=>v('component.'+n+'.target')==='YES').map(c=>c.id);
+ if(!targets.length)throw Error('Select at least one product target component');
+ const alloc=key=>i.components.map((c,n)=>({componentId:c.id,fraction:v('component.'+n+'.'+key)}));
+ const stage={id:'sorting',capacityTonnesPerHour:v('stage.capacityTonnesPerHour'),operatingHours:v('stage.operatingHours'),availabilityFraction:v('stage.availability'),products:[{id:'product',targetComponentIds:targets,allocations:alloc('product')}],otherOutflow:{id:'other',allocations:alloc('other')}};
+ return {...i.planTemplate,entryRoutes:i.inlets.map(d=>({destinationId:d.id,facilityId:'sorting'})),facilities:[{id:'sorting',provenance:{kind:v('facility.kind'),citation:v('facility.citation')},stages:[stage],outputs:networkOutputs.map(([key,id])=>({streamKey:JSON.stringify([key,'sorting',id]),target:{kind:v('output.'+key),id:'sorting-'+id}}))}]};
+}
 export async function editorModel(files,kind,id,landfillId,existing=null){
- const f=snapshot(files,kind==='INTAKE'?3:4),raw=existing===null?null:ownMaterialBytes(existing,524288);let inspected,plan,groups=[];
+ const f=snapshot(files,editorSourceCount(kind)),raw=existing===null?null:ownMaterialBytes(existing,524288);let inspected,plan,groups=[];
+ if(kind==='ROUTING'||kind==='NETWORK'){if(raw!==null)throw Error('Import advanced plans through the file selector; guided editor starts a new declaration');return upstreamModel(f,kind);}
  if(kind==='INTAKE'){
   inspected=await inspectIntake(...f);plan=inspected.planTemplate;
   groups.push(group(labels('Time basis','Zaman temeli','Zeitbasis'),[field(['annualization'],labels('Time basis','Zaman temeli','Zeitbasis'),'','choice',['DESIGN_DAY_ONLY','REPEAT_DESIGN_DAY']),field(['repeatAssumption'],labels('Repeat assumption (required only for represented year)','Tekrar varsayımı (yalnızca temsil edilen yıl için zorunlu)','Wiederholungsannahme (nur für das Bezugsjahr erforderlich)'),'','optional-text')]));
@@ -105,10 +148,11 @@ export async function editorModel(files,kind,id,landfillId,existing=null){
  if(raw!==null){const candidate=decodePlan(raw);if(kind==='THERMAL'?(candidate.thermalDestinationId!==id||candidate.landfillDestinationId!==landfillId):candidate.destinationId!==id)throw Error('Selected plan destination differs');await verifyEdited(f,kind,raw);plan=candidate;}
  return {kind,plan,groups,values:valuesFor(groups,plan)};
 }
-async function verifyEdited(f,kind,bytes){if(kind==='INTAKE')return previewIntake(...f,bytes);if(kind==='AD')return previewOwnedAd(...f,bytes);if(kind==='COMPOST')return previewOwnedCompost(...f,bytes);if(kind==='THERMAL')return previewOwnedDisposal(...f,bytes);throw Error('Unknown editor kind');}
+async function verifyEdited(f,kind,bytes){if(kind==='ROUTING')return previewRouting(...f,bytes);if(kind==='NETWORK')return previewConnected(...f,bytes);if(kind==='INTAKE')return previewIntake(...f,bytes);if(kind==='AD')return previewOwnedAd(...f,bytes);if(kind==='COMPOST')return previewOwnedCompost(...f,bytes);if(kind==='THERMAL')return previewOwnedDisposal(...f,bytes);throw Error('Unknown editor kind');}
 export async function completeEditor(files,model,values){
- const f=snapshot(files,model.kind==='INTAKE'?3:4);const p=JSON.parse(JSON.stringify(model.plan));
- if(model.kind==='INTAKE'){
+ const f=snapshot(files,editorSourceCount(model.kind));const upstream=model.kind==='ROUTING'||model.kind==='NETWORK';const p=upstream?upstreamPlan(model,values):JSON.parse(JSON.stringify(model.plan));
+ if(upstream){/* Plan already assembled from explicit upstream declarations. */}
+ else if(model.kind==='INTAKE'){
   p.annualization=valueOf(allFields(model)[0],values.annualization);p.repeatAssumption=p.annualization==='REPEAT_DESIGN_DAY'?String(values.repeatAssumption??'').trim():null;
   if(p.annualization==='DESIGN_DAY_ONLY'&&String(values.repeatAssumption??'').trim())throw Error('Daily-only plan cannot declare a repeat assumption');
   const used=new Set();p.allocations=p.allocations.map((a,i)=>({...a,shares:fixedDestinations.flatMap((d,j)=>{const partsPerMillion=percent(values['share.'+i+'.'+j]??'');if(!partsPerMillion)return [];used.add(j);return [{destinationId:d[0],partsPerMillion}];})}));
