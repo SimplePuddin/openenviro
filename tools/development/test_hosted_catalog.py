@@ -1,5 +1,7 @@
 """Deterministic staging and live verification fault tests; no external requests."""
 import copy
+import base64
+import zlib
 from html.parser import HTMLParser
 import json
 from pathlib import Path
@@ -46,6 +48,18 @@ class CatalogTests(unittest.TestCase):
         self.residue=self.base/'residue.html'; self.residue.write_bytes(b'residue fixture HTML')
         a=patch.object(h,'RESIDUE_SHA',h.sha(self.residue.read_bytes())); b=patch.object(h,'RESIDUE_BYTES',self.residue.stat().st_size)
         a.start(); b.start(); self.addCleanup(a.stop); self.addCleanup(b.stop)
+        launcher=template.with_name('owned-project-hosted.html')
+        launcher.write_bytes((h.ROOT/'tools/studios/owned-project-hosted.html').read_bytes())
+        modules=[[f'oe/Fixture{i:02d}', 'export const x = '+str(i)+'; // \u011f'] for i in range(70)]
+        raw=json.dumps(['<!doctype html>',modules,'<title>Fixture</title>'],ensure_ascii=False,separators=(',',':')).encode('utf-8')
+        imports={key:'data:text/javascript;base64,'+base64.b64encode(value.encode()).decode('ascii') for key,value in modules}
+        html=('<!doctype html><script type="importmap">'+json.dumps({'imports':imports},separators=(',',':'))+'</script><title>Fixture</title>').encode('utf-8')
+        obj=zlib.compressobj(wbits=-15); compressed=obj.compress(raw)+obj.flush()
+        pack=b'OEHOST1\n'+(1).to_bytes(4,'big')+len(raw).to_bytes(4,'big')+len(compressed).to_bytes(4,'big')+compressed
+        self.own=self.base/'own.html';self.own.write_bytes(html)
+        self.pack=self.base/'own.oehtml';self.pack.write_bytes(pack)
+        for key,value in [('OWN_SHA',h.sha(html)),('OWN_BYTES',len(html)),('PACK_SHA',h.sha(pack)),('PACK_BYTES',len(pack))]:
+            a=patch.object(h,key,value);a.start();self.addCleanup(a.stop)
         self.out=self.base/'staged'
 
     def write_shell(self):
@@ -53,7 +67,7 @@ class CatalogTests(unittest.TestCase):
         (self.dist/'sw.js').write_bytes(wire(self.shell))
 
     def stage(self):
-        return h.stage(self.root,self.dist,self.studio,self.material,self.residue,self.out,COMMIT)
+        return h.stage(self.root,self.dist,self.studio,self.material,self.residue,self.own,self.pack,self.out,COMMIT)
 
     def transport(self,url,limit):
         p=urlsplit(url); self.assertEqual(p.netloc,'simplepuddin.github.io')
@@ -83,6 +97,10 @@ class CatalogTests(unittest.TestCase):
         self.assertEqual(m['studios'][2]['sha256'],h.RESIDUE_SHA)
         self.assertEqual(m['studios'][2]['bytes'],h.RESIDUE_BYTES)
         self.assertIs(m['studios'][2]['automaticCache'],False)
+        own=m['ownProject'];self.assertEqual(own['offlineHtml'],h.ident(self.own.read_bytes()));self.assertEqual(own['transport']['sha256'],h.PACK_SHA)
+        self.assertEqual((self.out/'studios/own-project.oehtml').read_bytes(),self.pack.read_bytes())
+        self.assertEqual(h.unpack_owned_project(self.pack.read_bytes()),self.own.read_bytes())
+        self.assertFalse(own['automaticCache']);self.assertEqual(own['offlineUse'],'VERIFIED_RECONSTRUCTED_HTML_DOWNLOAD')
         parser=Links(); parser.feed((self.out/'studios/index.html').read_text(encoding='utf-8'))
         self.assertFalse(set(parser.tags)&{'script','form','iframe','img','link'})
         self.assertEqual(len([a for a in parser.links if a.get('download')=='OpenEnviro_City_Thermal_Studio.html' and a.get('href')=='city-thermal.html']),3)
@@ -91,7 +109,7 @@ class CatalogTests(unittest.TestCase):
         self.assertEqual(len([a for a in parser.links if a.get('href')=='material-routing.html' and 'download' not in a]),3)
         self.assertEqual(len([a for a in parser.links if a.get('download')=='OpenEnviro_Residue_Workspace.html' and a.get('href')=='residue-storage.html']),3)
         self.assertEqual(len([a for a in parser.links if a.get('href')=='residue-storage.html' and 'download' not in a]),3)
-        self.assertEqual({a['href'] for a in parser.links},{'#en','#tr','#de','../','city-thermal.html','material-routing.html','residue-storage.html','manifest.json','../license.txt'})
+        self.assertEqual({a['href'] for a in parser.links},{'#en','#tr','#de','../','city-thermal.html','material-routing.html','residue-storage.html','own-project.html#en','own-project.html#tr','own-project.html#de','manifest.json','../license.txt'})
         with self.assertRaises(ValueError):h.remote_gate.inspect_dist(self.out) # not an offline shell
 
     def test_wrong_residue_same_size_fails_before_staging(self):
@@ -113,6 +131,37 @@ class CatalogTests(unittest.TestCase):
         def changed(url,limit):
             raw=self.transport(url,limit);return b'X'+raw[1:] if 'residue-storage.html?' in url else raw
         self.assertEqual(h.verify_live(self.out,report,COMMIT,1,fetch=changed),{'status':'ASSET_MISMATCH','asset':'studios/residue-storage.html'})
+
+    def test_own_transport_wrong_same_size_rejected(self):
+        raw=self.pack.read_bytes();self.pack.write_bytes(b'X'+raw[1:])
+        with self.assertRaisesRegex(ValueError,'transport identity'):self.stage()
+        self.assertFalse(self.out.exists())
+
+    def test_own_original_wrong_same_size_rejected(self):
+        raw=self.own.read_bytes();self.own.write_bytes(b'X'+raw[1:])
+        with self.assertRaisesRegex(ValueError,'does not reproduce'):self.stage()
+        self.assertFalse(self.out.exists())
+
+    def test_rehashed_invalid_block_lengths_rejected(self):
+        original=self.pack.read_bytes()
+        for altered in (original[:12]+(240001).to_bytes(4,'big')+original[16:], original+b'X',original[:-1]):
+            with patch.object(h,'PACK_SHA',h.sha(altered)),patch.object(h,'PACK_BYTES',len(altered)):
+                with self.assertRaises((ValueError,zlib.error)):h.unpack_owned_project(altered)
+
+    def test_missing_launcher_marker_rejected(self):
+        p=self.root/'tools/studios/owned-project-hosted.html';p.write_bytes(p.read_bytes().replace(b'@@PACK_SHA@@',b'missing'))
+        with self.assertRaisesRegex(ValueError,'marker inventory'):self.stage()
+        self.assertFalse(self.out.exists())
+
+    def test_stale_own_transport_live_detected(self):
+        report=self.stage()
+        def changed(url,limit):
+            raw=self.transport(url,limit);return b'X'+raw[1:] if 'own-project.oehtml?' in url else raw
+        self.assertEqual(h.verify_live(self.out,report,COMMIT,1,fetch=changed),{'status':'ASSET_MISMATCH','asset':'studios/own-project.oehtml'})
+
+    def test_local_own_transport_tamper_detected(self):
+        report=self.stage();p=self.out/'studios/own-project.oehtml';raw=p.read_bytes();p.write_bytes(b'X'+raw[1:])
+        with self.assertRaises(ValueError):h.verify_live(self.out,report,COMMIT,1,fetch=lambda *_:self.fail('network contacted'))
 
     def test_missing_residue_catalog_marker(self):
         p=self.root/'tools/studios/catalog.html';p.write_bytes(p.read_bytes().replace(b'@@RESIDUE_SHA256@@',b'missing'))
@@ -159,7 +208,7 @@ class CatalogTests(unittest.TestCase):
         self.stage(); sentinel=self.out/'studios/index.html'; raw=sentinel.read_bytes()
         with self.assertRaises(ValueError):self.stage()
         self.assertEqual(sentinel.read_bytes(),raw)
-        with self.assertRaises(ValueError):h.stage(self.root,self.dist,self.studio,self.material,self.residue,self.root/'new',COMMIT)
+        with self.assertRaises(ValueError):h.stage(self.root,self.dist,self.studio,self.material,self.residue,self.own,self.pack,self.root/'new',COMMIT)
         self.assertFalse((self.root/'new').exists())
 
     def test_stage_detects_extra_and_corrupted_core(self):
@@ -173,8 +222,8 @@ class CatalogTests(unittest.TestCase):
         report=self.stage();calls=[]
         def fetch(url,limit):calls.append(url);return self.transport(url,limit)
         live=h.verify_live(self.out,report,COMMIT,1,fetch=fetch)
-        self.assertEqual(live['status'],'PASS');self.assertEqual(live['filesCompared'],5);self.assertEqual(live['materialStudioSha256'],h.MATERIAL_SHA)
-        self.assertEqual(len(calls),6); self.assertIn('manifest.json?',calls[0]); self.assertIn('manifest.json?',calls[-1])
+        self.assertEqual(live['status'],'PASS');self.assertEqual(live['filesCompared'],7);self.assertEqual(live['materialStudioSha256'],h.MATERIAL_SHA)
+        self.assertEqual(len(calls),8); self.assertIn('manifest.json?',calls[0]); self.assertIn('manifest.json?',calls[-1])
         def changed(url,limit):
             raw=self.transport(url,limit);return b'X'+raw[1:] if 'city-thermal.html?' in url else raw
         self.assertEqual(h.verify_live(self.out,report,COMMIT,1,fetch=changed),{'status':'ASSET_MISMATCH','asset':'studios/city-thermal.html'})

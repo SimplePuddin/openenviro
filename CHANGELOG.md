@@ -2,7 +2,13 @@
 
 ## Unreleased — Development continuity and attribution
 
-### PR39D / OE-210 verified single-file study handoff (candidate)
+### PR39E / OE-210 verified hosted own-project delivery (candidate)
+
+- Add an opt-in, three-language catalog launcher for the exact accepted PR39D program; its fixed public transport is independently reconstructed before execution or explicit offline download.
+- Preserve all earlier studio bytes and PWA budgets. No user source upload or solver, archive or Connect changes.
+- Require actual hosted browser replay, byte-exact downloads, corruption/refusal/retry and nine launcher layouts before acceptance.
+
+### PR39D / OE-210 verified single-file study handoff (deployed)
 
 - Save all seven exact source files and optional residue plan after full replay in a separate bounded `.oeworkspace` transport. Verify strict manifest, raw bytes and all source dependencies before transactional reopen. No stored result authority, automatic persistence or change to V1-V9.
 - Show restored sources, support individual replacement, optional removal and existing process editors. Preserve active project on invalid import; discard late open/save after newer selection or clear.

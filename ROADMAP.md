@@ -76,7 +76,12 @@ PR38C / OE-210 is deployed and verified by exact main runs 49109867228 and 49109
 - Preserve prior file/template paths and solver, archive and hosted identities. Four new responsive matrices and exact integrated HTML replay. FIX1 requires genuine routing file replacement, observed change-event evidence and stale connected/late editor refusal.
 - Accepted exact main workflows 49187842609 and 49187842441 plus native receipt.
 
-### PR39D / OE-210 candidate
+### PR39D / OE-210 deployed
 
 - Save and reopen one verified complete local study file; preserve seven/eight exact source bytes, revalidate through unchanged engines and keep current work on failed open. Reuse forms and allow individual replacement. No automatic persistence or solver/hosted change.
-- Next: measured hosted own-project delivery, validated plan staging, other destinations, gas/leachate and external science.
+- Accepted exact main web/SDK runs 49190974054 and 49190974069 plus native receipt.
+
+### PR39E / OE-210 candidate
+
+- Add opt-in byte-exact hosted own-project delivery within the existing annex budget. Preserve the original program and previous studios. See [hosted catalog](docs/development/hosted-studio-catalog.md).
+- Next: validated plan staging, other destinations, gas/leachate and external science.

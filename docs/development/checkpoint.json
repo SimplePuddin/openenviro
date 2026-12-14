@@ -1,14 +1,14 @@
 {
   "schemaVersion": 1,
   "acceptedBaseline": {
-    "commit": "abab03008c75a63a381a0f0386655e1de1713bdcbd10ce9fcd82661f66a1becf",
-    "tree": "9b72a9e206f5474356a4abc31a2eeaeabd35be9038dc631a2d58b168f0cfdc24",
+    "commit": "e9477e98cbeaa9971ae42d4867276cc3b1fe7d4164ad88bb141857335fb4dae6",
+    "tree": "b4a1f081fb4b20b5f370a613d6624d567defd658810c043d240ad7bd491ba276",
     "sourceCount": 1072,
     "nativeStatus": "DEPLOYED_VERIFIED",
-    "sourceZipSha256": "04dd4111202b2432ea23334e9bceb40de22b432aae817bbb06168337cff47592",
+    "sourceZipSha256": "dd6c8b7f148e66e317d49a8a4f102379a66bf60465553cbd042a1ed37ffdbb30",
     "ciRuns": {
-      "web": 49187842609,
-      "sdk": 49187842441
+      "web": 49190974054,
+      "sdk": 49190974069
     },
     "typescriptTests": 4033,
     "pythonTests": 448,
@@ -16,18 +16,18 @@
     "connectTools": 27,
     "shell": "285faf96d558b92cf3917eadd5072d34",
     "sourceZipScope": "CI_DEVELOPMENT_HANDOFF",
-    "sourceArtifactId": 16706219254,
+    "sourceArtifactId": 16707374823,
     "nativeReceiptPublished": true
   },
   "increment": {
-    "name": "PR39D / OE-210 verified single-file study handoff",
+    "name": "PR39E / OE-210 verified hosted own-project transport",
     "status": "CANDIDATE_UNTIL_EXACT_COMMIT_EVIDENCE",
     "scope": [
-      "Add a separate OEWORK1 bounded local study transport for seven exact required source files and optional eighth residue plan. Fixed ordered slots, canonical strict manifest, individual SHA-256 and full source replay; no stored results, extraction, filenames, compression or authority claims. Preserve V1-V9 unchanged.",
-      "Save a successful source snapshot, reopen transactionally without modifying native FileLists, display restored source labels, allow explicit replacement or optional removal and existing form inspection. Invalid imports preserve active sources; generation guards cancel late open/save. Unsaved drafts and partial selections are not exported.",
-      "Retain all 4033 core case identities and prior gates. Add 12 emitted engine/page checks and seven actual browser tasks, independent binary byte oracle, exact original and modified study/HTML downloads, invalid import preservation, and nine restored-source layouts (63 total). Local workspace only; all production budgets unchanged."
+      "Add a separate opt-in hosted launcher for exact accepted PR39D standalone own-project HTML. Deterministic OEHOST1 raw-DEFLATE blocks transport public program bytes only. Check pinned length and SHA-256 before execution and reproduce original HTML exactly.",
+      "Preserve all earlier studio files, V1-V9 archives, solvers, PWA cache and both hard budgets. No project source upload or automatic caching. Provide explicit offline download, browser retry and three-language launcher.",
+      "Require independent Python transport reconstruction, 11 emitted launcher checks, 16 actual catalog browser tasks, exact real HTML and study downloads and nine new launcher layouts. Retain all prior gates and 4033 core identities."
     ],
-    "next": "OE-210: measured hosted own-project delivery, simpler validated plan staging, broader allocation and residue destinations, landfill gas/leachate. Durable live ownership, real provider and external science remain open."
+    "next": "OE-210: simpler validated plan staging, broader allocation/residue destinations, landfill gas/leachate, accessible reporting. Durable live ownership, provider and external science remain open."
   },
   "scientific": {
     "reference": "OPEN_REFERENCE_DISCREPANCY",
@@ -35,7 +35,7 @@
     "stable": "BLOCKED_EXTERNAL_ACCEPTANCE"
   },
   "compatibility": {
-    "webBytesFrozen": false,
+    "webBytesFrozen": true,
     "archives": "V1-V9",
     "connect": "0.1.0-alpha.9 local candidate, 27 read-only tools; no registry publication",
     "publishedTagsUnchanged": true,

@@ -79,8 +79,16 @@ jobs:
       - name: Generate pinned public synthetic residue workspace
         run: node --import ./tools/connect/deny_net.mjs tools/facility/owned_residue.mjs workspace data/material/material-analytic.openenviro data/material/routing-analytic.plan.json data/material/connected-mrf-analytic.plan.json data/material/intake-analytic.plan.json data/material/owned-disposal-analytic.plan.json data/material/owned-ad-analytic.plan.json data/material/owned-compost-analytic.plan.json data/material/owned-residue-analytic.plan.json --out "$RUNNER_TEMP/OpenEnviro_Residue_Workspace.html"
 
+      - name: Compile accepted own-project workspace and deterministic transport
+        run: |
+          node --import ./tools/connect/deny_net.mjs tools/studios/build_owned_project_workspace.mjs . "$RUNNER_TEMP/OpenEnviro_Own_Project_Workspace.html"
+          node --import ./tools/connect/deny_net.mjs tools/studios/pack_owned_project.mjs "$RUNNER_TEMP/OpenEnviro_Own_Project_Workspace.html" "$RUNNER_TEMP/own-project.oehtml"
+
       - name: Stage core-identical Pages and separate optional catalog
-        run: python -B tools/studios/hosted_catalog.py --dist apps/web/dist --studio "$RUNNER_TEMP/OpenEnviro_City_Thermal_Studio.html" --material-studio "$RUNNER_TEMP/OpenEnviro_Connected_Material_Workspace.html" --residue-studio "$RUNNER_TEMP/OpenEnviro_Residue_Workspace.html" --out "$RUNNER_TEMP/oe-pages" --commit "$GITHUB_SHA" --report "$RUNNER_TEMP/oe-hosted-catalog.json"
+        run: python -B tools/studios/hosted_catalog.py --dist apps/web/dist --studio "$RUNNER_TEMP/OpenEnviro_City_Thermal_Studio.html" --material-studio "$RUNNER_TEMP/OpenEnviro_Connected_Material_Workspace.html" --residue-studio "$RUNNER_TEMP/OpenEnviro_Residue_Workspace.html" --own-project "$RUNNER_TEMP/OpenEnviro_Own_Project_Workspace.html" --own-pack "$RUNNER_TEMP/own-project.oehtml" --out "$RUNNER_TEMP/oe-pages" --commit "$GITHUB_SHA" --report "$RUNNER_TEMP/oe-hosted-catalog.json"
+
+      - name: Verify hosted program transport before browser navigation
+        run: node tools/studios/verify_owned_project_hosted.mjs "$RUNNER_TEMP/oe-pages" "$RUNNER_TEMP/OpenEnviro_Own_Project_Workspace.html"
 
       - name: Verify hosted catalog navigation and actual download
         timeout-minutes: 4
@@ -95,6 +103,10 @@ jobs:
             ${{ runner.temp }}/oe-catalog-browser/report.json
             ${{ runner.temp }}/oe-catalog-browser/catalog-desktop.png
             ${{ runner.temp }}/oe-catalog-browser/catalog-mobile-dark.png
+            ${{ runner.temp }}/oe-catalog-browser/catalog-own-project-*.png
+            ${{ runner.temp }}/oe-catalog-browser/downloads/OpenEnviro_Own_Project_Workspace.html
+            ${{ runner.temp }}/oe-catalog-browser/downloads/OpenEnviro_My_Residue_Workspace.html
+            ${{ runner.temp }}/oe-catalog-browser/downloads/OpenEnviro_Study.oeworkspace
           if-no-files-found: error
           retention-days: 14
 
