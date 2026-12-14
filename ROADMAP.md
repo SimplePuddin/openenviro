@@ -81,7 +81,12 @@ PR38C / OE-210 is deployed and verified by exact main runs 49109867228 and 49109
 - Save and reopen one verified complete local study file; preserve seven/eight exact source bytes, revalidate through unchanged engines and keep current work on failed open. Reuse forms and allow individual replacement. No automatic persistence or solver/hosted change.
 - Accepted exact main web/SDK runs 49190974054 and 49190974069 plus native receipt.
 
-### PR39E / OE-210 candidate
+### PR39E / OE-210 deployed
 
 - Add opt-in byte-exact hosted own-project delivery within the existing annex budget. Preserve the original program and previous studios. See [hosted catalog](docs/development/hosted-studio-catalog.md).
-- Next: validated plan staging, other destinations, gas/leachate and external science.
+- Accepted exact main web/SDK runs 49195016311 and 49195016178 plus native receipt.
+
+### PR39F FIX1 / OE-210 candidate
+
+- Explicitly validate and use allocation and process plans in the current local study without intermediate JSON downloads. Clear only changed-source dependencies and keep export/reopen. Retain existing proof and hard budgets.
+- Next: source-bound material/network creation in the same workflow, further destinations, gas/leachate and external science.

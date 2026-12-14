@@ -1,14 +1,14 @@
 {
   "schemaVersion": 1,
   "acceptedBaseline": {
-    "commit": "e9477e98cbeaa9971ae42d4867276cc3b1fe7d4164ad88bb141857335fb4dae6",
-    "tree": "b4a1f081fb4b20b5f370a613d6624d567defd658810c043d240ad7bd491ba276",
-    "sourceCount": 1072,
+    "commit": "92a4cc0133a8733560c8bf126ad5a071bf35eae1959c5a5da52936aef93d84d8",
+    "tree": "45705c06e64909c282115769ade64da193114fba4edfc115a1bde9fbf2269991",
+    "sourceCount": 1075,
     "nativeStatus": "DEPLOYED_VERIFIED",
-    "sourceZipSha256": "dd6c8b7f148e66e317d49a8a4f102379a66bf60465553cbd042a1ed37ffdbb30",
+    "sourceZipSha256": "ffa1aa502ea6a4a6148eabec581124cb4d0b69b29baf6f24b0be27ec7b5436b8",
     "ciRuns": {
-      "web": 49190974054,
-      "sdk": 49190974069
+      "web": 49195016311,
+      "sdk": 49195016178
     },
     "typescriptTests": 4033,
     "pythonTests": 448,
@@ -16,18 +16,19 @@
     "connectTools": 27,
     "shell": "285faf96d558b92cf3917eadd5072d34",
     "sourceZipScope": "CI_DEVELOPMENT_HANDOFF",
-    "sourceArtifactId": 16707374823,
+    "sourceArtifactId": 16710665127,
     "nativeReceiptPublished": true
   },
   "increment": {
-    "name": "PR39E / OE-210 verified hosted own-project transport",
+    "name": "PR39F FIX1 / OE-210 direct validated plan staging and actual download completion",
     "status": "CANDIDATE_UNTIL_EXACT_COMMIT_EVIDENCE",
     "scope": [
-      "Add a separate opt-in hosted launcher for exact accepted PR39D standalone own-project HTML. Deterministic OEHOST1 raw-DEFLATE blocks transport public program bytes only. Check pinned length and SHA-256 before execution and reproduce original HTML exactly.",
-      "Preserve all earlier studio files, V1-V9 archives, solvers, PWA cache and both hard budgets. No project source upload or automatic caching. Provide explicit offline download, browser retry and three-language launcher.",
-      "Require independent Python transport reconstruction, 11 emitted launcher checks, 16 actual catalog browser tasks, exact real HTML and study downloads and nine new launcher layouts. Retain all prior gates and 4033 core identities."
+      "Explicitly use the validated allocation or process plan in the current study, without JSON download and reimport. Recheck current exact source bytes and discard late validation after a newer selection. Retain explicit JSON export.",
+      "A changed allocation clears dependent AD/compost/WtE-landfill and residue selections; changed process clears residue only. Identical bytes preserve dependencies. Replayed study and HTML downloads must match the manual form path.",
+      "Preserve 4033 core identities and all previous gates; 48 emitted own-project checks, 32 real offline browser tasks and 63 layout measurements; preserve all 16 hosted catalog browser tasks and nine launcher layouts. No solver, PWA or archive changes.",
+      "Keep all browser tasks. Require CDP completed download GUID, stable original on-disk bytes and exact browser-selected SHA-256 before reopening the actual saved studies. Retry only fresh selection of an unchanged file on NotReadableError; no fixture substitution. Native Windows outcome pending."
     ],
-    "next": "OE-210: simpler validated plan staging, broader allocation/residue destinations, landfill gas/leachate, accessible reporting. Durable live ownership, provider and external science remain open."
+    "next": "OE-210: source-bound in-tab material/network creation and broader allocation/residue destinations; landfill gas/leachate and accessible reporting. Durable live ownership, provider and external science remain open."
   },
   "scientific": {
     "reference": "OPEN_REFERENCE_DISCREPANCY",

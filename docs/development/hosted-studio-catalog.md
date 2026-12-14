@@ -49,3 +49,8 @@ The optional fourth catalog entry opens `studios/own-project.html` (HTTPS or loc
 The deterministic OEHOST1 public program transport has a magic header, big-endian block count, then bounded pairs of decoded and compressed lengths followed by raw-DEFLATE blocks. It stores the original HTML prefix/suffix and canonical ordered import-map module texts; reconstruction restores the original base64 module URLs. This is not a new project archive format. The launcher verifies fixed byte lengths and SHA-256 for both transport and reconstructed HTML. Independent Python zlib reconstruction verifies the exact bytes in staging and live publication. The 656,415-byte accepted program has a 141,308-byte transport. The original three hosted HTML files are unchanged. Both the 1,081,344-byte optional annex cap and the 1,200,000-byte PWA cap remain unchanged.
 
 Acceptance requires 11 emitted launcher checks, all 16 catalog browser tasks and nine additional launcher layouts, actual standalone HTML and study/result downloads, refusal/retry after corruption, and zero further HTTP requests during local study replay. The separate offline browser suite and all earlier native/CI/live gates remain mandatory. The candidate is not a deployment or external scientific acceptance.
+
+
+## PR39F candidate: direct staging program refresh
+
+PR39E was accepted by main CI/CD 49195016311, SDK Readiness 49195016178 and the exact native receipt. PR39F changes the fourth studio only: 661,819 program bytes, 142,710 OEHOST1 bytes. The former 656,415-byte program remains in its accepted historical commit. The three earlier hosted HTML identities, PWA shell and both publication caps remain unchanged. All hosted transport, browser and live byte gates are mandatory for the new program identity.

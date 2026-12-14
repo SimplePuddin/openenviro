@@ -283,7 +283,7 @@ jobs:
         run: npm --prefix apps/web ci --prefer-offline
       - name: Install locked connection dependencies without lifecycle scripts
         run: npm --prefix packages/connect ci --ignore-scripts --prefer-offline
-      - name: Verify Chromium transport framing and startup policy
+      - name: Verify Chromium transport framing, startup and download completion
         run: node --test --test-reporter=tap tools/studios/browser_transport.test.mjs
       - name: Verify shared city thermal studio controller against Connect
         run: node --import ./tools/connect/deny_net.mjs --test --test-reporter=tap tools/studios/city-thermal.test.mjs
@@ -454,6 +454,8 @@ jobs:
             ${{ runner.temp }}/oe-own-project-browser/alternate/
             ${{ runner.temp }}/oe-own-project-browser/editor/
             ${{ runner.temp }}/oe-own-project-browser/study/
+            ${{ runner.temp }}/oe-own-project-browser/staged/
+            ${{ runner.temp }}/oe-own-project-browser/own-project-staged-desktop.png
             ${{ runner.temp }}/oe-own-project-browser/own-project-restored-mobile.png
             ${{ runner.temp }}/oe-own-project-browser/own-project-editor-mobile.png
             ${{ runner.temp }}/oe-own-project-browser/own-project-editor-desktop.png

@@ -27,11 +27,11 @@ MATERIAL_BYTES = 599001
 # Exact offline workspace accepted on both OS jobs in PR38EF.
 RESIDUE_SHA = '4a1a7acca17f5c2991d112bb4549c2fd20d55933c6e940c5ac9829be62b50134'
 RESIDUE_BYTES = 40351
-# Accepted PR39D offline bytes, identical on both SDK OS jobs.
-OWN_SHA = '411254aa7af69a52488ae90c0bbae3314c921e13104642a15ffd117e34353ea8'
-OWN_BYTES = 656415
-PACK_SHA = 'e5de7db26ee2b0606d4edfb9b23e26d70c034d5d9f0da5cfbf96355519f9324a'
-PACK_BYTES = 141308
+# PR39F candidate offline bytes; new offline and hosted acceptance required.
+OWN_SHA = '503fae1a495b4d479b658d62d37565bb15bcdc742b0951a89418c352c9397c9e'
+OWN_BYTES = 661819
+PACK_SHA = '758cece00314064c4d38d33691a75a7c0577d6782abea61358cb887880ce5513'
+PACK_BYTES = 142710
 EXTRAS = {'studios/own-project.html', 'studios/own-project.oehtml', 'studios/residue-storage.html', 'studios/index.html', 'studios/city-thermal.html', 'studios/material-routing.html', 'studios/manifest.json'}
 MAX_ANNEX = 1024 * 1024 + 32 * 1024
 

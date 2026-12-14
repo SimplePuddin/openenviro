@@ -1,6 +1,6 @@
 {
   "schemaVersion": 1,
-  "reviewScope": "PR39E_CANDIDATE_SOURCE",
+  "reviewScope": "PR39F_FIX1_CANDIDATE_SOURCE",
   "items": [
     {
       "id": "OE-100",
@@ -58,15 +58,15 @@
     },
     {
       "id": "OE-210",
-      "status": "CANDIDATE_HOSTED_OWN_PROJECT",
+      "status": "CANDIDATE_DIRECT_VALIDATED_PLAN_STAGING",
       "dependsOn": [
         "OE-130"
       ],
-      "scope": "PR38A-F and PR39A-D deployed: terminal and process ownership, four-process/residue preview, local declaration forms and verified single-file study. PR39E adds byte-exact opt-in hosted delivery of the accepted own-project HTML without PWA or solver changes.",
+      "scope": "PR38A-F and PR39A-D deployed: terminal and process ownership, four-process/residue preview, local declaration forms and verified single-file study. PR39E adds byte-exact opt-in hosted delivery of the accepted own-project HTML without PWA or solver changes. PR39E hosted transport accepted; PR39F candidate adds explicit in-tab validated plan selection, exact dependency invalidation and equivalent study export.",
       "findings": [
         "F09"
       ],
-      "acceptance": "Preserve 4033 core identities, 40 emitted own-project checks, 26 offline browser tasks and 63 layouts. Require independent reconstruction of fixed public transport, 11 emitted launcher checks, 16 hosted browser tasks, nine launcher layouts and actual exact downloads, with prior gates and hard budgets. Other destinations, draft staging, external science remain open."
+      "acceptance": "48 emitted own-project checks, 32 real offline browser tasks, 63 layouts, 11 emitted launcher checks, 16 hosted browser tasks, nine launcher layouts, independent actual study and HTML download byte oracles and all previous gates. No solver, V1-V9 archive, PWA budget or registry changes; external scientific review remains required."
     },
     {
       "id": "OE-220",

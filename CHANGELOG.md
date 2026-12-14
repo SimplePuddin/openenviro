@@ -2,7 +2,14 @@
 
 ## Unreleased — Development continuity and attribution
 
-### PR39E / OE-210 verified hosted own-project delivery (candidate)
+### PR39F FIX1 / OE-210 direct validated plan staging (candidate)
+
+- Use a completed, validated plan directly in the current own-project study; keep JSON export optional and the existing import path.
+- Recheck exact source bytes and prevent late validation from replacing newer selections. Changed allocation clears dependent process and residue selections; changed process clears residue only. Identical bytes preserve dependencies. No disk or live-project mutation.
+- Preserve prior acceptance and require 48 emitted checks, 32 real offline browser tasks, exact study/HTML downloads and unchanged layout and hosted gates.
+- Synchronize browser download completion with actual file selection after a native file-read failure. Verify original download and browser-selected SHA-256 before actual study reopen; fail closed on unreadable or changed sources.
+
+### PR39E / OE-210 verified hosted own-project delivery (deployed)
 
 - Add an opt-in, three-language catalog launcher for the exact accepted PR39D program; its fixed public transport is independently reconstructed before execution or explicit offline download.
 - Preserve all earlier studio bytes and PWA budgets. No user source upload or solver, archive or Connect changes.
