@@ -1,6 +1,6 @@
 {
   "schemaVersion": 1,
-  "reviewScope": "PR39C_FIX1_CANDIDATE_SOURCE",
+  "reviewScope": "PR39D_CANDIDATE_SOURCE",
   "items": [
     {
       "id": "OE-100",
@@ -50,7 +50,7 @@
       "dependsOn": [
         "OE-120"
       ],
-      "scope": "PR37A–E deployed: city owner, locked revisioned explicit checkpoints, compensated V2-V7 lab operations and external city edit consent. Durable whole-live ledger, uncoordinated writers, detached V8/V9 and provider integration remain open.",
+      "scope": "PR37A\u2013E deployed: city owner, locked revisioned explicit checkpoints, compensated V2-V7 lab operations and external city edit consent. Durable whole-live ledger, uncoordinated writers, detached V8/V9 and provider integration remain open.",
       "findings": [
         "F08"
       ],
@@ -58,15 +58,15 @@
     },
     {
       "id": "OE-210",
-      "status": "CANDIDATE_SOURCE_BOUND_DECLARATION_FORMS",
+      "status": "CANDIDATE_VERIFIED_SINGLE_FILE_STUDY",
       "dependsOn": [
         "OE-130"
       ],
-      "scope": "PR38A–D and E/F, PR39A and PR39B FIX2 deployed: exact-source terminal ownership, joint AD/compost/WtE/landfill and residue allocation, hosted synthetic example, local project-specific workspace. PR39C adds four localized declaration editors with exact-source preview validation before plan download; no JSON editing for these bounded declarations, no live mutation. Existing archive/network inputs still required.",
+      "scope": "PR38A-F and PR39A-C FIX1 deployed: exact terminal and process ownership, joint four-process/residue preview, hosted synthetic example and local project/plan editors. PR39D adds a verified single-file snapshot transport and transactional reopen with visible restored sources. Complete sources only; no live mutation or new solver.",
       "findings": [
         "F09"
       ],
-      "acceptance": "4033 prior core case identities unchanged. 28 emitted engine/page checks, 19 real offline browser tasks including four new editor nine-layout matrices plus populated/blank matrices, actual four plan downloads and exact combined HTML replay. All prior native/CI/live and hard budgets retained. Other destination layouts, hosted own-project delivery and further processes remain open. FIX1 requires real byte-distinct source selection, observed change event and stale connected-basis refusal; late editor tasks must not publish."
+      "acceptance": "4033 preserved core identities, 40 emitted checks and 26 actual offline browser tasks, all 63 layouts, independent exact study and HTML byte oracle, corrupted/stale refusal, source replacement and late task invalidation. Prior native/CI/live gates and hard budgets unchanged. Hosted own-project delivery, partial draft staging, other destinations and models remain open."
     },
     {
       "id": "OE-220",

@@ -1,3 +1,4 @@
+import {createHash} from 'node:crypto';
 /** Test-only declarations from the accepted analytic fixtures, never shipped in HTML. */
 const targets=['digester','compost','thermal','landfill','external','unresolved'];
 export function intakeFields(plan){
@@ -17,3 +18,10 @@ export function processFields(plan){
  for(const key of Object.keys(result))if(/^(declarations|oxidation)\.\d+\.id$/.test(key))delete result[key];return result;
 }
 export const fieldId=key=>'field-'+key.replaceAll('.','-');
+
+// Independent byte oracle for the local study container. Not shipped in HTML.
+export const studySlots=['archive','routing','connected','intake','disposal','ad','compost','residue'];
+export function studyManifest(parts){return {schema:'openenviro-own-project-bundle-v1',slots:parts.map((p,i)=>({bytes:p.length,sha256:createHash('sha256').update(p).digest('hex'),slot:studySlots[i]}))};}
+export function studyBytes(parts,manifest=studyManifest(parts)){
+ const text=Buffer.from(typeof manifest==='string'?manifest:JSON.stringify(manifest)+'\n');const header=Buffer.alloc(12);header.write('OEWORK1\n');header.writeUInt32BE(text.length,8);return Buffer.concat([header,text,...parts]);
+}

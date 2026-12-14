@@ -1,14 +1,14 @@
 {
   "schemaVersion": 1,
   "acceptedBaseline": {
-    "commit": "1d44e659ad71dcfa402d653ca1f6006adb0b1300d87d9d00c5b0ec9f0cd80486",
-    "tree": "ff094c01dee24e35e0517284ecab542a216432bed090517fcaa2979e574b760f",
-    "sourceCount": 1071,
+    "commit": "abab03008c75a63a381a0f0386655e1de1713bdcbd10ce9fcd82661f66a1becf",
+    "tree": "9b72a9e206f5474356a4abc31a2eeaeabd35be9038dc631a2d58b168f0cfdc24",
+    "sourceCount": 1072,
     "nativeStatus": "DEPLOYED_VERIFIED",
-    "sourceZipSha256": "9bec9b5a5045fd12cd780f0cc0e6fa063f8b0025ea3ac90ad85251aa976965e8",
+    "sourceZipSha256": "04dd4111202b2432ea23334e9bceb40de22b432aae817bbb06168337cff47592",
     "ciRuns": {
-      "web": 49183533264,
-      "sdk": 49183533452
+      "web": 49187842609,
+      "sdk": 49187842441
     },
     "typescriptTests": 4033,
     "pythonTests": 448,
@@ -16,18 +16,18 @@
     "connectTools": 27,
     "shell": "285faf96d558b92cf3917eadd5072d34",
     "sourceZipScope": "CI_DEVELOPMENT_HANDOFF",
-    "sourceArtifactId": 16705268363,
+    "sourceArtifactId": 16706219254,
     "nativeReceiptPublished": true
   },
   "increment": {
-    "name": "PR39C FIX1 / OE-210 source-bound engineering declaration forms",
+    "name": "PR39D / OE-210 verified single-file study handoff",
     "status": "CANDIDATE_UNTIL_EXACT_COMMIT_EVIDENCE",
     "scope": [
-      "Add EN/TR/DE field-based creation of terminal allocation and three owned process plans in the existing blank local own-project workspace. One destination per six supported types in the new allocation form; exact integer ppm, explicit used-destination provenance and optional capacity. All prior file import and template paths remain.",
-      "Create new AD, compost and WtE/landfill plans from actual inspected source identities and components. Load a selected matching validated process plan for editing; numeric and provenance checks use unchanged existing preview adapters before download. No default engineering values, no automatic staging, persistence or live changes. Re-select validated files explicitly; changed intake bytes invalidate dependent plans.",
-      "Retain all 4033 core identities and all prior gates. Preserve the 26 emitted and 18 browser acceptance intentions; correct the source replacement fixture to a distinct file with changed exact bytes, require one observed change and stale connected basis refusal, and test late save/open invalidation. 28 emitted checks, 19 real browser tasks and all 54 responsive layouts. No form runtime or solver change relative to PR39C."
+      "Add a separate OEWORK1 bounded local study transport for seven exact required source files and optional eighth residue plan. Fixed ordered slots, canonical strict manifest, individual SHA-256 and full source replay; no stored results, extraction, filenames, compression or authority claims. Preserve V1-V9 unchanged.",
+      "Save a successful source snapshot, reopen transactionally without modifying native FileLists, display restored source labels, allow explicit replacement or optional removal and existing form inspection. Invalid imports preserve active sources; generation guards cancel late open/save. Unsaved drafts and partial selections are not exported.",
+      "Retain all 4033 core case identities and prior gates. Add 12 emitted engine/page checks and seven actual browser tasks, independent binary byte oracle, exact original and modified study/HTML downloads, invalid import preservation, and nine restored-source layouts (63 total). Local workspace only; all production budgets unchanged."
     ],
-    "next": "OE-210: measured hosted delivery of own-project workspace and simpler source-file handoff; broader allocation editor and additional residue destinations, landfill gas/leachate. Durable global ownership, real provider and external scientific evidence remain open."
+    "next": "OE-210: measured hosted own-project delivery, simpler validated plan staging, broader allocation and residue destinations, landfill gas/leachate. Durable live ownership, real provider and external science remain open."
   },
   "scientific": {
     "reference": "OPEN_REFERENCE_DISCREPANCY",

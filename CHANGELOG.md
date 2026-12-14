@@ -2,7 +2,13 @@
 
 ## Unreleased — Development continuity and attribution
 
-### PR39C FIX1 / OE-210 source-bound engineering declaration forms (candidate)
+### PR39D / OE-210 verified single-file study handoff (candidate)
+
+- Save all seven exact source files and optional residue plan after full replay in a separate bounded `.oeworkspace` transport. Verify strict manifest, raw bytes and all source dependencies before transactional reopen. No stored result authority, automatic persistence or change to V1-V9.
+- Show restored sources, support individual replacement, optional removal and existing process editors. Preserve active project on invalid import; discard late open/save after newer selection or clear.
+- Require 40 emitted checks, 26 real browser tasks, 63 responsive layouts and independent actual download byte verification; retain all prior gates and budgets.
+
+### PR39C FIX1 / OE-210 source-bound engineering declaration forms (deployed)
 
 - Create terminal allocation and AD, compost, WtE/landfill plans with localized labeled inputs and units. One of each six destination types in the new intake form; exact integer ppm shares, explicit source and optional capacity.
 - Validate completed plans using existing exact-source adapters before downloading; keep template and import paths. Load and edit an existing matching process plan; no automatic application or storage.

@@ -70,8 +70,13 @@ PR38C / OE-210 is deployed and verified by exact main runs 49109867228 and 49109
 - FIX2: keep the original populated responsive matrix and add the blank-state matrix; wrap long German words and constrain mobile actions without hiding overflow. Capture actual layout failures in the native and CI evidence.
 - Exact main web/SDK workflows 49183533264 and 49183533452 plus maintainer-native receipt accepted the local source workspace.
 
-### PR39C FIX1 / OE-210 candidate
+### PR39C FIX1 / OE-210 deployed
 
 - Four localized source-bound form editors; exact allocation shares, blank missing fields, optional capacity and explicit provenance. Validate actual downloaded plan bytes using existing preview adapters; require re-import before use.
 - Preserve prior file/template paths and solver, archive and hosted identities. Four new responsive matrices and exact integrated HTML replay. FIX1 requires genuine routing file replacement, observed change-event evidence and stale connected/late editor refusal.
-- Next: measured hosted own-project delivery and easier source-file handoff, other destinations, gas/leachate and external science.
+- Accepted exact main workflows 49187842609 and 49187842441 plus native receipt.
+
+### PR39D / OE-210 candidate
+
+- Save and reopen one verified complete local study file; preserve seven/eight exact source bytes, revalidate through unchanged engines and keep current work on failed open. Reuse forms and allow individual replacement. No automatic persistence or solver/hosted change.
+- Next: measured hosted own-project delivery, validated plan staging, other destinations, gas/leachate and external science.

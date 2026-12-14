@@ -7,12 +7,53 @@ import {inspectOwnedResidue} from '../../packages/core/src/ownedResidue.ts';
 import {residueTemplate,previewResiduePlan} from '../../packages/core/src/residueLedger.ts';
 import {renderResidueWorkspace} from '../../packages/core/src/residueWorkspace.ts';
 import {ownMaterialBytes,decodePlan} from '../../packages/core/src/materialRouting.ts';
+import {projectSha256,projectJsonBytes,readProjectJson} from '../../packages/core/src/projectArchiveFormat.ts';
 export const SLOTS=['archive','routing','connected','intake','disposal','ad','compost'];
 function snapshot(files,count){if(!Array.isArray(files)||files.length!==count)throw Error('Required source files missing');return files.map((x,i)=>ownMaterialBytes(x,i===0?1048576:524288));}
 export async function intakeTemplate(files){return (await inspectIntake(...snapshot(files,3))).planTemplate;}
 export async function destinations(files){const r=await previewIntake(...snapshot(files,4));return r.destinations.filter(x=>['AD','COMPOST','THERMAL','LANDFILL'].includes(x.kind)).map(x=>({id:x.id,kind:x.kind,wetTonnesPerDay:x.daily.wetMass}));}
 export async function processTemplate(files,kind,id,landfillId){const f=snapshot(files,4);if(kind==='AD')return (await inspectOwnedAd(...f,id)).planTemplate;if(kind==='COMPOST')return (await inspectOwnedCompost(...f,id)).planTemplate;if(kind==='THERMAL')return (await inspectOwnedDisposal(...f,id,landfillId)).planTemplate;throw Error('Unsupported process template');}
 export async function assembleProject(files,optionalPlan=null){const f=snapshot(files,7),raw=optionalPlan===null?null:ownMaterialBytes(optionalPlan,524288);const {context}=await inspectOwnedResidue(...f);const plan=raw===null?{...residueTemplate(context),source:'No-transfer comparison baseline; not a site approval.'}:decodePlan(raw);const preview=previewResiduePlan(context,plan);const html=renderResidueWorkspace(context,plan);if(new TextEncoder().encode(html).length>262144)throw Error('Generated workspace exceeds file bound');return {context,preview,html};}
+
+// Versioned local transport, not an extension of the V1-V9 project archive.
+// Fixed magic and ordered raw slots; no paths, decompression or result data.
+const BUNDLE_MAGIC=new TextEncoder().encode('OEWORK1\n');
+const BUNDLE_SCHEMA='openenviro-own-project-bundle-v1';
+const BUNDLE_SLOTS=[...SLOTS,'residue'];
+const BUNDLE_MANIFEST_MAX=8192;
+export const PROJECT_BUNDLE_MAX=1048576+7*524288+BUNDLE_MANIFEST_MAX+12;
+const bundleRequire=(condition,reason)=>{if(!condition)throw Error('Project bundle: '+reason);};
+function sameBytes(a,b){return a.length===b.length&&a.every((v,i)=>v===b[i]);}
+function exactKeys(obj,keys){return obj!==null&&typeof obj==='object'&&!Array.isArray(obj)&&Object.keys(obj).length===keys.length&&keys.every(k=>Object.hasOwn(obj,k));}
+export async function packProjectBundle(files,optionalPlan=null){
+ const f=snapshot(files,7),optional=optionalPlan===null?null:ownMaterialBytes(optionalPlan,524288);
+ // Replay before emitting a complete snapshot; retain exact input bytes.
+ await assembleProject(f,optional);
+ const parts=optional===null?f:[...f,optional];
+ const slots=await Promise.all(parts.map(async (part,i)=>({slot:BUNDLE_SLOTS[i],bytes:part.length,sha256:await projectSha256(part)})));
+ const manifest=projectJsonBytes({schema:BUNDLE_SCHEMA,slots});
+ bundleRequire(manifest.length<=BUNDLE_MANIFEST_MAX,'manifest size');
+ const raw=new Uint8Array(12+manifest.length+parts.reduce((n,p)=>n+p.length,0));
+ raw.set(BUNDLE_MAGIC);new DataView(raw.buffer).setUint32(8,manifest.length,false);raw.set(manifest,12);
+ let pos=12+manifest.length;for(const part of parts){raw.set(part,pos);pos+=part.length;}return raw;
+}
+export async function openProjectBundle(bytes){
+ const raw=ownMaterialBytes(bytes,PROJECT_BUNDLE_MAX);
+ bundleRequire(raw.length>=12&&sameBytes(raw.subarray(0,8),BUNDLE_MAGIC),'unsupported magic/version');
+ const size=new DataView(raw.buffer).getUint32(8,false);
+ bundleRequire(size>0&&size<=BUNDLE_MANIFEST_MAX&&12+size<=raw.length,'manifest length');
+ const manifestBytes=raw.subarray(12,12+size),manifest=readProjectJson(manifestBytes);
+ bundleRequire(exactKeys(manifest,['schema','slots'])&&manifest.schema===BUNDLE_SCHEMA&&Array.isArray(manifest.slots)&&[7,8].includes(manifest.slots.length),'manifest schema');
+ bundleRequire(sameBytes(manifestBytes,projectJsonBytes(manifest)),'noncanonical manifest');
+ let pos=12+size;const parts=[];
+ for(const [i,entry] of manifest.slots.entries()){
+  bundleRequire(exactKeys(entry,['slot','bytes','sha256'])&&entry.slot===BUNDLE_SLOTS[i]&&Number.isSafeInteger(entry.bytes)&&entry.bytes>0&&entry.bytes<=(i===0?1048576:524288)&&typeof entry.sha256==='string'&&/^[0-9a-f]{64}$/.test(entry.sha256),'slot declaration');
+  bundleRequire(pos+entry.bytes<=raw.length,'truncated slot');const part=raw.slice(pos,pos+entry.bytes);pos+=entry.bytes;parts.push(part);
+ }
+ bundleRequire(pos===raw.length,'trailing bytes');
+ const digests=await Promise.all(parts.map(projectSha256));bundleRequire(digests.every((d,i)=>d===manifest.slots[i].sha256),'source digest mismatch');
+ const files=parts.slice(0,7),plan=parts[7]??null;const result=await assembleProject(files,plan);return {files,plan,result};
+}
 
 // Editor schema is presentation-only. The existing exact-source adapters remain
 // the authority for every domain, capacity, provenance and conservation check.

@@ -453,6 +453,8 @@ jobs:
             ${{ runner.temp }}/oe-own-project-browser/downloads/
             ${{ runner.temp }}/oe-own-project-browser/alternate/
             ${{ runner.temp }}/oe-own-project-browser/editor/
+            ${{ runner.temp }}/oe-own-project-browser/study/
+            ${{ runner.temp }}/oe-own-project-browser/own-project-restored-mobile.png
             ${{ runner.temp }}/oe-own-project-browser/own-project-editor-mobile.png
             ${{ runner.temp }}/oe-own-project-browser/own-project-editor-desktop.png
           if-no-files-found: error
