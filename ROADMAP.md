@@ -58,7 +58,14 @@ PR38C / OE-210 is deployed and verified by exact main runs 49109867228 and 49109
 - Offline residue decision workspace: exact-source replay, compare, localized review and export/reopen. Native and both CI browser gates mandatory; no new hosted asset.
 - Exact main web/SDK workflows 49120654660 and 49120654606 plus maintainer-native receipt accepted this bounded increment.
 
-### PR39A / OE-210 candidate
+### PR39A / OE-210 deployed
 
 - Publish the exact synthetic residue workspace in the existing optional catalog without changing core web assets, archived models or the automatic PWA cache. Retain actual offline residue tasks and require hosted navigation, exact download, independent calculation and five-file live comparison.
-- Next: project-specific upstream plan assembly in a user-facing workflow; admissible additional destinations, further process models, gas/leachate, broader integration and independent scientific acceptance.
+- Exact main web/SDK workflows 49127265464 and 49127265454 plus maintainer-native receipt accepted the hosted synthetic example.
+
+### PR39B FIX2 / OE-210 candidate
+
+- Blank local own-project file workspace: seven-source replay, optional residue plan, explicit source-bound intake and process templates, generated project-specific HTML; no CLI needed to run the file workspace. Preserve accepted solver, archive and hosted bytes.
+- Recover from a stale optional residue plan through an explicit remove control that preserves required sources. New emitted-page state tests and a real browser removal/download task; preserve all earlier checks.
+- FIX2: keep the original populated responsive matrix and add the blank-state matrix; wrap long German words and constrain mobile actions without hiding overflow. Capture actual layout failures in the native and CI evidence.
+- Next: field-based editing of intake and process plans, measured hosted delivery, additional residue destinations, gas/leachate and external science.

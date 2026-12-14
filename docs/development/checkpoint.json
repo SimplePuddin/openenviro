@@ -1,14 +1,14 @@
 {
   "schemaVersion": 1,
   "acceptedBaseline": {
-    "commit": "086246f59c68107202e2dba635309088b3a9cc6f08bf74bd602453966c06dccb",
-    "tree": "3f105b7889ff5867801d040adf4a31ed4390e6e99d1ba06de97d3c3df894af7e",
+    "commit": "6beade4a24ced6e2c4237fc2dbd4e4007baf28fef48761bdf681fce26d038dbf",
+    "tree": "d702e955725afae5f7a0715f00731b1eb697fff107434754db2e299364f68edc",
     "sourceCount": 1066,
     "nativeStatus": "DEPLOYED_VERIFIED",
-    "sourceZipSha256": "fadf500d4f60f4f2e144d010842829b268da21a0153262f35a764ecb94fea4fa",
+    "sourceZipSha256": "1a2b945471faa83cb25702b68d06ab55d941f25be71de733173a00102c1bab50",
     "ciRuns": {
-      "web": 49120654660,
-      "sdk": 49120654606
+      "web": 49127265464,
+      "sdk": 49127265454
     },
     "typescriptTests": 4033,
     "pythonTests": 448,
@@ -16,18 +16,20 @@
     "connectTools": 27,
     "shell": "285faf96d558b92cf3917eadd5072d34",
     "sourceZipScope": "CI_DEVELOPMENT_HANDOFF",
-    "sourceArtifactId": 16679370960,
+    "sourceArtifactId": 16681617721,
     "nativeReceiptPublished": true
   },
   "increment": {
-    "name": "PR39A / OE-210 hosted synthetic residue decision workspace",
+    "name": "PR39B FIX2 / OE-210 own-project offline source assembly",
     "status": "CANDIDATE_UNTIL_EXACT_COMMIT_EVIDENCE",
     "scope": [
-      "Expose the exact accepted PR38EF 40351-byte synthetic residue workspace through the existing three-language online studio catalog, with explicit standalone download. Generate it from the tracked synthetic sources, require the existing Windows and Ubuntu accepted SHA-256; no scientific solver, core web or archive changes.",
-      "Five-file annex within the existing 1 MiB + 32 KiB cap, no PWA automatic cache. Keep every previous catalog task and add actual residue download, blank review state and online arithmetic; compare all five live files with manifest bracketing.",
-      "Preserve 4033 core cases and 148 test source blobs. Add five Python staging/live refusal cases and strengthen existing catalog assertions; retain all prior native and SDK/CI gates, exact core shell and previous offline residue tasks."
+      "Compile unchanged portable archive/routing/connected/intake/process/residue engines into a separate no-network own-project workspace. Load seven exact source files plus an optional residue plan; recompute, refuse stale/missing input, and download an exact project-specific residue HTML. No fixed synthetic data in the new workspace.",
+      "Provide intake and three process templates from inspected source bytes, explicit destination selection and EN/TR/DE file workflow. Missing declarations remain missing; editing detailed plans still requires JSON; no live mutation or automatic save.",
+      "Preserve all 4033 core case identities, existing core/annex assets and budgets. Retain the original 14 emitted-engine checks and 10 real browser tasks. Add two emitted-page state fixtures and one real optional-plan removal task (16 and 11 total) on native and both SDK CI platforms; keep all earlier gates.",
+      "The first PR39B native run stopped before candidate push at the new project-specific blank-plan browser step. Introduce an explicit optional-file removal control, preserve seven source selections, invalidate in-flight work and expose status/file-count failure diagnostics. Do not weaken the exact replay, stale plan or download assertions.",
+      "FIX1 passed native and Windows CI. Ubuntu SDK job 151136809292 failed German 320 px populated layout (clientWidth 305, scrollWidth 318, touch height 44). FIX2 wraps localized words, constrains intrinsic control width and stacks narrow actions; retain exact no-overflow test and add blank-state nine-layout matrix. Capture offending bounds and screenshots on failure."
     ],
-    "next": "OE-210: integrate project-specific plan assembly and user-provided upstream data without CLI where feasible, further admissible residue destinations, gas/leachate and broader scientific/AI workflows. The hosted example is fixed synthetic upstream, not live application state."
+    "next": "OE-210: accessible field editors for intake and process declarations, then measured hosted delivery of the own-project flow, additional residue destinations and gas/leachate. External science, durable ownership and real provider remain open."
   },
   "scientific": {
     "reference": "OPEN_REFERENCE_DISCREPANCY",

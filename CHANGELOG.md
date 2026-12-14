@@ -2,7 +2,16 @@
 
 ## Unreleased — Development continuity and attribution
 
-### PR39A / OE-210 discoverable residue decision studio (candidate)
+### PR39B FIX2 / OE-210 own-project offline source assembly (candidate)
+
+- Provide a blank, multilingual, self-contained file workspace that replays seven compatible source files through the unchanged archived and current engines. Create intake and three process templates with exact basis and explicit destination selection; missing engineering data stays missing.
+- Replay an optional residue alternative or create a no-transfer baseline, then download the existing project-specific residue workspace. Invalidate output on source change; no uploads, automatic saves, writeback or source rebinding.
+- Require exact portable replay, actual template/HTML downloads, stale-source refusal, responsive layouts and reopening the downloaded workspace. Keep the core and hosted annex unchanged; the separate local file stays within 2 MiB.
+- After the native blank-plan replay timeout, add a localized explicit remove-optional-plan control. It clears only that input, invalidates pending and completed results, preserves the seven required sources and requires a fresh replay. Test actual emitted page state and the real browser click, not protocol-only empty file-list selection.
+
+- FIX2: Ubuntu CI reproduced a 13 px German overflow in a 320 px viewport with classic scrollbars (305 px content width). Wrap long localized text, constrain form controls and use a single-column mobile action layout. Retain the original nine populated layout checks, add nine blank layouts and preserve screenshot/element-bound failure evidence. No clipping or relaxed acceptance.
+
+### PR39A / OE-210 discoverable residue decision studio (deployed)
 
 - Add the exact previously accepted synthetic residue workspace to the public optional catalog, with EN/TR/DE links and explicit online or offline download. Keep the existing two studio bytes and core shell unchanged.
 - Pin all three HTML identities; expand staging/live checks, actual catalog download and independent online arithmetic. Keep prior offline tasks, core identities and separate annex budget. No automatic cache, live project edits or additional scientific acceptance.
