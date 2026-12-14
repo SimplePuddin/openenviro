@@ -2,7 +2,12 @@
 
 ## Unreleased — Development continuity and attribution
 
-### PR39H / OE-210 partial study continuity (candidate)
+### PR39I / OE-210 guided two-product sorting (candidate)
+
+- Explicit two-product, single-stage mode using existing validated connected/MRF replay and per-component allocation. Independent exact-plan, mass-closure and partial-study checks; no recovery or live ownership claim.
+- Retain the single-product mode, advanced import, prior gates and hard bounds.
+
+### PR39H / OE-210 partial study continuity (deployed)
 
 - Save and restore validated incomplete source sets, including independently selected process plans. Reopen only after exact checksum and dependency validation; no final result until complete replay.
 - Preserve OEWORK1 full-study bytes; partial checkpoints use OEWORK2. Unapplied drafts remain excluded. All previous gates retained.

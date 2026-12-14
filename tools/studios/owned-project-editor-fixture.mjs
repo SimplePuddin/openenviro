@@ -35,3 +35,17 @@ export function partialStudyBytes(parts,override){
  const manifest=override??{schema:'openenviro-own-project-partial-v2',slots:entries.map(({p,slot})=>({bytes:p.length,sha256:createHash('sha256').update(p).digest('hex'),slot}))};
  const text=Buffer.from(typeof manifest==='string'?manifest:JSON.stringify(manifest)+'\n'),header=Buffer.alloc(12);header.write('OEWORK2\n');header.writeUInt32BE(text.length,8);return Buffer.concat([header,text,...entries.map(x=>x.p)]);
 }
+
+// Independent two-product input fixture; no inferred measurements.
+export const guidedNetwork2Fields=()=>({...guidedNetworkFields(),'component.0.target2':'NO','component.0.product2':'0','component.1.target2':'YES','component.1.product2':'50','output.product2':'OTHER_BOUNDARY'});
+
+export function expectedNetwork2(basis){
+ const shares=(a,b)=>[{componentId:'c0',fraction:a},{componentId:'c1',fraction:b}];
+ return {schema:'openenviro-connected-material-plan-v1',basis,entryRoutes:[{destinationId:'sorting-inlet',facilityId:'sorting'}],facilities:[{id:'sorting',provenance:{kind:'SYNTHETIC',citation:'Independent synthetic screening case, not measured.'},stages:[{id:'sorting',capacityTonnesPerHour:6.5,operatingHours:10,availabilityFraction:1,products:[{id:'product',targetComponentIds:['c0'],allocations:shares(.8,0)},{id:'product2',targetComponentIds:['c1'],allocations:shares(0,.5)}],otherOutflow:{id:'other',allocations:shares(0,.1)}}],outputs:[['product','product','OTHER_BOUNDARY'],['product','product2','OTHER_BOUNDARY'],['other','other','UNRESOLVED'],['capacity-bypass','capacity-bypass','UNRESOLVED'],['final-reject','final-reject','DISPOSAL']].map(([kind,id,terminal])=>({streamKey:JSON.stringify([kind,'sorting',id]),target:{kind:terminal,id:'sorting-'+id}}))}]};
+}
+export function assertNetwork2Mass(assert,report){
+ const outputs=report.links.filter(l=>l.origin.kind==='FACILITY_OUTPUT');const expected={'sorting-product':36,'sorting-product2':10,'sorting-other':2,'sorting-capacity-bypass':0,'sorting-final-reject':17};
+ assert.equal(outputs.length,5);for(const l of outputs){assert.ok(Object.hasOwn(expected,l.target.id));assert.ok(Math.abs(l.vector.wetMass-expected[l.target.id])<1e-9,JSON.stringify(l));}
+ assert.equal(new Set(outputs.map(x=>x.target.id)).size,5);assert.equal(report.closure.status,'BALANCED_WITHIN_TOLERANCE');assert.equal(report.closure.terminal.wetMass,100);
+ assert.equal(report.closure.byDisposition.OTHER_BOUNDARY.wetMass,46);assert.ok(Math.abs(report.closure.byDisposition.DISPOSAL.wetMass-42)<1e-9);assert.ok(Math.abs(report.closure.byDisposition.UNRESOLVED.wetMass-12)<1e-9);
+}

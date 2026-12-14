@@ -1,6 +1,6 @@
 {
   "schemaVersion": 1,
-  "reviewScope": "PR39H_CANDIDATE_SOURCE",
+  "reviewScope": "PR39I_CANDIDATE_SOURCE",
   "items": [
     {
       "id": "OE-100",
@@ -58,15 +58,15 @@
     },
     {
       "id": "OE-210",
-      "status": "CANDIDATE_VERIFIED_PARTIAL_STUDY",
+      "status": "CANDIDATE_TWO_PRODUCT_SORTING",
       "dependsOn": [
         "OE-130"
       ],
-      "scope": "PR38A-F and PR39A-G deployed: exact terminal/process ownership, direct validated plan staging, complete study transport, hosted launcher and guided upstream routing/network. PR39H adds exact partial source checkpoints with dependency validation and no invented results or saved unapplied drafts. Durable live ownership, full network editing, broader destinations and external science remain open.",
+      "scope": "PR38A-F and PR39A-H deployed: local validated staging, guided upstream routing/network and verified complete/partial studies. PR39I adds a two-product mode to the existing connected/MRF engine with separate target components, explicit outlet classification and exact local source preservation. Multi-facility guided editing, broader residue destinations, reports, live ownership and external science remain open.",
       "findings": [
         "F09"
       ],
-      "acceptance": "60 emitted own-project checks, 39 actual browser tasks, 90 layouts, 23 download completion receipts and three exact selected original byte checks; 11 emitted launcher checks, 16 hosted browser tasks, nine launcher layouts, all prior gates and frozen solver/archive/PWA budgets."
+      "acceptance": "63 emitted own-project checks, 42 actual browser tasks, 99 layouts, 25 download completion receipts and four exact selected original byte checks; 11 emitted launcher checks, 16 hosted browser tasks, nine launcher layouts, all previous gates and unchanged solver/archive/PWA budgets."
     },
     {
       "id": "OE-220",

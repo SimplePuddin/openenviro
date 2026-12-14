@@ -64,3 +64,8 @@ PR39F FIX1 accepted at 83d2f36392dc by exact main runs 49200839834 and 492008397
 ## PR39H candidate: partial study program refresh
 
 PR39G accepted at 31d915faa330 by main runs 49204714296 and 49204714237 plus native receipt. Only the fourth program is refreshed: 680,350 exact HTML bytes, 147,514 deterministic OEHOST1 bytes. Older standalone HTML, PWA shell, archive versions and publication bounds remain unchanged; actual hosted acceptance is mandatory.
+
+
+## PR39I candidate: two-product program refresh
+
+PR39H accepted at 28cbca576dd3 by main runs 49208237305 and 49208237299 plus native receipt. Only the own-project program is refreshed: 682,661 exact HTML bytes, 148,184 deterministic OEHOST1 bytes. Earlier standalone HTML, PWA shell, archive formats and publication bounds remain unchanged.

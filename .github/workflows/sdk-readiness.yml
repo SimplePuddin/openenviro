@@ -455,6 +455,9 @@ jobs:
             ${{ runner.temp }}/oe-own-project-browser/editor/
             ${{ runner.temp }}/oe-own-project-browser/study/
             ${{ runner.temp }}/oe-own-project-browser/staged/
+            ${{ runner.temp }}/oe-own-project-browser/partial/
+            ${{ runner.temp }}/oe-own-project-browser/network2/
+            ${{ runner.temp }}/oe-own-project-browser/own-project-network2-mobile.png
             ${{ runner.temp }}/oe-own-project-browser/own-project-staged-desktop.png
             ${{ runner.temp }}/oe-own-project-browser/own-project-restored-mobile.png
             ${{ runner.temp }}/oe-own-project-browser/own-project-editor-mobile.png

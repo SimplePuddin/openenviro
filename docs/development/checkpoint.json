@@ -1,14 +1,14 @@
 {
   "schemaVersion": 1,
   "acceptedBaseline": {
-    "commit": "31d915faa3302222a9f004ab3a493201c2d65d2c41b4ad37ee2112bea62a928a",
-    "tree": "6a113b8eb6212a716693d2bede18d3d600c7f935a6f617a0eba83589b07c64e7",
+    "commit": "28cbca576dd3a9a3c754f537a3a42efe6470ea46ac41abc2326eb39bf4ea003a",
+    "tree": "8997cd60d0b34fb9a3e9e7a99f66e456c69e8b82bebef3890ef88c8183a1e804",
     "sourceCount": 1076,
     "nativeStatus": "DEPLOYED_VERIFIED",
-    "sourceZipSha256": "825b23ae3547b7e2ce358e07a21ea519d54179d6b64d9131135af489d412840d",
+    "sourceZipSha256": "3c8db397e787191b8c4048e3ec03d34f0ebf8974d7cdfcc99f93477f442a92f4",
     "ciRuns": {
-      "web": 49204714296,
-      "sdk": 49204714237
+      "web": 49208237305,
+      "sdk": 49208237299
     },
     "typescriptTests": 4033,
     "pythonTests": 448,
@@ -16,18 +16,18 @@
     "connectTools": 27,
     "shell": "285faf96d558b92cf3917eadd5072d34",
     "sourceZipScope": "CI_DEVELOPMENT_HANDOFF",
-    "sourceArtifactId": 16713449064,
+    "sourceArtifactId": 16716047104,
     "nativeReceiptPublished": true
   },
   "increment": {
-    "name": "PR39H / OE-210 verified partial study continuity",
+    "name": "PR39I / OE-210 guided two-product sorting",
     "status": "CANDIDATE_UNTIL_EXACT_COMMIT_EVIDENCE",
     "scope": [
-      "Save an incomplete selection as OEWORK2 using exact validated archive and plan bytes, including sparse process plans. No unapplied drafts or result data. Require all dependencies and rerun their existing preview engines before saving or reopening.",
-      "Keep OEWORK1 complete study transport byte-identical. Partial reopening is transactional and blocks final output until required sources are present and full replay succeeds. Corruption, missing parents, stale bytes and late async actions fail closed.",
-      "60 emitted own-project checks, 39 real offline browser tasks, 90 responsive measurements, 23 original download completion receipts and three verified original file selections. Preserve all earlier core and hosted gates and fixed budgets."
+      "A separate guided two-product mode declares both product targets, each component share, other output, capacity and source, and classifies five outlets including zero. Reuse existing exact-source connected/MRF engine; no model or schema change.",
+      "Preserve single-product mode and advanced network import. Refuse invalid total shares, missing targets/classification, stale sources. Apply only locally, clear dependent selections when bytes change, and preserve exact network plan in a partial study.",
+      "63 emitted checks, 42 real offline browser tasks, 99 responsive measurements, 25 original download completion receipts and four verified selected original files. Retain all previous core and hosted gates and fixed budgets."
     ],
-    "next": "OE-210: broader routing and sorting/residue destinations, landfill gas/leachate, accessible reporting, then a live shared-project bridge with explicit consent and revision checks. Provider and external science remain open."
+    "next": "OE-210: broader routing and residue destinations, accessible reporting and landfill gas/leachate; evaluate a measured migration of the frozen PWA for explicit live snapshot transfer and revision checks. Durable live ownership, provider and external science remain open."
   },
   "scientific": {
     "reference": "OPEN_REFERENCE_DISCREPANCY",

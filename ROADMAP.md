@@ -96,7 +96,12 @@ PR38C / OE-210 is deployed and verified by exact main runs 49109867228 and 49109
 - Guided source-bound routing and one-stage sorting network in the own-project tab; existing exact-source preview engines, no new solver or live project writeback.
 - Preserve advanced imports and complete study format, 4033 core identities and all existing acceptance gates. Next: broader network/residue destinations, partial study continuity, gas/leachate, shared project ownership and external science.
 
-### PR39H / OE-210 candidate
+### PR39H / OE-210 deployed
 
 - Verified partial source checkpoints allow multi-session work without premature final results or changing OEWORK1 bytes.
 - Keep exact source and replay gates, PWA bytes and fixed publication bounds. Next: broader networks and destinations, gas/leachate, reports and explicit live ownership.
+
+### PR39I / OE-210 candidate
+
+- Guided two-product single-stage sorting extends the current local workflow with explicit output classifications and exact partial-study continuity.
+- Preserve old engines, full and partial archives, PWA bytes and bounds. A live source bridge needs an explicitly measured migration of the frozen main application.

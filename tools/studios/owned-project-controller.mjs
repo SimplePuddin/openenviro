@@ -118,7 +118,7 @@ function componentTitle(id){return labels('Component '+id,'Bileşen '+id,'Kompon
 // The guided entry is deliberately bounded: one shared sorting facility, one
 // stage, one product, and explicit classifications for every terminal output.
 // Advanced plans still use their original import contract; no automatic rebase.
-export const editorSourceCount=kind=>kind==='ROUTING'?1:kind==='NETWORK'?2:kind==='INTAKE'?3:4;
+export const editorSourceCount=kind=>kind==='ROUTING'?1:(kind==='NETWORK'||kind==='NETWORK2')?2:kind==='INTAKE'?3:4;
 const routingChoices=[
  ['sorting-inlet','FACILITY_INLET',labels('Sorting facility','Ayırma tesisi','Sortieranlage')],
  ['disposal','DISPOSAL',labels('Direct disposal','Doğrudan bertaraf','Direkte Entsorgung')],
@@ -127,6 +127,7 @@ const routingChoices=[
 ];
 const terminalKinds=['DISPOSAL','OTHER_BOUNDARY','UNRESOLVED'];
 const networkOutputs=[['product','product',labels('Product stream','Ürün akımı','Produktstrom')],['other','other',labels('Other outflow','Diğer çıkış','Anderer Abfluss')],['capacity-bypass','capacity-bypass',labels('Capacity bypass','Kapasite aşımı','Kapazitätsumgehung')],['final-reject','final-reject',labels('Final reject','Nihai ret','Endrest')]];
+const networkRows=kind=>kind==='NETWORK2'?[networkOutputs[0],['product2','product2',labels('Second product stream','İkinci ürün akımı','Zweiter Produktstrom')],...networkOutputs.slice(1)]:networkOutputs;
 const blankFields=groups=>Object.fromEntries(groups.flatMap(g=>g.fields).map(f=>[f.path,'']));
 async function upstreamModel(f,kind){
  if(kind==='ROUTING'){
@@ -137,8 +138,8 @@ async function upstreamModel(f,kind){
  const inspection=await inspectConnected(...f);
  if(!inspection.inlets.some(d=>d.vector.wetMass>0))throw Error('A positive sorting inlet is required for the guided network');
  const groups=[group(labels('Single sorting facility','Tek ayırma tesisi','Eine Sortieranlage'),[...numberFields(['stage'],[['capacityTonnesPerHour','Wet feed capacity','Yaş besleme kapasitesi','Nassgutkapazität','t/h'],['operatingHours','Operating hours','Çalışma saati','Betriebsstunden','h/day']]),field(['stage','availability'],labels('Availability','Kullanılabilirlik','Verfügbarkeit'),'%','explicit-percent'),...sourceFields(['facility'])])];
- for(const [i,c] of inspection.components.entries())groups.push(group(labels(c.componentName,c.componentName,c.componentName),[field(['component',i,'target'],labels('Target product component?','Hedef ürün bileşeni mi?','Zielproduktkomponente?'),'','choice',['YES','NO']),field(['component',i,'product'],labels('Share to product','Ürüne giden pay','Produktanteil'),'%','explicit-percent'),field(['component',i,'other'],labels('Share to other outflow','Diğer çıkışa giden pay','Anderer Abflussanteil'),'%','explicit-percent')]));
- groups.push(group(labels('Classify every output (remaining share is final reject)','Her çıkışı sınıflandır (kalan pay nihai rettir)','Jeden Ausgang klassifizieren (Restanteil ist Endrest)'),networkOutputs.map(([key,_,title])=>field(['output',key],title,'','choice',terminalKinds))));
+ for(const [i,c] of inspection.components.entries())groups.push(group(labels(c.componentName,c.componentName,c.componentName),[field(['component',i,'target'],labels('Target product component?','Hedef ürün bileşeni mi?','Zielproduktkomponente?'),'','choice',['YES','NO']),field(['component',i,'product'],labels('Share to product','Ürüne giden pay','Produktanteil'),'%','explicit-percent'),...(kind==='NETWORK2'?[field(['component',i,'target2'],labels('Target for second product?','İkinci ürünün hedef bileşeni mi?','Zielkomponente für zweites Produkt?'),'','choice',['YES','NO']),field(['component',i,'product2'],labels('Share to second product','İkinci ürüne giden pay','Anteil zum zweiten Produkt'),'%','explicit-percent')]:[]),field(['component',i,'other'],labels('Share to other outflow','Diğer çıkışa giden pay','Anderer Abflussanteil'),'%','explicit-percent')]));
+ groups.push(group(labels('Classify every output (remaining share is final reject)','Her çıkışı sınıflandır (kalan pay nihai rettir)','Jeden Ausgang klassifizieren (Restanteil ist Endrest)'),networkRows(kind).map(([key,_,title])=>field(['output',key],title,'','choice',terminalKinds))));
  return {kind,plan:inspection.planTemplate,projectBasis:inspection.projectBasis,inspection,groups,values:blankFields(groups)};
 }
 function upstreamPlan(model,values){
@@ -150,15 +151,15 @@ function upstreamPlan(model,values){
  }
  const fields=Object.fromEntries(allFields(model).map(f=>[f.path,f]));
  const v=key=>valueOf(fields[key],values[key]??'');
- const targets=i.components.filter((_,n)=>v('component.'+n+'.target')==='YES').map(c=>c.id);
- if(!targets.length)throw Error('Select at least one product target component');
  const alloc=key=>i.components.map((c,n)=>({componentId:c.id,fraction:v('component.'+n+'.'+key)}));
- const stage={id:'sorting',capacityTonnesPerHour:v('stage.capacityTonnesPerHour'),operatingHours:v('stage.operatingHours'),availabilityFraction:v('stage.availability'),products:[{id:'product',targetComponentIds:targets,allocations:alloc('product')}],otherOutflow:{id:'other',allocations:alloc('other')}};
- return {...i.planTemplate,entryRoutes:i.inlets.map(d=>({destinationId:d.id,facilityId:'sorting'})),facilities:[{id:'sorting',provenance:{kind:v('facility.kind'),citation:v('facility.citation')},stages:[stage],outputs:networkOutputs.map(([key,id])=>({streamKey:JSON.stringify([key,'sorting',id]),target:{kind:v('output.'+key),id:'sorting-'+id}}))}]};
+ const product=(id,target)=>{const targetComponentIds=i.components.filter((_,n)=>v('component.'+n+'.'+target)==='YES').map(c=>c.id);if(!targetComponentIds.length)throw Error('Select at least one product target component');return {id,targetComponentIds,allocations:alloc(id)};};
+ const products=[product('product','target')];if(model.kind==='NETWORK2')products.push(product('product2','target2'));
+ const stage={id:'sorting',capacityTonnesPerHour:v('stage.capacityTonnesPerHour'),operatingHours:v('stage.operatingHours'),availabilityFraction:v('stage.availability'),products,otherOutflow:{id:'other',allocations:alloc('other')}};
+ return {...i.planTemplate,entryRoutes:i.inlets.map(d=>({destinationId:d.id,facilityId:'sorting'})),facilities:[{id:'sorting',provenance:{kind:v('facility.kind'),citation:v('facility.citation')},stages:[stage],outputs:networkRows(model.kind).map(([key,id])=>({streamKey:JSON.stringify([key==='product2'?'product':key,'sorting',id]),target:{kind:v('output.'+key),id:'sorting-'+id}}))}]};
 }
 export async function editorModel(files,kind,id,landfillId,existing=null){
  const f=snapshot(files,editorSourceCount(kind)),raw=existing===null?null:ownMaterialBytes(existing,524288);let inspected,plan,groups=[];
- if(kind==='ROUTING'||kind==='NETWORK'){if(raw!==null)throw Error('Import advanced plans through the file selector; guided editor starts a new declaration');return upstreamModel(f,kind);}
+ if(kind==='ROUTING'||kind==='NETWORK'||kind==='NETWORK2'){if(raw!==null)throw Error('Import advanced plans through the file selector; guided editor starts a new declaration');return upstreamModel(f,kind);}
  if(kind==='INTAKE'){
   inspected=await inspectIntake(...f);plan=inspected.planTemplate;
   groups.push(group(labels('Time basis','Zaman temeli','Zeitbasis'),[field(['annualization'],labels('Time basis','Zaman temeli','Zeitbasis'),'','choice',['DESIGN_DAY_ONLY','REPEAT_DESIGN_DAY']),field(['repeatAssumption'],labels('Repeat assumption (required only for represented year)','Tekrar varsayımı (yalnızca temsil edilen yıl için zorunlu)','Wiederholungsannahme (nur für das Bezugsjahr erforderlich)'),'','optional-text')]));
@@ -181,9 +182,9 @@ export async function editorModel(files,kind,id,landfillId,existing=null){
  if(raw!==null){const candidate=decodePlan(raw);if(kind==='THERMAL'?(candidate.thermalDestinationId!==id||candidate.landfillDestinationId!==landfillId):candidate.destinationId!==id)throw Error('Selected plan destination differs');await verifyEdited(f,kind,raw);plan=candidate;}
  return {kind,plan,groups,values:valuesFor(groups,plan)};
 }
-async function verifyEdited(f,kind,bytes){if(kind==='ROUTING')return previewRouting(...f,bytes);if(kind==='NETWORK')return previewConnected(...f,bytes);if(kind==='INTAKE')return previewIntake(...f,bytes);if(kind==='AD')return previewOwnedAd(...f,bytes);if(kind==='COMPOST')return previewOwnedCompost(...f,bytes);if(kind==='THERMAL')return previewOwnedDisposal(...f,bytes);throw Error('Unknown editor kind');}
+async function verifyEdited(f,kind,bytes){if(kind==='ROUTING')return previewRouting(...f,bytes);if(kind==='NETWORK'||kind==='NETWORK2')return previewConnected(...f,bytes);if(kind==='INTAKE')return previewIntake(...f,bytes);if(kind==='AD')return previewOwnedAd(...f,bytes);if(kind==='COMPOST')return previewOwnedCompost(...f,bytes);if(kind==='THERMAL')return previewOwnedDisposal(...f,bytes);throw Error('Unknown editor kind');}
 export async function completeEditor(files,model,values){
- const f=snapshot(files,editorSourceCount(model.kind));const upstream=model.kind==='ROUTING'||model.kind==='NETWORK';const p=upstream?upstreamPlan(model,values):JSON.parse(JSON.stringify(model.plan));
+ const f=snapshot(files,editorSourceCount(model.kind));const upstream=model.kind==='ROUTING'||model.kind==='NETWORK'||model.kind==='NETWORK2';const p=upstream?upstreamPlan(model,values):JSON.parse(JSON.stringify(model.plan));
  if(upstream){/* Plan already assembled from explicit upstream declarations. */}
  else if(model.kind==='INTAKE'){
   p.annualization=valueOf(allFields(model)[0],values.annualization);p.repeatAssumption=p.annualization==='REPEAT_DESIGN_DAY'?String(values.repeatAssumption??'').trim():null;
