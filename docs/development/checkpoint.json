@@ -1,35 +1,35 @@
 {
   "schemaVersion": 1,
   "acceptedBaseline": {
-    "commit": "f02c763a84081f2b2ddc53c136bd5435c40e1fe02782abdd378371ec0eb74035",
-    "tree": "b2d858127f7945658e800d25ca4f723d4f9ec178e618f69e3bf22638bcd4f61f",
-    "sourceCount": 1131,
+    "commit": "2321980a523143a3c8b7f220a8cf2f6130b2a04c731d85022abfc32c6d981b95",
+    "tree": "e4b11478502867167e117b6cbc5222d6c5dc7e4d3a5dda8b1ea11fb597d1ca39",
+    "sourceCount": 1135,
     "nativeStatus": "DEPLOYED_VERIFIED",
-    "sourceZipSha256": "29f055f805ec5f9d155d32d6c2553d1ef35b8cd4ad98877bb80c51e84545d753",
+    "sourceZipSha256": "c35fbdc5b3ab3d2f9ab8a3f19948164a7a9997fa7a002dc9579de1c227ed18aa",
     "ciRuns": {
-      "web": 49470132869,
-      "sdk": 49470132922
+      "web": 49524458705,
+      "sdk": 49524458907
     },
     "typescriptTests": 4033,
     "pythonTests": 448,
     "browserChecks": 248,
     "connectTools": 27,
-    "shell": "22144d4a7bc5be2cbcd33c2b5f71a275",
+    "shell": "70ac81ee175a6205a340ead4a5a597c0",
     "sourceZipScope": "CI_DEVELOPMENT_HANDOFF",
-    "sourceArtifactId": 16846142687,
+    "sourceArtifactId": 16871266469,
     "nativeReceiptPublished": true
   },
   "increment": {
-    "name": "PR41B / OE-130 and OE-210 local Studio studies and allocation screening",
+    "name": "PR41C FIX1 / OE-130 and OE-210 facility profile and bounded cost planning",
     "status": "CANDIDATE_UNTIL_EXACT_COMMIT_EVIDENCE",
     "scope": [
-      "Expand the existing lazy city Studio desktop dialog; preserve original inputs, review, single owner, history and archive behavior. Display linked city intake values from the existing model, not independent lab state.",
-      "Four explicitly saved local named city draft studies with validated base and raw missing/invalid inputs, locked revision checkpoints, no automatic project application, explicit consent for a changed basis, cross-project refusal and no full-lab claim.",
-      "Design-year landfill allocation ceiling screening at whole percentage points using the existing checked city replay with all other draft inputs fixed. Show the result before copying to the draft; normal project review and approval remain mandatory. No economic, plant capacity or final recycling claim.",
-      "Keep original 9 controller cases, add 11 study/screening cases and 6 report verifier regressions; require original 8 browser tasks plus 5 new tasks, 18 layouts and 5 screenshot identities. All previous core, SDK, detached, hosted, scientific and capacity gates remain.",
-      "Exact local controller, validator and syntax checks; locked production build and real candidate browser not run in preparation environment."
+      "Preserve PR41B Studio studies and existing city owner. Add explicit locally revisioned facility assumptions, including incomplete raw drafts, source classification and city-basis consent. No automatic project apply or separate live owner.",
+      "Reuse accepted grid/2 solver: two distinct options, 20 equal wet-mass lots on the applied city design day, exactly 21 allocations. Declared direct and sorting capacities, capital, operating and freight costs, product exit share/price, combined landfill exit limit and capital budget. Constant annual real EUR cash flow over declared horizon and discount. No climate, water or energy claim; no detailed MRF, full plant design or continuous optimum.",
+      "Keep original 20 Studio cases and 13 browser tasks. Add 10 controller cases, six browser tasks, nine expanded facility layouts, two screenshots, six validator regressions and independent finite-grid cash/mass oracle. Preserve all prior mandatory tests, source/installed SDK, offline and capacity budgets.",
+      "Preparation runs only local controller and validator tests, not locked Node24 production build or candidate browser. Exact candidate/main CI and Windows gates still mandatory.",
+      "FIX1: exact facility control-character refusal without a regex; stable effect-cleanup token for pending Studio review invalidation. Preserve previous test identities, augment character-boundary regressions and require fresh locked lint and all original gates."
     ],
-    "next": "PR41C: explicit connected model/profile transport and persistent facility assumptions, then live cost/constraint optimisation from the verified detached solver. Scientific Intelligence and live provider remain separate pending acceptance."
+    "next": "PR41D / PR42: connect validated material/facility archive profiles and staged scientific multi-year study with exact replay and clear model boundaries; full plant persistence, integrated multi-year optimization, live LLM and external acceptance remain open."
   },
   "scientific": {
     "reference": "OPEN_REFERENCE_DISCREPANCY",

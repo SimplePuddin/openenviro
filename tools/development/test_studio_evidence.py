@@ -2,7 +2,7 @@ import hashlib
 import tempfile
 import unittest
 from pathlib import Path
-from tools.development.studio_evidence import CHECKS, STUDY_CHECKS, IMAGES, verify
+from tools.development.studio_evidence import CHECKS, STUDY_CHECKS, FACILITY_CHECKS, IMAGES, verify
 
 class StudioEvidenceTests(unittest.TestCase):
     def setUp(self):
@@ -13,6 +13,22 @@ class StudioEvidenceTests(unittest.TestCase):
         self.report['studyChecks']=STUDY_CHECKS[:]
         self.report['studyLayouts']=[dict(r) for r in self.report['layouts']]
         self.report['study']={'linked':{'days':300,'initialPercent':30,'before':{'fleet':4,'compost':1.4,'landfill':462},'after':{'fleet':4,'compost':1.2,'landfill':396}},'name':'Incomplete study A','baseRevision':0,'reopenRevision':0,'offlineRevision':0,'missing':'','baseUnchanged':True,'offlineUnchanged':True,'storageSha256':'c'*64,'offlineStorageSha256':'c'*64,'screening':{'percent':50,'usedDraft':50,'liveRevision':0,'ceiling':333.3,'annualLandfill':330,'priorLandfill':336.6}}
+        self.report['facilityChecks']=FACILITY_CHECKS[:]
+        self.report['facilityLayouts']=[dict(r,controls=40) for r in self.report['layouts']]
+        # A fully specified synthetic 4 t/day fixture. Independently calculate feasible plans.
+        raw={'directCapacity':'5','sortCapacity':'5','directCapital':'10000','sortCapital':'300000','directFixed':'10000','sortFixed':'40000','directVariable':'60','sortVariable':'40','directKm':'20','sortKm':'10','freight':'0.12','yield':'60','price':'25','budget':'1000000','landfill':'3','years':'10','discount':'4'}
+        plans=[]
+        for j in range(21):
+            sorting=j/5;direct=4-sorting;product=.6*sorting;landfill=4-product
+            if landfill>3:continue
+            capital=(10000 if direct else 0)+(300000 if sorting else 0)
+            opex=(10000 if direct else 0)+(40000 if sorting else 0)+300*(62.4*direct+41.2*sorting)
+            sales=300*25*product
+            cost=capital+(opex-sales)*sum(1/1.04**i for i in range(1,11))
+            plans.append((cost,{'direct':direct,'sorting':sorting,'product':product,'landfill':landfill,'capital':capital,'opex':opex,'sales':sales}))
+        cost,metrics=min(plans,key=lambda x:x[0]);result={'status':'FEASIBLE','enumerated':21,'feasible':len(plans),'sha':'e'*64,'cost':cost,'metrics':metrics}
+        import copy
+        self.report['facility']={'assumptions':{'kind':'synthetic','source':'OpenEnviro screening example (not measured)','raw':raw},'result':result,'offlineResult':copy.deepcopy(result),'revision':0,'offlineRevision':0,'storageSha256':'f'*64,'offlineStorageSha256':'f'*64,'ownerUnchanged':True}
     def check(self,r):return verify(r,self.folder,'a'*64,'b'*32)
     def test_valid_fixture(self):self.assertTrue(self.check(self.report))
     def test_incomplete_tasks(self):
@@ -52,4 +68,23 @@ class StudioEvidenceTests(unittest.TestCase):
         with self.assertRaises(ValueError):self.check(self.report)
     def test_forged_linked_flow(self):
         self.report['study']['linked']['after']['compost']=9
+        with self.assertRaises(ValueError):self.check(self.report)
+
+    def test_facility_missing_task(self):
+        self.report['facilityChecks'].pop()
+        with self.assertRaises(ValueError):self.check(self.report)
+    def test_facility_false_optimum(self):
+        for k in ('result','offlineResult'):self.report['facility'][k]['cost']+=10
+        with self.assertRaises(ValueError):self.check(self.report)
+    def test_facility_missing_allocations(self):
+        for k in ('result','offlineResult'):self.report['facility'][k]['enumerated']=20
+        with self.assertRaises(ValueError):self.check(self.report)
+    def test_facility_incomplete_profile_replay(self):
+        self.report['facility']['offlineStorageSha256']='d'*64
+        with self.assertRaises(ValueError):self.check(self.report)
+    def test_facility_wrong_provenance(self):
+        self.report['facility']['assumptions']['kind']='declared'
+        with self.assertRaises(ValueError):self.check(self.report)
+    def test_facility_owner_change(self):
+        self.report['facility']['offlineRevision']=1
         with self.assertRaises(ValueError):self.check(self.report)
