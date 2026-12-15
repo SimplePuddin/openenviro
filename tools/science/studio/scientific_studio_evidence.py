@@ -8,11 +8,15 @@ ROOT=HERE.parents[2]
 sys.path[:0]=[str(ROOT/'tools/unified'),str(HERE.parent/'profile'),str(HERE.parent/'study')]
 from gate import optimizer_identities
 from profile_evidence import verify_bundle
+from decision_evidence import verify_decisions
 
 TESTS=['test_workspace.StudioTests.'+n for n in ['test_alternative_cost_uses_existing_engine','test_corrupt_duplicate_or_traversal_zip_is_rejected','test_http_host_origin_token_and_static_allowlist','test_infeasible_volume_has_no_plan_and_explains_bound','test_open_is_read_only_and_requires_acknowledgement','test_real_profile_open_has_blank_required_review','test_reference_npc_and_annual_mass','test_reopen_preserves_exact_inputs_and_requires_fresh_run','test_transport_limits_and_duplicate_keys','test_wrong_review_and_session_refused_without_changes']]
+TESTS += ['test_decision.DecisionTests.'+n for n in ['test_actual_http_decision_roundtrip_and_independent_export','test_corrupt_record_and_wrong_source_refused','test_import_never_returns_claimed_result','test_impossible_cost_ceiling_no_plan','test_impossible_recovery_no_plan','test_independent_constrained_water_and_material_oracle','test_source_bound_download_and_restore_requires_new_consent','test_stale_session_foreign_run_and_resource_limit','test_strict_numeric_and_acknowledgement','test_tampered_parent_is_refused']]
 CHECKS=['Blank local workspace; no implicit example or result','Explicit review consent required','Blank numeric refused; decimal comma restores real 25-year reference NPC','Actual browser study ZIP download','Edited scenario marks previous output historical; independent discounted-cost delta','Infeasible volume displays necessary bound, certificates and no feasible report','Downloaded ZIP reopens exact inputs, clears old runs and recalculates','Actual profile and matching archive import requires missing reviewed cost fields','Three locales and nine responsive layouts; blank input survives locale changes','No external requests or runtime exceptions']
-ASSETS=['workspace.py','index.html','studio.css','studio.js']
-SHOTS=['empty-desktop.png','assumptions-desktop.png','results-desktop.png','blocked-desktop.png','assumptions-mobile-tr.png']
+CHECKS[4:4]=['Decision requires explicit thresholds and separate consent','Actual constrained solve matches water and recovery oracle; material ledger visible','Decision controls preserve raw limits in all three languages and nine layouts','Actual downloaded decision record matches selected issued study','Impossible recovery threshold issues an infeasibility certificate and no plan','Decision import restores only settings; fresh acknowledgement and solve reproduce the result']
+CHECKS.insert(CHECKS.index('Edited scenario marks previous output historical; independent discounted-cost delta')+1,'Changed assumptions refuse the old decision record')
+ASSETS=['workspace.py','index.html','studio.css','studio.js','decision.py']
+SHOTS=['empty-desktop.png','assumptions-desktop.png','results-desktop.png','blocked-desktop.png','assumptions-mobile-tr.png','decision-optimal-desktop.png','decision-mobile-tr.png']
 
 def need(ok,label):
     if not ok:raise ValueError(label)
@@ -28,7 +32,11 @@ def verify(out):
     need(len(r['layout'])==9,'Studio responsive inventory')
     for item,(language,width) in zip(r['layout'],[(l,w) for l in ('en','tr','de') for w in (320,768,1280)],strict=True):
         need(item['language']==language and item['width']==width and 0<item['scrollWidth']<=item['clientWidth']<=width and item['controls']>=12 and item['minHeight']>=44,'Studio responsive dimensions')
+    need(len(r['decisionLayout'])==9,'Decision responsive inventory')
+    for item,(language,width) in zip(r['decisionLayout'],[(l,w) for l in ('en','tr','de') for w in (320,768,1280)],strict=True):
+        need(item['language']==language and item['width']==width and 0<item['scrollWidth']<=item['clientWidth']<=width and item['controls']>=7 and item['minHeight']>=44,'Decision responsive dimensions')
     raw=read(b/'downloads/OpenEnviro_Study.zip');need(r['bundleSha256']==sha(raw),'Actual downloaded bytes differ')
     # PR42B's independent numerical and source/manifest verifier replays the public fixture.
     result=verify_bundle(raw);need(result['status']=='PASS' and result['profileSha256']==sha(read(out/'fixtures/profile.oeprofile.json')) and result['archiveSha256']==sha(read(out/'fixtures/baseline.openenviro')),'Actual browser ZIP fixture identity')
-    return dict(status='PASS',scope='READ_ONLY_SCIENTIFIC_STUDIO',pythonTests=n,browserTasks=len(CHECKS),layouts=len(r['layout']),screenshots=len(SHOTS),assetHashes=r['assetHashes'],bundleSha256=r['bundleSha256'],testSha256=sha(tests),browserSha256=sha(rr),scientificAcceptance='NOT_ASSERTED',projectWritten=False)
+    decision=verify_decisions(raw,read(b/'downloads/decision-feasible.json'),read(b/'downloads/decision-infeasible.json'));need(r['decisionSha256']=={'feasible':decision['feasibleSha256'],'infeasible':decision['infeasibleSha256']},'Decision download hashes differ')
+    return dict(status='PASS',scope='READ_ONLY_SCIENTIFIC_STUDIO',pythonTests=n,browserTasks=len(CHECKS),layouts=len(r['layout']),decisionLayouts=len(r['decisionLayout']),decision=decision,screenshots=len(SHOTS),assetHashes=r['assetHashes'],bundleSha256=r['bundleSha256'],testSha256=sha(tests),browserSha256=sha(rr),scientificAcceptance='NOT_ASSERTED',projectWritten=False)

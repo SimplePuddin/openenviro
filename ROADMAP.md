@@ -154,3 +154,9 @@ PR42B FIX1 accepted by exact main CI/CD 49657149048 and SDK Readiness 4965714912
 ### PR42C candidate: local Scientific Studio
 
 [Scientific Studio](docs/development/PR42C_SCIENTIFIC_STUDIO.md) provides a local, read-only profile-based scenario and reporting workspace backed by the existing annual scientific engine. Keep the accepted main PWA distribution byte-identical and retain all native, CI and relative capacity gates. New real-browser tasks and downloadable bundle verification are additive. No external validation or live project ownership change is asserted.
+
+PR42C accepted by exact main CI/CD 49668892428 and SDK Readiness 49668892360 plus native receipt. Scientific Studio has actual browser acceptance.
+
+### PR42D candidate: constrained scientific decision review
+
+[Constrained decisions](docs/development/PR42D_CONSTRAINED_DECISIONS.md) reuse the annual scientific solver for explicit objectives and limits, independent physical reconciliation and source-bound replay. Retain all earlier gates and exact PR42C PWA bytes.

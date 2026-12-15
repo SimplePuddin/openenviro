@@ -15,7 +15,7 @@ from scientific_studio_evidence import verify
 
 def main():
     p=argparse.ArgumentParser(description=__doc__);p.add_argument('--out',type=Path,required=True);a=p.parse_args();out=a.out.resolve();need(not out.is_relative_to(ROOT),'Evidence outside source');out.mkdir(parents=True,exist_ok=False)
-    tests=run_suite(unittest.defaultTestLoader.discover(str(HERE),pattern='test_workspace.py'),sys.stderr)
+    tests=run_suite(unittest.defaultTestLoader.discover(str(HERE),pattern='test_*.py'),sys.stderr)
     (out/'tests.json').write_bytes(encode(tests));need(tests['status']=='PASS','Scientific Studio unit tests')
     f=out/'fixtures';f.mkdir();raw,review,c=fixture();(f/'profile.oeprofile.json').write_bytes(raw);(f/'baseline.openenviro').write_bytes(c['archive']);(f/'review.json').write_bytes(review)
     env=dict(os.environ,PYTHONDONTWRITEBYTECODE='1');env.pop('NODE_OPTIONS',None) # browser CDP needs local loopback; bridge itself explicitly denies external Node network

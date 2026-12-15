@@ -21,11 +21,14 @@ sys.path.insert(0, str(HERE.parent / 'profile'))
 from bridge import capture, template, run, build_inputs, digest, need, parse, encode, bounded_file, PROFILE_MAX
 from bounds import ROOT, sha
 from study_host import LIMITATIONS
+from decision import MAX_RECORD, read_parent, evaluate as evaluate_decision, restore as restore_decision, source as decision_source
 
 MAX_BUNDLE = 32 * 1024 * 1024
 MAX_REQUEST = 48 * 1024 * 1024
 MAX_RUNS = 8
 MAX_TOTAL_RUNS = 32
+MAX_DECISIONS = 16
+MAX_DECISIONS_PER_RUN = 4
 PREVIEW = {'SHA256SUMS', 'profile.oeprofile.json', 'review-input.json', 'profile-binding.json',
            *('study/' + n for n in ('SHA256SUMS', 'annual.csv', 'baseline.openenviro', 'review.html', 'sites.geojson',
               'study-results.json', 'inputs/brief.json', 'inputs/network.json', 'inputs/site.json', 'inputs/shocks.json'))}
@@ -109,7 +112,7 @@ class Workspace:
     def __init__(self, folder):
         self.folder = Path(folder).resolve()
         need(self.folder.is_dir() and not self.folder.is_relative_to(ROOT), 'Private workspace must be outside repository')
-        self.raw = None; self.c = None; self.runs = {}; self.revision = 0; self.total_runs = 0
+        self.raw = None; self.c = None; self.runs = {}; self.revision = 0; self.total_runs = 0; self.decisions = {}; self.total_decisions = 0
 
     def opened(self, profile, archive=None, review=None):
         c = capture(profile, archive)
@@ -119,6 +122,7 @@ class Workspace:
             build_inputs(c, r)
         r['acknowledged'] = False
         self.raw, self.c, self.runs = profile, c, {}
+        self.decisions = {}
         self.revision += 1
         p = c['profile']['base']
         return dict(session=self.revision, title=p['title'], project=p['id'], revision=p['revision'],
@@ -142,6 +146,28 @@ class Workspace:
         data.update(id=key, sequence=len(self.runs)+1, priceYear=b['priceYear'], project=b['project'], revision=b['revision'], reviewSha256=b['reviewSha256'])
         self.runs[key]=out; self.total_runs += 1
         return data
+
+    def decision_parent(self, session, key):
+        need(type(session) is int and session == self.revision and type(key) is str and key in self.runs,'Unknown or stale decision study')
+        return read_parent(self.runs[key],self.c,self.raw)
+
+    def decide(self, session, key, request):
+        parent,b,files=self.decision_parent(session,key)
+        old=self.decisions.get(key,{})
+        need(len(old)<MAX_DECISIONS_PER_RUN and self.total_decisions<MAX_DECISIONS,'Decision limit; export and reopen or restart Studio')
+        record=evaluate_decision(parent,b,files,request)
+        decision_id=secrets.token_hex(12)
+        self.decisions.setdefault(key,{})[decision_id]=encode(record)
+        self.total_decisions+=1
+        return dict(id=decision_id,record=record)
+
+    def decision_restore(self, session, key, raw):
+        parent,b,_=self.decision_parent(session,key)
+        return restore_decision(raw,decision_source(parent,b))
+
+    def decision_download(self, session, key, decision_id):
+        need(type(session) is int and session==self.revision and type(key) is str and type(decision_id) is str and decision_id in self.decisions.get(key,{}),'Unknown or stale decision record')
+        return self.decisions[key][decision_id]
 
     def download(self, session, key, kind):
         need(type(session) is int and session == self.revision and type(key) is str and key in self.runs,'Unknown or stale run')
@@ -181,7 +207,7 @@ class Handler(BaseHTTPRequestHandler):
         try:
             need(self.headers.get('Content-Type')=='application/json' and not self.headers.get('Transfer-Encoding'),'JSON request required')
             length=int(self.headers.get('Content-Length','0'));need(0<length<=MAX_REQUEST,'Request size')
-            data=parse(self.rfile.read(length),MAX_REQUEST) if self.path not in ('/api/open','/api/reopen') else transport_json(self.rfile.read(length))
+            data=parse(self.rfile.read(length),MAX_REQUEST) if self.path not in ('/api/open','/api/reopen','/api/decision-restore') else transport_json(self.rfile.read(length))
             w=self.server.workspace
             need(type(data) is dict,'Object required')
             if self.path=='/api/open':
@@ -189,6 +215,12 @@ class Handler(BaseHTTPRequestHandler):
             elif self.path=='/api/example':need(not data,'Example request');r=w.example()
             elif self.path=='/api/reopen':need(set(data)=={'bundle'},'Reopen request');r=w.opened(*bundle_inputs(decode(data['bundle'],MAX_BUNDLE)))
             elif self.path=='/api/run':need(set(data)=={'session','review'},'Run request');r=w.calculate(data['session'],data['review'])
+            elif self.path=='/api/decision':
+                need(set(data)=={'session','id','query'},'Decision request');r=w.decide(data['session'],data['id'],data['query'])
+            elif self.path=='/api/decision-restore':
+                need(set(data)=={'session','id','record'},'Decision restore request');r=w.decision_restore(data['session'],data['id'],decode(data['record'],MAX_RECORD))
+            elif self.path=='/api/decision-download':
+                need(set(data)=={'session','id','decision'},'Decision download request');return self.reply(200,w.decision_download(data['session'],data['id'],data['decision']),'application/json','OpenEnviro_Decision.json')
             elif self.path=='/api/download':
                 need(set(data)=={'session','id','kind'},'Download request');raw,mime,name=w.download(data['session'],data['id'],data['kind']);return self.reply(200,raw,mime,name)
             else:return self.reply(404,b'{}')
