@@ -1,14 +1,14 @@
 {
   "schemaVersion": 1,
   "acceptedBaseline": {
-    "commit": "d075c093c88815a83fad503396b9bc046eea4dc4d7a111813a0e232b63ae0821",
-    "tree": "18740e5c8c12de47ed70c585543730ec009e857c047b0afd086b6f16c01a9f96",
-    "sourceCount": 1110,
+    "commit": "cba6c2f617568e0d7ebe87e32341fc20dfe9da84a09a8a611e611ecdb2fdf6d6",
+    "tree": "f1c0339b34cd40bb3538bf8139cd62abf74a4475a9a9d3ea72753be19e410daa",
+    "sourceCount": 1116,
     "nativeStatus": "DEPLOYED_VERIFIED",
-    "sourceZipSha256": "927bcafaec18d8a0cbb8c2756d5ec725cd143f4fe5bd540ab41a94339cab4df7",
+    "sourceZipSha256": "74d0ae082dee33c2412d8953e2f9ac938106bb073500f9ab17bb03fac961d10f",
     "ciRuns": {
-      "web": 49423910769,
-      "sdk": 49423910543
+      "web": 49430898219,
+      "sdk": 49430898352
     },
     "typescriptTests": 4033,
     "pythonTests": 448,
@@ -16,18 +16,18 @@
     "connectTools": 27,
     "shell": "285faf96d558b92cf3917eadd5072d34",
     "sourceZipScope": "CI_DEVELOPMENT_HANDOFF",
-    "sourceArtifactId": 16825956048,
+    "sourceArtifactId": 16829267639,
     "nativeReceiptPublished": true
   },
   "increment": {
-    "name": "PR40B / OE-100 bounded browser verification lanes",
+    "name": "PR40C / OE-100 measured build capacity",
     "status": "CANDIDATE_UNTIL_EXACT_COMMIT_EVIDENCE",
     "scope": [
-      "Adopt Production Mastery 08-browser scheduling on the exact PR40A FIX1 source; three independent online/offline task groups with serial and bounded two-slot paths. Keep all 248 exact accepted names and zero warnings/exceptions per lane.",
-      "Independent Node and Python identity verification, fresh raw evidence, original CI six-minute and native deadlines; no retries or test result cache. Native respects existing shared CPU/RAM allocation.",
-      "Keep all prior mandatory gates including 42 detached Node, nine Python and six optimal plus one infeasible solver certificates. All app, model, archive, installed SDK and hosted source bytes frozen. Local Chromium navigation blocked by environment; speed not measured for this candidate."
+      "Adopt Production Mastery 01-performance build grouping and lossless literal pooling, preserving literal presentation URLs. Do not change scientific or application source, dependencies, public SDK, archives, optional studios or offline coverage.",
+      "New build identity intentionally replaces the previous byte freeze only for the PWA. Fresh exact-source static measurement must save at least 10000 offline bytes without initial raw, initial gzip or largest chunk regression. Existing hard budgets remain unchanged.",
+      "Keep the 4033 core and 248 browser identities, full native and CI gates, deterministic online/offline clean compiler replay and exact live Pages comparison. Add five compactor behavior tests and six capacity-gate tests. Local full build unavailable; candidate capacity is not established."
     ],
-    "next": "PR40C: measured application capacity optimization (Production Mastery 01 and reviewed shared-lab changes) with independent clean builds and real browser acceptance; then live owner/profile and Studio. Scientific Intelligence, live provider and external science remain open."
+    "next": "PR41: integrate the accepted owner/profile and Studio into actual static Pages with explicit project consent and revision checks. Shared lab capture refactoring belongs to that increment; Scientific Intelligence, live provider and external science remain open."
   },
   "scientific": {
     "reference": "OPEN_REFERENCE_DISCREPANCY",
@@ -35,7 +35,7 @@
     "stable": "BLOCKED_EXTERNAL_ACCEPTANCE"
   },
   "compatibility": {
-    "webBytesFrozen": true,
+    "webBytesFrozen": false,
     "archives": "V1-V9",
     "connect": "0.1.0-alpha.9 local candidate, 27 read-only tools; no registry publication",
     "publishedTagsUnchanged": true,

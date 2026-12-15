@@ -1,18 +1,18 @@
 {
   "schemaVersion": 1,
-  "reviewScope": "PR40B_CANDIDATE_SOURCE",
+  "reviewScope": "PR40C_CANDIDATE_SOURCE",
   "items": [
     {
       "id": "OE-100",
       "status": "DEPLOYED_VERIFIED",
       "dependsOn": [],
-      "scope": "Test identity, exact source evidence, separate deployment/local/backup states PR40B candidate adds exact 248-name browser lane evidence and bounded scheduling.",
+      "scope": "Test identity, exact source evidence, separate deployment/local/backup states. PR40B accepted exact 248-name browser lanes. PR40C candidate adds relative measured build capacity without changing application or solver source.",
       "findings": [
         "F07",
         "F10",
         "F13"
       ],
-      "acceptance": "Fresh complete case identities on both mandatory CI workflows and native, exact source and live bytes, verified private backup All browser identities and all lane receipts, no warnings or exceptions, unchanged deadlines and resource cap."
+      "acceptance": "Fresh complete case identities on both mandatory CI workflows and native, exact source and live bytes, verified private backup All browser identities and all lane receipts, no warnings or exceptions, unchanged deadlines and resource cap. PR40C requires a fresh new shell, >=10000 offline bytes saved, no startup or largest-chunk regression, unchanged presentation data inventory and original hard budgets; retain compiler replay and exact live byte match."
     },
     {
       "id": "OE-110",

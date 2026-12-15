@@ -2,10 +2,15 @@
 
 ## Unreleased — Development continuity and attribution
 
-### PR40B / OE-100 bounded browser verification (candidate)
+### PR40C / OE-100 measured build capacity (candidate)
+
+- Adopt the reviewed Production Mastery build-only grouping and literal table optimization. Preserve literal presentation data references, all engine and application source, archived semantics and optional studio bytes.
+- Require a new complete shell, at least 10000 offline bytes saved against PR40B, no startup raw/gzip or largest-chunk regression, fresh actual distribution measurement, clean compiler replay, and all previous browser/native/CI/Pages gates. Full candidate build is pending.
+
+### PR40B / OE-100 bounded browser verification (deployed)
 
 - Resource-bounded online/offline browser groups and serial fallback, all 248 accepted identities and strict zero warnings/exception evidence per group.
-- Preserve frozen web and studio bytes, the unified gate and all prior acceptance criteria. Candidate timing not yet verified.
+- Preserve frozen web and studio bytes, the unified gate and all prior acceptance criteria. Exact main and native receipts accepted; three CI browser lanes completed 248 identities in 173.663 seconds.
 
 ### PR40A FIX1 / OE-130 and OE-210 detached unified engineering contracts (deployed)
 
