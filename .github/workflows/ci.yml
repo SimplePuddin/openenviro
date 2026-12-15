@@ -53,7 +53,7 @@ jobs:
         run: python -B tools/development/ci_preflight.py
 
       - name: Test usability observation contracts
-        run: node --test --test-reporter=tap tools/development/ux_contract.test.mjs tools/development/browser_lane_contract.test.mjs tools/thermal_record_transport.test.mjs tools/workspace/live_studio.test.mjs tools/workspace/studio_studies.test.mjs
+        run: node --test --test-reporter=tap tools/development/ux_contract.test.mjs tools/development/browser_lane_contract.test.mjs tools/thermal_record_transport.test.mjs tools/workspace/live_studio.test.mjs tools/workspace/studio_studies.test.mjs tools/workspace/studio_facility.test.mjs
 
       - name: Verify lossless build compaction
         run: node --test --test-reporter=tap tools/workspace/compact.test.mjs
@@ -87,6 +87,36 @@ jobs:
           path: ${{ runner.temp }}/oe-preflight/report.json
           if-no-files-found: warn
           retention-days: 14
+
+      - name: Collect exact-source product quality review
+        timeout-minutes: 4
+        run: |
+          set -euo pipefail
+          mkdir "$RUNNER_TEMP/oe-review"
+          TREE=$(git rev-parse HEAD^{tree})
+          node tools/development/source_audit.mjs --root . --tree "$TREE" --out "$RUNNER_TEMP/oe-review/source.json"
+          node tools/development/browser_audit.mjs --dist apps/web/dist --tree "$TREE" --out "$RUNNER_TEMP/oe-review/browser"
+          python -B tools/development/studio_evidence.py --report "$RUNNER_TEMP/oe-review/browser/live-studio.json" --tree "$TREE" --shell apps/web/dist/openenviro-shell.json
+          git diff --name-only HEAD^ HEAD > "$RUNNER_TEMP/oe-review-changed.txt"
+          mapfile -t changed < "$RUNNER_TEMP/oe-review-changed.txt"
+          python -B tools/development/review.py --source "$RUNNER_TEMP/oe-review/source.json" --browser "$RUNNER_TEMP/oe-review/browser/report.json" --out "$RUNNER_TEMP/oe-review/review.json" --changed "${changed[@]}"
+
+      - name: Preserve synthetic product quality evidence
+        uses: actions/upload-artifact@v7
+        with:
+          name: quality-review
+          path: ${{ runner.temp }}/oe-review
+          if-no-files-found: error
+          retention-days: 30
+
+      - name: Preserve failed synthetic review evidence
+        if: failure()
+        uses: actions/upload-artifact@v7
+        with:
+          name: quality-review-failure
+          path: ${{ runner.temp }}/oe-review
+          if-no-files-found: warn
+          retention-days: 7
 
       - name: Compile all studio variants in one TypeScript program
         run: node tools/studios/build_studios.mjs . "$RUNNER_TEMP/OpenEnviro_City_Thermal_Studio.html" "$RUNNER_TEMP/OpenEnviro_Material_Routing_Studio.html" "$RUNNER_TEMP/OpenEnviro_Connected_Material_Workspace.html"
@@ -154,36 +184,6 @@ jobs:
           node tools/verify_web_release.mjs | tee "$RUNNER_TEMP/oe-browser.log"
           python -B tools/development/browser_gate_evidence.py "$RUNNER_TEMP/oe-browser.log" --shell-file apps/web/dist/openenviro-shell.json --max-seconds 360
 
-      - name: Collect exact-source product quality review
-        timeout-minutes: 4
-        run: |
-          set -euo pipefail
-          mkdir "$RUNNER_TEMP/oe-review"
-          TREE=$(git rev-parse HEAD^{tree})
-          node tools/development/source_audit.mjs --root . --tree "$TREE" --out "$RUNNER_TEMP/oe-review/source.json"
-          node tools/development/browser_audit.mjs --dist apps/web/dist --tree "$TREE" --out "$RUNNER_TEMP/oe-review/browser"
-          python -B tools/development/studio_evidence.py --report "$RUNNER_TEMP/oe-review/browser/live-studio.json" --tree "$TREE" --shell apps/web/dist/openenviro-shell.json
-          git diff --name-only HEAD^ HEAD > "$RUNNER_TEMP/oe-review-changed.txt"
-          mapfile -t changed < "$RUNNER_TEMP/oe-review-changed.txt"
-          python -B tools/development/review.py --source "$RUNNER_TEMP/oe-review/source.json" --browser "$RUNNER_TEMP/oe-review/browser/report.json" --out "$RUNNER_TEMP/oe-review/review.json" --changed "${changed[@]}"
-
-      - name: Preserve synthetic product quality evidence
-        uses: actions/upload-artifact@v7
-        with:
-          name: quality-review
-          path: ${{ runner.temp }}/oe-review
-          if-no-files-found: error
-          retention-days: 30
-
-      - name: Preserve failed synthetic review evidence
-        if: failure()
-        uses: actions/upload-artifact@v7
-        with:
-          name: quality-review-failure
-          path: ${{ runner.temp }}/oe-review
-          if-no-files-found: warn
-          retention-days: 7
-
       - name: Create exact-commit development handoff
         if: github.event_name != 'pull_request' && (github.ref == 'refs/heads/main' || startsWith(github.ref, 'refs/heads/candidate/'))
         run: python -B tools/development/evidence.py --root . --commit "$GITHUB_SHA" --ts-log "$RUNNER_TEMP/oe-typescript.tap" --ts-events "$RUNNER_TEMP/oe-core-events.jsonl" --ts-identity "$RUNNER_TEMP/oe-core-identity.json" --browser-log "$RUNNER_TEMP/oe-browser.log" --out "$RUNNER_TEMP/oe-handoff"
@@ -230,7 +230,7 @@ jobs:
       - name: Verify clean source and portable tooling
         run: python -B tools/development/ci_preflight.py
       - name: Test usability observation contracts
-        run: node --test --test-reporter=tap tools/development/ux_contract.test.mjs tools/development/browser_lane_contract.test.mjs tools/thermal_record_transport.test.mjs tools/workspace/live_studio.test.mjs tools/workspace/studio_studies.test.mjs
+        run: node --test --test-reporter=tap tools/development/ux_contract.test.mjs tools/development/browser_lane_contract.test.mjs tools/thermal_record_transport.test.mjs tools/workspace/live_studio.test.mjs tools/workspace/studio_studies.test.mjs tools/workspace/studio_facility.test.mjs
 
   compiler-lab:
     name: Linux locked npm replay (no redistribution)

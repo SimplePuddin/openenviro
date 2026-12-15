@@ -131,6 +131,13 @@ The initial capacity candidate passed both candidate CI workflows, including the
 
 PR40C FIX1 accepted (main CI/CD 49454394497 and SDK Readiness 49454394416). PR41A accepted by exact main runs 49470132869 and 49470132922 and native receipt. The lazy city Decision Studio shares the existing owner, explicit approval, revision and V1 checkpoint. The observed Linux process crash in the initial SDK candidate run did not produce a numerical mismatch; its second run passed without source changes. This is not a diagnosed runtime defect.
 
-### PR41B candidate: local study drafts and screening
+### PR41B deployed: local study drafts and screening
 
 [Saved studies and allocation screening](docs/development/PR41B_STUDIO_STUDIES.md) extend the live Studio without a second owner, new dependency or scientific solver migration. The new saved draft library does not replace the city checkpoint. Whole-plant profile and constrained economic optimization remain next; all previous gates remain mandatory.
+
+
+PR41B accepted by exact main CI/CD 49524458705 and SDK Readiness 49524458907 with native receipt. The accepted capacity report measures 1,170,433 offline bytes; earlier hard limits and relative capacity gate remain unchanged.
+
+### PR41C candidate: facility cost planning
+
+[Facility profile and bounded cost planning](docs/development/PR41C_FACILITY_COST.md) exposes the existing grid decision solver in the Studio. The two-option design-day screening is deliberately separate from detailed process design and the scientific multi-year MILP. All existing gates and exact-source acceptance remain mandatory.
