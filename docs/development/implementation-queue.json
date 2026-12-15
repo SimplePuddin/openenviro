@@ -1,6 +1,6 @@
 {
   "schemaVersion": 1,
-  "reviewScope": "PR41A_CANDIDATE_SOURCE",
+  "reviewScope": "PR41B_CANDIDATE_SOURCE",
   "items": [
     {
       "id": "OE-100",
@@ -50,11 +50,11 @@
       "dependsOn": [
         "OE-120"
       ],
-      "scope": "PR37A\u2013E deployed: city owner, locked revisioned explicit checkpoints, compensated V2-V7 lab operations and external city edit consent. Durable whole-live ledger, uncoordinated writers, detached V8/V9 and provider integration remain open. PR40A FIX1 deployed adds detached revisioned runs, proposal and journal replay, expert profile snapshots. No live owner migration. PR41A candidate exposes existing city owner through a lazy Decision Studio; city-only checkpoint, no whole-lab migration.",
+      "scope": "PR37A–E deployed: city owner, locked revisioned explicit checkpoints, compensated V2-V7 lab operations and external city edit consent. Durable whole-live ledger, uncoordinated writers, detached V8/V9 and provider integration remain open. PR40A FIX1 deployed adds detached revisioned runs, proposal and journal replay, expert profile snapshots. No live owner migration. PR41A deployed exposes existing city owner through a lazy Decision Studio; city-only checkpoint, no whole-lab migration. PR41B candidate adds four revision-locked city study drafts; no independent live owner or automatic full-plant persistence.",
       "findings": [
         "F08"
       ],
-      "acceptance": "Exact accepted receipts for the bounded slices, prior archive and browser compatibility; durable ACID and provider integration require separate evidence. Detached contract gate is additive; live authority and durable product integration remain open. Add exact Studio tasks, independent mass oracle and stale/undo checks."
+      "acceptance": "Exact accepted receipts for the bounded slices, prior archive and browser compatibility; durable ACID and provider integration require separate evidence. Detached contract gate is additive; live authority and durable product integration remain open. Add exact Studio tasks, independent mass oracle and stale/undo checks. Require explicit review-only opening, stale-basis consent, unchanged live revision, incomplete/offline draft recovery and independent linked-input oracle."
     },
     {
       "id": "OE-210",
@@ -62,11 +62,11 @@
       "dependsOn": [
         "OE-130"
       ],
-      "scope": "PR38A-F and PR39A-H deployed: local validated staging, guided upstream routing/network and verified complete/partial studies. PR39I adds a two-product mode to the existing connected/MRF engine with separate target components, explicit outlet classification and exact local source preservation. Multi-facility guided editing, broader residue destinations, reports, live ownership and external science remain open. PR39I accepted. PR40A FIX1 deployed with detached optimization, ownership and assistant contracts, not a hosted feature. PR41A candidate adds city allocation review and explicit owner approval, not full plant optimisation or scientific AI.",
+      "scope": "PR38A-F and PR39A-H deployed: local validated staging, guided upstream routing/network and verified complete/partial studies. PR39I adds a two-product mode to the existing connected/MRF engine with separate target components, explicit outlet classification and exact local source preservation. Multi-facility guided editing, broader residue destinations, reports, live ownership and external science remain open. PR39I accepted. PR40A FIX1 deployed with detached optimization, ownership and assistant contracts, not a hosted feature. PR41A deployed adds city allocation review and explicit owner approval, not full plant optimisation or scientific AI. PR41B candidate adds bounded design-year allocation ceiling screening, not economic optimization or plant capacity.",
       "findings": [
         "F09"
       ],
-      "acceptance": "63 emitted own-project checks, 42 actual browser tasks, 99 layouts, 25 download completion receipts and four exact selected original byte checks; 11 emitted launcher checks, 16 hosted browser tasks, nine launcher layouts, all previous gates and unchanged solver/archive/PWA budgets. Additionally require PR40A exact detached gate; all previous checks remain. FIX1 pins actual nine Python unittest identities, including zero non-passing outcomes."
+      "acceptance": "63 emitted own-project checks, 42 actual browser tasks, 99 layouts, 25 download completion receipts and four exact selected original byte checks; 11 emitted launcher checks, 16 hosted browser tasks, nine launcher layouts, all previous gates and unchanged solver/archive/PWA budgets. Additionally require PR40A exact detached gate; all previous checks remain. FIX1 pins actual nine Python unittest identities, including zero non-passing outcomes. Require all prior Studio browser tasks plus five added tasks, 18 locale/viewport states, five hashed screenshots, minimum whole-percent allocation checked against an independent mass oracle."
     },
     {
       "id": "OE-220",

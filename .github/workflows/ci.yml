@@ -53,7 +53,7 @@ jobs:
         run: python -B tools/development/ci_preflight.py
 
       - name: Test usability observation contracts
-        run: node --test --test-reporter=tap tools/development/ux_contract.test.mjs tools/development/browser_lane_contract.test.mjs tools/thermal_record_transport.test.mjs tools/workspace/live_studio.test.mjs
+        run: node --test --test-reporter=tap tools/development/ux_contract.test.mjs tools/development/browser_lane_contract.test.mjs tools/thermal_record_transport.test.mjs tools/workspace/live_studio.test.mjs tools/workspace/studio_studies.test.mjs
 
       - name: Verify lossless build compaction
         run: node --test --test-reporter=tap tools/workspace/compact.test.mjs
@@ -230,7 +230,7 @@ jobs:
       - name: Verify clean source and portable tooling
         run: python -B tools/development/ci_preflight.py
       - name: Test usability observation contracts
-        run: node --test --test-reporter=tap tools/development/ux_contract.test.mjs tools/development/browser_lane_contract.test.mjs tools/thermal_record_transport.test.mjs tools/workspace/live_studio.test.mjs
+        run: node --test --test-reporter=tap tools/development/ux_contract.test.mjs tools/development/browser_lane_contract.test.mjs tools/thermal_record_transport.test.mjs tools/workspace/live_studio.test.mjs tools/workspace/studio_studies.test.mjs
 
   compiler-lab:
     name: Linux locked npm replay (no redistribution)

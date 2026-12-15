@@ -126,3 +126,11 @@ PR40B accepted by exact main runs 49430898219 and 49430898352 and maintainer-nat
 Adopt the Production Mastery 01 performance slice and relative [capacity acceptance](docs/development/capacity.md). All core, browser, studio, detached contract and compiler gates remain. The old PWA shell changes intentionally; no application/scientific source, archive format or SDK change. Next: owner/profile and live Studio integration, then Scientific Intelligence.
 
 The initial capacity candidate passed both candidate CI workflows, including the full thermal replay and 62,230 offline bytes saved. Native thermal record reopen failed; FIX1 uses strict original download and selection evidence with real application replay and no weakened gates. Do not promote until fresh acceptance.
+
+### PR41A deployed: live Decision Studio
+
+PR40C FIX1 accepted (main CI/CD 49454394497 and SDK Readiness 49454394416). PR41A accepted by exact main runs 49470132869 and 49470132922 and native receipt. The lazy city Decision Studio shares the existing owner, explicit approval, revision and V1 checkpoint. The observed Linux process crash in the initial SDK candidate run did not produce a numerical mismatch; its second run passed without source changes. This is not a diagnosed runtime defect.
+
+### PR41B candidate: local study drafts and screening
+
+[Saved studies and allocation screening](docs/development/PR41B_STUDIO_STUDIES.md) extend the live Studio without a second owner, new dependency or scientific solver migration. The new saved draft library does not replace the city checkpoint. Whole-plant profile and constrained economic optimization remain next; all previous gates remain mandatory.
