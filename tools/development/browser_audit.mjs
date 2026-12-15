@@ -9,6 +9,7 @@ import {join,resolve,extname} from 'node:path'
 import {tmpdir} from 'node:os'
 import {parseArgs} from 'node:util'
 import {inspectControls, summarize, assessWaste, auditStatus} from './ux_contract.mjs'
+import {verifyLiveStudio} from '../workspace/live_studio_browser.mjs'
 const {values}=parseArgs({options:{dist:{type:'string'},out:{type:'string'},tree:{type:'string'}}})
 assert.ok(values.dist&&values.out&&/^[0-9a-f]{64}$/.test(values.tree||''),'dist, out, exact source tree required')
 const dist=resolve(values.dist),out=resolve(values.out)
@@ -57,6 +58,7 @@ try{
  await fill('#waste-rate','1.234,5','Ambiguous decimal');const rejected=await until(()=>evaluate('document.querySelector("#waste-rate")?.getAttribute("aria-invalid")==="true"'),'invalid decimal indication');taskResults.push({id:'reject-ambiguous',status:rejected?'PASS':'FAIL',expected:'aria-invalid true'});await screenshot('waste-invalid-tr');await fill('#waste-rate','1,25','Corrected decimal')
  await viewport(390,844);await evaluate('document.querySelector("#waste-lab").scrollIntoView({block:"start",behavior:"instant"})');await observe('waste-mobile-tr','tr','#waste-lab')
  await viewport(320,720);await evaluate('document.querySelector("#waste-lab").scrollIntoView({block:"start",behavior:"instant"})');await observe('waste-narrow-tr','tr','#waste-lab')
+ await verifyLiveStudio({evaluate,send,viewport,click,fill,until,sleep,out,tree:values.tree,shell,origin})
  const report={schemaVersion:1,scope:'SCRIPTED_BROWSER_OBSERVATIONS',sourceTree:values.tree,shell:shell.version,provider:'deterministic-cdp',humanParticipants:0,llmExecutions:0,status:auditStatus(taskResults,exceptions,externalRequests),observations,taskResults,steps,images,externalRequests,uncaughtExceptions:exceptions.length,limitations:['Scripted selector-assisted tasks; not human usability or independent AI-agent research.','Visible label, unit and source signals are heuristics, not full accessibility or provenance validation.','Timing and number of actions are not human completion time or success-rate estimates.']}
  await writeFile(join(out,'report.json'),JSON.stringify(report,null,2)+'\n',{flag:'wx'});console.log('UX audit',report.status,observations.map(o=>`${o.id}:${o.counts.controls}/${o.counts.numeric} numeric`).join(', '));assert.equal(report.status,'PASS')
 }catch(e){await writeFile(join(out,'failure.json'),JSON.stringify({scope:'SCRIPTED_BROWSER_OBSERVATIONS',status:'FAIL',message:String(e.message).slice(0,400),steps,taskResults,observations,externalRequests,uncaughtExceptions:exceptions.length},null,2)+'\n',{flag:'wx'});throw e}

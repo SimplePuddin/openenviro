@@ -53,7 +53,7 @@ jobs:
         run: python -B tools/development/ci_preflight.py
 
       - name: Test usability observation contracts
-        run: node --test --test-reporter=tap tools/development/ux_contract.test.mjs tools/development/browser_lane_contract.test.mjs tools/thermal_record_transport.test.mjs
+        run: node --test --test-reporter=tap tools/development/ux_contract.test.mjs tools/development/browser_lane_contract.test.mjs tools/thermal_record_transport.test.mjs tools/workspace/live_studio.test.mjs
 
       - name: Verify lossless build compaction
         run: node --test --test-reporter=tap tools/workspace/compact.test.mjs
@@ -162,6 +162,7 @@ jobs:
           TREE=$(git rev-parse HEAD^{tree})
           node tools/development/source_audit.mjs --root . --tree "$TREE" --out "$RUNNER_TEMP/oe-review/source.json"
           node tools/development/browser_audit.mjs --dist apps/web/dist --tree "$TREE" --out "$RUNNER_TEMP/oe-review/browser"
+          python -B tools/development/studio_evidence.py --report "$RUNNER_TEMP/oe-review/browser/live-studio.json" --tree "$TREE" --shell apps/web/dist/openenviro-shell.json
           git diff --name-only HEAD^ HEAD > "$RUNNER_TEMP/oe-review-changed.txt"
           mapfile -t changed < "$RUNNER_TEMP/oe-review-changed.txt"
           python -B tools/development/review.py --source "$RUNNER_TEMP/oe-review/source.json" --browser "$RUNNER_TEMP/oe-review/browser/report.json" --out "$RUNNER_TEMP/oe-review/review.json" --changed "${changed[@]}"
@@ -229,7 +230,7 @@ jobs:
       - name: Verify clean source and portable tooling
         run: python -B tools/development/ci_preflight.py
       - name: Test usability observation contracts
-        run: node --test --test-reporter=tap tools/development/ux_contract.test.mjs tools/development/browser_lane_contract.test.mjs tools/thermal_record_transport.test.mjs
+        run: node --test --test-reporter=tap tools/development/ux_contract.test.mjs tools/development/browser_lane_contract.test.mjs tools/thermal_record_transport.test.mjs tools/workspace/live_studio.test.mjs
 
   compiler-lab:
     name: Linux locked npm replay (no redistribution)

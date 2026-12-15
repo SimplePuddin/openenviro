@@ -10,6 +10,7 @@ import ScenarioManager from "./ScenarioManager"
 import GuidedProjectEntry from "./GuidedProjectEntry"
 import ProjectWorkspaceEntry from './ProjectWorkspaceEntry'
 import EngineeringWorkspaceEntry from './EngineeringWorkspaceEntry'
+import UnifiedStudioEntry from './UnifiedStudioEntry'
 import { projectEntryCopy } from "../projectEntryCopy"
 import EngineeringField from './EngineeringField'
 import { parameterFields, guidedUnitLabel } from '../parameterFieldCopy'
@@ -44,6 +45,7 @@ export function CityEditor(){
     <p className="lab-description">{oeText("Independent labs preserve their local inputs. Connected City shares one validated city scenario. Engineering-specific settings such as vehicle sizes, feed chemistry, geometry and gas recovery remain editable in the relevant lab.")}</p>
     <div className="lab-actions"><button type="button" aria-pressed={state.mode==="independent"} onClick={()=>setMode("independent")}>{oeText("Independent Labs")}</button><button type="button" aria-pressed={state.mode==="connected"} onClick={()=>setMode("connected")}>{oeText("Connected City")}</button></div>
     <p role="status">{oeText("Active mode: ")}<strong>{state.mode==="connected"?oeText("Connected City"):oeText("Independent Labs")}</strong>{oeText(" · committed scenario: ")}{state.result.scenario.name} ({state.result.scenario.designYear})</p>
+    <UnifiedStudioEntry onApply={(scenario,document,expectedRevision)=>{if(dirty&&!window.confirm(guide.confirm))return false;setDraft(cityScenarioDraft(apply(scenario,{document,expectedRevision})));setError('');setNotice('');return true}} onNavigate={(direction,expectedRevision)=>{if(dirty&&!window.confirm(guide.confirm))return false;setDraft(cityScenarioDraft(navigate(direction,expectedRevision)));setError('');setNotice('');return true}}/>
     <GuidedProjectEntry onApply={(scenario,guidedDraft)=>{if(dirty&&!window.confirm(guide.confirm))return false;setDraft(cityScenarioDraft(apply(scenario,{guidedDraft})));setError("");setNotice(guide.applied);return true}}/>
     <ProjectWorkspaceEntry onApply={(scenario,document,expectedRevision)=>{if(dirty&&!window.confirm(guide.confirm))return false;setDraft(cityScenarioDraft(apply(scenario,{document,expectedRevision})));setError('');setNotice('');return true}} onNavigate={(direction,expectedRevision)=>{if(dirty&&!window.confirm(guide.confirm))return false;setDraft(cityScenarioDraft(navigate(direction,expectedRevision)));setError('');setNotice('');return true}}/>
     <EngineeringWorkspaceEntry onApply={(scenario,document,expectedRevision,commitModels)=>{if(dirty&&!window.confirm(guide.confirm))return false;commitModels(()=>{const proposal=prepareApply(scenario,{document,expectedRevision}),next=cityScenarioDraft(proposal.scenario);return()=>{proposal.commit();setDraft(next)}});setError('');setNotice('');return true}}/>

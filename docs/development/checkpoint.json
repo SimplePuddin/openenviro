@@ -1,34 +1,34 @@
 {
   "schemaVersion": 1,
   "acceptedBaseline": {
-    "commit": "cba6c2f617568e0d7ebe87e32341fc20dfe9da84a09a8a611e611ecdb2fdf6d6",
-    "tree": "f1c0339b34cd40bb3538bf8139cd62abf74a4475a9a9d3ea72753be19e410daa",
-    "sourceCount": 1116,
+    "commit": "688784ea707b702e024052387bc9fed9c6a7e913ed4f53cb6073072f0b214289",
+    "tree": "31880edb70b1e19e8d039ee96de54147ec70320c3320a22951e655363390a079",
+    "sourceCount": 1122,
     "nativeStatus": "DEPLOYED_VERIFIED",
-    "sourceZipSha256": "74d0ae082dee33c2412d8953e2f9ac938106bb073500f9ab17bb03fac961d10f",
+    "sourceZipSha256": "1ebb8f8b5909aab337bf631a08ad56d876299045168fd546dd1c8a34b995fa17",
     "ciRuns": {
-      "web": 49430898219,
-      "sdk": 49430898352
+      "web": 49454394497,
+      "sdk": 49454394416
     },
     "typescriptTests": 4033,
     "pythonTests": 448,
     "browserChecks": 248,
     "connectTools": 27,
-    "shell": "285faf96d558b92cf3917eadd5072d34",
+    "shell": "3a36183675423e85885ac315ec3ea5b9",
     "sourceZipScope": "CI_DEVELOPMENT_HANDOFF",
-    "sourceArtifactId": 16829267639,
+    "sourceArtifactId": 16839018050,
     "nativeReceiptPublished": true
   },
   "increment": {
-    "name": "PR40C FIX1 / OE-100 measured build capacity and exact thermal record transport",
+    "name": "PR41A / OE-130 and OE-210 live city decision studio",
     "status": "CANDIDATE_UNTIL_EXACT_COMMIT_EVIDENCE",
     "scope": [
-      "Adopt Production Mastery 01-performance build grouping and lossless literal pooling, preserving literal presentation URLs. Do not change scientific or application source, dependencies, public SDK, archives, optional studios or offline coverage.",
-      "New build identity intentionally replaces the previous byte freeze only for the PWA. Fresh exact-source static measurement must save at least 10000 offline bytes without initial raw, initial gzip or largest chunk regression. Existing hard budgets remain unchanged.",
-      "Keep the 4033 core and 248 browser identities, full native and CI gates, deterministic online/offline clean compiler replay and exact live Pages comparison. Add five compactor behavior tests and six capacity-gate tests. Local full build unavailable; candidate capacity is not established.",
-      "Initial candidate 2e0a98bc... passed both candidate CI runs (49438639992, 49438640031), with 62230 offline bytes saved, but native serial thermal reopen failed. FIX1 preserves original app/build source and strengthens exact download completion, original browser-selected SHA-256 and valid/corrupt application outcomes. No root cause asserted without actual native panel error; fresh full acceptance required."
+      "Adapt Production Mastery guided/expert workflow to existing single CityProvider owner; current project only. Lazy accessible decision workspace, actual wet-mass allocation and deterministic unified kernel comparison. No external provider or second owner.",
+      "Use existing revision and dirty-draft guards; explicit approval, undo/redo, existing shared city checkpoint and V1 archive export. No whole-lab persistence or silent connection of independent labs.",
+      "Require nine controller cases, eight real browser tasks, nine locale/viewport layouts, three screenshot hashes and independent evidence verifier. Keep 4033 core identities, 248 original browser checks, all scientific and hosted archive acceptance and measured capacity budgets.",
+      "Local Node22 controller and evidence tests only; locked Node24 build, real browser and exact CI/native acceptance remain mandatory."
     ],
-    "next": "PR41: integrate the accepted owner/profile and Studio into actual static Pages with explicit project consent and revision checks. Shared lab capture refactoring belongs to that increment; Scientific Intelligence, live provider and external science remain open."
+    "next": "PR41B: integrate profile persistence and connected model inputs, then real optimisation UI with verified scenario provenance; Scientific Intelligence and live LLM remain pending. Do not advance from failed gates."
   },
   "scientific": {
     "reference": "OPEN_REFERENCE_DISCREPANCY",

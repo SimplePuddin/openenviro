@@ -1,6 +1,6 @@
 {
   "schemaVersion": 1,
-  "reviewScope": "PR40C_FIX1_CANDIDATE_SOURCE",
+  "reviewScope": "PR41A_CANDIDATE_SOURCE",
   "items": [
     {
       "id": "OE-100",
@@ -50,11 +50,11 @@
       "dependsOn": [
         "OE-120"
       ],
-      "scope": "PR37A–E deployed: city owner, locked revisioned explicit checkpoints, compensated V2-V7 lab operations and external city edit consent. Durable whole-live ledger, uncoordinated writers, detached V8/V9 and provider integration remain open. PR40A FIX1 deployed adds detached revisioned runs, proposal and journal replay, expert profile snapshots. No live owner migration.",
+      "scope": "PR37A\u2013E deployed: city owner, locked revisioned explicit checkpoints, compensated V2-V7 lab operations and external city edit consent. Durable whole-live ledger, uncoordinated writers, detached V8/V9 and provider integration remain open. PR40A FIX1 deployed adds detached revisioned runs, proposal and journal replay, expert profile snapshots. No live owner migration. PR41A candidate exposes existing city owner through a lazy Decision Studio; city-only checkpoint, no whole-lab migration.",
       "findings": [
         "F08"
       ],
-      "acceptance": "Exact accepted receipts for the bounded slices, prior archive and browser compatibility; durable ACID and provider integration require separate evidence. Detached contract gate is additive; live authority and durable product integration remain open."
+      "acceptance": "Exact accepted receipts for the bounded slices, prior archive and browser compatibility; durable ACID and provider integration require separate evidence. Detached contract gate is additive; live authority and durable product integration remain open. Add exact Studio tasks, independent mass oracle and stale/undo checks."
     },
     {
       "id": "OE-210",
@@ -62,7 +62,7 @@
       "dependsOn": [
         "OE-130"
       ],
-      "scope": "PR38A-F and PR39A-H deployed: local validated staging, guided upstream routing/network and verified complete/partial studies. PR39I adds a two-product mode to the existing connected/MRF engine with separate target components, explicit outlet classification and exact local source preservation. Multi-facility guided editing, broader residue destinations, reports, live ownership and external science remain open. PR39I accepted. PR40A FIX1 deployed with detached optimization, ownership and assistant contracts, not a hosted feature.",
+      "scope": "PR38A-F and PR39A-H deployed: local validated staging, guided upstream routing/network and verified complete/partial studies. PR39I adds a two-product mode to the existing connected/MRF engine with separate target components, explicit outlet classification and exact local source preservation. Multi-facility guided editing, broader residue destinations, reports, live ownership and external science remain open. PR39I accepted. PR40A FIX1 deployed with detached optimization, ownership and assistant contracts, not a hosted feature. PR41A candidate adds city allocation review and explicit owner approval, not full plant optimisation or scientific AI.",
       "findings": [
         "F09"
       ],

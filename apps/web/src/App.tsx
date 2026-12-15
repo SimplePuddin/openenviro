@@ -113,7 +113,7 @@ function AppContent() {
           <p className="eyebrow">{t.eyebrow}</p>
           <h1 id="oe-workspace-title">{t.heading}</h1>
           <p className="description">{t.subheading}</p>
-          <div className="oe-hero-actions"><a href="#oe-guided-start">{projectEntryCopy(language).title}</a><a href="#oe-engineering-labs">{t.modelsAction}</a></div>
+          <div className="oe-hero-actions"><a href="#oe-guided-start">{projectEntryCopy(language).title}</a><a href="#oe-unified-entry">{language==='tr'?'Karar stüdyosu':language==='de'?'Entscheidungsstudio':'Decision studio'} →</a><a href="#oe-engineering-labs">{t.modelsAction}</a></div>
         </div>
         <svg className="oe-hero-art" aria-hidden="true" viewBox="0 0 200 200" fill="none" stroke="currentColor" strokeWidth="1.3">
           <circle cx="100" cy="100" r="86" opacity=".18"/><circle cx="100" cy="100" r="65" opacity=".34"/><circle cx="100" cy="100" r="43" opacity=".55"/>
