@@ -2,7 +2,12 @@
 
 ## Unreleased — Development continuity and attribution
 
-### PR40A FIX1 / OE-130 and OE-210 detached unified engineering contracts (candidate)
+### PR40B / OE-100 bounded browser verification (candidate)
+
+- Resource-bounded online/offline browser groups and serial fallback, all 248 accepted identities and strict zero warnings/exception evidence per group.
+- Preserve frozen web and studio bytes, the unified gate and all prior acceptance criteria. Candidate timing not yet verified.
+
+### PR40A FIX1 / OE-130 and OE-210 detached unified engineering contracts (deployed)
 
 - Integrate selected revisioned project, profile, ownership, optimizer and local assistant source modules from Production Mastery. Capture a validated snapshot before asynchronous profile export.
 - FIX1: capture exact Python unittest identities instead of parsing platform-dependent human test output. Keep all nine tests and hash the raw diagnostic log.

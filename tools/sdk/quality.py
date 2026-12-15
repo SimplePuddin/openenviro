@@ -283,10 +283,11 @@ def web_gate(root,out,*,browser,reuse_preflight=None,test_workers=None):
     count=identity['tests']; require(count>=BASE_TS,'Node test baseline failed')
     browser_checks=0
     if browser:
-        browser_result=run(['node',root/'tools/verify_web_release.mjs'],root,log=out/'browser.log',timeout=1200)
-        match=re.search(r'OPENENVIRO BROWSER GATE PASS: (\d+) checks; (\d+) responsive audit warning\(s\)\.',browser_result.stdout)
-        require(match is not None and int(match[1])>=10 and int(match[2])==0,'Browser gate evidence missing or responsive warnings present')
-        browser_checks=int(match[1])
+        from task_runner import worker_budget
+        from browser_gate_evidence import verify_browser_gate_log
+        limit=min(3,test_workers if test_workers is not None else worker_budget())
+        browser_result=run(['node',root/'tools/verify_web_release.mjs'],root,log=out/'browser.log',timeout=1200,env={**clean_env(),'OPENENVIRO_BROWSER_MAX_LANES':str(limit)})
+        browser_checks=verify_browser_gate_log(browser_result.stdout,expected_shell=shell['version'],max_lanes=limit)['checks']
     archive=out/'openenviro-web-candidate.zip'
     with zipfile.ZipFile(archive,'w',compression=zipfile.ZIP_DEFLATED,compresslevel=9) as z:
         for p in sorted(dist.rglob('*')):

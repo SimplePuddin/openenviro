@@ -53,7 +53,7 @@ jobs:
         run: python -B tools/development/ci_preflight.py
 
       - name: Test usability observation contracts
-        run: node --test tools/development/ux_contract.test.mjs
+        run: node --test --test-reporter=tap tools/development/ux_contract.test.mjs tools/development/browser_lane_contract.test.mjs
 
       - name: Check code quality
         run: npm --prefix apps/web run lint
@@ -137,6 +137,7 @@ jobs:
         run: |
           set -o pipefail
           node tools/verify_web_release.mjs | tee "$RUNNER_TEMP/oe-browser.log"
+          python -B tools/development/browser_gate_evidence.py "$RUNNER_TEMP/oe-browser.log" --shell-file apps/web/dist/openenviro-shell.json --max-seconds 360
 
       - name: Collect exact-source product quality review
         timeout-minutes: 4
@@ -213,7 +214,7 @@ jobs:
       - name: Verify clean source and portable tooling
         run: python -B tools/development/ci_preflight.py
       - name: Test usability observation contracts
-        run: node --test --test-reporter=tap tools/development/ux_contract.test.mjs
+        run: node --test --test-reporter=tap tools/development/ux_contract.test.mjs tools/development/browser_lane_contract.test.mjs
 
   compiler-lab:
     name: Linux locked npm replay (no redistribution)

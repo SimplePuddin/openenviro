@@ -1,14 +1,14 @@
 {
   "schemaVersion": 1,
   "acceptedBaseline": {
-    "commit": "28f4f4e22ad125235ac13bc173146bea5ece7fb1059c3d036f474e43374d4819",
-    "tree": "4b116783c7917facd9158a184ccb45439e74eb0e24977a55c1b96ea6c0f27069",
-    "sourceCount": 1076,
+    "commit": "d075c093c88815a83fad503396b9bc046eea4dc4d7a111813a0e232b63ae0821",
+    "tree": "18740e5c8c12de47ed70c585543730ec009e857c047b0afd086b6f16c01a9f96",
+    "sourceCount": 1110,
     "nativeStatus": "DEPLOYED_VERIFIED",
-    "sourceZipSha256": "683e12b18c87e64cbd6874c2a05a8e7f41a187ecc602fce94b55c2a6dece2b0c",
+    "sourceZipSha256": "927bcafaec18d8a0cbb8c2756d5ec725cd143f4fe5bd540ab41a94339cab4df7",
     "ciRuns": {
-      "web": 49212108580,
-      "sdk": 49212108534
+      "web": 49423910769,
+      "sdk": 49423910543
     },
     "typescriptTests": 4033,
     "pythonTests": 448,
@@ -16,19 +16,18 @@
     "connectTools": 27,
     "shell": "285faf96d558b92cf3917eadd5072d34",
     "sourceZipScope": "CI_DEVELOPMENT_HANDOFF",
-    "sourceArtifactId": 16717491202,
+    "sourceArtifactId": 16825956048,
     "nativeReceiptPublished": true
   },
   "increment": {
-    "name": "PR40A FIX1 / OE-130 and OE-210 detached unified engineering contracts",
+    "name": "PR40B / OE-100 bounded browser verification lanes",
     "status": "CANDIDATE_UNTIL_EXACT_COMMIT_EVIDENCE",
     "scope": [
-      "Integrate selected Production Mastery 02-unified, 03-decision, 04-intelligence and 09-persistence source contracts without their experimental browser UI, build and WASM adapters. Add profile snapshot regression and exact gate receipts.",
-      "Detached versioned project runs, ownership views, proposals, audit/recovery, expert profiles, synthetic optimization and offline assistant context. No change to existing engine source, PWA, hosted studios, installed SDK or 27 Connect tool exports.",
-      "Require 42 exact Node cases, nine Python optimizer tests, six bounded HiGHS optimal certificates and one infeasibility certificate, independent SDK replay and real offline planner invocation in native and CI gates. Preserve all PR39I quality and exact asset checks.",
-      "FIX1 replaces native Python text-summary parsing with real unittest result identities and strict structured evidence; retain all nine optimizer tests and raw human logs. Original native summary-format cause is unconfirmed. Fresh native and CI gates required."
+      "Adopt Production Mastery 08-browser scheduling on the exact PR40A FIX1 source; three independent online/offline task groups with serial and bounded two-slot paths. Keep all 248 exact accepted names and zero warnings/exceptions per lane.",
+      "Independent Node and Python identity verification, fresh raw evidence, original CI six-minute and native deadlines; no retries or test result cache. Native respects existing shared CPU/RAM allocation.",
+      "Keep all prior mandatory gates including 42 detached Node, nine Python and six optimal plus one infeasible solver certificates. All app, model, archive, installed SDK and hosted source bytes frozen. Local Chromium navigation blocked by environment; speed not measured for this candidate."
     ],
-    "next": "PR40B: evaluate measured capacity and browser critical path against PR40A; then integrate owner/profile and Production Mastery Studio with real static Pages tests. Scientific Intelligence remains detached pending source and model acceptance; live provider and external scientific acceptance remain open."
+    "next": "PR40C: measured application capacity optimization (Production Mastery 01 and reviewed shared-lab changes) with independent clean builds and real browser acceptance; then live owner/profile and Studio. Scientific Intelligence, live provider and external science remain open."
   },
   "scientific": {
     "reference": "OPEN_REFERENCE_DISCREPANCY",

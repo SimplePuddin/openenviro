@@ -113,3 +113,7 @@ Integrate the selected detached Production Mastery source contracts before chang
 ### PR40A FIX1 candidate: strict Python outcome evidence
 
 The native detached gate stopped on Python textual summary verification. FIX1 preserves every existing test and uses a machine-readable result bound to the nine optimizer identities; human output is retained separately. No product, scientific or budget change relative to PR40A. PR40B remains blocked until fresh exact-source acceptance.
+
+### PR40B candidate: bounded browser lanes
+
+PR40A FIX1 accepted by main runs 49423910769 and 49423910543 and exact native receipt. Adopt the Production Mastery browser scheduling slice; see [browser throughput and evidence](docs/development/browser-lanes.md). Keep the exact application bytes and all previous tests, including detached contracts. Next: capacity optimization, live Studio integration and then Scientific Intelligence.

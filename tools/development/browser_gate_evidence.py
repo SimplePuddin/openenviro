@@ -1,0 +1,80 @@
+"""Verify fresh browser output independently of the Node worker aggregator."""
+from __future__ import annotations
+import argparse
+import hashlib
+import json
+import math
+from pathlib import Path
+import re
+
+IDENTITY = 'ab9f3881344cca718069ba6df6c85cab86485af37a6028abe4cfcada1e94dcb4'
+LANES = {
+    'core': (153, 'adfc15987f1dbf4879a6b4e47ce75822f1a597f12b10b1fc7a69b8bcdd03351c'),
+    'models': (34, 'a2e62ab5a6b09f7f5fca34835a94b945611c10ed9bbdc5dc4457dc506d6b61de'),
+    'plants': (61, 'f55317b76805e40be3148c9b18d4b4cb92d0de13717a9f526698d8ae39ab25eb'),
+    'serial': (248, IDENTITY),
+}
+
+
+def need(ok, reason):
+    if not ok:
+        raise ValueError(reason)
+
+
+def name_digest(names):
+    return hashlib.sha256(json.dumps(sorted(names), ensure_ascii=True, separators=(',', ':')).encode('ascii')).hexdigest()
+
+
+def unique_object(pairs):
+    result = {}
+    for key, value in pairs:
+        need(key not in result, 'Duplicate receipt property')
+        result[key] = value
+    return result
+
+
+def verify_browser_gate_log(log, *, expected_shell=None, max_lanes=3, max_seconds=None):
+    from evidence import browser_count
+    need(type(max_lanes) is int and 1 <= max_lanes <= 3, 'Invalid browser lane limit')
+    need(browser_count(log) == 248, 'Old browser summary differs')
+    lines = log.replace('\r\n', '\n').split('\n')
+    need(not any('ACCESSIBILITY AUDIT WARNING:' in line for line in lines), 'Browser warning outside summary')
+    records = [line[6:] for line in lines if line.startswith('PASS: ')]
+    need(len(records) == len(set(records)) == 248 and name_digest(records) == IDENTITY, 'Browser identity inventory differs')
+    prefix = 'BROWSER LANE RECEIPT: '
+    indexes = [i for i, line in enumerate(lines) if line.startswith('BROWSER LANE RECEIPT:')]
+    need(len(indexes) == 1, 'Missing or duplicate lane receipt')
+    pos = indexes[0]
+    need(lines[pos].startswith(prefix), 'Malformed lane receipt')
+    need(all(i < pos for i, line in enumerate(lines) if line.startswith('PASS: ')), 'Browser records after receipt')
+    need(pos+1 < len(lines) and lines[pos+1] == 'OPENENVIRO BROWSER GATE PASS: 248 checks; 0 responsive audit warning(s).', 'Lane receipt must precede final summary')
+    r = json.loads(lines[pos][len(prefix):], object_pairs_hook=unique_object)
+    need(isinstance(r,dict) and set(r)=={'status','shell','budget','checks','identitySha256','elapsedSeconds','lanes'}, 'Unexpected lane receipt fields')
+    need(r['status']=='PASS' and type(r['checks']) is int and r['checks']==248 and r['identitySha256']==IDENTITY,'Incorrect browser identity receipt')
+    need(isinstance(r['shell'],str) and re.fullmatch('[0-9a-f]{32}',r['shell']) and (expected_shell is None or r['shell']==expected_shell), 'Browser shell differs')
+    budget = r['budget']
+    need(type(budget) is int and 1<=budget<=max_lanes, 'Browser lane resource limit exceeded')
+    elapsed = r['elapsedSeconds']
+    need(type(elapsed) in (int,float) and math.isfinite(elapsed) and elapsed>0 and (max_seconds is None or elapsed<max_seconds), 'Invalid browser duration')
+    order = ['serial'] if budget==1 else ['core','models','plants']
+    need(isinstance(r['lanes'],list) and len(r['lanes'])==len(order), 'Incomplete lane results')
+    for row, name in zip(r['lanes'],order):
+        count,digest=LANES[name]
+        need(isinstance(row,dict) and set(row)=={'lane','checks','identitySha256','responsiveWarnings','runtimeExceptions'}, 'Malformed lane result')
+        need(row['lane']==name and type(row['checks']) is int and row['checks']==count and row['identitySha256']==digest,'Wrong lane identity: '+name)
+        need(type(row['responsiveWarnings']) is int and row['responsiveWarnings']==0 and type(row['runtimeExceptions']) is int and row['runtimeExceptions']==0,'Lane warning or exception: '+name)
+    return r
+
+
+def main():
+    p=argparse.ArgumentParser(description=__doc__)
+    p.add_argument('log',type=Path)
+    p.add_argument('--shell-file',type=Path,required=True)
+    p.add_argument('--max-seconds',type=float)
+    p.add_argument('--max-lanes',type=int,default=3)
+    a=p.parse_args()
+    need(a.log.is_file() and not a.log.is_symlink() and a.log.stat().st_size<=32*1024*1024,'Missing or oversized browser log')
+    print(json.dumps(verify_browser_gate_log(a.log.read_text(encoding='utf-8'),expected_shell=json.loads(a.shell_file.read_text(encoding='utf-8'))['version'],max_lanes=a.max_lanes,max_seconds=a.max_seconds),sort_keys=True))
+
+if __name__=='__main__':
+    main()
