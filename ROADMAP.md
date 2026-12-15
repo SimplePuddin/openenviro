@@ -148,3 +148,9 @@ PR41C FIX2 is deployed by exact main CI and native acceptance. [PR42A annual Sci
 PR42A annual scientific study is deployed and verified by exact main runs 49648213258 and 49648213268 and the native receipt. [PR42B](docs/development/PR42B_STUDIO_PROFILE_BRIDGE.md) adds explicit portable Studio profile export and read-only annual study intake. Require exact profile and archive identities, separately reviewed synthetic process/price/site assumptions, additive scientific and actual browser evidence. Continue with a guided local scientific review workspace and further process coupling without reducing capacity, compatibility or scientific gates.
 
 PR42B FIX1 retains the same profile and scientific scope; correct the platform-dependent outer checksum ordering and require the two new canonical-path regressions before acceptance. No scientific or checksum verification relaxation.
+
+PR42B FIX1 accepted by exact main CI/CD 49657149048 and SDK Readiness 49657149129 plus the matching native receipt. Accepted offline capacity is 1,187,857 bytes (12,143 bytes below the hard limit).
+
+### PR42C candidate: local Scientific Studio
+
+[Scientific Studio](docs/development/PR42C_SCIENTIFIC_STUDIO.md) provides a local, read-only profile-based scenario and reporting workspace backed by the existing annual scientific engine. Keep the accepted main PWA distribution byte-identical and retain all native, CI and relative capacity gates. New real-browser tasks and downloadable bundle verification are additive. No external validation or live project ownership change is asserted.

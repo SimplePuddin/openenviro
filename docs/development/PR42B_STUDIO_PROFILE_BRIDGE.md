@@ -29,3 +29,7 @@
 Preparation used actual Node 22.16.0 type stripping and pinned NumPy/SciPy under Python 3.13.5. The locked production build could not be executed due to unavailable npm cache dependencies; real Node24 Windows/Linux browser and full exact CI/native/Pages acceptance remain mandatory. No measured new production capacity or rendered UI claim is made until those gates pass.
 
 FIX1: the first native PR42B attempt passed all eight profile cases but failed the bundle checksum inventory. Windows Path ordering case-folds the nested `study/SHA256SUMS` member; the verifier deliberately sorts literal ZIP member names. The writer now uses that same case-sensitive relative POSIX string ordering and LF bytes on both platforms. Two new regressions cover nested manifest ordering under the Windows comparator and file/directory prefix ordering; both fail the original writer. The verifier, prior models, source binding and all mandatory gates remain unchanged. The two path tests also run directly after the candidate source snapshot, before dependency installation and the full detached solver gate.
+
+## Visual local review (PR42C candidate)
+
+The optional [Scientific Studio](PR42C_SCIENTIFIC_STUDIO.md) consumes the same portable profile contract, with reviewed fields and scenario reports instead of hand-editing input JSON. The PR42C installer prints its local launcher after gated synchronization; the hosted Decision Studio remains unchanged.

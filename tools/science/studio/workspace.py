@@ -1,0 +1,215 @@
+"""Local read-only scientific workspace. Reuse the exact PR42B bridge and solver."""
+from __future__ import annotations
+import argparse
+import base64
+from copy import deepcopy
+from hashlib import sha256
+from http.server import HTTPServer, BaseHTTPRequestHandler
+from io import BytesIO
+from pathlib import Path
+import secrets
+import json
+import subprocess
+import sys
+from tempfile import TemporaryDirectory
+import webbrowser
+import zipfile
+import stat
+
+HERE = Path(__file__).resolve().parent
+sys.path.insert(0, str(HERE.parent / 'profile'))
+from bridge import capture, template, run, build_inputs, digest, need, parse, encode, bounded_file, PROFILE_MAX
+from bounds import ROOT, sha
+from study_host import LIMITATIONS
+
+MAX_BUNDLE = 32 * 1024 * 1024
+MAX_REQUEST = 48 * 1024 * 1024
+MAX_RUNS = 8
+MAX_TOTAL_RUNS = 32
+PREVIEW = {'SHA256SUMS', 'profile.oeprofile.json', 'review-input.json', 'profile-binding.json',
+           *('study/' + n for n in ('SHA256SUMS', 'annual.csv', 'baseline.openenviro', 'review.html', 'sites.geojson',
+              'study-results.json', 'inputs/brief.json', 'inputs/network.json', 'inputs/site.json', 'inputs/shocks.json'))}
+BLOCKED = {'SHA256SUMS', 'profile.oeprofile.json', 'review-input.json', 'profile-binding.json', 'blocked.json', 'baseline.openenviro'}
+STATIC = {'/': ('index.html', 'text/html; charset=utf-8'), '/studio.css': ('studio.css', 'text/css; charset=utf-8'), '/studio.js': ('studio.js', 'text/javascript; charset=utf-8')}
+
+
+def decode(raw, limit):
+    need(type(raw) is str and len(raw) <= 4 * ((limit + 2) // 3), 'Encoded file limit')
+    try:
+        b = base64.b64decode(raw, validate=True)
+    except (ValueError, TypeError) as e:
+        raise ValueError('Invalid file transport') from e
+    need(0 < len(b) <= limit, 'File byte limit')
+    return b
+
+
+def transport_json(raw):
+    # Large base64 strings are allowed only at these outer file-transport endpoints.
+    def pairs(rows):
+        out={}
+        for k,v in rows:
+            need(k not in out and k not in ('__proto__','constructor','prototype'),'Unsafe transport key');out[k]=v
+        return out
+    return json.loads(raw.decode('utf-8'),object_pairs_hook=pairs,parse_constant=lambda _: (_ for _ in ()).throw(ValueError('Invalid transport constant')))
+
+
+def bundle_inputs(raw):
+    """Reopen only inputs. An imported result is NEVER displayed as a fresh result."""
+    need(type(raw) is bytes and 0 < len(raw) <= MAX_BUNDLE, 'Bundle limit')
+    try:
+        with zipfile.ZipFile(BytesIO(raw)) as z:
+            entries = z.infolist()
+            names = {i.filename for i in entries}
+            need(names in (PREVIEW, BLOCKED) and len(names) == len(entries), 'Study ZIP inventory')
+            need(sum(i.file_size for i in entries) <= MAX_BUNDLE and all(not i.is_dir() and not stat.S_ISLNK(i.external_attr >> 16) and not i.flag_bits & 1 for i in entries), 'Unsafe or oversized study ZIP')
+            f = {i.filename: z.read(i) for i in entries}
+    except (zipfile.BadZipFile, RuntimeError, OSError) as e:
+        raise ValueError('Invalid study ZIP') from e
+    def sums(prefix):
+        return ''.join(digest(v) + '  ' + k[len(prefix):] + '\n' for k, v in sorted(f.items()) if k.startswith(prefix) and k != prefix + 'SHA256SUMS').encode('ascii')
+    need(f['SHA256SUMS'] == sums(''), 'Study ZIP checksum mismatch')
+    if names == PREVIEW:
+        need(f['study/SHA256SUMS'] == sums('study/'), 'Nested study checksum mismatch')
+    archive = f['study/baseline.openenviro' if names == PREVIEW else 'baseline.openenviro']
+    profile = f['profile.oeprofile.json']
+    review = parse(f['review-input.json'])
+    binding = parse(f['profile-binding.json'])
+    need(binding['profileSha256'] == digest(profile) == review['profileSha256'] and binding['archiveSha256'] == digest(archive) == review['archiveSha256'] and binding['reviewSha256'] == sha(review) and binding['projectWritten'] is False, 'Study input identity mismatch')
+    return profile, archive, review
+
+
+def summary(result, capture_data, review):
+    """UI values come only from the deterministic result, never from browser calculations."""
+    common = dict(status=result['status'], binding=result['binding'], limitations=result['limitations'],
+                  certificates=[{k: x[k] for k in ('status', 'objective', 'message', 'relativeGap')} for x in result['optimization']],
+                  plans=[], stress=[], diagnostics=[])
+    if result['status'] != 'PREVIEW':
+        n = capture_data['numbers']; years = capture_data['years']
+        peak = max(x['daily'] for x in years)
+        cap = n['directCapacity'] + n['sortCapacity']
+        if peak > cap:
+            common['diagnostics'].append(dict(code='capacity', required=peak, available=cap, unit='t/day'))
+        if peak > n['landfill'] + min(n['sortCapacity'], peak) * n['yield']/100:
+            common['diagnostics'].append(dict(code='landfill', required=peak, available=n['landfill'] + min(n['sortCapacity'], peak)*n['yield']/100, unit='t/day'))
+        minimum_stored=sum(max(0, y['daily']-min(y['daily'],n['sortCapacity'])*n['yield']/100)*y['days'] for y in years)
+        land=review['site']['land'];available=land['availableM3']*land['density']/(1+land['cover'])
+        if minimum_stored>available:
+            common['diagnostics'].append(dict(code='airspace',required=minimum_stored,available=available,unit='wet t'))
+        return common
+    for p in result['plans']:
+        a=p['audit']
+        common['plans'].append(dict(id=p['id'], built=p['built'], metrics=a['metrics'], unitCost=a['levelizedEURperT'],
+             recovery=a['recoveryFraction'], annual=[{k:x[k] for k in ('year','inletT','product','stored','discountedCost')} for x in a['annual']]))
+    common['stress']=[dict(name=c['name'], oracle=c['oracle']['status'], policies=[dict(build=x['build'], status=x['result']['status'], regret=x['regret']) for x in c['policies']]) for c in result['risk']['cases']]
+    common['riskStatus']=result['risk']['status']
+    return common
+
+
+class Workspace:
+    def __init__(self, folder):
+        self.folder = Path(folder).resolve()
+        need(self.folder.is_dir() and not self.folder.is_relative_to(ROOT), 'Private workspace must be outside repository')
+        self.raw = None; self.c = None; self.runs = {}; self.revision = 0; self.total_runs = 0
+
+    def opened(self, profile, archive=None, review=None):
+        c = capture(profile, archive)
+        r = template(c) if review is None else deepcopy(review)
+        if review is not None:
+            # Verify bindings and review data before changing the current session.
+            build_inputs(c, r)
+        r['acknowledged'] = False
+        self.raw, self.c, self.runs = profile, c, {}
+        self.revision += 1
+        p = c['profile']['base']
+        return dict(session=self.revision, title=p['title'], project=p['id'], revision=p['revision'],
+                    source=c['profile']['draft']['source'], cityParameters=p['parameters'], profile=c['numbers'],
+                    years=c['years'], review=r, limitations=LIMITATIONS)
+
+    def example(self):
+        from example import fixture
+        p,r,c=fixture()
+        return self.opened(p,c['archive'],parse(r))
+
+    def calculate(self, session, review):
+        need(self.c is not None and type(session) is int and session == self.revision, 'Open current profile first; stale session refused')
+        need(len(self.runs) < MAX_RUNS and self.total_runs < MAX_TOTAL_RUNS, 'Run limit reached; download and reopen or restart the local Studio')
+        # Exact binding + explicit consent and scientific validators remain in bridge.run.
+        key=secrets.token_hex(12)
+        out,b=run(self.raw,encode(review),self.folder/key,self.c['archive'])
+        path=out/('study/study-results.json' if b['studyStatus']=='PREVIEW' else 'blocked.json')
+        result=parse(bounded_file(path,16*1024*1024),16*1024*1024)
+        data=summary(result,self.c,review)
+        data.update(id=key, sequence=len(self.runs)+1, priceYear=b['priceYear'], project=b['project'], revision=b['revision'], reviewSha256=b['reviewSha256'])
+        self.runs[key]=out; self.total_runs += 1
+        return data
+
+    def download(self, session, key, kind):
+        need(type(session) is int and session == self.revision and type(key) is str and key in self.runs,'Unknown or stale run')
+        folder=self.runs[key]
+        if kind=='bundle':
+            b=BytesIO()
+            with zipfile.ZipFile(b,'w',zipfile.ZIP_DEFLATED) as z:
+                for p in sorted(folder.rglob('*'),key=lambda x:x.relative_to(folder).as_posix()):
+                    if p.is_file(): z.write(p,p.relative_to(folder).as_posix())
+            raw=b.getvalue();bundle_inputs(raw)
+            return raw,'application/zip','OpenEnviro_Study.zip'
+        files={'report':('study/review.html','text/html','OpenEnviro_Report.html'),'csv':('study/annual.csv','text/csv','OpenEnviro_Annual.csv'),'geo':('study/sites.geojson','application/geo+json','OpenEnviro_Sites.geojson')}
+        need(kind in files,'Unknown export')
+        name,mime,download=files[kind]
+        need((folder/name).is_file(),'No feasible report for this run')
+        return bounded_file(folder/name,MAX_BUNDLE),mime,download
+
+
+class Handler(BaseHTTPRequestHandler):
+    server_version='OpenEnviroLocal/1'
+    def log_message(self,*args): pass  # no profile data or session token in logs
+    def setup(self):
+        super().setup(); self.connection.settimeout(30)
+    def reply(self,status,raw,mime='application/json; charset=utf-8',filename=None):
+        self.send_response(status);self.send_header('Content-Type',mime);self.send_header('Content-Length',str(len(raw)))
+        self.send_header('Cache-Control','no-store');self.send_header('X-Content-Type-Options','nosniff');self.send_header('X-Frame-Options','DENY');self.send_header('Referrer-Policy','no-referrer')
+        self.send_header('Content-Security-Policy',"default-src 'none'; script-src 'self'; style-src 'self'; connect-src 'self'; img-src 'self' data:; base-uri 'none'; form-action 'none'; frame-ancestors 'none'")
+        if filename:self.send_header('Content-Disposition','attachment; filename="'+filename+'"')
+        self.end_headers();self.wfile.write(raw)
+    def host_ok(self):return self.headers.get('Host')==self.server.host
+    def do_GET(self):
+        if not self.host_ok() or self.path not in STATIC:return self.reply(404,b'{}')
+        name,mime=STATIC[self.path];self.reply(200,(HERE/name).read_bytes(),mime)
+    def do_POST(self):
+        token=self.headers.get('X-OpenEnviro-Session','')
+        if not self.host_ok() or self.headers.get('Origin')!='http://'+self.server.host or not secrets.compare_digest(token,self.server.token):return self.reply(403,b'{"error":"Local session refused"}')
+        try:
+            need(self.headers.get('Content-Type')=='application/json' and not self.headers.get('Transfer-Encoding'),'JSON request required')
+            length=int(self.headers.get('Content-Length','0'));need(0<length<=MAX_REQUEST,'Request size')
+            data=parse(self.rfile.read(length),MAX_REQUEST) if self.path not in ('/api/open','/api/reopen') else transport_json(self.rfile.read(length))
+            w=self.server.workspace
+            need(type(data) is dict,'Object required')
+            if self.path=='/api/open':
+                need(set(data)=={'profile','archive'},'Open request');r=w.opened(decode(data['profile'],PROFILE_MAX),decode(data['archive'],1048576) if data['archive'] is not None else None)
+            elif self.path=='/api/example':need(not data,'Example request');r=w.example()
+            elif self.path=='/api/reopen':need(set(data)=={'bundle'},'Reopen request');r=w.opened(*bundle_inputs(decode(data['bundle'],MAX_BUNDLE)))
+            elif self.path=='/api/run':need(set(data)=={'session','review'},'Run request');r=w.calculate(data['session'],data['review'])
+            elif self.path=='/api/download':
+                need(set(data)=={'session','id','kind'},'Download request');raw,mime,name=w.download(data['session'],data['id'],data['kind']);return self.reply(200,raw,mime,name)
+            else:return self.reply(404,b'{}')
+            self.reply(200,encode(r))
+        except (ValueError,KeyError,TypeError,RuntimeError,OSError,OverflowError,RecursionError,subprocess.SubprocessError) as e:
+            self.reply(400,encode({'error':str(e)[:600]}))
+
+
+def server(folder):
+    s=HTTPServer(('127.0.0.1',0),Handler);s.host='127.0.0.1:'+str(s.server_port);s.token=secrets.token_urlsafe(32);s.workspace=Workspace(folder);return s
+
+
+def main():
+    import numpy,scipy
+    need(numpy.__version__=='2.3.5' and scipy.__version__=='1.17.0','Use the pinned NumPy/SciPy solver environment')
+    p=argparse.ArgumentParser(description=__doc__);p.add_argument('--no-browser',action='store_true');a=p.parse_args()
+    with TemporaryDirectory(prefix='oe-science-studio-') as tmp,server(tmp) as s:
+        url='http://'+s.host+'/#'+s.token
+        print(url,flush=True)
+        if not a.no_browser:webbrowser.open(url)
+        try:s.serve_forever()
+        except KeyboardInterrupt:pass
+
+if __name__=='__main__':main()

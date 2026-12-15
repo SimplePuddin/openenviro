@@ -20,7 +20,7 @@ INVENTORY = json.loads(Path(__file__).with_name('gate-inventory.json').read_byte
 GROUPS = INVENTORY['groups']
 PYTHON_NAMES = INVENTORY['pythonNames']
 COUNT = 42
-LOGS = {'types.log','versions.json','optimization.json','optimization.json.stderr','milp.json','ownership.json','sdk.json','planner.json','science.json','science.json.stderr','science-example.zip','profile.json','profile.json.stderr','profile-example.zip',*(name+'.tap' for name in GROUPS)}
+LOGS = {'types.log','versions.json','optimization.json','optimization.json.stderr','milp.json','ownership.json','sdk.json','planner.json','science.json','science.json.stderr','science-example.zip','profile.json','profile.json.stderr','profile-example.zip','studio.json','studio.json.stderr',*(name+'.tap' for name in GROUPS)}
 
 
 def need(ok, message):
@@ -109,7 +109,11 @@ def inspect(out):
     sys.path.insert(0,str(ROOT/'tools/science/profile'))
     from profile_evidence import verify_evidence as verify_profile
     profile=verify_profile(data['profile.json'],data['profile-example.zip'])
-    return {'science':science,'profile':profile,'scope':SCOPE,'nodeTests':count,'pythonTests':python_count,'solverCertificates':6,'solverInfeasible':1,'externalProvider':'NOT_RUN','scientificAcceptance':'NOT_ASSERTED','logSha256':{k:sha(v) for k,v in data.items()}}
+    sys.path.insert(0,str(ROOT/'tools/science/studio'))
+    from scientific_studio_evidence import verify as verify_studio
+    studio=verify_studio(out/'scientific-studio')
+    need(json.loads(data['studio.json'])==studio,'Scientific Studio receipt differs')
+    return {'science':science,'profile':profile,'studio':studio,'scope':SCOPE,'nodeTests':count,'pythonTests':python_count,'solverCertificates':6,'solverInfeasible':1,'externalProvider':'NOT_RUN','scientificAcceptance':'NOT_ASSERTED','logSha256':{k:sha(v) for k,v in data.items()}}
 
 
 def verify(out):
@@ -121,10 +125,13 @@ def verify(out):
     return raw
 
 
-def run(out,bootstrap):
+def run(out,bootstrap,retain=None):
     before=identity()
     out=out.resolve();need(not out.is_relative_to(ROOT),'Use output outside checkout')
     out.mkdir(parents=True,exist_ok=False)
+    if retain is not None:
+        retain=retain.resolve()
+        need(bootstrap and retain.parent==out.parent and retain.name=='scientific-solver' and not retain.exists(),'Require a new private sibling solver environment')
     env=dict(os.environ,PYTHONDONTWRITEBYTECODE='1',PYTHONUTF8='1',PYTHONIOENCODING='utf-8')
     for key in list(env):
         if key.upper() in ('PYTHONOPTIMIZE','PYTHONHOME','PYTHONPATH','NODE_OPTIONS','NODE_PATH','OPENAI_API_KEY','ANTHROPIC_API_KEY','GEMINI_API_KEY','AZURE_OPENAI_API_KEY','GITHUB_TOKEN','GH_TOKEN','PIP_INDEX_URL','PIP_EXTRA_INDEX_URL'):
@@ -145,7 +152,7 @@ def run(out,bootstrap):
     with tempfile.TemporaryDirectory(prefix='oe-solver-',dir=out.parent) as tmp:
         py=sys.executable
         if bootstrap:
-            venv=Path(tmp)/'venv'
+            venv=retain if retain is not None else Path(tmp)/'venv'
             step('solver-venv.log',[sys.executable,'-B','-m','venv',venv],network=True,timeout=180)
             py=venv/('Scripts/python.exe' if os.name=='nt' else 'bin/python')
             step('solver-install.log',[py,'-B','-m','pip','--disable-pip-version-check','--no-input','install','--only-binary=:all:','--no-deps','numpy==2.3.5','scipy==1.17.0'],network=True,timeout=300)
@@ -165,6 +172,7 @@ def run(out,bootstrap):
         step('planner.json',['node','tools/intelligence/planner.mjs','en','data/projects/synthetic-medium.openenviro','tools/unified/example.json','offline'],input_bytes=b'100000 people, 1.2 kg/person/day\n')
         step('science.json',[py,'-B','tools/science/study/science_gate.py','--out',out/'science-example.zip'],timeout=360)
         step('profile.json',[py,'-B','tools/science/profile/profile_gate.py','--out',out/'profile-example.zip'],timeout=360)
+        step('studio.json',[py,'-B','tools/science/studio/studio_gate.py','--out',out/'scientific-studio'],timeout=420)
     need(identity()==before,'Source changed during unified checks')
     result={'status':'PASS',**before,**inspect(out)}
     (out/'gate.json').write_text(json.dumps(result,indent=2,sort_keys=True)+'\n',encoding='utf-8')
@@ -173,10 +181,10 @@ def run(out,bootstrap):
 
 
 def main():
-    p=argparse.ArgumentParser(description=__doc__);p.add_argument('--out',type=Path,required=True);p.add_argument('--bootstrap-solver',action='store_true');p.add_argument('--verify-only',action='store_true');a=p.parse_args()
-    need(not (a.bootstrap_solver and a.verify_only),'Conflicting options')
+    p=argparse.ArgumentParser(description=__doc__);p.add_argument('--out',type=Path,required=True);p.add_argument('--bootstrap-solver',action='store_true');p.add_argument('--verify-only',action='store_true');p.add_argument('--retain-solver',type=Path);a=p.parse_args()
+    need(not (a.bootstrap_solver and a.verify_only) and (a.retain_solver is None or a.bootstrap_solver),'Conflicting options')
     if a.verify_only:verify(a.out.resolve());print('DETACHED UNIFIED RAW RECEIPT PASS',flush=True)
-    else:run(a.out,a.bootstrap_solver)
+    else:run(a.out,a.bootstrap_solver,a.retain_solver)
 
 
 if __name__=='__main__':main()

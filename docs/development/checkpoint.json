@@ -1,36 +1,34 @@
 {
   "schemaVersion": 1,
   "acceptedBaseline": {
-    "commit": "82f6c89659538c05199d6d5aa16d62f4ce64fae474b77efae467447667e3f393",
-    "tree": "2e5798becc405dbce59f1d27b001975ab22f38b73e0cde1b7c65f8774b23a88f",
-    "sourceCount": 1167,
+    "commit": "6770401a0da0efbee7c8aac4327cd3f60a8e54b14268a467303516a73981a0d0",
+    "tree": "111c0b1b54a05840f41c14a1976dc22d445292ad6939365d3c522a923fc0dab5",
+    "sourceCount": 1176,
     "nativeStatus": "DEPLOYED_VERIFIED",
-    "sourceZipSha256": "33e9a509a86d777fac98ea1dff0423e8efdbc0e590350276b9b358a306fb6db9",
+    "sourceZipSha256": "2cc6d62fbeaea7556ac37856c4434a6c633ea709791c8697d3880ab4a8ee1c21",
     "ciRuns": {
-      "web": 49648213258,
-      "sdk": 49648213268
+      "web": 49657149048,
+      "sdk": 49657149129
     },
     "typescriptTests": 4033,
     "pythonTests": 448,
     "browserChecks": 248,
     "connectTools": 27,
-    "shell": "90b66f2a36269a169d1b5a9277a51a89",
+    "shell": "27dfddf050fc1252be4f31470c47e103",
     "sourceZipScope": "CI_DEVELOPMENT_HANDOFF",
-    "sourceArtifactId": 16929224305,
+    "sourceArtifactId": 16935031906,
     "nativeReceiptPublished": true
   },
   "increment": {
-    "name": "PR42B FIX1 / OE-130 and OE-210 portable Studio profile bridge",
+    "name": "PR42C / OE-130 and OE-210 local Scientific Studio",
     "status": "CANDIDATE_UNTIL_EXACT_COMMIT_EVIDENCE",
     "scope": [
-      "Export the applied city document and complete 17-field facility draft as an explicit portable read-only profile. Real online and offline downloads must match saved profile bytes semantically and one another exactly. Preserve all previous Studio cases, layouts and screenshots.",
-      "Read and validate the exact Studio profile contract in the offline scientific tool; construct a fresh replayed V1 snapshot or require an explicitly supplied V1 archive to match the same project document and revision. Preserve raw input bytes.",
-      "Explicitly unapproved synthetic supplement with price-year conversion, separate process and storage fees, physical composition, geography and finite stresses. Carry comparable capacity, cost and constraint fields; refuse missing or stale review and never add bundled Studio disposal costs again.",
-      "Add ten pinned Python profile bridge tests and a fresh 25-year source-bound report with eight optimal solver certificates and ten stress conditions alongside the original 29 scientific cases. Keep prior unified/SDK/CI/native/Pages gates and measured 10,000-byte saving.",
-      "Local Node22 controller and Python 3.13 with pinned solver gates passed; locked Node24 production build and real browser downloads remain mandatory.",
-      "FIX1 reproduces the Windows nested SHA256SUMS path-order mismatch; canonical case-sensitive relative POSIX string ordering with LF bytes. Retain strict checksum validation and add two regressions that fail the previous writer on Linux too. No solver, UI or acceptance relaxation."
+      "Optional loopback-only scientific workspace; exact applied portable profile and V1 replay, locked original values, guided and advanced reviewed assumptions, explicit acknowledgement, scenario comparison and real engine reports. No live project writes or second owner.",
+      "Retain 29 science and 10 profile tests; add 10 exact workspace cases and 10 real browser tasks, 9 layout checks and 5 screenshots; independently verify actual downloaded reference bundle. All prior gates remain.",
+      "No application or scientific engine source change; exact PR42B production bytes required, preserving the prior relative capacity gain. Native local launcher retains a private pinned solver environment.",
+      "Preparation Python tests passed; Chromium navigation blocked by local administrator policy, so actual browser, locked Node24 build and full native/CI acceptance are pending."
     ],
-    "next": "PR42C: guided local scientific review workspace and richer constrained scenarios; broaden physical AD/compost/thermal coupling only with explicit boundaries and independent tests. Live provider, licensed GIS and external acceptance remain pending."
+    "next": "After exact PR42C acceptance, broaden separately bounded and independently checked physical process coupling and multi-objective scenario review. Live provider, licensed GIS and external scientific acceptance remain pending."
   },
   "scientific": {
     "reference": "OPEN_REFERENCE_DISCREPANCY",
@@ -38,7 +36,7 @@
     "stable": "BLOCKED_EXTERNAL_ACCEPTANCE"
   },
   "compatibility": {
-    "webBytesFrozen": false,
+    "webBytesFrozen": true,
     "archives": "V1-V9",
     "connect": "0.1.0-alpha.9 local candidate, 27 read-only tools; no registry publication",
     "publishedTagsUnchanged": true,
