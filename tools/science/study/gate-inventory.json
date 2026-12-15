@@ -1,0 +1,33 @@
+{
+  "tests": [
+    "test_assessment.Evaluation.test_dcf_analytic",
+    "test_assessment.Evaluation.test_missing_and_mixed_bases",
+    "test_assessment.Evaluation.test_permutation_and_real_electricity",
+    "test_bounds.Numeric.test_age_quadrature",
+    "test_bounds.Numeric.test_bounds",
+    "test_bounds.Numeric.test_present_value_cancellation",
+    "test_gate_evidence.GateEvidence.test_rejects_checksum_inventory",
+    "test_gate_evidence.GateEvidence.test_rejects_missing_and_extra_members",
+    "test_physical.Coupling.test_bucket_and_load",
+    "test_physical.Coupling.test_inflow_ownership_and_analytical_reject",
+    "test_physical.Coupling.test_no_unbounded_chemistry_or_implicit_capacity",
+    "test_physical.Coupling.test_v2_actual_residue_has_no_inherited_yield",
+    "test_places.Access.test_national_context_preserves_null",
+    "test_places.Access.test_no_implied_road",
+    "test_places.Access.test_ods_observation",
+    "test_planning.Programs.test_all_goals",
+    "test_planning.Programs.test_capacity_conflicts_and_outage",
+    "test_planning.Programs.test_exhaustive",
+    "test_planning.Programs.test_front",
+    "test_planning.Programs.test_status",
+    "test_risk.Stress.test_contract",
+    "test_risk.Stress.test_finite_regret",
+    "test_risk.Stress.test_no_fake_zero",
+    "test_study_host.ArchiveStudy.test_annual_archive_and_oracle",
+    "test_study_host.ArchiveStudy.test_corrupt_wrong_scope_or_time_refused",
+    "test_study_host.ArchiveStudy.test_current_archive_replay_and_unchanged_source",
+    "test_study_host.ArchiveStudy.test_infeasible_cannot_emit_plan",
+    "test_study_host.ArchiveStudy.test_no_credential_or_unqualified_facility_inputs",
+    "test_study_host.ArchiveStudy.test_report_immutable_and_exact_archive"
+  ]
+}

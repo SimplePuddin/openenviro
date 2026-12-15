@@ -1,0 +1,220 @@
+{
+  "schema": "oe-periods/1",
+  "network": {
+    "schema": "oe-network/1",
+    "boundary": "wet mixed feed, inbound freight, facility to exit gate",
+    "provenance": {
+      "kind": "synthetic",
+      "source": "SI-25 fictional fibre gates, fee includes shared landfill gas and water services"
+    },
+    "currency": "EUR",
+    "priceYear": 2030,
+    "years": 25,
+    "days": 365,
+    "realDiscount": 0.04,
+    "lotTonnes": 1,
+    "capexLimit": 18500000,
+    "landfillExitLimitTDay": 360,
+    "gridPrice": 0.16,
+    "freightPrice": 0.14,
+    "gridKgCO2e": 0.38,
+    "freightKgCO2e": 0.085,
+    "ch4Factor": 25.3,
+    "loads": [
+      {
+        "id": "north",
+        "material": "mixed",
+        "lots": 3,
+        "km": {
+          "bypass": 22,
+          "compact": 8,
+          "full": 8,
+          "remote": 37
+        }
+      },
+      {
+        "id": "south",
+        "material": "mixed",
+        "lots": 2,
+        "km": {
+          "bypass": 14,
+          "compact": 24,
+          "full": 24,
+          "remote": 23
+        }
+      }
+    ],
+    "options": [
+      {
+        "id": "bypass",
+        "site": "L",
+        "capacity": 380,
+        "capex": 0,
+        "fixed": 0,
+        "variable": 0,
+        "product": 0,
+        "gridKWh": 0,
+        "waterM3": 0,
+        "co2Kg": 0,
+        "process": "direct",
+        "accepts": [
+          "mixed"
+        ],
+        "other": 0,
+        "feedKWh": 0,
+        "exportKWh": 0,
+        "lossKWh": 0,
+        "ch4Kg": 0
+      },
+      {
+        "id": "compact",
+        "site": "A",
+        "capacity": 175,
+        "capex": 4300000,
+        "fixed": 165000,
+        "variable": 10,
+        "product": 0.23,
+        "gridKWh": 24,
+        "waterM3": 0.08,
+        "co2Kg": 1.8,
+        "process": "mechanical",
+        "accepts": [
+          "mixed"
+        ],
+        "other": 0,
+        "feedKWh": 0,
+        "exportKWh": 0,
+        "lossKWh": 0,
+        "ch4Kg": 0
+      },
+      {
+        "id": "full",
+        "site": "A",
+        "capacity": 338,
+        "capex": 13800000,
+        "fixed": 320000,
+        "variable": 16,
+        "product": 0.38,
+        "gridKWh": 50,
+        "waterM3": 0.2,
+        "co2Kg": 3.3,
+        "process": "mechanical",
+        "accepts": [
+          "mixed"
+        ],
+        "other": 0,
+        "feedKWh": 0,
+        "exportKWh": 0,
+        "lossKWh": 0,
+        "ch4Kg": 0
+      },
+      {
+        "id": "remote",
+        "site": "B",
+        "capacity": 332,
+        "capex": 7600000,
+        "fixed": 290000,
+        "variable": 12,
+        "product": 0.31,
+        "gridKWh": 31,
+        "waterM3": 0.09,
+        "co2Kg": 2.6,
+        "process": "mechanical",
+        "accepts": [
+          "mixed"
+        ],
+        "other": 0,
+        "feedKWh": 0,
+        "exportKWh": 0,
+        "lossKWh": 0,
+        "ch4Kg": 0
+      }
+    ],
+    "stress": []
+  },
+  "prices": {
+    "basis": "constant-real",
+    "currency": "EUR",
+    "priceYear": 2030,
+    "productEURt": 78,
+    "storedEURt": 23,
+    "sellEURkWh": 0.065,
+    "purchaseIndex": [
+      1,
+      1.04,
+      1.09,
+      1.06,
+      1.03,
+      1,
+      1.04,
+      1.09,
+      1.06,
+      1.03,
+      1,
+      1.04,
+      1.09,
+      1.06,
+      1.03,
+      1,
+      1.04,
+      1.09,
+      1.06,
+      1.03,
+      1,
+      1.04,
+      1.09,
+      1.06,
+      1.03
+    ],
+    "renewalYear": 13,
+    "renewalFraction": 0.15,
+    "salvageFraction": 0.08,
+    "storageGridKWhT": 3,
+    "storageWaterM3T": 0.08,
+    "allocation": "cut-off",
+    "impact": "GWP100 non-fossil CH4, partial inventory",
+    "minProduct": 0
+  },
+  "geo": {
+    "scope": "synthetic",
+    "sources": {
+      "north": [
+        30,
+        40.09
+      ],
+      "south": [
+        30,
+        39.92
+      ]
+    },
+    "sites": {
+      "L": [
+        30.1,
+        40.006
+      ],
+      "A": [
+        30.05,
+        40.07
+      ],
+      "B": [
+        30.1,
+        39.8
+      ]
+    },
+    "disposal": {
+      "L": 0,
+      "A": 12,
+      "B": 30
+    },
+    "exclusion": [
+      [
+        29.75,
+        39.74,
+        29.8,
+        39.8
+      ]
+    ],
+    "maxAirKm": 40,
+    "roadBasis": "declared loaded km"
+  }
+}

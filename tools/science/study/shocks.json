@@ -1,0 +1,11 @@
+[
+ {"name":"fibreLow","changes":{"fibre":0.6}},
+ {"name":"fibreHigh","changes":{"fibre":1.8}},
+ {"name":"gridLow","changes":{"grid":0.6}},
+ {"name":"gridHigh","changes":{"grid":1.4}},
+ {"name":"gateHigh","changes":{"gate":1.4}},
+ {"name":"slow","changes":{"k":0.6}},
+ {"name":"fast","changes":{"k":1.4}},
+ {"name":"joint","changes":{"grid":1.4,"gate":1.4,"fibre":0.6}},
+ {"name":"interrupt","changes":{"outage":{"year":2054,"plant":"full","fractionOnline":0}}}
+]

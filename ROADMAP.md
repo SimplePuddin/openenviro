@@ -141,3 +141,5 @@ PR41B accepted by exact main CI/CD 49524458705 and SDK Readiness 49524458907 wit
 ### PR41C candidate: facility cost planning
 
 [Facility profile and bounded cost planning](docs/development/PR41C_FACILITY_COST.md) exposes the existing grid decision solver in the Studio. The two-option design-day screening is deliberately separate from detailed process design and the scientific multi-year MILP. All existing gates and exact-source acceptance remain mandatory.
+
+PR41C FIX2 is deployed by exact main CI and native acceptance. [PR42A annual Scientific Intelligence](docs/development/PR42A_SCIENTIFIC_STUDY.md) adds a detached, archive-based read-only study and reproducible exports; candidate until fresh Windows/Linux and deployment evidence. Preserve existing PWA and SDK budgets. Next connect explicit validated study profiles and reports to the main workflow, without inventing scientific acceptance or unapproved provider access.

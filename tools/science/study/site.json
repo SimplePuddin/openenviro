@@ -1,0 +1,107 @@
+{
+  "schema": "oe-residue-study/1",
+  "kind": "synthetic",
+  "source": "Synthetic teaching conditions, constant wet composition. No measured yield or site calibration.",
+  "target": "Fibre",
+  "materials": [
+    {
+      "id": "Fibre",
+      "share": 0.45,
+      "moisture": 0.2,
+      "bioDry": 0.68,
+      "L0": 110,
+      "elements": [
+        0.43,
+        0.06,
+        0.44,
+        0.002,
+        0,
+        0
+      ]
+    },
+    {
+      "id": "Food",
+      "share": 0.35,
+      "moisture": 0.6,
+      "bioDry": 0.83,
+      "L0": 85,
+      "elements": [
+        0.45,
+        0.06,
+        0.35,
+        0.025,
+        0.002,
+        0.003
+      ]
+    },
+    {
+      "id": "Mineral",
+      "share": 0.2,
+      "moisture": 0.05,
+      "bioDry": 0,
+      "L0": 0,
+      "elements": [
+        0,
+        0,
+        0,
+        0,
+        0,
+        0
+      ]
+    }
+  ],
+  "gas": {
+    "k": 0.05,
+    "methaneFraction": 0.5,
+    "densityKgM3": 0.716,
+    "afterYears": 30,
+    "management": {
+      "collection_fraction": 0.68,
+      "cover_oxidation_fraction": 0.1,
+      "energy_fraction_of_collected": 0.74,
+      "flare_destruction_fraction": 0.99,
+      "energy_destruction_fraction": 0.98
+    },
+    "energy": {
+      "methane_lhv_mj_per_m3": 35.9,
+      "electrical_efficiency": 0.34,
+      "thermal_recovery_efficiency": 0.36,
+      "useful_heat_fraction": 0.5,
+      "parasitic_fraction": 0.08,
+      "availability_fraction": 0.88,
+      "methane_destruction_fraction": 0.98,
+      "installed_capacity_kw": null,
+      "electricity_price_per_mwh": null,
+      "useful_heat_price_per_mwh": null,
+      "variable_cost_per_gross_mwh": null,
+      "fixed_annual_cost": null
+    }
+  },
+  "water": {
+    "depthM": 18,
+    "rainMm": 730,
+    "etMm": 300,
+    "runoff": 0.23,
+    "collection": 0.93,
+    "drainage": 0.72,
+    "storageMm": 65,
+    "chlorideMgL": 215
+  },
+  "land": {
+    "density": 0.8,
+    "cover": 0.1,
+    "availableM3": 3500000
+  },
+  "fleet": {
+    "nominal_payload": 18,
+    "utilization": 0.8,
+    "loading_minutes": 12,
+    "unloading_minutes": 7,
+    "site_minutes": 5,
+    "haul_a": 0.1,
+    "haul_b": 0.023,
+    "shift_hours": 8,
+    "off_route_fraction": 0.12,
+    "depot_minutes": 20
+  }
+}

@@ -20,7 +20,7 @@ INVENTORY = json.loads(Path(__file__).with_name('gate-inventory.json').read_byte
 GROUPS = INVENTORY['groups']
 PYTHON_NAMES = INVENTORY['pythonNames']
 COUNT = 42
-LOGS = {'types.log','versions.json','optimization.json','optimization.json.stderr','milp.json','ownership.json','sdk.json','planner.json',*(name+'.tap' for name in GROUPS)}
+LOGS = {'types.log','versions.json','optimization.json','optimization.json.stderr','milp.json','ownership.json','sdk.json','planner.json','science.json','science.json.stderr','science-example.zip',*(name+'.tap' for name in GROUPS)}
 
 
 def need(ok, message):
@@ -102,7 +102,11 @@ def inspect(out):
     need(adapter['schema']=='oe-run/1' and adapter['document']['id']=='example-medium' and adapter['document']['revision']==1 and adapter['outputs']['cost']['value']['unit']=='EUR','Independent SDK replay scope')
     planner=json.loads(data['planner.json'])
     need(planner['status']=='READY' and planner['daily']==120 and planner['unit']=='t/d' and planner['receipts'][0]['tool']=='calculate_waste','Real offline planner tool smoke')
-    return {'scope':SCOPE,'nodeTests':count,'pythonTests':python_count,'solverCertificates':6,'solverInfeasible':1,'externalProvider':'NOT_RUN','scientificAcceptance':'NOT_ASSERTED','logSha256':{k:sha(v) for k,v in data.items()}}
+    # Verify independently of the temporary solver environment, including after sync.
+    sys.path.insert(0,str(ROOT/'tools/science/study'))
+    from gate_evidence import verify_evidence
+    science=verify_evidence(data['science.json'],data['science-example.zip'])
+    return {'science':science,'scope':SCOPE,'nodeTests':count,'pythonTests':python_count,'solverCertificates':6,'solverInfeasible':1,'externalProvider':'NOT_RUN','scientificAcceptance':'NOT_ASSERTED','logSha256':{k:sha(v) for k,v in data.items()}}
 
 
 def verify(out):
@@ -156,11 +160,12 @@ def run(out,bootstrap):
         step('ownership.json',['node','tools/unified/ownership.mjs'])
         step('sdk.json',[py,'-B','tools/unified/adapter.py','data/projects/synthetic-medium.openenviro','tools/unified/example.json'])
         step('planner.json',['node','tools/intelligence/planner.mjs','en','data/projects/synthetic-medium.openenviro','tools/unified/example.json','offline'],input_bytes=b'100000 people, 1.2 kg/person/day\n')
+        step('science.json',[py,'-B','tools/science/study/science_gate.py','--out',out/'science-example.zip'],timeout=360)
     need(identity()==before,'Source changed during unified checks')
     result={'status':'PASS',**before,**inspect(out)}
     (out/'gate.json').write_text(json.dumps(result,indent=2,sort_keys=True)+'\n',encoding='utf-8')
     verify(out)
-    print('DETACHED UNIFIED CONTRACTS PASS:',COUNT,'Node, 9 Python, 6 optimal + 1 infeasible certificates',flush=True)
+    print('DETACHED UNIFIED CONTRACTS PASS:',COUNT,'Node, 9 Python, 6 optimal + 1 infeasible certificates; science:',result['science']['pythonTests'],'tests',flush=True)
 
 
 def main():

@@ -1,0 +1,13 @@
+{
+ "schema": "oe-science-brief/1",
+ "text":"250.000 nüfuslu bir şehir için 25 yıllık, ekonomik ve çevreye duyarlı katı atık yönetim sistemi tasarlamak istiyorum.",
+ "id":"si-250k",
+ "origin":"synthetic",
+ "confirmed":{
+  "baseYear":2030, "basePopulation":250000,"annualPopulationGrowth":0.01,
+  "startYear":2030,"endYear":2054,"designYear":2054,
+  "baseWasteRate":1,"annualWasteRateGrowth":0,
+  "recyclingFraction":0,"compostFractionOfResidual":0,"compostRejectFraction":0,"daysInYear":365
+ },
+ "goals":["npc","climate"],"steps":6
+}

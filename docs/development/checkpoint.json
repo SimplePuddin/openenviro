@@ -1,36 +1,34 @@
 {
   "schemaVersion": 1,
   "acceptedBaseline": {
-    "commit": "2321980a523143a3c8b7f220a8cf2f6130b2a04c731d85022abfc32c6d981b95",
-    "tree": "e4b11478502867167e117b6cbc5222d6c5dc7e4d3a5dda8b1ea11fb597d1ca39",
-    "sourceCount": 1135,
+    "commit": "7b7710f727027be983043e6c190cc5ef856339df3a211255b4cbd2f9a57099c2",
+    "tree": "e8a66a733a0648b59d617bb91dc3ee572ed4492a87dcaaf144f77f3fde5b7d56",
+    "sourceCount": 1139,
     "nativeStatus": "DEPLOYED_VERIFIED",
-    "sourceZipSha256": "c35fbdc5b3ab3d2f9ab8a3f19948164a7a9997fa7a002dc9579de1c227ed18aa",
+    "sourceZipSha256": "f577045d3b64bd1196e0a1323ccae2338f109e88a22a720af95b23cb8ed7eec7",
     "ciRuns": {
-      "web": 49524458705,
-      "sdk": 49524458907
+      "web": 49633144105,
+      "sdk": 49633144082
     },
     "typescriptTests": 4033,
     "pythonTests": 448,
     "browserChecks": 248,
     "connectTools": 27,
-    "shell": "70ac81ee175a6205a340ead4a5a597c0",
+    "shell": "90b66f2a36269a169d1b5a9277a51a89",
     "sourceZipScope": "CI_DEVELOPMENT_HANDOFF",
-    "sourceArtifactId": 16871266469,
+    "sourceArtifactId": 16923822170,
     "nativeReceiptPublished": true
   },
   "increment": {
-    "name": "PR41C FIX2 / OE-130 and OE-210 facility profile and bounded cost planning",
+    "name": "PR42A / OE-210 detached annual scientific study",
     "status": "CANDIDATE_UNTIL_EXACT_COMMIT_EVIDENCE",
     "scope": [
-      "Preserve PR41B Studio studies and existing city owner. Add explicit locally revisioned facility assumptions, including incomplete raw drafts, source classification and city-basis consent. No automatic project apply or separate live owner.",
-      "Reuse accepted grid/2 solver: two distinct options, 20 equal wet-mass lots on the applied city design day, exactly 21 allocations. Declared direct and sorting capacities, capital, operating and freight costs, product exit share/price, combined landfill exit limit and capital budget. Constant annual real EUR cash flow over declared horizon and discount. No climate, water or energy claim; no detailed MRF, full plant design or continuous optimum.",
-      "Keep original 20 Studio cases and 13 browser tasks. Add 10 controller cases, six browser tasks, nine expanded facility layouts, two screenshots, six validator regressions and independent finite-grid cash/mass oracle. Preserve all prior mandatory tests, source/installed SDK, offline and capacity budgets.",
-      "Preparation runs only local controller and validator tests, not locked Node24 production build or candidate browser. Exact candidate/main CI and Windows gates still mandatory.",
-      "FIX1: exact facility control-character refusal without a regex; stable effect-cleanup token for pending Studio review invalidation. Preserve previous test identities, augment character-boundary regressions and require fresh locked lint and all original gates.",
-      "FIX2: scope city and facility field identities separately in all three locales, add two JavaScript and three Python regressions, and collect the complete fresh Studio review immediately after static production preflight. Product sources unchanged from FIX1; full native and exact CI/main/Pages gates remain mandatory."
+      "Integrate the selected Scientific Intelligence numerical, physical, geographic, financial, optimization, stress and reporting source into a separate offline study. Current V1 archive replay and independent checked TS/Python annual schedule; no mutation, no automatic allocation or doubled feed.",
+      "Explicit synthetic facility assumptions only. Multi-year capacity, material and cost/climate screening with SciPy HiGHS; compare fixed-build risk policies under ten unweighted conditions in the teaching example. Not complete LCA, field design, regulatory or investment assurance.",
+      "Add 29 pinned Python tests, exact source-bound sample archive, annual CSV, HTML, GeoJSON and JSON receipts, independent numerical and archive/export verification. Existing unified gate, Windows/Linux matrix, original SDK/browser/native/Pages gates and capacity budgets remain mandatory.",
+      "No web source change or new bundled dependency. Preparation environment Node22/Python3.13, actual study tests and fresh example; full locked Node24 native/CI acceptance pending."
     ],
-    "next": "PR41D / PR42: connect validated material/facility archive profiles and staged scientific multi-year study with exact replay and clear model boundaries; full plant persistence, integrated multi-year optimization, live LLM and external acceptance remain open."
+    "next": "Connect the accepted annual study to Studio through an explicit, bounded project/profile interchange and usable offline workspace without spending reserved PWA capacity; preserve V1 replay and report provenance. Full biological/thermal coupling, external science, real LLM, geographic data and design validation remain open."
   },
   "scientific": {
     "reference": "OPEN_REFERENCE_DISCREPANCY",
@@ -38,7 +36,7 @@
     "stable": "BLOCKED_EXTERNAL_ACCEPTANCE"
   },
   "compatibility": {
-    "webBytesFrozen": false,
+    "webBytesFrozen": true,
     "archives": "V1-V9",
     "connect": "0.1.0-alpha.9 local candidate, 27 read-only tools; no registry publication",
     "publishedTagsUnchanged": true,
