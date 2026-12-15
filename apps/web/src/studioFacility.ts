@@ -54,6 +54,11 @@ export function facilityNumbers(draft:FacilityDraft){
  if(n.directCapacity<=0||n.sortCapacity<=0||n.directKm>100000||n.sortKm>100000||n.yield>100||n.discount>100||!Number.isInteger(n.years)||n.years<1||n.years>100)return refuse()
  return n
 }
+/** Portable input snapshot only. The annual study must review additional assumptions. */
+export function exportFacilityProfile(base:ProjectDocument,draft:FacilityDraft){
+ const p=parseFacilityProfile({schemaVersion:1,base,draft});facilityNumbers(p.draft)
+ return serializeProjectJson(p)
+}
 export type FacilityResult={grid:GridResult;daily:number;days:number;year:number;projectDigest:string}
 /** Constant design-day, 20 equal lots, two distinct sites. Only cost and wet mass are quantified. */
 export async function solveFacility(active:ProjectDocument,draft:FacilityDraft):Promise<FacilityResult>{

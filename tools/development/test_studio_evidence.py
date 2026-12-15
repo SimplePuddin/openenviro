@@ -1,4 +1,5 @@
 import hashlib
+import json
 import tempfile
 import unittest
 from pathlib import Path
@@ -30,6 +31,15 @@ class StudioEvidenceTests(unittest.TestCase):
         cost,metrics=min(plans,key=lambda x:x[0]);result={'status':'FEASIBLE','enumerated':21,'feasible':len(plans),'sha':'e'*64,'cost':cost,'metrics':metrics}
         import copy
         self.report['facility']={'assumptions':{'kind':'synthetic','source':'OpenEnviro screening example (not measured)','raw':raw},'result':result,'offlineResult':copy.deepcopy(result),'revision':0,'offlineRevision':0,'storageSha256':'f'*64,'offlineStorageSha256':'f'*64,'ownerUnchanged':True}
+        profile=json.dumps({'schemaVersion':1,'base':{'id':'fixture','revision':0},'draft':self.report['facility']['assumptions']}).encode()
+        for name,key in [('facility-transfer.json','transferSha256'),('facility-transfer-offline.json','offlineTransferSha256')]:
+            (self.folder/name).write_bytes(profile);self.report['facility'][key]=hashlib.sha256(profile).hexdigest()
+    def test_portable_profile_missing_or_modified(self):
+        path=self.folder/'facility-transfer-offline.json';path.write_bytes(b'{}')
+        with self.assertRaises(ValueError):self.check(self.report)
+    def test_portable_profile_wrong_revision_even_with_matching_hash(self):
+        path=self.folder/'facility-transfer.json';profile=json.loads(path.read_bytes());profile['base']['revision']=1;raw=json.dumps(profile).encode();path.write_bytes(raw);self.report['facility']['transferSha256']=hashlib.sha256(raw).hexdigest()
+        with self.assertRaises(ValueError):self.check(self.report)
     def check(self,r):return verify(r,self.folder,'a'*64,'b'*32)
     def test_valid_fixture(self):self.assertTrue(self.check(self.report))
     def test_incomplete_tasks(self):

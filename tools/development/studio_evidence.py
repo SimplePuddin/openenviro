@@ -8,7 +8,7 @@ import re
 
 CHECKS=['mass-balance','invalid-refused','read-only-preview','same-owner-commit','undo-redo','reopen-same-revision','three-locales-expert-layouts','offline-studio']
 STUDY_CHECKS=['linked-city-inputs','save-incomplete-study','study-open-read-only','screen-allocation-draft-only','offline-study-reopen']
-FACILITY_CHECKS=['facility-blank-refusal','facility-cost-read-only','facility-profile-saved','facility-infeasible-clears-result','facility-three-locales-layouts','facility-offline-replay']
+FACILITY_CHECKS=['facility-blank-refusal','facility-cost-read-only','facility-profile-saved','facility-profile-export','facility-infeasible-clears-result','facility-three-locales-layouts','facility-offline-replay','facility-offline-export']
 IMAGES=['live-studio-preview-desktop.png','live-studio-expert-mobile-tr.png','live-studio-studies-mobile-tr.png','live-studio-facility-mobile-tr.png','live-studio-expert-desktop-de.png','live-studio-studies-desktop-de.png','live-studio-facility-desktop-de.png']
 CITY_FIELDS=['oe-studio-annualPopulationGrowth', 'oe-studio-annualWasteRateGrowth', 'oe-studio-basePopulation', 'oe-studio-baseWasteRate', 'oe-studio-baseYear', 'oe-studio-compostFractionOfResidual', 'oe-studio-compostRejectFraction', 'oe-studio-daysInYear', 'oe-studio-designYear', 'oe-studio-endYear', 'oe-studio-recyclingFraction', 'oe-studio-startYear']
 FACILITY_FIELDS=['oe-facility-budget', 'oe-facility-directCapacity', 'oe-facility-directCapital', 'oe-facility-directFixed', 'oe-facility-directKm', 'oe-facility-directVariable', 'oe-facility-discount', 'oe-facility-freight', 'oe-facility-landfill', 'oe-facility-price', 'oe-facility-sortCapacity', 'oe-facility-sortCapital', 'oe-facility-sortFixed', 'oe-facility-sortKm', 'oe-facility-sortVariable', 'oe-facility-years', 'oe-facility-yield']
@@ -55,6 +55,15 @@ def verify(report, folder, tree, shell):
         need(number(screening[k]) and math.isclose(screening[k],value,rel_tol=1e-9,abs_tol=1e-9),'Independent screening oracle mismatch: '+k)
     need(screening['annualLandfill']<=screening['ceiling']<screening['priorLandfill'],'Screening boundary not minimal')
     verify_facility(report['facility'],report['generated']/days,days,report['initialRevision'])
+    f=report['facility']
+    profiles=[]
+    for name,key in [('facility-transfer.json','transferSha256'),('facility-transfer-offline.json','offlineTransferSha256')]:
+        path=folder/name;need(path.is_file() and not path.is_symlink() and 0<path.stat().st_size<=240000,'Missing portable profile')
+        raw=path.read_bytes();need(hashlib.sha256(raw).hexdigest()==f[key],'Portable profile byte identity')
+        profile=json.loads(raw);need(set(profile)=={'schemaVersion','base','draft'} and profile['schemaVersion']==1 and profile['draft']==f['assumptions'] and profile['base']['revision']==report['initialRevision'],'Portable profile basis')
+        profiles.append(raw)
+    need(profiles[0]==profiles[1],'Offline portable profile changed')
+
     images=report['screenshots'];need([r['name'] for r in images]==IMAGES,'Missing exact screenshot inventory')
     for r in images:
         p=folder/r['name'];need(p.is_file() and not p.is_symlink() and 1000<p.stat().st_size<=8*1024*1024,'Missing screenshot')
@@ -85,5 +94,5 @@ def verify_facility(f,daily,days,revision):
 def main():
     p=argparse.ArgumentParser();p.add_argument('--report',type=Path,required=True);p.add_argument('--tree',required=True);p.add_argument('--shell',type=Path,required=True);a=p.parse_args()
     need(a.report.is_file() and not a.report.is_symlink() and a.report.stat().st_size<65536,'Missing or oversized Studio report')
-    verify(json.loads(a.report.read_text(encoding='utf-8')),a.report.parent,a.tree,json.loads(a.shell.read_text(encoding='utf-8'))['version']);print('LIVE CITY STUDIO EVIDENCE PASS: 8 original + 5 study + 6 facility tasks, 27 layouts, 7 screenshots')
+    verify(json.loads(a.report.read_text(encoding='utf-8')),a.report.parent,a.tree,json.loads(a.shell.read_text(encoding='utf-8'))['version']);print('LIVE CITY STUDIO EVIDENCE PASS: 8 original + 5 study + 8 facility tasks, 27 layouts, 7 screenshots')
 if __name__=='__main__':main()

@@ -6,7 +6,7 @@ import {initialDemoDraft} from '../../apps/web/src/initialProject.ts'
 import {projectDocumentFromDraft,editProjectDocument} from '../../packages/core/src/projectSchema.ts'
 import {serializeProjectJson} from '../../packages/core/src/projectArchiveFormat.ts'
 import {replayKernelProject} from '../../packages/core/src/projectDependency.ts'
-import {blankFacility,sampleFacility,facilityFields,facilityNumbers,parseFacilityProfile,openFacilityProfile,solveFacility,FACILITY_KEY} from '../../apps/web/src/studioFacility.ts'
+import {blankFacility,sampleFacility,facilityFields,facilityNumbers,parseFacilityProfile,openFacilityProfile,solveFacility,exportFacilityProfile,FACILITY_KEY} from '../../apps/web/src/studioFacility.ts'
 import {readCheckpoint,writeRevisionCheckpoint} from '../../apps/web/src/localProjectCheckpoint.ts'
 const city=()=>editProjectDocument(projectDocumentFromDraft(initialDemoDraft()),{baseYear:2030,startYear:2030,endYear:2030,designYear:2030,basePopulation:4000,baseWasteRate:1,daysInYear:300,annualPopulationGrowth:0,annualWasteRateGrowth:0})
 const fixture=()=>sampleFacility(4)
@@ -43,3 +43,5 @@ test('field inventory rejects wrong identity, extra, missing, duplicate and disa
  const good=fakeInputs(CITY_FIELD_IDS).map(e=>({id:e.id,usable:true}))
  for(const bad of [good.slice(1),[...good,{id:FACILITY_FIELD_IDS[0],usable:true}],[...good.slice(1),good[1]],[...good.slice(1),{id:'oe-studio-wrong',usable:true}],[...good.slice(1),{...good[0],usable:false}]])assert.throws(()=>assertFieldInventory(bad,CITY_FIELD_IDS))
 })
+
+test('portable facility profile is canonical, complete and read-only',()=>{const base=city(),draft=fixture(),before=serializeProjectJson(base),text=exportFacilityProfile(base,draft);assert.deepEqual(JSON.parse(text),{schemaVersion:1,base,draft});assert.equal(text,exportFacilityProfile(base,draft));assert.equal(serializeProjectJson(base),before);draft.raw.price='';assert.throws(()=>exportFacilityProfile(base,draft));assert.throws(()=>exportFacilityProfile({...base,revision:-1},fixture()))})

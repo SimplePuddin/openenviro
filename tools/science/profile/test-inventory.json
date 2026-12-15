@@ -1,0 +1,14 @@
+{
+  "tests": [
+    "test_bridge.CanonicalChecksumTests.test_archive_paths_use_literal_string_order",
+    "test_bridge.CanonicalChecksumTests.test_windows_path_order_cannot_change_bundle_manifest",
+    "test_bridge.ProfileBridge.test_declared_profile_not_relabelled_synthetic",
+    "test_bridge.ProfileBridge.test_exact_archive_and_numeric_mapping",
+    "test_bridge.ProfileBridge.test_infeasibility_is_not_a_report_or_project_change",
+    "test_bridge.ProfileBridge.test_missing_review_and_missing_cost_refused",
+    "test_bridge.ProfileBridge.test_prepare_preserves_bytes_and_refuses_overwrite",
+    "test_bridge.ProfileBridge.test_price_rebasing_and_cost_boundary",
+    "test_bridge.ProfileBridge.test_stale_and_corrupt_archive_or_profile_refused",
+    "test_bridge.ProfileBridge.test_wrong_review_binding_refused"
+  ]
+}

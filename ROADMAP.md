@@ -143,3 +143,8 @@ PR41B accepted by exact main CI/CD 49524458705 and SDK Readiness 49524458907 wit
 [Facility profile and bounded cost planning](docs/development/PR41C_FACILITY_COST.md) exposes the existing grid decision solver in the Studio. The two-option design-day screening is deliberately separate from detailed process design and the scientific multi-year MILP. All existing gates and exact-source acceptance remain mandatory.
 
 PR41C FIX2 is deployed by exact main CI and native acceptance. [PR42A annual Scientific Intelligence](docs/development/PR42A_SCIENTIFIC_STUDY.md) adds a detached, archive-based read-only study and reproducible exports; candidate until fresh Windows/Linux and deployment evidence. Preserve existing PWA and SDK budgets. Next connect explicit validated study profiles and reports to the main workflow, without inventing scientific acceptance or unapproved provider access.
+
+
+PR42A annual scientific study is deployed and verified by exact main runs 49648213258 and 49648213268 and the native receipt. [PR42B](docs/development/PR42B_STUDIO_PROFILE_BRIDGE.md) adds explicit portable Studio profile export and read-only annual study intake. Require exact profile and archive identities, separately reviewed synthetic process/price/site assumptions, additive scientific and actual browser evidence. Continue with a guided local scientific review workspace and further process coupling without reducing capacity, compatibility or scientific gates.
+
+PR42B FIX1 retains the same profile and scientific scope; correct the platform-dependent outer checksum ordering and require the two new canonical-path regressions before acceptance. No scientific or checksum verification relaxation.

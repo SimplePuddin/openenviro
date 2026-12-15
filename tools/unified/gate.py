@@ -20,7 +20,7 @@ INVENTORY = json.loads(Path(__file__).with_name('gate-inventory.json').read_byte
 GROUPS = INVENTORY['groups']
 PYTHON_NAMES = INVENTORY['pythonNames']
 COUNT = 42
-LOGS = {'types.log','versions.json','optimization.json','optimization.json.stderr','milp.json','ownership.json','sdk.json','planner.json','science.json','science.json.stderr','science-example.zip',*(name+'.tap' for name in GROUPS)}
+LOGS = {'types.log','versions.json','optimization.json','optimization.json.stderr','milp.json','ownership.json','sdk.json','planner.json','science.json','science.json.stderr','science-example.zip','profile.json','profile.json.stderr','profile-example.zip',*(name+'.tap' for name in GROUPS)}
 
 
 def need(ok, message):
@@ -106,7 +106,10 @@ def inspect(out):
     sys.path.insert(0,str(ROOT/'tools/science/study'))
     from gate_evidence import verify_evidence
     science=verify_evidence(data['science.json'],data['science-example.zip'])
-    return {'science':science,'scope':SCOPE,'nodeTests':count,'pythonTests':python_count,'solverCertificates':6,'solverInfeasible':1,'externalProvider':'NOT_RUN','scientificAcceptance':'NOT_ASSERTED','logSha256':{k:sha(v) for k,v in data.items()}}
+    sys.path.insert(0,str(ROOT/'tools/science/profile'))
+    from profile_evidence import verify_evidence as verify_profile
+    profile=verify_profile(data['profile.json'],data['profile-example.zip'])
+    return {'science':science,'profile':profile,'scope':SCOPE,'nodeTests':count,'pythonTests':python_count,'solverCertificates':6,'solverInfeasible':1,'externalProvider':'NOT_RUN','scientificAcceptance':'NOT_ASSERTED','logSha256':{k:sha(v) for k,v in data.items()}}
 
 
 def verify(out):
@@ -161,6 +164,7 @@ def run(out,bootstrap):
         step('sdk.json',[py,'-B','tools/unified/adapter.py','data/projects/synthetic-medium.openenviro','tools/unified/example.json'])
         step('planner.json',['node','tools/intelligence/planner.mjs','en','data/projects/synthetic-medium.openenviro','tools/unified/example.json','offline'],input_bytes=b'100000 people, 1.2 kg/person/day\n')
         step('science.json',[py,'-B','tools/science/study/science_gate.py','--out',out/'science-example.zip'],timeout=360)
+        step('profile.json',[py,'-B','tools/science/profile/profile_gate.py','--out',out/'profile-example.zip'],timeout=360)
     need(identity()==before,'Source changed during unified checks')
     result={'status':'PASS',**before,**inspect(out)}
     (out/'gate.json').write_text(json.dumps(result,indent=2,sort_keys=True)+'\n',encoding='utf-8')
