@@ -114,6 +114,15 @@ Integrate the selected detached Production Mastery source contracts before chang
 
 The native detached gate stopped on Python textual summary verification. FIX1 preserves every existing test and uses a machine-readable result bound to the nine optimizer identities; human output is retained separately. No product, scientific or budget change relative to PR40A. PR40B remains blocked until fresh exact-source acceptance.
 
-### PR40B candidate: bounded browser lanes
+### PR40B deployed: bounded browser lanes
 
 PR40A FIX1 accepted by main runs 49423910769 and 49423910543 and exact native receipt. Adopt the Production Mastery browser scheduling slice; see [browser throughput and evidence](docs/development/browser-lanes.md). Keep the exact application bytes and all previous tests, including detached contracts. Next: capacity optimization, live Studio integration and then Scientific Intelligence.
+
+
+PR40B accepted by exact main runs 49430898219 and 49430898352 and maintainer-native receipt. The CI lane receipt records 248 exact checks in 173.663 seconds with no responsive warnings.
+
+### PR40C FIX1 candidate: measured build capacity
+
+Adopt the Production Mastery 01 performance slice and relative [capacity acceptance](docs/development/capacity.md). All core, browser, studio, detached contract and compiler gates remain. The old PWA shell changes intentionally; no application/scientific source, archive format or SDK change. Next: owner/profile and live Studio integration, then Scientific Intelligence.
+
+The initial capacity candidate passed both candidate CI workflows, including the full thermal replay and 62,230 offline bytes saved. Native thermal record reopen failed; FIX1 uses strict original download and selection evidence with real application replay and no weakened gates. Do not promote until fresh acceptance.

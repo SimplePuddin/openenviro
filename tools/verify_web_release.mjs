@@ -106,6 +106,7 @@ class Client {
     const m=JSON.parse(String(event.data));if(m.id){const p=this.pending.get(m.id);if(p){clearTimeout(p.timer);this.pending.delete(m.id);if(m.error)p.reject(Error(m.error.message));else p.resolve(m.result)}}
     else if(m.method==='Runtime.exceptionThrown') exceptions.push(m.params.exceptionDetails.exception?.description||m.params.exceptionDetails.text)
   });socket.addEventListener('close',()=>{for(const p of this.pending.values()){clearTimeout(p.timer);p.reject(Error('Browser connection closed'))}this.pending.clear()})}
+  observeDownloadEvents(observe){const listener=event=>{const m=JSON.parse(String(event.data));if(m.method==='Page.downloadWillBegin'||m.method==='Page.downloadProgress')observe(m)};this.socket.addEventListener('message',listener);return ()=>this.socket.removeEventListener('message',listener)}
   send(method,params={},timeout=20000){return new Promise((resolve,reject)=>{const id=++this.serial;const timer=setTimeout(()=>{this.pending.delete(id);reject(Error('Browser command timed out: '+method))},timeout);this.pending.set(id,{resolve,reject,timer});try{this.socket.send(JSON.stringify({id,method,params}))}catch(e){clearTimeout(timer);this.pending.delete(id);reject(e)}})}
   async eval(expression){const r=await this.send('Runtime.evaluate',{expression,returnByValue:true,awaitPromise:true});if(r.exceptionDetails)throw Error(r.exceptionDetails.exception?.description||r.exceptionDetails.text);return r.result?.value}
 }

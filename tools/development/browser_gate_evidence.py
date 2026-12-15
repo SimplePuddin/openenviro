@@ -33,12 +33,46 @@ def unique_object(pairs):
     return result
 
 
+def verify_thermal_transport(lines):
+    """Independent proof that both original downloads and both real opens ran."""
+    def records(prefix, phases):
+        raw = [line for line in lines if line.startswith(prefix)]
+        need(len(raw) == len(phases) and all(line.startswith(prefix + ' ') for line in raw), 'Incomplete thermal transport receipt inventory')
+        rows = [json.loads(line[len(prefix)+1:], object_pairs_hook=unique_object) for line in raw]
+        need(all(isinstance(row, dict) for row in rows) and [row.get('phase') for row in rows] == phases, 'Thermal transport phase differs')
+        return rows
+
+    def digest(value):
+        return isinstance(value, str) and re.fullmatch('[0-9a-f]{64}', value) is not None
+
+    downloads = records('THERMAL DOWNLOAD RECEIPT:', ['thermal-online', 'thermal-offline'])
+    for row in downloads:
+        need(set(row) == {'phase','guid','filename','state','received','total','bytes','sha256'}, 'Malformed thermal download receipt')
+        need(isinstance(row['guid'],str) and bool(row['guid']) and row['filename']=='openenviro-thermal-record.json' and row['state']=='completed', 'Thermal download not completed')
+        need(type(row['bytes']) is int and row['bytes']>0 and type(row['received']) is int and row['received']==row['bytes'] and type(row['total']) is int and row['total'] in (0,row['bytes']) and digest(row['sha256']), 'Thermal download byte receipt differs')
+    need(downloads[0]['guid'] != downloads[1]['guid'], 'Duplicate thermal download GUID')
+    selections = records('THERMAL SELECTION RECEIPT:', ['valid', 'corrupt'])
+    for row in selections:
+        need(set(row)=={'phase','selection','state'} and isinstance(row['selection'],dict), 'Malformed thermal selection receipt')
+        sel=row['selection'];valid=row['phase']=='valid'
+        need(set(sel)=={'attempts','bytes','sha256'} and type(sel['bytes']) is int and sel['bytes']>0 and digest(sel['sha256']), 'Thermal selection byte receipt differs')
+        attempts=sel['attempts']
+        need(isinstance(attempts,list) and 1<=len(attempts)<=3 and all(isinstance(a,dict) for a in attempts), 'Invalid thermal selection attempts')
+        for a in attempts[:-1]:
+            need(a.get('ok') is False and a.get('error')=='NotReadableError', 'Only NotReadableError can be reselected')
+        need(attempts[-1]=={'ok':True,'bytes':sel['bytes'],'sha256':sel['sha256']}, 'Thermal browser selection hash differs')
+        need(row['state']=={'busy':'false','error':None if valid else 'Replay numerical mismatch: /mass/inputKgPerDay','value':'12.01','result':None if valid else 'READY','selected':1}, 'Actual thermal open state differs')
+    need(all(selections[0]['selection'][k]==downloads[0][k] for k in ('bytes','sha256')), 'Original thermal download and selected bytes differ')
+    need(selections[1]['selection']['sha256']!=downloads[0]['sha256'], 'Corrupt thermal input must be byte-distinct')
+
+
 def verify_browser_gate_log(log, *, expected_shell=None, max_lanes=3, max_seconds=None):
     from evidence import browser_count
     need(type(max_lanes) is int and 1 <= max_lanes <= 3, 'Invalid browser lane limit')
     need(browser_count(log) == 248, 'Old browser summary differs')
     lines = log.replace('\r\n', '\n').split('\n')
     need(not any('ACCESSIBILITY AUDIT WARNING:' in line for line in lines), 'Browser warning outside summary')
+    verify_thermal_transport(lines)
     records = [line[6:] for line in lines if line.startswith('PASS: ')]
     need(len(records) == len(set(records)) == 248 and name_digest(records) == IDENTITY, 'Browser identity inventory differs')
     prefix = 'BROWSER LANE RECEIPT: '

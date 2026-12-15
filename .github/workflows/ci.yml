@@ -53,7 +53,10 @@ jobs:
         run: python -B tools/development/ci_preflight.py
 
       - name: Test usability observation contracts
-        run: node --test --test-reporter=tap tools/development/ux_contract.test.mjs tools/development/browser_lane_contract.test.mjs
+        run: node --test --test-reporter=tap tools/development/ux_contract.test.mjs tools/development/browser_lane_contract.test.mjs tools/thermal_record_transport.test.mjs
+
+      - name: Verify lossless build compaction
+        run: node --test --test-reporter=tap tools/workspace/compact.test.mjs
 
       - name: Check code quality
         run: npm --prefix apps/web run lint
@@ -63,6 +66,18 @@ jobs:
 
       - name: Check production asset budgets before lengthy tests
         run: python -B tools/development/product_preflight.py --out "$RUNNER_TEMP/oe-preflight/report.json"
+
+      - name: Verify measured capacity against accepted PR40B
+        run: python -B tools/development/capacity_gate.py --report "$RUNNER_TEMP/oe-preflight/report.json" --out "$RUNNER_TEMP/oe-capacity/report.json"
+
+      - name: Preserve measured capacity evidence
+        if: always()
+        uses: actions/upload-artifact@v7
+        with:
+          name: capacity-evidence
+          path: ${{ runner.temp }}/oe-capacity/report.json
+          if-no-files-found: warn
+          retention-days: 14
 
       - name: Preserve static production preflight evidence
         if: always()
@@ -214,7 +229,7 @@ jobs:
       - name: Verify clean source and portable tooling
         run: python -B tools/development/ci_preflight.py
       - name: Test usability observation contracts
-        run: node --test --test-reporter=tap tools/development/ux_contract.test.mjs tools/development/browser_lane_contract.test.mjs
+        run: node --test --test-reporter=tap tools/development/ux_contract.test.mjs tools/development/browser_lane_contract.test.mjs tools/thermal_record_transport.test.mjs
 
   compiler-lab:
     name: Linux locked npm replay (no redistribution)
@@ -236,6 +251,16 @@ jobs:
         run: python -B -m unittest discover -s tools/compiler -p 'test_*.py'
       - name: Compare fresh online and offline production builds
         run: python -B tools/compiler/compiler_lab.py --out "$RUNNER_TEMP/oe-compiler-report/report.json"
+      - name: Verify clean online and offline builds meet capacity target
+        run: python -B tools/development/capacity_gate.py --compiler-report "$RUNNER_TEMP/oe-compiler-report/report.json" --out "$RUNNER_TEMP/oe-compiler-capacity/report.json"
+      - name: Preserve compiler capacity evidence
+        if: always()
+        uses: actions/upload-artifact@v7
+        with:
+          name: compiler-capacity-evidence
+          path: ${{ runner.temp }}/oe-compiler-capacity/report.json
+          if-no-files-found: warn
+          retention-days: 14
       - name: Preserve only sanitized compiler replay evidence
         if: always()
         uses: actions/upload-artifact@v7
