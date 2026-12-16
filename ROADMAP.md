@@ -166,3 +166,9 @@ PR42D accepted by exact main CI/CD 49680068455 and SDK Readiness 49680068347 plu
 ### PR42E candidate: bounded biological process review
 
 [Biological process review](docs/development/PR42E_BIOLOGICAL_PROCESS_REVIEW.md) connects explicit one-component residual alternatives to existing compost and anaerobic digestion SDKs with independent physical and source-bound replay checks. No baseline credit, live write or change to accepted PWA bytes. Complete system optimization, thermal property and fate inputs, and external acceptance remain open.
+
+PR42E accepted by exact main CI/CD 49695515805 and SDK Readiness 49695515804 plus native receipt.
+
+### PR42F candidate: bounded thermal process and solid fate review
+
+[WtE and solid fate review](docs/development/PR42F_THERMAL_PROCESS_REVIEW.md) reuses the existing complete oxidation SDK in the read-only local Scientific Studio, with explicit dry LHV/ash and independent mass/energy/fate closure. No baseline credits, live writes or inferred product yields. Preserve exact PWA bytes and all prior gates.

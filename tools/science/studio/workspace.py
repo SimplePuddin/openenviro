@@ -25,8 +25,10 @@ from decision import MAX_RECORD, read_parent, evaluate as evaluate_decision, res
 
 from process_review import (MAX_PROCESS_RECORD, examples as process_examples, evaluate as evaluate_process, restore as restore_process)
 
+from thermal_review import example as thermal_example, evaluate as evaluate_thermal, restore as restore_thermal
+
 MAX_PROCESSES = 16
-MAX_PROCESSES_PER_RUN = 4
+MAX_PROCESSES_PER_RUN = 6
 MAX_BUNDLE = 32 * 1024 * 1024
 MAX_REQUEST = 48 * 1024 * 1024
 MAX_RUNS = 8
@@ -107,7 +109,7 @@ def summary(result, capture_data, review):
         a=p['audit']
         common['plans'].append(dict(id=p['id'], built=p['built'], metrics=a['metrics'], unitCost=a['levelizedEURperT'],
              recovery=a['recoveryFraction'], annual=[{k:x[k] for k in ('year','inletT','product','stored','discountedCost')} for x in a['annual']]))
-    common['processBasis'] = dict(materials=[{k:m[k] for k in ('id','moisture','bioDry')} for m in result['files']['site.json']['materials']], examples=process_examples())
+    common['processBasis'] = dict(materials=[{k:m[k] for k in ('id','moisture','bioDry','elements')} for m in result['files']['site.json']['materials']], examples={**process_examples(),'wte':thermal_example()})
     common['stress']=[dict(name=c['name'], oracle=c['oracle']['status'], policies=[dict(build=x['build'], status=x['result']['status'], regret=x['regret']) for x in c['policies']]) for c in result['risk']['cases']]
     common['riskStatus']=result['risk']['status']
     return common
@@ -177,7 +179,7 @@ class Workspace:
     def process(self, session, key, request):
         parent,b,_=self.decision_parent(session,key)
         need(len(self.processes.get(key,{}))<MAX_PROCESSES_PER_RUN and self.total_processes<MAX_PROCESSES,'Process review limit; export and reopen or restart Studio')
-        record=evaluate_process(parent,b,request)
+        record=(evaluate_thermal if isinstance(request,dict) and request.get('technology')=='wte' else evaluate_process)(parent,b,request)
         process_id=secrets.token_hex(12)
         self.processes.setdefault(key,{})[process_id]=encode(record)
         self.total_processes+=1
@@ -185,7 +187,8 @@ class Workspace:
 
     def process_restore(self, session, key, raw):
         parent,b,_=self.decision_parent(session,key)
-        return restore_process(raw,parent,b)
+        data=parse(raw,MAX_PROCESS_RECORD)
+        return (restore_thermal if isinstance(data,dict) and data.get('schema')=='oe-science-wte/1' else restore_process)(raw,parent,b)
 
     def process_download(self, session, key, process_id):
         need(type(session) is int and session==self.revision and type(key) is str and type(process_id) is str and process_id in self.processes.get(key,{}),'Unknown or stale process record')
