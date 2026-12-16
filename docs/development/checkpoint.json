@@ -1,14 +1,14 @@
 {
   "schemaVersion": 1,
   "acceptedBaseline": {
-    "commit": "25ded4a64560022744c3e702facd81f0efa48483277c5d7509c311a5ea724830",
-    "tree": "30140c05710008605a4c0da60fc3cf2a6be3892819402ffe4fd722f91bec2523",
-    "sourceCount": 1193,
+    "commit": "858efca75cf982adf04ffc18682a5cf50b65d794508ec774fd4196f53e43f896",
+    "tree": "9560fef5bdf6db6aedbcb15b4518d60014c59ac9dba85a9583459eeaa05f74d5",
+    "sourceCount": 1197,
     "nativeStatus": "DEPLOYED_VERIFIED",
-    "sourceZipSha256": "75a9d1b5653f8a0f9caabd050d837d5c292135da8f0aaea4aeabd8d2eeec6969",
+    "sourceZipSha256": "8b6510d73b73ed302b725cb490aea83b5c1317f9bef22692badda4629628a1bf",
     "ciRuns": {
-      "web": 49695515805,
-      "sdk": 49695515804
+      "web": 49711245709,
+      "sdk": 49711245716
     },
     "typescriptTests": 4033,
     "pythonTests": 448,
@@ -16,19 +16,19 @@
     "connectTools": 27,
     "shell": "27dfddf050fc1252be4f31470c47e103",
     "sourceZipScope": "CI_DEVELOPMENT_HANDOFF",
-    "sourceArtifactId": 16951883165,
+    "sourceArtifactId": 16959634749,
     "nativeReceiptPublished": true
   },
   "increment": {
-    "name": "PR42F / OE-210 bounded thermal process and residue fate review",
+    "name": "PR42G FIX1 / OE-210 declared conversion and joint facility portfolio",
     "status": "CANDIDATE_UNTIL_EXACT_COMMIT_EVIDENCE",
     "scope": [
-      "Source-bound WtE review of one pre-decay residual component using existing complete oxidation SDK. Explicit LHV, ash, fossil share, capacity, reagent, energy and solid treatment/disposal intentions; unresolved mass retained. No auxiliary fuel, live write, baseline credit or solver change.",
-      "Separate physical mass, air/reagent, stack emissions, energy and exclusive solid fate ledgers; independent 25-year synthetic analytic oracle, source-bound record and fresh consent. Old biological code and records preserved.",
-      "Retain 29 scientific, 10 profile and 28 previous Studio tests; require 36 exact Studio tests, 29 actual browser tasks, 36 layouts across four groups, 10 screenshots and independently verified WtE download in addition to earlier files.",
-      "Preparation eight thermal and eighteen preceding decision/biological tests passed; combined suite timed out before prior workspace cases completed. Chromium administrator policy blocked navigation. Full locked native and CI acceptance pending. Exact accepted PR42E PWA bytes required."
+      "Declared pyrolysis and gasification product/agent element mass and chemical-energy accounting using the existing thermal conversion SDK. No invented yields or useful-energy credit.",
+      "One issued baseline plan, up to five separately sized routes with exclusive per-material shares, explicit shared downstream capacities, annual mass closure and unassigned physical fates. No optimization, automatic rerouting or live project write.",
+      "Preserve 29 scientific, 10 profile and all 36 previous Studio tests; add 14 Studio cases, nine real browser tasks, 18 layout observations and three screenshots (50 tests, 38 tasks, 54 layouts, 13 screenshots total). Independent actual downloads and query-only fresh replay required.",
+      "Native PR42G stopped at strict stale portfolio import assertion; the previous release remains accepted. FIX1 reproduces all three wrong lookup messages via real changed-study HTTP import, verifies source identity and issued references before lookup and retains full equality. Fourteen portfolio cases and all other 36 Studio case identities passed in local split runs; full native, real browser and CI acceptance remain pending. Exact accepted PR42F PWA bytes and browser startup preflight retained."
     ],
-    "next": "After exact PR42F acceptance, connect declared pyrolysis/gasification yields and biological fate where justified, then bounded common flow allocation with explicit treatment/disposal capacities and complete financial/physical accounting. Live provider, licensed GIS and external scientific acceptance remain pending."
+    "next": "After exact PR42G acceptance, bounded cost and climate accounting requires explicit site/price/transport acceptance, complete process boundaries, no double counting and separately validated joint optimization. External references, human scientific review and live provider remain open."
   },
   "scientific": {
     "reference": "OPEN_REFERENCE_DISCREPANCY",

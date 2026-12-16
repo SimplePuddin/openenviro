@@ -172,3 +172,11 @@ PR42E accepted by exact main CI/CD 49695515805 and SDK Readiness 49695515804 plu
 ### PR42F candidate: bounded thermal process and solid fate review
 
 [WtE and solid fate review](docs/development/PR42F_THERMAL_PROCESS_REVIEW.md) reuses the existing complete oxidation SDK in the read-only local Scientific Studio, with explicit dry LHV/ash and independent mass/energy/fate closure. No baseline credits, live writes or inferred product yields. Preserve exact PWA bytes and all prior gates.
+
+PR42F Recovery accepted by exact main CI/CD 49711245709 and SDK Readiness 49711245716 plus native receipt. Canonical browser executable pin and real early startup preflight resolved the native browser lookup failure without changing the accepted candidate tree.
+
+### PR42G candidate: declared conversion and common facility portfolio
+
+[Joint facility portfolio](docs/development/PR42G_JOINT_PORTFOLIO.md) uses existing thermal conversion and biological/complete oxidation SDKs. Connect up to five separate routes to one issued material inventory, with explicit product and residue fate intentions and shared receiving capacity. No inferred yields, automatic routing, baseline credits or live owner writes. Add exact independent numerical, record and real browser evidence; preserve all prior gates and exact accepted PWA bytes.
+
+PR42G FIX1: native Studio browser gate correctly stopped on importing an old joint portfolio after changing the sorting cost. The restore code resolved the obsolete plan before validating the study binding. Check identity and issued references before resolving them for both conversion and portfolio records, retain the complete source comparison, and require two new exact regressions including the real changed-study HTTP sequence. Preserve all original browser tasks, physical models and PWA bytes.
