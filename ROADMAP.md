@@ -186,3 +186,9 @@ PR42G FIX1 accepted by exact main CI/CD 49727001046 and SDK Readiness 4972700094
 ### PR42H candidate: declared portfolio cost and climate screening
 
 [Portfolio accounting](docs/development/PR42H_PORTFOLIO_ACCOUNTING.md) compares up to five submitted physical portfolios using common explicit financial and climate factors, the issued freight and discount basis, hard limits and finite Pareto selection. Incomplete outlet fates remain excluded from ranking. No avoided credits, full LCA, continuous optimization or live writes. Preserve the accepted PWA bytes and every earlier gate.
+
+PR42H accepted by exact main CI/CD 49737980084 and SDK Readiness 49737980185 plus native receipt.
+
+### PR42I candidate: fixed-design commissioning and annual allocation
+
+[Fixed-design portfolio planner](docs/development/PR42I_PORTFOLIO_PLANNER.md) uses a bounded annual MILP for optional commissioning, explicit periodic renewal, shared inventory and receiving capacity, gross cost and declared climate. Recalculate each positive annual flow with existing process models; preserve exact accepted PWA bytes and every earlier gate. No automatic sizing, revenue, avoided credits or live writes.

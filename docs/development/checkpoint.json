@@ -1,14 +1,14 @@
 {
   "schemaVersion": 1,
   "acceptedBaseline": {
-    "commit": "9329369dd34a82d1f92921753503285da15544eb7e9846fb7b2fc38c7814f6d4",
-    "tree": "1b25a815d82410dd76e4b204b9769ef554c47fa34c076f8606e091149b29c6b3",
-    "sourceCount": 1202,
+    "commit": "93933f14fc576da6fdb0e59ed755ded01dc9c6f40dc6ffa36710aa72d0dfdb2e",
+    "tree": "93e2debc3d1250046249ce0cc956d67fdaf426ff132962b435239287a6ea7c60",
+    "sourceCount": 1206,
     "nativeStatus": "DEPLOYED_VERIFIED",
-    "sourceZipSha256": "fb6a208639c5a6e82c57611f12a858fd330c797aa4a0eab39c8f5aed32bafb4b",
+    "sourceZipSha256": "ae93944da8724cb689ea3f88a21db04a5ce59350834429a3f58f38bb843f9bf4",
     "ciRuns": {
-      "web": 49727001046,
-      "sdk": 49727000940
+      "web": 49737980084,
+      "sdk": 49737980185
     },
     "typescriptTests": 4033,
     "pythonTests": 448,
@@ -16,18 +16,19 @@
     "connectTools": 27,
     "shell": "27dfddf050fc1252be4f31470c47e103",
     "sourceZipScope": "CI_DEVELOPMENT_HANDOFF",
-    "sourceArtifactId": 16965987813,
+    "sourceArtifactId": 16971780533,
     "nativeReceiptPublished": true
   },
   "increment": {
-    "name": "PR42H / OE-210 declared portfolio cost and climate screening",
+    "name": "PR42I / OE-210 fixed-design commissioning and annual allocation",
     "status": "CANDIDATE_UNTIL_EXACT_COMMIT_EVIDENCE",
     "scope": [
-      "Compare one to five submitted source-bound physical alternatives with common explicit EUR price-year and climate factors, issued freight and discount basis and separately counted modeled fossil WtE CO2. No live writes, avoided credits, inferred missing values or continuous optimization.",
-      "Retain all prior cases and require 59 Studio test identities, 45 real browser tasks, 63 layouts, 15 screenshots and independent accounting download arithmetic. Known subtotals for unresolved fates are never ranked; source-bound settings-only restore requires fresh consent.",
-      "Preparation 59 exact test identities passed in split runs; independent synthetic arithmetic and tamper rejection passed. Full locked native/browser/CI acceptance pending. Exact accepted PR42G FIX1 PWA bytes and early browser startup preflight retained."
+      "Fixed declared facilities with optional commissioning year, continuous annual wet-tonne allocation and shared material/receiving constraints; explicit investment, periodic renewal, operating and climate ledgers. No live writes, revenue, automatic sizing, avoided credits or full LCA.",
+      "Recalculate every positive allocation through the existing process SDK in the corresponding issued year and independently reconcile physical and economic totals. No plan on infeasible/nonoptimal result. Query-only source-bound restore with fresh consent; evidence verification independent of solver site packages.",
+      "Retain all earlier cases and require 70 Studio test identities, 51 real browser tasks, 72 layouts, 17 screenshots, independent actual planner download verification and exact accepted PR42H PWA bytes.",
+      "Preparation split Python tests, independent fixture ledger and tamper rejection, syntax and read-only import checked; local Chromium page navigation blocked by administrator policy, native/browser/CI acceptance pending."
     ],
-    "next": "After exact PR42H acceptance, evaluate multi-period joint capacity investment and allocation optimization with explicit financial replacements, product revenue and validated climate boundaries. Live provider, licensed GIS, external references and human scientific review remain open."
+    "next": "After exact PR42I acceptance, evaluate variable facility sizes, product-specific verified revenues, risk and robust design without double-counted costs/emissions. Live provider, licensed GIS, external reference and human scientific acceptance remain open."
   },
   "scientific": {
     "reference": "OPEN_REFERENCE_DISCREPANCY",
