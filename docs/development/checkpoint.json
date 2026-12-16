@@ -1,14 +1,14 @@
 {
   "schemaVersion": 1,
   "acceptedBaseline": {
-    "commit": "858efca75cf982adf04ffc18682a5cf50b65d794508ec774fd4196f53e43f896",
-    "tree": "9560fef5bdf6db6aedbcb15b4518d60014c59ac9dba85a9583459eeaa05f74d5",
-    "sourceCount": 1197,
+    "commit": "9329369dd34a82d1f92921753503285da15544eb7e9846fb7b2fc38c7814f6d4",
+    "tree": "1b25a815d82410dd76e4b204b9769ef554c47fa34c076f8606e091149b29c6b3",
+    "sourceCount": 1202,
     "nativeStatus": "DEPLOYED_VERIFIED",
-    "sourceZipSha256": "8b6510d73b73ed302b725cb490aea83b5c1317f9bef22692badda4629628a1bf",
+    "sourceZipSha256": "fb6a208639c5a6e82c57611f12a858fd330c797aa4a0eab39c8f5aed32bafb4b",
     "ciRuns": {
-      "web": 49711245709,
-      "sdk": 49711245716
+      "web": 49727001046,
+      "sdk": 49727000940
     },
     "typescriptTests": 4033,
     "pythonTests": 448,
@@ -16,19 +16,18 @@
     "connectTools": 27,
     "shell": "27dfddf050fc1252be4f31470c47e103",
     "sourceZipScope": "CI_DEVELOPMENT_HANDOFF",
-    "sourceArtifactId": 16959634749,
+    "sourceArtifactId": 16965987813,
     "nativeReceiptPublished": true
   },
   "increment": {
-    "name": "PR42G FIX1 / OE-210 declared conversion and joint facility portfolio",
+    "name": "PR42H / OE-210 declared portfolio cost and climate screening",
     "status": "CANDIDATE_UNTIL_EXACT_COMMIT_EVIDENCE",
     "scope": [
-      "Declared pyrolysis and gasification product/agent element mass and chemical-energy accounting using the existing thermal conversion SDK. No invented yields or useful-energy credit.",
-      "One issued baseline plan, up to five separately sized routes with exclusive per-material shares, explicit shared downstream capacities, annual mass closure and unassigned physical fates. No optimization, automatic rerouting or live project write.",
-      "Preserve 29 scientific, 10 profile and all 36 previous Studio tests; add 14 Studio cases, nine real browser tasks, 18 layout observations and three screenshots (50 tests, 38 tasks, 54 layouts, 13 screenshots total). Independent actual downloads and query-only fresh replay required.",
-      "Native PR42G stopped at strict stale portfolio import assertion; the previous release remains accepted. FIX1 reproduces all three wrong lookup messages via real changed-study HTTP import, verifies source identity and issued references before lookup and retains full equality. Fourteen portfolio cases and all other 36 Studio case identities passed in local split runs; full native, real browser and CI acceptance remain pending. Exact accepted PR42F PWA bytes and browser startup preflight retained."
+      "Compare one to five submitted source-bound physical alternatives with common explicit EUR price-year and climate factors, issued freight and discount basis and separately counted modeled fossil WtE CO2. No live writes, avoided credits, inferred missing values or continuous optimization.",
+      "Retain all prior cases and require 59 Studio test identities, 45 real browser tasks, 63 layouts, 15 screenshots and independent accounting download arithmetic. Known subtotals for unresolved fates are never ranked; source-bound settings-only restore requires fresh consent.",
+      "Preparation 59 exact test identities passed in split runs; independent synthetic arithmetic and tamper rejection passed. Full locked native/browser/CI acceptance pending. Exact accepted PR42G FIX1 PWA bytes and early browser startup preflight retained."
     ],
-    "next": "After exact PR42G acceptance, bounded cost and climate accounting requires explicit site/price/transport acceptance, complete process boundaries, no double counting and separately validated joint optimization. External references, human scientific review and live provider remain open."
+    "next": "After exact PR42H acceptance, evaluate multi-period joint capacity investment and allocation optimization with explicit financial replacements, product revenue and validated climate boundaries. Live provider, licensed GIS, external references and human scientific review remain open."
   },
   "scientific": {
     "reference": "OPEN_REFERENCE_DISCREPANCY",

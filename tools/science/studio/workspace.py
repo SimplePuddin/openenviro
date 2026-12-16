@@ -29,8 +29,12 @@ from thermal_review import example as thermal_example, evaluate as evaluate_ther
 from conversion_review import examples as conversion_examples, evaluate as evaluate_conversion, restore as restore_conversion
 from portfolio_review import evaluate as evaluate_portfolio, restore as restore_portfolio, CAPACITIES, STREAMS
 
+from portfolio_accounting import evaluate as evaluate_accounting, restore as restore_accounting
+
 MAX_PROCESSES = 32
 MAX_PROCESSES_PER_RUN = 12  # bounded: 12 records × 2 MiB per study
+MAX_ACCOUNTINGS = 12
+MAX_ACCOUNTINGS_PER_RUN = 4  # separate bounded comparison records, never relax existing limits
 MAX_BUNDLE = 32 * 1024 * 1024
 MAX_REQUEST = 48 * 1024 * 1024
 MAX_RUNS = 8
@@ -121,7 +125,7 @@ class Workspace:
     def __init__(self, folder):
         self.folder = Path(folder).resolve()
         need(self.folder.is_dir() and not self.folder.is_relative_to(ROOT), 'Private workspace must be outside repository')
-        self.raw = None; self.c = None; self.runs = {}; self.revision = 0; self.total_runs = 0; self.decisions = {}; self.total_decisions = 0; self.processes = {}; self.total_processes = 0
+        self.raw = None; self.c = None; self.runs = {}; self.revision = 0; self.total_runs = 0; self.decisions = {}; self.total_decisions = 0; self.processes = {}; self.total_processes = 0; self.accountings = {}; self.total_accountings = 0
 
     def opened(self, profile, archive=None, review=None):
         c = capture(profile, archive)
@@ -131,7 +135,7 @@ class Workspace:
             build_inputs(c, r)
         r['acknowledged'] = False
         self.raw, self.c, self.runs = profile, c, {}
-        self.decisions = {}; self.processes = {}
+        self.decisions = {}; self.processes = {}; self.accountings = {}
         self.revision += 1
         p = c['profile']['base']
         return dict(session=self.revision, title=p['title'], project=p['id'], revision=p['revision'],
@@ -180,9 +184,14 @@ class Workspace:
 
     def process(self, session, key, request):
         parent,b,_=self.decision_parent(session,key)
-        need(len(self.processes.get(key,{}))<MAX_PROCESSES_PER_RUN and self.total_processes<MAX_PROCESSES,'Process review limit; export and reopen or restart Studio')
         need(type(request) is dict,'Process request object')
         tech=request.get('technology');need(type(tech) is str,'Process technology')
+        if tech=='portfolio-accounting':
+            need(len(self.accountings.get(key,{}))<MAX_ACCOUNTINGS_PER_RUN and self.total_accountings<MAX_ACCOUNTINGS,'Accounting review limit; export and reopen or restart Studio')
+            record=evaluate_accounting(parent,b,request);process_id=secrets.token_hex(12)
+            self.accountings.setdefault(key,{})[process_id]=encode(record);self.total_accountings+=1
+            return dict(id=process_id,record=record)
+        need(len(self.processes.get(key,{}))<MAX_PROCESSES_PER_RUN and self.total_processes<MAX_PROCESSES,'Process review limit; export and reopen or restart Studio')
         evaluator={'wte':evaluate_thermal,'pyrolysis':evaluate_conversion,'gasification':evaluate_conversion,'portfolio':evaluate_portfolio}.get(tech,evaluate_process)
         record=evaluator(parent,b,request)
         process_id=secrets.token_hex(12)
@@ -194,11 +203,12 @@ class Workspace:
         parent,b,_=self.decision_parent(session,key)
         data=parse(raw,MAX_PROCESS_RECORD)
         need(type(data) is dict and type(data.get('schema')) is str,'Process record object')
-        restore={'oe-science-wte/1':restore_thermal,'oe-science-conversion/1':restore_conversion,'oe-science-portfolio/1':restore_portfolio}.get(data['schema'],restore_process)
+        restore={'oe-science-wte/1':restore_thermal,'oe-science-conversion/1':restore_conversion,'oe-science-portfolio/1':restore_portfolio,'oe-science-portfolio-accounting/1':restore_accounting}.get(data['schema'],restore_process)
         return restore(raw,parent,b)
 
     def process_download(self, session, key, process_id):
-        need(type(session) is int and session==self.revision and type(key) is str and type(process_id) is str and process_id in self.processes.get(key,{}),'Unknown or stale process record')
+        need(type(session) is int and session==self.revision and type(key) is str and type(process_id) is str and (process_id in self.processes.get(key,{}) or process_id in self.accountings.get(key,{})),'Unknown or stale process record')
+        if process_id in self.accountings.get(key,{}):return self.accountings[key][process_id]
         return self.processes[key][process_id]
 
     def download(self, session, key, kind):

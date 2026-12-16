@@ -180,3 +180,9 @@ PR42F Recovery accepted by exact main CI/CD 49711245709 and SDK Readiness 497112
 [Joint facility portfolio](docs/development/PR42G_JOINT_PORTFOLIO.md) uses existing thermal conversion and biological/complete oxidation SDKs. Connect up to five separate routes to one issued material inventory, with explicit product and residue fate intentions and shared receiving capacity. No inferred yields, automatic routing, baseline credits or live owner writes. Add exact independent numerical, record and real browser evidence; preserve all prior gates and exact accepted PWA bytes.
 
 PR42G FIX1: native Studio browser gate correctly stopped on importing an old joint portfolio after changing the sorting cost. The restore code resolved the obsolete plan before validating the study binding. Check identity and issued references before resolving them for both conversion and portfolio records, retain the complete source comparison, and require two new exact regressions including the real changed-study HTTP sequence. Preserve all original browser tasks, physical models and PWA bytes.
+
+PR42G FIX1 accepted by exact main CI/CD 49727001046 and SDK Readiness 49727000940 plus native receipt.
+
+### PR42H candidate: declared portfolio cost and climate screening
+
+[Portfolio accounting](docs/development/PR42H_PORTFOLIO_ACCOUNTING.md) compares up to five submitted physical portfolios using common explicit financial and climate factors, the issued freight and discount basis, hard limits and finite Pareto selection. Incomplete outlet fates remain excluded from ranking. No avoided credits, full LCA, continuous optimization or live writes. Preserve the accepted PWA bytes and every earlier gate.
