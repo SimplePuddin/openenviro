@@ -23,6 +23,10 @@ from bounds import ROOT, sha
 from study_host import LIMITATIONS
 from decision import MAX_RECORD, read_parent, evaluate as evaluate_decision, restore as restore_decision, source as decision_source
 
+from process_review import (MAX_PROCESS_RECORD, examples as process_examples, evaluate as evaluate_process, restore as restore_process)
+
+MAX_PROCESSES = 16
+MAX_PROCESSES_PER_RUN = 4
 MAX_BUNDLE = 32 * 1024 * 1024
 MAX_REQUEST = 48 * 1024 * 1024
 MAX_RUNS = 8
@@ -103,6 +107,7 @@ def summary(result, capture_data, review):
         a=p['audit']
         common['plans'].append(dict(id=p['id'], built=p['built'], metrics=a['metrics'], unitCost=a['levelizedEURperT'],
              recovery=a['recoveryFraction'], annual=[{k:x[k] for k in ('year','inletT','product','stored','discountedCost')} for x in a['annual']]))
+    common['processBasis'] = dict(materials=[{k:m[k] for k in ('id','moisture','bioDry')} for m in result['files']['site.json']['materials']], examples=process_examples())
     common['stress']=[dict(name=c['name'], oracle=c['oracle']['status'], policies=[dict(build=x['build'], status=x['result']['status'], regret=x['regret']) for x in c['policies']]) for c in result['risk']['cases']]
     common['riskStatus']=result['risk']['status']
     return common
@@ -112,7 +117,7 @@ class Workspace:
     def __init__(self, folder):
         self.folder = Path(folder).resolve()
         need(self.folder.is_dir() and not self.folder.is_relative_to(ROOT), 'Private workspace must be outside repository')
-        self.raw = None; self.c = None; self.runs = {}; self.revision = 0; self.total_runs = 0; self.decisions = {}; self.total_decisions = 0
+        self.raw = None; self.c = None; self.runs = {}; self.revision = 0; self.total_runs = 0; self.decisions = {}; self.total_decisions = 0; self.processes = {}; self.total_processes = 0
 
     def opened(self, profile, archive=None, review=None):
         c = capture(profile, archive)
@@ -122,7 +127,7 @@ class Workspace:
             build_inputs(c, r)
         r['acknowledged'] = False
         self.raw, self.c, self.runs = profile, c, {}
-        self.decisions = {}
+        self.decisions = {}; self.processes = {}
         self.revision += 1
         p = c['profile']['base']
         return dict(session=self.revision, title=p['title'], project=p['id'], revision=p['revision'],
@@ -169,6 +174,23 @@ class Workspace:
         need(type(session) is int and session==self.revision and type(key) is str and type(decision_id) is str and decision_id in self.decisions.get(key,{}),'Unknown or stale decision record')
         return self.decisions[key][decision_id]
 
+    def process(self, session, key, request):
+        parent,b,_=self.decision_parent(session,key)
+        need(len(self.processes.get(key,{}))<MAX_PROCESSES_PER_RUN and self.total_processes<MAX_PROCESSES,'Process review limit; export and reopen or restart Studio')
+        record=evaluate_process(parent,b,request)
+        process_id=secrets.token_hex(12)
+        self.processes.setdefault(key,{})[process_id]=encode(record)
+        self.total_processes+=1
+        return dict(id=process_id,record=record)
+
+    def process_restore(self, session, key, raw):
+        parent,b,_=self.decision_parent(session,key)
+        return restore_process(raw,parent,b)
+
+    def process_download(self, session, key, process_id):
+        need(type(session) is int and session==self.revision and type(key) is str and type(process_id) is str and process_id in self.processes.get(key,{}),'Unknown or stale process record')
+        return self.processes[key][process_id]
+
     def download(self, session, key, kind):
         need(type(session) is int and session == self.revision and type(key) is str and key in self.runs,'Unknown or stale run')
         folder=self.runs[key]
@@ -207,7 +229,7 @@ class Handler(BaseHTTPRequestHandler):
         try:
             need(self.headers.get('Content-Type')=='application/json' and not self.headers.get('Transfer-Encoding'),'JSON request required')
             length=int(self.headers.get('Content-Length','0'));need(0<length<=MAX_REQUEST,'Request size')
-            data=parse(self.rfile.read(length),MAX_REQUEST) if self.path not in ('/api/open','/api/reopen','/api/decision-restore') else transport_json(self.rfile.read(length))
+            data=parse(self.rfile.read(length),MAX_REQUEST) if self.path not in ('/api/open','/api/reopen','/api/decision-restore','/api/process-restore') else transport_json(self.rfile.read(length))
             w=self.server.workspace
             need(type(data) is dict,'Object required')
             if self.path=='/api/open':
@@ -221,6 +243,12 @@ class Handler(BaseHTTPRequestHandler):
                 need(set(data)=={'session','id','record'},'Decision restore request');r=w.decision_restore(data['session'],data['id'],decode(data['record'],MAX_RECORD))
             elif self.path=='/api/decision-download':
                 need(set(data)=={'session','id','decision'},'Decision download request');return self.reply(200,w.decision_download(data['session'],data['id'],data['decision']),'application/json','OpenEnviro_Decision.json')
+            elif self.path=='/api/process':
+                need(set(data)=={'session','id','query'},'Process request');r=w.process(data['session'],data['id'],data['query'])
+            elif self.path=='/api/process-restore':
+                need(set(data)=={'session','id','record'},'Process restore request');r=w.process_restore(data['session'],data['id'],decode(data['record'],MAX_PROCESS_RECORD))
+            elif self.path=='/api/process-download':
+                need(set(data)=={'session','id','process'},'Process download request');return self.reply(200,w.process_download(data['session'],data['id'],data['process']),'application/json','OpenEnviro_Process.json')
             elif self.path=='/api/download':
                 need(set(data)=={'session','id','kind'},'Download request');raw,mime,name=w.download(data['session'],data['id'],data['kind']);return self.reply(200,raw,mime,name)
             else:return self.reply(404,b'{}')

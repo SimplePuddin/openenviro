@@ -160,3 +160,9 @@ PR42C accepted by exact main CI/CD 49668892428 and SDK Readiness 49668892360 plu
 ### PR42D candidate: constrained scientific decision review
 
 [Constrained decisions](docs/development/PR42D_CONSTRAINED_DECISIONS.md) reuse the annual scientific solver for explicit objectives and limits, independent physical reconciliation and source-bound replay. Retain all earlier gates and exact PR42C PWA bytes.
+
+PR42D accepted by exact main CI/CD 49680068455 and SDK Readiness 49680068347 plus native receipt.
+
+### PR42E candidate: bounded biological process review
+
+[Biological process review](docs/development/PR42E_BIOLOGICAL_PROCESS_REVIEW.md) connects explicit one-component residual alternatives to existing compost and anaerobic digestion SDKs with independent physical and source-bound replay checks. No baseline credit, live write or change to accepted PWA bytes. Complete system optimization, thermal property and fate inputs, and external acceptance remain open.

@@ -1,14 +1,14 @@
 {
   "schemaVersion": 1,
   "acceptedBaseline": {
-    "commit": "75d4b388dda31fee2d1448f004c4cb214b01ee335d950af3fa60f8efede69bb9",
-    "tree": "0ea7b1280f6f59411e9b46290e8b1d88dde6db6f604270ac0bd09c06eb55da72",
-    "sourceCount": 1185,
+    "commit": "f4096c553d4a4815146221bd193e8383612b0b9a63b85049b3de2c3bbd651ac3",
+    "tree": "3370a5f0d2c62f7aaef660bf18fe1411614976348ff66954878ddf6d86fd2455",
+    "sourceCount": 1189,
     "nativeStatus": "DEPLOYED_VERIFIED",
-    "sourceZipSha256": "2353654f4ff1da85f56d7d3a7530633af2ca47f063534ef66ee931a729d7c0d0",
+    "sourceZipSha256": "28e47fa67abce58c99c6d0ba65e1adab73f01379acaa55c69d92d8f0e36e1d79",
     "ciRuns": {
-      "web": 49668892428,
-      "sdk": 49668892360
+      "web": 49680068455,
+      "sdk": 49680068347
     },
     "typescriptTests": 4033,
     "pythonTests": 448,
@@ -16,19 +16,19 @@
     "connectTools": 27,
     "shell": "27dfddf050fc1252be4f31470c47e103",
     "sourceZipScope": "CI_DEVELOPMENT_HANDOFF",
-    "sourceArtifactId": 16941017762,
+    "sourceArtifactId": 16946755297,
     "nativeReceiptPublished": true
   },
   "increment": {
-    "name": "PR42D / OE-210 constrained scientific decision review",
+    "name": "PR42E / OE-210 bounded biological process review",
     "status": "CANDIDATE_UNTIL_EXACT_COMMIT_EVIDENCE",
     "scope": [
-      "Source-bound constrained scenario review in the existing optional Scientific Studio; nine objective/limit metrics, explicit consent, feasible-only plan, reference comparison and verified decision query replay. Existing annual MILP and physical equations unchanged; no live project write or second owner.",
-      "Independently check annual and total wet/dry/water and biodegradable dry mass, minimum water under cost and product constraints, impossible recovery and exact issued download identity. Imported results are historical claims, not fresh solver certificates.",
-      "Retain 29 scientific cases, 10 profile cases and all prior gates. Require 20 exact workspace tests, 17 real browser tasks, 9 prior and 9 decision layouts, 7 screenshots, original study ZIP and feasible/infeasible decision downloads.",
-      "Preparation 59 Python tests and syntax checks passed. Chromium navigation blocked by administrator policy; locked Node24 build, full native and CI acceptance remain pending. Exact accepted PR42C PWA bytes and relative capacity saving mandatory."
+      "Source-bound one-component pre-decay residual review reuses existing compost and AD SDKs. Explicit separate alternatives, capacity, material, assumptions, consent, annual physical closure and conceptual size/energy outputs; no live write, baseline mutation or avoided-cost/emission credits.",
+      "Independent fixture equations, strict source-bound record restore, no imported result trust and no double allocation.",
+      "Retain 29 scientific, 10 profile and all prior cases; require 28 exact Studio tests, 24 real browser tasks, 27 layout observations, 9 screenshots and independently verified actual study, decision and process downloads.",
+      "Preparation eight new process tests and preceding decision cases passed; full locked browser/native and CI acceptance pending. Exact accepted PR42D PWA bytes and relative capacity saving mandatory."
     ],
-    "next": "After exact PR42D acceptance, extend separately bounded and independently checked physical coupling and robust scenario evidence. Live provider, licensed GIS and external scientific acceptance remain pending."
+    "next": "After exact PR42E acceptance, evaluate separately bounded thermal coupling and explicit product/residue fate before crediting any integrated objective. Live provider, licensed GIS and external scientific acceptance remain pending."
   },
   "scientific": {
     "reference": "OPEN_REFERENCE_DISCREPANCY",
