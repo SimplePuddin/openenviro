@@ -1,0 +1,375 @@
+// Loaded only on demand. The host owns decisions, revisions and issued results.
+const root=$('cityDesk'), css=el('link');
+css.rel='stylesheet'; css.href='/desk.css';
+const styles=new Promise((ok,no)=>{css.onload=ok;css.onerror=()=>no(Error('Workspace stylesheet'));});
+document.head.append(css);
+const tr=(en,turkish,german)=>({en,tr:turkish,de:german})[lang];
+const number=n=>n.toLocaleString(lang,n!==0&&Math.abs(n)<.0001?{maximumSignificantDigits:4}:{maximumFractionDigits:4});
+const names={
+ title:['Project name','Proje adı','Projektname'],city:['City','Şehir','Stadt'],country:['Country','Ülke','Land'],
+ baseYear:['Reference year','Baz yıl','Basisjahr','year'],
+ basePopulation:['Population','Nüfus','Bevölkerung','people','Whole people in the reference year.','Baz yıldaki kişi sayısı. Tam sayı gir.','Ganze Personen im Basisjahr.'],
+ startYear:['First year','İlk yıl','Erstes Jahr','year'],endYear:['Last year','Son yıl','Letztes Jahr','year'],
+ designYear:['Design year','Tasarım yılı','Auslegungsjahr','year','Select a year in this period.','Dönem içinden bir yıl seç.','Ein Jahr im Zeitraum wählen.'],
+ daysInYear:['Days per year','Yıldaki gün sayısı','Tage pro Jahr','1–366'],
+ baseWasteRate:['Daily waste per person','Kişi başı günlük atık','Abfall pro Kopf und Tag','kg/person/day','Wet mass before sorting.','Ayırma öncesi yaş kütle.','Feuchtmasse vor der Sortierung.'],
+ annualPopulationGrowth:['Population growth','Nüfus artışı','Bevölkerungswachstum','%/yr'],
+ annualWasteRateGrowth:['Waste rate growth','Kişi başı atık artışı','Anstieg pro Kopf','%/yr'],
+ recyclingFraction:['Recycling','Geri dönüşüm','Recycling','%','Share of generated waste.','Oluşan atığın payı.','Anteil am Gesamtaufkommen.'],
+ compostFractionOfResidual:['Sent to composting','Komposta giden','Zur Kompostierung','%','Share after recycling.','Geri dönüşümden sonra kalanın payı.','Anteil des Restes nach Recycling.'],
+ compostRejectFraction:['Compost rejects','Kompost eleği artığı','Kompostierrest','%','Share of compost feed sent to landfill.','Kompost girdisinin depolamaya giden payı.','Anteil des Komposteinsatzes zur Deponie.'],
+ note:['Source for changed values','Değişen değerlerin kaynağı','Quelle der Änderungen']
+};
+const label=k=>names[k]?.[['en','tr','de'].indexOf(lang)]??k;
+const unit=k=>({'year':tr('year','yıl','Jahr'),'people':tr('people','kişi','Personen'),'%/yr':tr('%/yr','%/yıl','%/Jahr'),'kg/person/day':tr('kg/person/day','kg/kişi/gün','kg/Person/Tag')})[names[k][3]]??names[k][3]??'';
+const groups=[
+ [['Identity','Kimlik','Identität'],['title','city','country']],
+ [['Population & waste','Nüfus ve atık','Bevölkerung und Abfall'],['basePopulation','baseWasteRate','annualPopulationGrowth','annualWasteRateGrowth']],
+ [['Planning period','Planlama dönemi','Planungszeitraum'],['baseYear','startYear','endYear','designYear','daysInYear']],
+ [['Where does it go?','Atık nereye gidiyor?','Wohin geht der Abfall?'],['recyclingFraction','compostFractionOfResidual','compostRejectFraction','note']]
+];
+const ui=(tag,cls,...children)=>{const n=el(tag,undefined,cls);n.append(...children);return n;};
+const box=(...kids)=>ui('section','desk-area',...kids),row=(...kids)=>ui('div','desk-row',...kids);
+const h=text=>el('h2',text), p=text=>el('p',text), small=text=>el('small',text);
+const title=text=>{const x=el('h1',text);x.id='deskTitle';x.tabIndex=-1;return x;};
+const btn=(id,text,fn,c='secondary')=>{const b=el('button',text,c);b.type='button';b.id='city-'+id;b.onclick=()=>execute(fn);return b;};
+const apiDesk=q=>api('desk',q);
+let state=null,recent=[],seed=null,raw=null,note='',preview=null,page='home',mode=0,step=0,search='',goal='city',compare=null,linked=null,error='',loading=false;
+const current=()=>state?.view, key=()=>({id:current().doc.id,revision:current().doc.revision});
+const short=v=>v.title+' · r'+v.revision+' · '+v.id;
+const dt=()=>tr('t/day','t/gün','t/Tag'),yr=()=>tr('t/year','t/yıl','t/Jahr');
+const storeKey='oe-city-draft/1';
+const updates=typeof BroadcastChannel==='function'?new BroadcastChannel('oe-city-update-v1'):null;
+if(updates)updates.onmessage=({data})=>{
+  if(linked?.id===data.id&&linked.revision<data.revision){invalidate();linked=null;}
+  if(current()?.doc.id!==data.id||current().doc.revision>=data.revision)return;
+  if(page==='project')home().then(()=>problem(Error('conflict'))).catch(problem);
+  else if(page==='edit'||page==='preview')problem(Error('conflict'));
+};
+function save(){
+  try{sessionStorage.setItem(storeKey,JSON.stringify({raw,note,seed:seed?.ticket,source:current()?key():null,step,mode,goal}));}catch{message(tr('Tab storage unavailable.','Sekme kaydı kullanılamıyor.','Tab-Speicher nicht verfügbar.'),true);}
+}
+function clearDraft(){raw=null;note='';seed=null;search='';try{sessionStorage.removeItem(storeKey);}catch{}}
+function saved(){try{return JSON.parse(sessionStorage.getItem(storeKey));}catch{return null;}}
+function message(text,bad=false){
+  const x=$('city-message');if(!x)return;x.textContent=text;x.setAttribute('role',bad?'alert':'status');
+  if(bad)x.scrollIntoView({block:'nearest'});
+}
+function problem(e){
+  const [code,k]=e.message.split(':');
+  const why={
+    MISSING:tr('Required field.','Bu alan gerekli.','Pflichtfeld.'),
+    missing:tr('Enter a value or identify its source.','Değeri veya kaynağını gir.','Wert oder Quelle angeben.'),
+    number:tr('Enter one decimal separator, without grouping.','Binlik ayırıcı kullanmadan tek ondalık ayırıcıyla gir.','Dezimalzahl ohne Tausendertrennzeichen eingeben.'),
+    range:tr('Check range and unit.','Aralığı ve birimi kontrol et.','Bereich und Einheit prüfen.'),
+    ORDER:tr('Check year order and design year.','Yıl sırasını ve tasarım yılını kontrol et.','Reihenfolge und Auslegungsjahr prüfen.'),
+    unchanged:tr('No changes yet.','Henüz değişiklik yok.','Noch keine Änderungen.'),
+    conflict:tr('Another revision is active. Your draft is kept. Save a copy or reload the last revision.','Başka bir sürüm etkin. Taslağın korundu. Kopyasını kaydet veya son sürümü aç.','Andere Revision aktiv. Entwurf bleibt erhalten. Kopie speichern oder neu laden.'),
+    limit:tr('Eight copies open. Export before restarting.','Sekiz kopya açık. Yeniden başlatmadan önce dışa aktar.','Acht Kopien offen. Vor Neustart exportieren.'),
+    HORIZON:tr('Up to 200 years.','En çok 200 yıl.','Bis zu 200 Jahre.')
+  }[code]||e.message;
+  const field=code==='ORDER'?'designYear':k;
+  if(page==='edit'&&names[field]){
+    error=field;search='';step=groups.findIndex(g=>g[1].includes(field));draw(false);
+    const input=$('city-'+field);input.setAttribute('aria-invalid','true');
+    $('help-'+field).textContent=why;input.focus();
+  }
+  message((names[field]?label(field)+' · ':'')+why,true);
+}
+async function execute(fn){
+  if(loading||busy)return;
+  loading=true;root.setAttribute('aria-busy','true');root.inert=true;$('lang').disabled=true;
+  message(tr('Checking inputs…','Girdiler kontrol ediliyor…','Eingaben werden geprüft…'));
+  try{error='';await fn();}catch(e){root.inert=false;problem(e);}
+  finally{root.inert=false;loading=false;root.setAttribute('aria-busy','false');$('lang').disabled=false;}
+}
+async function read(v){return apiDesk({op:'read',id:v.id,revision:v.revision});}
+async function home(){
+  recent=(await apiDesk({op:'list'})).recent;page='home';preview=null;draw();
+}
+function select(s){
+  updates?.postMessage({id:s.view.doc.id,revision:s.view.doc.revision});
+  state=s;recent=s.recent;compare=null;preview=null;clearDraft();page='project';
+  if(linked&&linked.id===s.view.doc.id&&linked.revision!==s.view.doc.revision){
+    invalidate();linked=null;
+  }
+  draw();
+}
+async function begin(value){
+  state=null;seed=await apiDesk({op:'seed',seed:value});
+  raw={...seed.fields};note='';step=0;search='';page='edit';save();draw();
+}
+async function resume(){
+  const d=saved();
+  if(d.source){
+    seed=null;
+    try{state=await read(d.source);}
+    catch(e){
+      if(e.message!=='conflict')throw e;
+      state=await apiDesk({op:'recover',...d.source});
+    }
+  }
+  else {state=null;seed=await apiDesk({op:'resume',ticket:d.seed});}
+  raw={...d.raw};note=d.note;step=d.step;mode=d.mode;goal=d.goal;page='edit';draw();
+}
+function cover(){
+  const art=svg('svg',{viewBox:'0 0 360 180','aria-hidden':'true'});
+  for(let i=0;i<9;i++){
+    const x=10+39*i,y=117-10*i+13*Math.sin(i);
+    art.append(svg('rect',{x,y,width:26,height:162-y,rx:5,fill:i===8?'#f0c378':'#58ae96'}));
+  }
+  art.append(svg('path',{d:'M 4 86 Q 90 25 155 70 T 353 16',stroke:'#ddf7e6','stroke-width':3,fill:'none'}));
+  return art;
+}
+function welcome(){
+  const goals=row();
+  for(const [value,text] of [['city',tr('Waste forecast','Atık tahmini','Abfallprognose')],['facility',tr('Compare facilities','Tesisleri karşılaştır','Anlagen vergleichen')]]){
+    const b=btn('goal-'+value,text,()=>{goal=value;draw(false);});b.setAttribute('aria-pressed',String(goal===value));goals.append(b);
+  }
+  const intro=ui('section','desk-cover',ui('div','',el('span',tr('LOCAL PROJECTS','YEREL PROJELER','LOKALE PROJEKTE'),'eyebrow'),
+    title(tr('Plan a city. Test a change.','Şehrini planla. Bir değişikliği dene.','Stadt planen. Änderung prüfen.')),
+    p(tr('Review a forecast before saving a local copy. Your original file stays intact.','Yerel kopyayı kaydetmeden önce tahmini incele. Kaynak dosyan korunur.','Prognose prüfen und eine lokale Kopie speichern. Die Quelldatei bleibt erhalten.')),
+    btn('blank',tr('Start a blank project','Boş proje başlat','Leeres Projekt starten'),()=>begin('blank'))),cover());
+  const library=box(h(tr('What would you like to explore?','Neyi incelemek istersin?','Was möchten Sie untersuchen?')),goals,
+    p(tr('Choose a synthetic example or use your own data.','Sentetik bir örnek seç veya kendi verini kullan.','Synthetisches Beispiel wählen oder eigene Daten verwenden.')));
+  const examples=row();
+  for(const [k,text] of [['rural',tr('Village','Köy','Dorf')],['small',tr('Town','Kasaba','Kleinstadt')],['medium',tr('City','Şehir','Stadt')],['large',tr('Large city','Büyükşehir','Großstadt')],['metro',tr('Metropolis','Metropol','Metropole')]])
+    examples.append(btn(k,text,()=>begin(k)));
+  library.append(examples);
+  const input=el('input');input.type='file';input.id='city-file';input.accept='.openenviro,.json';
+  library.append(ui('label','',tr('Archive V1–V9 or facility profile','V1–V9 arşivi veya tesis profili','Archiv V1–V9 oder Anlagenprofil'),input),
+    small(tr('Up to 1 MiB. Only city data is copied from archives. Keep the original for other labs.','En çok 1 MiB. Arşivden yalnızca şehir kopyalanır. Diğer laboratuvarlar için orijinali sakla.','Bis 1 MiB. Nur Stadtdaten werden kopiert. Original für weitere Labore behalten.')),
+    row(btn('import',tr('Check file','Dosyayı denetle','Datei prüfen'),async()=>{state=null;await stage({op:'import',data:await file('city-file',1048576)});},'')));
+  const rec=box(h(tr('This session','Bu oturum','Diese Sitzung')),p(tr('Export a file before closing the local server.','Yerel sunucuyu kapatmadan önce dosyanı dışa aktar.','Vor dem Beenden des lokalen Servers exportieren.')));
+  if(saved())rec.append(btn('resume',tr('Resume tab draft','Sekme taslağına dön','Tab-Entwurf fortsetzen'),resume,'desk-entry'));
+  recent.forEach((x,i)=>{
+    const b=btn('recent-'+i,x.title,async()=>select(await read(x)),'desk-entry');
+    b.append(small('r'+x.revision+' · '+number(x.summary.dailyGenerated)+' '+dt()+' · '+x.id));rec.append(b);
+  });
+  if(!recent.length)rec.append(small(tr('No saved copies yet.','Henüz kayıtlı kopya yok.','Noch keine Kopien.')));
+  root.append(intro,ui('div','desk-columns',library,rec));
+}
+function drawFields(){
+  const host=$('city-fields');host.replaceChildren();
+  const query=search.toLocaleLowerCase(lang).trim(),doc=seed?.doc??current().doc;
+  groups.forEach(([heading,keys],i)=>{
+    if(!query&&mode===0&&step!==i)return;
+    const items=keys.filter(k=>[label(k),k,unit(k)].join(' ').toLocaleLowerCase(lang).includes(query));
+    if(!items.length)return;
+    const grid=ui('div','desk-fields');
+    for(const k of items){
+      const spec=doc.parameters[k],v=el('input');v.id='city-'+k;v.maxLength=spec?256:120;
+      if(spec)v.inputMode='decimal';
+      v.value=k==='note'?note:raw[k];
+      const src=doc.sources.find(x=>x.id===spec?.sourceId);
+      const hint=names[k].length>=7?tr(...names[k].slice(4)):k.includes('Growth')?tr('Enter 2 for 2% per year.','Yılda %2 için 2 gir.','2 für 2 % pro Jahr eingeben.'):k==='note'?tr('Required for new or changed numbers.','Yeni veya değişen sayılar için gerekli.','Pflicht bei neuen oder geänderten Zahlen.'):'';
+      const aid=small(hint);aid.id='help-'+k;v.setAttribute('aria-describedby',aid.id);
+      const source=small(''),update=()=>{
+        if(spec)source.textContent=v.value.trim()===''?tr('Missing','Eksik','Fehlt'):v.value!==(seed?.fields??current().fields)[k]?tr('Draft','Taslak','Entwurf'):(src?.kind+' · '+src?.title);
+      };
+      v.oninput=()=>{if(k==='note')note=v.value;else raw[k]=v.value;update();save();v.removeAttribute('aria-invalid');aid.textContent=hint;};
+      update();
+      const lab=ui('label','',label(k),el('span',unit(k),'desk-unit'),v,aid,source);
+      if(mode===2&&spec)lab.append(small(k+' · '+(src?.id??'—')));
+      grid.append(lab);
+    }
+    host.append(el('h3',(i+1)+' / 4   '+tr(...heading),'desk-field-group'),grid);
+  });
+  if(!host.childElementCount)host.append(p(tr('No matching field.','Eşleşen alan yok.','Kein passendes Feld.')));
+}
+function editor(){
+  const toolbar=row();
+  [tr('Guided','Rehberli','Geführt'),tr('Project','Proje','Projekt'),tr('Expert','Uzman','Experte')].forEach((text,i)=>{
+    const b=btn('mode-'+i,text,()=>{mode=i;search='';save();draw(false);});b.setAttribute('aria-pressed',String(mode===i));toolbar.append(b);
+  });
+  const find=el('input');find.type='search';find.id='city-search';find.value=search;find.oninput=()=>{search=find.value;drawFields();};
+  const host=el('div');host.id='city-fields';
+  const form=box(toolbar,ui('label','',tr('Find a field','Alan ara','Feld suchen'),find),host);
+  const actions=row();actions.classList.add('desk-controls');
+  const advance=i=>()=>{step=i;search='';save();draw();};
+  if(mode===0&&step>0)actions.append(btn('back',tr('Back','Geri','Zurück'),advance(step-1)));
+  if(mode===0&&step<3)actions.append(btn('next',tr('Next','İleri','Weiter'),advance(step+1),''));
+  actions.append(btn('preview',tr('Review changes','Farkları incele','Änderungen prüfen'),()=>stage(seed?{op:'start',ticket:seed.ticket,fields:raw,note}:{op:'edit',...key(),fields:raw,note}),mode===0&&step<3?'secondary':''));
+  actions.append(btn('discard',tr('Discard draft','Taslağı sil','Entwurf verwerfen'),()=>{clearDraft();if(state)select(state);else return home();}));
+  if(state)actions.append(btn('branch',tr('Save edits as a variant','Değişiklikleri varyant olarak kaydet','Als Variante speichern'),()=>stage({op:'branch',...key(),fields:raw,note})));
+  form.append(actions);
+  const side=box(h(tr('Before saving','Kaydetmeden önce','Vor dem Speichern')),
+    p(tr('Enter 0 explicitly. Use a decimal point or comma without thousands separators.','Sıfır için 0 yaz. Binlik ayırıcı kullanma. Ondalık nokta veya virgül kullanabilirsin.','Null als 0 eingeben. Dezimalpunkt oder Komma ohne Tausendertrennzeichen verwenden.')),
+    p(tr('A local copy is created only after your approval.','Yerel kayıt ancak onay verdiğinde değişir.','Die lokale Kopie ändert sich erst nach Ihrer Bestätigung.')));
+  if(mode===2)side.append(small((seed?.doc??current().doc).model.fingerprint));
+  if(state)side.append(p(tr('Last saved revision','Son kayıtlı sürüm','Letzte gespeicherte Revision')),metrics(current()));
+  root.append(title(raw.title||tr('New city','Yeni şehir','Neue Stadt')),ui('div','desk-columns',form,side));drawFields();
+}
+function pair(k,v){return ui('div','desk-kpi',el('span',k),el('strong',v));}
+function chart(v){
+  const a=v.series,max=Math.max(1,...a.map(r=>r[1]));
+  const description=tr('Generated mass and landfill','Oluşan atık ve depolama','Abfall und Deponie')+' · '+yr();
+  const g=svg('svg',{viewBox:'0 0 400 146',role:'img','aria-label':description,class:'desk-chart'});
+  for(const y of [12,72,132])g.append(svg('line',{x1:4,x2:396,y1:y,y2:y,stroke:'#46716e','stroke-dasharray':'4 5'}));
+  const width=392/a.length;
+  a.forEach((r,i)=>{
+    for(const [j,color] of [[1,'#7bd5ae'],[2,'#f6bf74']]){
+      const n=r[j]/max*120;
+      const rect=svg('rect',{x:4+i*width,y:132-n,width:width*.82,height:n,fill:color,rx:Math.min(width*.1,2)});
+      rect.append(svg('title',{},r[0]+' · '+number(r[j])+' '+yr()));g.append(rect);
+    }
+  });
+  return ui('div','',g,ui('div','desk-caption',el('span',String(a[0][0])),el('span',String(a[a.length-1][0]))),
+    ui('div','desk-legend',el('span',tr('Total','Toplam','Gesamt')+' · '+yr()),el('span',tr('Landfill','Depolama','Deponie'))));
+}
+function metrics(v,prior){
+  const x=v.row,a=ui('div','desk-area desk-dark',el('span',x.year+'   /   '+tr('GENERATED','OLUŞAN ATIK','AUFKOMMEN'),'eyebrow'));
+  const total=el('div',number(x.dailyGenerated)+' '+dt(),'desk-metric');total.id='city-output';a.append(total);
+  if(prior){
+    const delta=x.dailyGenerated-prior.row.dailyGenerated;
+    a.append(el('div',(delta>0?'+':'')+number(delta)+' '+dt()+' · '+prior.doc.title+' r'+prior.doc.revision,'desk-delta'));
+  }
+  a.append(chart(v),pair(tr('Generated','Toplam atık','Gesamt'),number(x.annualGenerated)+' '+yr()),
+    pair(label('recyclingFraction'),number(x.annualRecycled)+' '+yr()),
+    pair(tr('Compost feed','Kompost girdisi','Komposteinsatz'),number(x.dailyCompostFeed)+' '+dt()),
+    pair(tr('Landfill','Depolama','Deponie'),number(x.annualLandfill)+' '+yr()),
+    pair(label('basePopulation'),number(x.population)));
+  return a;
+}
+function facility(v){
+  if(!v.facility)return null;
+  const a=box(h(tr('Facility screening','Tesis ön incelemesi','Anlagenvergleich')),
+    small(v.facility.kind+' · '+v.facility.source),p(tr('21 allocations of design-day waste. Separate from the city allocation.','Tasarım günü için 21 dağılım. Şehir dağılımından ayrı hesaplanır.','21 Aufteilungen am Auslegungstag. Getrennt von der Stadtbilanz.')));
+  const plan=v.screen?.plan;
+  if(v.series.length!==Number(v.facility.raw.years))a.append(el('p',tr('Screening years / city years','Ön inceleme yılı / şehir dönemi','Prüfjahre / Stadtjahre')+' · '+v.facility.raw.years+' / '+v.series.length,'desk-warning'));
+  if(plan)a.append(pair(tr('Lowest present cost','En düşük bugünkü maliyet','Niedrigster Kostenbarwert'),number(plan.cost)+' EUR'),
+    pair('CAPEX',number(plan.capex)+' EUR'),pair(tr('Feed','Girdi','Zulauf'),number(plan.wet.input)+' '+dt()),
+    pair(tr('To landfill','Depolamaya giden','Zur Deponie'),number(plan.wet.landfill)+' '+dt()));
+  else a.append(p(v.screen?tr('No feasible split.','Uygun dağılım yok.','Keine zulässige Aufteilung.'):tr('Outside the screening range.','Ön inceleme aralığı dışında.','Außerhalb des Prüfbereichs.')));
+  const sizes=ui('details','',el('summary',tr('Facility inputs','Tesis girdileri','Anlagendaten')));
+  const units={directCapacity:dt(),sortCapacity:dt(),directCapital:'EUR',sortCapital:'EUR',directFixed:'EUR/a',sortFixed:'EUR/a',
+    directVariable:'EUR/t',sortVariable:'EUR/t',directKm:'km',sortKm:'km',freight:'EUR/(t·km)',yield:'%',price:'EUR/t',budget:'EUR',landfill:dt(),years:'a',discount:'%'};
+  for(const [k,value] of Object.entries(v.facility.raw))sizes.append(pair(k,value+' '+units[k]));
+  a.append(sizes);return a;
+}
+function changes(v,prior){
+  const summary=box(h(tr('Review inputs','Girdileri incele','Eingaben prüfen')));
+  summary.append(small(short(v.doc)));
+  if(prior&&prior.row.year!==v.row.year)summary.append(el('p',tr('Different design years','Tasarım yılları farklı','Unterschiedliche Auslegungsjahre')+' · '+prior.row.year+' → '+v.row.year,'desk-warning'));
+  for(const [k,value] of Object.entries(v.fields)){
+    if(prior&&value===prior.fields[k])continue;
+    summary.append(pair(label(k),(prior?prior.fields[k]+' → ':'')+value+' '+unit(k)));
+  }
+  const details=ui('details','',el('summary',tr('Sources and model','Kaynaklar ve model','Quellen und Modell')));
+  details.append(small(v.doc.model.id+' · '+v.doc.model.fingerprint),small('SHA-256 · '+v.archiveHash));
+  for(const s of v.doc.sources)details.append(p(s.kind+' · '+s.title),small([s.geography,s.period,s.note].filter(Boolean).join(' · ')));
+  details.append(pair(tr('Computed','Hesaplanan','Berechnet'),v.modelRun.executed.join(', ')||'—'),
+    pair(tr('Reused in preview','Önizlemede kullanılan','In Vorschau übernommen'),v.modelRun.reused.join(', ')||'—'));
+  const annual=ui('details','',el('summary',tr('Annual series','Yıllık tablo','Jahreswerte')));
+  annual.append(makeTable([unit('designYear'),tr('Generated','Oluşan','Gesamt')+' · '+yr(),tr('Landfill','Depolama','Deponie')+' · '+yr()],v.series.map(([y,a,b])=>[String(y),number(a),number(b)])));
+  summary.append(details,annual);return summary;
+}
+async function stage(query){
+  const result=await apiDesk(query);preview={...result,from:page};page='preview';draw();
+}
+function review(){
+  const v=preview.view,prior=current();
+  const action=box(h(tr('Local preview','Yerel önizleme','Lokale Vorschau')),p(tr('Check the values. Approval saves only a session copy.','Değerleri incele. Onay sadece oturum kopyasını kaydeder.','Werte prüfen. Die Freigabe speichert nur eine Sitzungskopie.')));
+  if(preview.parent)action.append(small(tr('Source','Kaynak','Quelle')+' · '+short(preview.parent)));
+  if(preview.parent?.fileSha256)action.append(small('SHA-256 · '+preview.parent.fileSha256),p(tr('Only the shared city is carried over from an archive.','Arşivden yalnızca ortak şehir aktarılır.','Aus dem Archiv wird nur die Stadt übernommen.')));
+  if(preview.evidence)action.append(historyPlan(preview.evidence));
+  action.append(row(btn('approve',tr('Save local copy','Yerel kopyayı kaydet','Lokale Kopie speichern'),async()=>select(await apiDesk({op:'commit',ticket:preview.ticket,confirm:true})),''),btn('cancel',tr('Cancel','İptal','Abbrechen'),async()=>{
+    await apiDesk({op:'cancel',ticket:preview.ticket});page=preview.from;preview=null;draw();
+  })));
+  const left=ui('div','',action,changes(v,prior)),right=ui('div','',metrics(v,prior));
+  if(v.facility)right.append(facility(v));
+  root.append(title(v.doc.title),ui('div','desk-columns',left,right));
+}
+function downloadCity(profile){
+  const v=current(),raw=profile?v.profile:Uint8Array.from(atob(v.archive),c=>c.charCodeAt(0));
+  const url=URL.createObjectURL(new Blob([raw],{type:profile?'application/json':'application/octet-stream'}));
+  const a=el('a');a.href=url;a.download=profile?'OpenEnviro_City.oeprofile.json':'OpenEnviro_City.openenviro';
+  document.body.append(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(url),30000);message('');
+}
+function historyPlan(e){
+  return ui('div','desk-changes',tr('Historical study reference. Recalculate this variant.','Geçmiş çalışma kaydı. Bu varyantı yeniden hesapla.','Historische Studie. Variante neu berechnen.'),
+    pair(e.plan,number(e.npc)+' EUR'),small(e.binding));
+}
+function project(){
+  const v=current(),entry=key();
+  root.append(el('div',short(v.doc),'desk-step'),title(v.doc.title));
+  const tools=row(btn('edit',tr('Edit inputs','Girdileri düzenle','Eingaben bearbeiten'),()=>{
+    raw={...v.fields};note='';step=0;page='edit';save();draw();
+  },''),btn('fork',tr('Copy scenario','Senaryoyu kopyala','Szenario kopieren'),()=>stage({op:'fork',...entry})));
+  for(const [k,text] of [['undo',tr('Undo','Geri al','Rückgängig')],['redo',tr('Redo','Yinele','Wiederholen')]]){
+    const b=btn(k,text,async()=>select(await apiDesk({op:k,...entry})));b.disabled=!state[k];tools.append(b);
+  }
+  tools.append(btn('archive',tr('Export city V1','Şehri dışa aktar V1','Stadt V1 exportieren'),()=>downloadCity(false)));
+  if(v.profile)tools.append(btn('profile',tr('Export profile','Profili dışa aktar','Profil exportieren'),()=>downloadCity(true)));
+  root.append(tools);
+  const left=ui('div',''),right=ui('div','',metrics(v,compare));
+  if(recent.length>1){
+    const choice=el('select');choice.id='city-compare';
+    choice.append(new Option('—',''));
+    for(const o of recent)if(o.id!==entry.id)choice.append(new Option(short(o),o.id));
+    choice.value=compare?.doc.id??'';
+    choice.onchange=()=>execute(async()=>{compare=choice.value?(await read(recent.find(o=>o.id===choice.value))).view:null;draw(false);});
+    left.append(box(ui('label','',tr('Compare with','Karşılaştır','Vergleichen mit'),choice)));
+  }
+  const path=box(h(tr('Next decision','Sonraki karar','Nächste Entscheidung')));
+  if(!v.facility){
+    path.append(p(tr('Optionally test an explicit synthetic two-site example. Your city inputs stay the same.','İstersen iki tesisli sentetik örneği dene. Şehir girdilerin aynı kalır.','Optional ein synthetisches Beispiel mit zwei Anlagen prüfen. Stadtdaten bleiben gleich.')),
+      btn('teach',tr('Preview example facilities','Örnek tesisleri incele','Beispielanlagen prüfen'),()=>stage({op:'teach',...entry}),goal==='facility'?'':'secondary'));
+  }else{
+    right.append(facility(v));
+    if(v.facility.kind==='synthetic'&&v.series.length<=50){
+      path.append(p(tr('Send this revision for a fresh review. Opening it clears earlier Studio runs. Download them first.','Bu sürümü incelemeye gönder. Açıldığında önceki Stüdyo sonuçları temizlenir. Önce indir.','Revision zur Prüfung senden. Vorherige Studio-Läufe werden geleert. Vorher herunterladen.')),
+        btn('send',tr('Open in Scientific Studio','Bilimsel Stüdyo’da aç','Im Studio öffnen'),async()=>{
+          const m=await apiDesk({op:'send',...entry});opened(m);linked={...entry,session:m.session};
+          show(false);$('assumptions').scrollIntoView();
+        },''));
+    }else path.append(p(tr('Annual review requires synthetic facilities and up to 50 years.','Yıllık inceleme için sentetik tesisler ve en çok 50 yıl gerekir.','Jahresprüfung nur mit synthetischen Anlagen und bis zu 50 Jahren.')));
+  }
+  if(linked?.id===entry.id&&linked.revision===entry.revision&&linked.session===model?.session&&!dirty){
+    const r=runs.find(x=>x.id===selected);
+    for(const [i,plan] of (r?.plans??[]).entries()){
+      path.append(btn('variant-'+i,tr('Review as variant','Varyant olarak incele','Als Variante prüfen')+' · '+plan.id+' · '+number(plan.metrics.npc)+' EUR',
+        ()=>stage({op:'variant',...entry,session:model.session,run:r.id,plan:plan.id}),'desk-entry'));
+    }
+  }
+  left.append(path,changes(v,compare));
+  const history=box(h(tr('Revision history','Sürüm geçmişi','Versionsverlauf')));
+  for(const item of [...state.log].reverse()){
+    history.append(pair('r'+item.revision+' · '+item.origin,number(item.summary.dailyGenerated)+' '+dt()));
+    if(item.parent)history.append(small(short(item.parent)));
+    if(item.evidence)history.append(historyPlan(item.evidence));
+  }
+  right.append(history);
+  root.append(ui('div','desk-columns',left,right));
+}
+function draw(scroll=true){
+  root.replaceChildren();
+  if(page!=='home'&&page!=='preview')root.append(btn('home',tr('All projects','Tüm projeler','Alle Projekte'),home));
+  const msg=el('div','','desk-status');msg.id='city-message';msg.setAttribute('role','status');msg.setAttribute('aria-live','polite');root.append(msg);
+  ({home:welcome,edit:editor,preview:review,project})[page]();
+  root.dataset.page=page;
+  if(scroll)requestAnimationFrame(()=>{if(!root.hidden){$('deskTitle').focus({preventScroll:true});window.scrollTo(0,0);}});
+}
+function show(desk){
+  root.hidden=!desk;$('science').hidden=desk;describeDesk();
+  if(!desk)$('citySwitcher').scrollIntoView();
+}
+export async function toggle(){
+  if(loading||busy)return;
+  await styles;
+  if(!root.hidden){show(false);return;}
+  show(true);
+  await execute(async()=>{
+    if(page==='home')await home();
+    else if(page==='project'){
+      try{select(await read(current().doc));}catch(e){await home();throw e;}
+    }
+    else draw();
+  });
+}
+$('lang').addEventListener('change',()=>{if(!root.hidden)draw(false);});
+document.addEventListener('keydown',e=>{
+  if(!root.hidden&&e.key==='/'&&!e.ctrlKey&&!e.metaKey&&!e.altKey&&!['INPUT','SELECT','TEXTAREA'].includes(e.target.tagName)&&$('city-search')){
+    e.preventDefault();$('city-search').focus();
+  }
+});

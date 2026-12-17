@@ -1,14 +1,14 @@
 {
   "schemaVersion": 1,
   "acceptedBaseline": {
-    "commit": "337539d4fe29aa707d953468f830a1492bbd404c4de73a1d6b8d70fe344152d7",
-    "tree": "771b76838fc3e4e3bc80bef45a174de65c45f99d141d757d2dae018316d31d0f",
-    "sourceCount": 1214,
+    "commit": "f48e99ed47d13fb34070b76bc3092bd63ce10d5f940b82462b22437032ad91e9",
+    "tree": "399e3e047d20fa90fafffe841db82e239c8fb4934f29ff7e0963bc3035adbed4",
+    "sourceCount": 1219,
     "nativeStatus": "DEPLOYED_VERIFIED",
-    "sourceZipSha256": "e4788bd26358df568690287f8f54bc4dc74e85b4fdef8f4c399b093a1e4394c4",
+    "sourceZipSha256": "37da0fb34d62055681804f81cf0efb7734dd933768ea4bfa090a4f5e5828b28f",
     "ciRuns": {
-      "web": 49940877685,
-      "sdk": 49940877634
+      "web": 49948582156,
+      "sdk": 49948582301
     },
     "typescriptTests": 4033,
     "pythonTests": 448,
@@ -16,18 +16,18 @@
     "connectTools": 27,
     "shell": "27dfddf050fc1252be4f31470c47e103",
     "sourceZipScope": "CI_DEVELOPMENT_HANDOFF",
-    "sourceArtifactId": 17063409827,
+    "sourceArtifactId": 17066964574,
     "nativeReceiptPublished": true
   },
   "increment": {
-    "name": "PR42K / OE-210 Package 01 investment and sales",
+    "name": "PR42L / OE-210 Package 02 local project workspace",
     "status": "CANDIDATE_UNTIL_EXACT_COMMIT_EVIDENCE",
     "scope": [
-      "Compare the fixed schedules of steps 07 and 08 in local Scientific Studio. Model capped product sales, explicit unsold charges, real and nominal cash flows, closure, optional expansion, NPV, IRR diagnostics, payback and intake fee.",
-      "Require same-study settings-only restore, real annual CSV and JSON downloads, independent financial reconciliation and ranking under stress. No revenue-driven redispatch, upstream credits, PWA changes, live writes or external acceptance.",
-      "Retain all earlier gates. Require 100 Studio tests, 63 actual browser tasks, 90 layout observations and 21 screenshots. Windows, CI and deployment remain pending."
+      "Start, preview and approve a local shared city with guided, project and expert modes. Inspect V1–V9 archives and facility profiles, preserve provenance and compare, fork, undo or redo local scenarios.",
+      "Bind the local annual solver to an eligible revision. Reopen a historical plan reference only on a separate variant. The hosted PWA, original files, solver and lab owners stay unchanged.",
+      "Keep all earlier gates and require 114 Studio tests, 69 real browser tasks, 99 layout observations, 24 screenshots and independent replay of both city downloads. Windows, CI and deployment remain pending."
     ],
-    "next": "After exact PR42K acceptance, continue Package 02 with the unified guided workspace, performance headroom, explicit review of local results, versioned project state and reversible changes. Keep external evidence open."
+    "next": "After exact PR42L acceptance, continue Package 02 with measured hosted headroom, durable project recovery, lab integration and remaining numeric boundaries. Then address the integrated facility network. External evidence remains open."
   },
   "scientific": {
     "reference": "OPEN_REFERENCE_DISCREPANCY",

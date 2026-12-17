@@ -1,0 +1,197 @@
+"""Private in-process copies. No write path into an archive, other tab or live city."""
+import base64
+import json
+from pathlib import Path
+import secrets
+import subprocess
+from bounds import ROOT, encode, fields, need, parse
+from bridge import digest
+
+HERE = Path(__file__).resolve().parent
+LIMIT = 8
+HISTORY = 20
+
+
+def adapter(**query):
+    p = subprocess.run(['node', '--import', './tools/connect/deny_net.mjs', str(HERE/'city.mjs')],
+                       cwd=ROOT, input=encode(query), capture_output=True, timeout=30)
+    need(not p.returncode and 0 < len(p.stdout) <= 4*1024*1024, 'City engine unavailable')
+    result = json.loads(p.stdout)
+    need('error' not in result, result.get('error'))
+    return result
+
+
+def new_id():
+    return 'city-' + secrets.token_hex(10)
+
+
+def brief(view):
+    d = view['doc']
+    return dict(id=d['id'], title=d['title'], revision=d['revision'], summary=view['summary'],
+                hash=view['archiveHash'], origin=view['origin'])
+
+
+def snapshot(view):
+    return {k:view[k] for k in ('doc', 'facility')}
+
+
+class CityDesk:
+    def __init__(self):
+        self.books = {}
+        self.pending = {}
+        self.link = None
+
+    def index(self):
+        return [brief(b['current']) for b in reversed(list(self.books.values()))]
+
+    def current(self, key, revision):
+        need(type(key) is str and key in self.books and type(revision) is int and
+             self.books[key]['current']['doc']['revision'] == revision, 'conflict')
+        return self.books[key]
+
+    def linked(self):
+        if self.link:
+            self.current(*self.link)
+
+    def state(self, book):
+        return dict(view=book['current'], undo=bool(book['past']), redo=bool(book['future']),
+                    log=book['log'], recent=self.index())
+
+    def stage(self, view, base=None, parent=None, evidence=None):
+        ticket = secrets.token_hex(16)
+        data = dict(view=view, base=base, parent=parent, evidence=evidence)
+        self.pending[ticket] = data
+        if len(self.pending) > 12:
+            del self.pending[next(iter(self.pending))]
+        return dict(ticket=ticket, view=view, evidence=evidence, parent=parent)
+
+    def commit(self, q):
+        fields(q,'op ticket confirm')
+        need(q['confirm'] is True and type(q['ticket']) is str and q['ticket'] in self.pending and 'view' in self.pending[q['ticket']], 'preview')
+        item = self.pending[q['ticket']]
+        v, base = item['view'], item['base']
+        key = v['doc']['id']
+        if base:
+            book = self.current(*base)
+            need(key==base[0] and v['doc']['revision']==base[1]+1, 'revision')
+            book['past'] = (book['past']+[snapshot(book['current'])])[-HISTORY:]
+            book['future'] = []
+        else:
+            need(key not in self.books, 'duplicate')
+            need(len(self.books)<LIMIT, 'limit')
+            book = dict(past=[],future=[],log=[])
+        book['current'] = v
+        book['log'] = (book['log']+[dict(**brief(v), parent=item['parent'], evidence=item['evidence'])])[-HISTORY:]
+        self.books[key] = book
+        del self.pending[q['ticket']]
+        return self.state(book)
+
+    def request(self, q, workspace):
+        op = q.get('op')
+        if op=='list':
+            fields(q,'op')
+            return dict(recent=self.index())
+        if op=='seed':
+            fields(q,'op seed')
+            return self.start(q['seed'])
+        if op=='resume':
+            fields(q,'op ticket')
+            item=self.pending.get(q['ticket'])
+            need(item and 'seed' in item, 'preview')
+            return dict(ticket=q['ticket'],**item['seed'])
+        if op in ('branch','recover'):
+            fields(q,'op id revision fields note' if op=='branch' else 'op id revision')
+            need(type(q['id']) is str and type(q['revision']) is int,'conflict')
+            book=self.books.get(q['id'])
+            need(book,'conflict')
+            source=next((s for s in [book['current'],*book['past'],*book['future']]
+                         if s['doc']['revision']==q['revision']),None)
+            need(source is not None,'conflict')
+            if op=='recover':
+                return dict(view=adapter(op='review',**snapshot(source)),undo=False,redo=False,log=[],recent=self.index())
+            v=adapter(op='edit',**snapshot(source),fields=q['fields'],note=q['note'])
+            ref=source['doc']
+            return self.stage(adapter(op='fork',id=new_id(),**snapshot(v)),
+                              parent={k:ref[k] for k in ('id','title','revision')})
+        if op=='import':
+            fields(q,'op data')
+            data = q['data']
+            need(type(data) is str and 0<len(data)<=1398104, 'size')
+            raw = base64.b64decode(data,validate=True)
+            need(0<len(raw)<=1048576,'size')
+            v = adapter(op='import',data=data)
+            parent = dict(**brief(v), fileSha256=digest(raw))
+            if v['doc']['id'] in self.books:
+                v = adapter(op='fork', id=new_id(), **snapshot(v))
+            return self.stage(v, parent=parent)
+        if op=='commit':
+            return self.commit(q)
+        if op=='cancel':
+            fields(q,'op ticket')
+            self.pending.pop(q['ticket'],None)
+            return {}
+        if op=='start':
+            fields(q,'op ticket fields note')
+            item = self.pending.get(q['ticket'])
+            need(item and 'seed' in item, 'preview')
+            seed = item['seed']
+            if q['fields']==seed['fields']:
+                v = adapter(op='review',doc=seed['doc'])
+            else:
+                v = adapter(op='edit',doc=seed['doc'],fields=q['fields'],note=q['note'])
+            return self.stage(v)
+        key, rev = q.get('id'),q.get('revision')
+        book = self.current(key,rev)
+        v = book['current']
+        common = 'op id revision'
+        if op=='edit':
+            fields(q,common+' fields note')
+            return self.stage(adapter(op=op,**snapshot(v),fields=q['fields'],note=q['note']), (key,rev))
+        if op=='teach':
+            from example import fixture
+            fields(q,common)
+            need(v['facility'] is None,'facility exists')
+            sample = parse(fixture()[0])['draft']
+            view = adapter(op='restore',revision=rev+1,doc=v['doc'],facility=sample)
+            view['origin']='teach'
+            return self.stage(view,(key,rev))
+        if op=='variant':
+            fields(q,common+' session run plan')
+            need(self.link==(key,rev) and type(q['plan']) is str,'conflict')
+            parent,b,_ = workspace.decision_parent(q['session'],q['run'])
+            need(b['project']==key and b['revision']==rev and b['archiveSha256']==v['archiveHash']
+                 and b['profileSha256']==digest(v['profile'].encode()),'conflict')
+            plan=next((p for p in parent['plans'] if p['id']==q['plan']),None)
+            need(plan is not None,'plan')
+            evidence=dict(plan=q['plan'],binding=b['studyBinding'],review=b['reviewSha256'],
+                          npc=plan['audit']['metrics']['npc'],status='HISTORICAL_REFERENCE')
+            return self.stage(adapter(op='fork',id=new_id(),**snapshot(v)),parent=brief(v),evidence=evidence)
+        fields(q,common)
+        if op=='read':
+            return self.state(book)
+        if op=='fork':
+            return self.stage(adapter(op=op,id=new_id(),**snapshot(v)),parent=brief(v))
+        if op in ('undo','redo'):
+            src,dst = ('past','future') if op=='undo' else ('future','past')
+            need(book[src], 'history')
+            restored = adapter(op='restore',revision=rev+1,**book[src][-1])
+            restored['origin']=op
+            book[src].pop()
+            book[dst]=(book[dst]+[snapshot(v)])[-HISTORY:]
+            book['current']=restored
+            book['log']=(book['log']+[brief(restored)])[-HISTORY:]
+            return self.state(book)
+        if op=='send':
+            need(v['facility'] and v['facility']['kind']=='synthetic', 'synthetic')
+            result=workspace.opened(v['profile'].encode(),base64.b64decode(v['archive'],validate=True))
+            self.link=(key,rev)
+            return result
+        raise ValueError('action')
+
+    def start(self, seed):
+        data=adapter(op='seed',id=new_id(),seed=seed)
+        ticket=secrets.token_hex(16)
+        self.pending[ticket]=dict(seed=data)
+        if len(self.pending)>12:
+            del self.pending[next(iter(self.pending))]
+        return dict(ticket=ticket,fields=data['fields'],doc=data['doc'])

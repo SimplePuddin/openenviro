@@ -204,3 +204,9 @@ PR42J accepted by exact main CI/CD 49940877685 and SDK Readiness 49940877634 plu
 ### PR42K candidate · Package 01 investment and sales
 
 [Compare investment cash flows](docs/development/PR42K_FINANCE.md) in local Scientific Studio. Review capped sales, retained outlet expenses, expansion, renewal, retirement, NPV, IRR diagnostics, payback, break-even intake fees and stress scenarios on fixed plans. Preserve physical dispatch, prior archives and accepted web bytes. Require exact local and hosted evidence before acceptance.
+
+PR42K accepted on main by CI/CD 49948582156, SDK Readiness 49948582301 and the matching native deployment receipt.
+
+### PR42L candidate · Package 02 local project workspace
+
+[Start or review a city](docs/development/PR42L_CITY.md) from Scientific Studio. Use one local copy across guided, project and expert views. Check V1–V9 archives before extracting shared city inputs, compare revisions and verify facility consequences before sending inputs for a new study. Keep the original archive, lab owners, solver and hosted application unchanged. The hosted workspace and migration of the remaining direct numeric tools are still open.

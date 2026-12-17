@@ -1,0 +1,207 @@
+"""Local workspace transactions against real Node core and Python replay."""
+import base64
+from copy import deepcopy
+import json
+import subprocess
+import tempfile
+import unittest
+from workspace import Workspace, ROOT, digest
+from example import fixture
+
+
+def b64(raw):
+    return base64.b64encode(raw).decode()
+
+
+class CityTests(unittest.TestCase):
+    @classmethod
+    def setUpClass(cls):
+        cls.raw, review, cls.fixture = fixture()
+        cls.review = json.loads(review)
+
+    def setUp(self):
+        tmp = tempfile.TemporaryDirectory()
+        self.addCleanup(tmp.cleanup)
+        self.w = Workspace(tmp.name)
+        self.d = self.w.desk
+
+    def call(self, op, **data):
+        return self.d.request(dict(op=op,**data), self.w)
+
+    def apply(self, preview):
+        v = self.call('commit',ticket=preview['ticket'],confirm=True)['view']
+        self.key = {k:v['doc'][k] for k in ('id','revision')}
+        return v
+
+    def rural(self):
+        s = self.call('seed',seed='rural')
+        return self.apply(self.call('start',ticket=s['ticket'],fields=s['fields'],note=''))
+
+    def change(self, v, **edits):
+        return self.call('edit',**self.key,fields={**v['fields'],**edits},note='User inputs')
+
+    def test_blank_zero_and_incomplete(self):
+        b = self.call('seed',seed='blank')
+        self.assertEqual(set(b['fields'].values()),{''})
+        with self.assertRaises(ValueError):
+            self.call('commit',ticket=b['ticket'],confirm=True)
+        with self.assertRaises(ValueError):
+            self.call('start',ticket=b['ticket'],fields=b['fields'],note='x')
+        s=self.call('seed',seed='rural')
+        v=self.call('start',ticket=b['ticket'],fields={**s['fields'],'basePopulation':'0'},note='Zero population')['view']
+        self.assertEqual(v['row']['dailyGenerated'],0)
+        self.assertEqual({x['source'] for x in v['doc']['parameters'].values()},{'user'})
+
+    def test_seed_recovery_and_cancel(self):
+        s=self.call('seed',seed='small')
+        self.assertEqual(s,self.call('resume',ticket=s['ticket']))
+        p=self.call('start',ticket=s['ticket'],fields=s['fields'],note='')
+        self.call('cancel',ticket=p['ticket'])
+        with self.assertRaises(ValueError):
+            self.apply(p)
+        self.assertFalse(self.d.books)
+
+    def test_atomic_mass_and_provenance(self):
+        v=self.rural()
+        p=self.change(v,basePopulation='10000',baseWasteRate='1,25',recyclingFraction='20')
+        self.assertEqual(self.call('read',**self.key)['view']['summary']['dailyGenerated'],3.25)
+        u=self.apply(p)
+        self.assertAlmostEqual(u['row']['dailyGenerated'],12.5)
+        self.assertAlmostEqual(u['row']['annualLandfill'],12.5*.8*(1-.3*.94)*365)
+        a=u['doc']['parameters']
+        self.assertEqual(a['basePopulation']['source'],'user')
+        self.assertEqual(a['daysInYear']['source'],'synthetic')
+        self.assertEqual(a['recyclingFraction']['value'],.2)
+        with self.assertRaises(ValueError):
+            self.apply(p)
+
+    def test_decimal_ambiguity_exponents_fraction_and_order(self):
+        v=self.rural()
+        for field,val in [('basePopulation','1.5'),('baseWasteRate','1,2.3'),('baseWasteRate','1e999'),
+                          ('baseWasteRate','1e-999'),('baseWasteRate',''),('recyclingFraction','101'),
+                          ('basePopulation','9007199254740992'),('designYear','2029')]:
+            with self.subTest(field=field,val=val), self.assertRaises(ValueError):
+                self.change(v,**{field:val})
+        self.assertEqual(self.call('read',**self.key)['view'],v)
+
+    def test_dependency_reuse(self):
+        u=self.change(self.rural(),designYear='2044')['view']
+        self.assertEqual(u['modelRun']['reused'],['annual-waste-v1'])
+        self.assertEqual(u['row']['year'],2044)
+
+    def test_conflicting_preview_and_fork_recovery(self):
+        v=self.rural()
+        key=self.key.copy()
+        a,b=self.change(v,basePopulation='7000'),self.change(v,basePopulation='8000')
+        self.apply(a)
+        with self.assertRaisesRegex(ValueError,'conflict'):
+            self.apply(b)
+        self.assertEqual(v['doc'],self.call('recover',**key)['view']['doc'])
+        fork=self.apply(self.call('branch',**key,fields=b['view']['fields'],note='test'))
+        self.assertNotEqual(key['id'],fork['doc']['id'])
+        self.assertEqual(fork['row']['population'],8000)
+        self.assertEqual(self.d.books[key['id']]['current']['row']['population'],7000)
+
+    def test_undo_redo_monotone_and_new_branch(self):
+        v=self.rural()
+        self.apply(self.change(v,basePopulation='9000'))
+        a=self.call('undo',**self.key)
+        self.assertEqual(a['view']['doc']['revision'],3)
+        self.assertEqual(a['view']['row'],v['row'])
+        key=dict(id=self.key['id'],revision=3)
+        b=self.call('redo',**key)
+        self.assertEqual(b['view']['doc']['revision'],4)
+        self.assertEqual(b['view']['row']['population'],9000)
+        self.call('undo',id=key['id'],revision=4)
+        self.key['revision']=5
+        self.apply(self.change(v,basePopulation='6200'))
+        with self.assertRaises(ValueError):
+            self.call('redo',**self.key)
+
+    def test_corrupt_oversize_profile_and_archive(self):
+        v=self.rural()
+        raw=base64.b64decode(v['archive'])
+        for data in [b64(raw[:-6]),b64(b'x'*1048577),b64(b'{"a":1,"a":1}'),b64(b'{}'),'!!']:
+            with self.assertRaises(ValueError):
+                self.call('import',data=data)
+        self.assertEqual(self.call('read',**self.key)['view'],v)
+        fork=self.apply(self.call('import',data=v['archive']))
+        self.assertNotEqual(v['doc']['id'],fork['doc']['id'])
+        self.assertEqual(v['row'],fork['row'])
+
+    def test_v1_through_v9_strict_read_city_only(self):
+        records=['projects/synthetic-medium','engineering/connected-teaching','operations/operations-teaching',
+                 'transport/transport-teaching','material/material-teaching','water/water-teaching',
+                 'mrf/mrf-with-water','ad/v8-manual']
+        blobs=[(ROOT/'data'/(x+'.openenviro')).read_bytes() for x in records]
+        script="""import {wteProjectVectors} from './tools/projects/wte_project_vectors.mjs';
+import {encodeWteArchive} from './packages/core/src/wteArchive.ts';
+process.stdout.write(await encodeWteArchive(wteProjectVectors().find(x=>x.id==='shared-ad-wte').document))"""
+        blobs.append(subprocess.check_output(['node','--import','./tools/connect/deny_net.mjs',
+                                             '--input-type=module','-e',script],cwd=ROOT,timeout=45))
+        for version,raw in enumerate(blobs,1):
+            with self.subTest(version=version):
+                p=self.call('import',data=b64(raw))
+                self.assertEqual(p['parent']['fileSha256'],digest(raw))
+                self.assertEqual(p['view']['doc']['kind'],'openenviro-project')
+                self.assertIsNone(p['view']['facility'])
+        self.assertFalse(self.d.books)
+
+    def test_real_facility_refresh_and_explicit_teaching(self):
+        v=self.rural()
+        self.assertIsNone(v['screen'])
+        u=self.apply(self.call('teach',**self.key))
+        self.assertEqual(u['screen']['plan']['wet']['input'],3.25)
+        edited=self.apply(self.change(u,basePopulation='10000'))
+        self.assertEqual(edited['screen']['plan']['wet']['input'],6.5)
+        self.assertNotEqual(u['screen']['projectDigest'],edited['screen']['projectDigest'])
+        self.assertEqual(edited['screen']['enumerated'],21)
+        self.assertEqual(json.loads(edited['profile'])['base'],edited['doc'])
+
+    def test_bound_study_variant_requires_fresh_approval(self):
+        v=self.apply(self.call('import',data=b64(self.raw)))
+        m=self.call('send',**self.key)
+        self.assertFalse(m['review']['acknowledged'])
+        q={**self.review,'profileSha256':m['review']['profileSha256'],'archiveSha256':m['review']['archiveSha256']}
+        run=self.w.calculate(m['session'],q)
+        data=dict(**self.key,session=m['session'],run=run['id'],plan=run['plans'][0]['id'])
+        with self.assertRaises(ValueError):
+            self.call('variant',**{**data,'plan':'unknown'})
+        p=self.call('variant',**data)
+        self.assertEqual(len(self.d.books),1)
+        self.assertEqual(p['evidence']['status'],'HISTORICAL_REFERENCE')
+        self.assertAlmostEqual(p['evidence']['npc'],16010500.817548197,places=2)
+        variant=self.apply(p)
+        self.assertNotEqual(variant['doc']['id'],v['doc']['id'])
+        self.assertFalse(self.call('send',**self.key)['review']['acknowledged'])
+        self.assertFalse(self.w.runs)
+
+    def test_changed_revision_refuses_old_handoff(self):
+        v=self.apply(self.call('import',data=b64(self.raw)))
+        opened=self.call('send',**self.key)
+        self.apply(self.change(v,basePopulation='250100'))
+        with self.assertRaisesRegex(ValueError,'conflict'):
+            self.w.calculate(opened['session'],self.review)
+        self.assertFalse(self.w.runs)
+
+    def test_declared_facilities_never_become_teaching_inputs(self):
+        obj=json.loads(self.raw)
+        obj['draft']['kind']='declared'
+        v=self.apply(self.call('import',data=b64(json.dumps(obj).encode())))
+        self.assertEqual(v['facility']['kind'],'declared')
+        with self.assertRaisesRegex(ValueError,'synthetic'):
+            self.call('send',**self.key)
+        with self.assertRaises(ValueError):
+            self.call('teach',**self.key)
+
+    def test_reject_injected_results_unconfirmed_or_wrong_revision(self):
+        v=self.rural()
+        p=self.change(v,basePopulation='7000')
+        for confirm in (1,None,False):
+            with self.assertRaises(ValueError):
+                self.call('commit',ticket=p['ticket'],confirm=confirm)
+        with self.assertRaises(ValueError):
+            self.call('commit',ticket=p['ticket'],confirm=True,summary={})
+        with self.assertRaises(ValueError):
+            self.call('read',id=self.key['id'],revision=True)
+        self.assertEqual(self.call('read',**self.key)['view'],v)

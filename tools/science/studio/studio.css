@@ -32,3 +32,6 @@
 #fin-result table {font-variant-numeric:tabular-nums}
 #fin-result tr:first-child th {white-space:normal;min-width:92px}
 #fin-result details details {border-left:2px solid var(--line);padding-left:12px}
+
+#citySwitcher{display:flex;align-items:center;gap:10px 18px;flex-wrap:wrap;background:#123b3c;color:#e5f1ee;padding:12px clamp(16px,4vw,56px);font-size:14px}
+#deskOpen{background:#bce9cb;color:#123b3c;border:0;overflow-wrap:anywhere}

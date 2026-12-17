@@ -16,6 +16,7 @@ from accounting_evidence import verify_accounting
 from planner_evidence import verify_planner
 from size_evidence import verify_sizes
 from finance_evidence import verify_finance
+from city_evidence import verify_city
 
 TESTS=['test_workspace.StudioTests.'+n for n in ['test_alternative_cost_uses_existing_engine','test_corrupt_duplicate_or_traversal_zip_is_rejected','test_http_host_origin_token_and_static_allowlist','test_infeasible_volume_has_no_plan_and_explains_bound','test_open_is_read_only_and_requires_acknowledgement','test_real_profile_open_has_blank_required_review','test_reference_npc_and_annual_mass','test_reopen_preserves_exact_inputs_and_requires_fresh_run','test_transport_limits_and_duplicate_keys','test_wrong_review_and_session_refused_without_changes']]
 TESTS += ['test_decision.DecisionTests.'+n for n in ['test_actual_http_decision_roundtrip_and_independent_export','test_corrupt_record_and_wrong_source_refused','test_import_never_returns_claimed_result','test_impossible_cost_ceiling_no_plan','test_impossible_recovery_no_plan','test_independent_constrained_water_and_material_oracle','test_source_bound_download_and_restore_requires_new_consent','test_stale_session_foreign_run_and_resource_limit','test_strict_numeric_and_acknowledgement','test_tampered_parent_is_refused']]
@@ -77,6 +78,32 @@ CHECKS.insert(CHECKS.index('Changed assumptions refuse an old size comparison')+
 ASSETS=['workspace.py','index.html','studio.css','studio.js','decision.py','process_review.py','thermal_review.py','conversion_review.py','portfolio_review.py','portfolio_accounting.py','portfolio_planner.py','portfolio_sizes.py','portfolio_finance.py','finance.js']
 SHOTS=['empty-desktop.png','assumptions-desktop.png','results-desktop.png','blocked-desktop.png','assumptions-mobile-tr.png','decision-optimal-desktop.png','decision-mobile-tr.png','process-compost-desktop.png','process-mobile-tr.png','process-wte-desktop.png','conversion-pyrolysis-desktop.png','portfolio-desktop.png','portfolio-mobile-tr.png','accounting-mobile-tr.png','accounting-desktop.png','planner-desktop.png','planner-mobile-tr.png','sizes-desktop.png','sizes-mobile-tr.png','finance-desktop.png','finance-mobile-tr.png']
 
+
+TESTS += ['test_city.CityTests.'+name for name in (
+    'test_blank_zero_and_incomplete',
+    'test_seed_recovery_and_cancel',
+    'test_atomic_mass_and_provenance',
+    'test_decimal_ambiguity_exponents_fraction_and_order',
+    'test_dependency_reuse',
+    'test_conflicting_preview_and_fork_recovery',
+    'test_undo_redo_monotone_and_new_branch',
+    'test_corrupt_oversize_profile_and_archive',
+    'test_v1_through_v9_strict_read_city_only',
+    'test_real_facility_refresh_and_explicit_teaching',
+    'test_bound_study_variant_requires_fresh_approval',
+    'test_changed_revision_refuses_old_handoff',
+    'test_declared_facilities_never_become_teaching_inputs',
+    'test_reject_injected_results_unconfirmed_or_wrong_revision')]
+CHECKS[-1:-1] = [
+    'City starts empty and missing fields cannot create a project',
+    'City search and tab recovery preserve a decimal draft after invalid input',
+    'City inputs retain labels and raw values in three languages and nine layouts',
+    'City preview cancel undo and redo preserve the approved city mass',
+    'Downloaded city and facility files replay the same revision in the core',
+    'Handoff requires consent and archive restore opens a separate city after invalid file refusal']
+ASSETS += ['city.mjs', 'city_desk.py', 'desk_checks.mjs', 'desk.js', 'desk.css', 'city_evidence.py']
+SHOTS += ['city-home.png','city-mobile-tr.png','city-results.png']
+
 def need(ok,label):
     if not ok:raise ValueError(label)
 def sha(raw):return sha256(raw).hexdigest()
@@ -100,10 +127,15 @@ def verify(out):
     need(len(r['thermalLayout'])==9,'Thermal responsive inventory')
     for item,(language,width) in zip(r['thermalLayout'],[(l,w) for l in ('en','tr','de') for w in (320,768,1280)],strict=True):
         need(item['language']==language and item['width']==width and 0<item['scrollWidth']<=item['clientWidth']<=width and item['controls']>=14 and item['minHeight']>=44,'Thermal responsive dimensions')
-    for key,minimum in [('conversionLayout',12),('portfolioLayout',25),('accountingLayout',45),('plannerLayout',30),('sizeLayout',24),('financeLayout',40)]:
+    for key,minimum in [('conversionLayout',12),('portfolioLayout',25),('accountingLayout',45),('plannerLayout',30),('sizeLayout',24),('financeLayout',40),('cityLayout',20)]:
         need(len(r[key])==9,'Additional responsive inventory '+key)
         for item,(language,width) in zip(r[key],[(l,w) for l in ('en','tr','de') for w in (320,768,1280)],strict=True):
             need(item['language']==language and item['width']==width and 0<item['scrollWidth']<=item['clientWidth']<=width and item['controls']>=minimum and item['minHeight']>=44,'Additional responsive dimensions '+key)
+    need(all(x['labels']==0 for x in r['cityLayout']),'City labels')
+    city=verify_city(read(b/'downloads/OpenEnviro_City.openenviro'),
+                     read(b/'downloads/OpenEnviro_City.oeprofile.json'))
+    need(r['cityArchive']==city['archiveSha256'] and r['cityProfile']==city['profileSha256'],
+         'City exports differ')
     raw=read(b/'downloads/OpenEnviro_Study.zip');need(r['bundleSha256']==sha(raw),'Actual downloaded bytes differ')
     # PR42B's independent numerical and source/manifest verifier replays the public fixture.
     result=verify_bundle(raw);need(result['status']=='PASS' and result['profileSha256']==sha(read(out/'fixtures/profile.oeprofile.json')) and result['archiveSha256']==sha(read(out/'fixtures/baseline.openenviro')),'Actual browser ZIP fixture identity')
@@ -122,4 +154,4 @@ def verify(out):
                            read(b/'downloads/OpenEnviro_Annual_Finance.csv'))
     need(r['financeSha256']==finance['financeSha256'] and r['financeCsvSha256']==finance['csvSha256'],
          'Finance download hashes differ')
-    return dict(status='PASS',scope='READ_ONLY_SCIENTIFIC_STUDIO',financeLayouts=len(r['financeLayout']),finance=finance,pythonTests=n,browserTasks=len(CHECKS),layouts=len(r['layout']),decisionLayouts=len(r['decisionLayout']),decision=decision,processLayouts=len(r['processLayout']),process=process,thermalLayouts=len(r['thermalLayout']),thermal=thermal,conversionLayouts=len(r['conversionLayout']),conversion=conversion,portfolioLayouts=len(r['portfolioLayout']),portfolio=joint,accountingLayouts=len(r['accountingLayout']),accounting=accounting,plannerLayouts=len(r['plannerLayout']),planner=planner,sizeLayouts=len(r['sizeLayout']),sizes=sizes,screenshots=len(SHOTS),assetHashes=r['assetHashes'],bundleSha256=r['bundleSha256'],testSha256=sha(tests),browserSha256=sha(rr),scientificAcceptance='NOT_ASSERTED',projectWritten=False)
+    return dict(status='PASS',scope='READ_ONLY_SCIENTIFIC_STUDIO',city=city,cityLayouts=len(r['cityLayout']),financeLayouts=len(r['financeLayout']),finance=finance,pythonTests=n,browserTasks=len(CHECKS),layouts=len(r['layout']),decisionLayouts=len(r['decisionLayout']),decision=decision,processLayouts=len(r['processLayout']),process=process,thermalLayouts=len(r['thermalLayout']),thermal=thermal,conversionLayouts=len(r['conversionLayout']),conversion=conversion,portfolioLayouts=len(r['portfolioLayout']),portfolio=joint,accountingLayouts=len(r['accountingLayout']),accounting=accounting,plannerLayouts=len(r['plannerLayout']),planner=planner,sizeLayouts=len(r['sizeLayout']),sizes=sizes,screenshots=len(SHOTS),assetHashes=r['assetHashes'],bundleSha256=r['bundleSha256'],testSha256=sha(tests),browserSha256=sha(rr),scientificAcceptance='NOT_ASSERTED',projectWritten=False)

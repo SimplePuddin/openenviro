@@ -20,6 +20,7 @@ HERE = Path(__file__).resolve().parent
 sys.path.insert(0, str(HERE.parent / 'profile'))
 from bridge import capture, template, run, build_inputs, digest, need, parse, encode, bounded_file, PROFILE_MAX
 from bounds import ROOT, sha
+from city_desk import CityDesk
 from study_host import LIMITATIONS
 from decision import MAX_RECORD, read_parent, evaluate as evaluate_decision, restore as restore_decision, source as decision_source
 
@@ -52,7 +53,9 @@ PREVIEW = {'SHA256SUMS', 'profile.oeprofile.json', 'review-input.json', 'profile
            *('study/' + n for n in ('SHA256SUMS', 'annual.csv', 'baseline.openenviro', 'review.html', 'sites.geojson',
               'study-results.json', 'inputs/brief.json', 'inputs/network.json', 'inputs/site.json', 'inputs/shocks.json'))}
 BLOCKED = {'SHA256SUMS', 'profile.oeprofile.json', 'review-input.json', 'profile-binding.json', 'blocked.json', 'baseline.openenviro'}
-STATIC = {'/finance.js': ('finance.js', 'text/javascript; charset=utf-8'), '/': ('index.html', 'text/html; charset=utf-8'), '/studio.css': ('studio.css', 'text/css; charset=utf-8'), '/studio.js': ('studio.js', 'text/javascript; charset=utf-8')}
+STATIC = {'/desk.js': ('desk.js', 'text/javascript; charset=utf-8'),
+          '/desk.css': ('desk.css', 'text/css; charset=utf-8'),
+          '/finance.js': ('finance.js', 'text/javascript; charset=utf-8'), '/': ('index.html', 'text/html; charset=utf-8'), '/studio.css': ('studio.css', 'text/css; charset=utf-8'), '/studio.js': ('studio.js', 'text/javascript; charset=utf-8')}
 
 
 def decode(raw, limit):
@@ -133,6 +136,7 @@ class Workspace:
     def __init__(self, folder):
         self.folder = Path(folder).resolve()
         need(self.folder.is_dir() and not self.folder.is_relative_to(ROOT), 'Private workspace must be outside repository')
+        self.desk = CityDesk()
         self.raw = None; self.c = None; self.runs = {}; self.revision = 0; self.total_runs = 0; self.decisions = {}; self.total_decisions = 0; self.processes = {}; self.total_processes = 0; self.accountings = {}; self.total_accountings = 0; self.planners = {}; self.sizings = {}; self.finances = {}; self.total_planners = 0; self.total_sizings = 0; self.total_finances = 0
 
     def opened(self, profile, archive=None, review=None):
@@ -142,6 +146,7 @@ class Workspace:
             # Verify bindings and review data before changing the current session.
             build_inputs(c, r)
         r['acknowledged'] = False
+        self.desk.link = None
         self.raw, self.c, self.runs = profile, c, {}
         self.decisions = {}; self.processes = {}; self.accountings = {}; self.planners = {}; self.sizings = {}; self.finances = {}
         self.revision += 1
@@ -156,6 +161,7 @@ class Workspace:
         return self.opened(p,c['archive'],parse(r))
 
     def calculate(self, session, review):
+        self.desk.linked()
         need(self.c is not None and type(session) is int and session == self.revision, 'Open current profile first; stale session refused')
         need(len(self.runs) < MAX_RUNS and self.total_runs < MAX_TOTAL_RUNS, 'Run limit reached; download and reopen or restart the local Studio')
         # Exact binding + explicit consent and scientific validators remain in bridge.run.
@@ -169,6 +175,7 @@ class Workspace:
         return data
 
     def decision_parent(self, session, key):
+        self.desk.linked()
         need(type(session) is int and session == self.revision and type(key) is str and key in self.runs,'Unknown or stale decision study')
         return read_parent(self.runs[key],self.c,self.raw)
 
@@ -281,10 +288,13 @@ class Handler(BaseHTTPRequestHandler):
         try:
             need(self.headers.get('Content-Type')=='application/json' and not self.headers.get('Transfer-Encoding'),'JSON request required')
             length=int(self.headers.get('Content-Length','0'));need(0<length<=MAX_REQUEST,'Request size')
-            data=parse(self.rfile.read(length),MAX_REQUEST) if self.path not in ('/api/open','/api/reopen','/api/decision-restore','/api/process-restore') else transport_json(self.rfile.read(length))
+            if self.path=='/api/desk':need(length<=1500000,'City request size')
+            data=parse(self.rfile.read(length),MAX_REQUEST) if self.path not in ('/api/desk','/api/open','/api/reopen','/api/decision-restore','/api/process-restore') else transport_json(self.rfile.read(length))
             w=self.server.workspace
             need(type(data) is dict,'Object required')
-            if self.path=='/api/open':
+            if self.path=='/api/desk':
+                r=w.desk.request(data,w)
+            elif self.path=='/api/open':
                 need(set(data)=={'profile','archive'},'Open request');r=w.opened(decode(data['profile'],PROFILE_MAX),decode(data['archive'],1048576) if data['archive'] is not None else None)
             elif self.path=='/api/example':need(not data,'Example request');r=w.example()
             elif self.path=='/api/reopen':need(set(data)=={'bundle'},'Reopen request');r=w.opened(*bundle_inputs(decode(data['bundle'],MAX_BUNDLE)))
