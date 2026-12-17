@@ -220,3 +220,7 @@ PR42L accepted on main by CI/CD 49982140665, SDK Readiness 49982140738 and the m
 ### PR42N candidate · Package 02 city and facility capacity
 
 [Review one city and facility revision](docs/development/PR42N_CAPACITY.md). Explore 21 design-day splits, check the first annual shortfall, export both tables and compare facility history in the optional project viewer. PR42M is accepted. PR42N requires fresh native, CI and live evidence. Additional routing destinations, broader shared lab editing and external scientific review remain open.
+
+### PR42O candidate · Package 02 to 03
+
+PR42N was accepted on main with CI/CD 50108765812, SDK Readiness 50108765764 and the matching deployment receipt. [Route one city feed through three to six gates](docs/development/PR42O_ROUTING.md), review annual and common disposal capacity, and replay the exported revision independently. Keep characterized material, two-site optimization and sales separate. Continue with source-bound component flows after exact acceptance.

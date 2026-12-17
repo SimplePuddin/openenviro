@@ -1,4 +1,5 @@
 /** Runs inside the existing isolated Chromium session, after the finance scenarios. */
+import {checkRoutes} from './route_checks.mjs'
 import assert from 'node:assert/strict'
 import {join} from 'node:path'
 import {readFile,rename} from 'node:fs/promises'
@@ -6,7 +7,7 @@ import {existsSync} from 'node:fs'
 import {inspectProjectArchive} from '../../../packages/core/src/projectArchive.ts'
 import {parseFacilityProfile} from '../../../apps/web/src/studioFacility.ts'
 
-export async function checkCity({click,input,evaljs,until,pass,screenshot,viewport,choose,downloads,hash,fixture}){
+export async function checkCity({click,input,evaljs,until,pass,screenshot,viewport,choose,downloads,hash,fixture,send}){
   const layout=[]
   const ready=async(page,condition='true')=>until(()=>evaljs(
     "document.getElementById('cityDesk').dataset.page==='"+page+"'&&document.getElementById('cityDesk').getAttribute('aria-busy')==='false'&&("+condition+")"),page)
@@ -203,6 +204,7 @@ export async function checkCity({click,input,evaljs,until,pass,screenshot,viewpo
   assert.match(await daily(),/^13\.125 /);assert.match(await first(),/2032/)
   pass('Undo and redo recalculate facility bottlenecks and city totals together')
 
-  return {capacityLayout,capacityWidths,capacityFiles:[cityNew,updated,splits,years].map(x=>hash(x)),
+  const routing=await checkRoutes({go,ready,click,input,evaljs,pass,screenshot,viewport,choose,downloads,hash,download,send})
+  return {...routing,capacityLayout,capacityWidths,capacityFiles:[cityNew,updated,splits,years].map(x=>hash(x)),
     cityLayout:layout,cityArchive:hash(archive),cityProfile:hash(profile),cityRecovery:hash(recovery)}
 }

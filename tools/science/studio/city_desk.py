@@ -32,22 +32,27 @@ def brief(view):
 
 
 def snapshot(view):
-    return {k:view[k] for k in ('doc', 'facility')}
+    return {k:view[k] for k in ('doc', 'facility', 'routing') if k in view}
 
 
 HEADER = b'OE-CITY/1\n'
 
 
+ROUTED = b'OE-CITY/2\n'
+
+
 def pack(book):
     body = encode(dict(current=snapshot(book['current']), past=book['past'], future=book['future']))
-    raw = HEADER + digest(body).encode('ascii') + b'\n' + body
+    states = [book['current'], *book['past'], *book['future']]
+    header = ROUTED if any('routing' in s for s in states) else HEADER
+    raw = header + digest(body).encode('ascii') + b'\n' + body
     need(len(raw) <= 1048576, 'size')
     return raw
 
 
 def unpack(raw):
     magic, checksum, body = raw.split(b'\n', 2)
-    need(magic+b'\n' == HEADER and checksum == digest(body).encode('ascii'), 'checksum')
+    need(magic+b'\n' in (HEADER, ROUTED) and checksum == digest(body).encode('ascii'), 'checksum')
     data = parse(body)
     fields(data, 'current past future')
     need(encode(data) == body, 'encoding')
@@ -55,9 +60,11 @@ def unpack(raw):
         need(type(data[side]) is list and len(data[side])<=HISTORY, 'history')
     states = [data['current'], *data['past'], *data['future']]
     need(len(states)<=HISTORY+1, 'history')
+    routed = any(type(s) is dict and 'routing' in s for s in states)
+    need(routed == (magic+b'\n' == ROUTED), 'version')
     revisions = set()
     for item in states:
-        fields(item, 'doc facility')
+        fields(item, 'doc facility routing' if 'routing' in item else 'doc facility')
         doc = item['doc']
         need(type(doc) is dict and type(doc.get('revision')) is int and
              doc['revision'] not in revisions and doc.get('id') == data['current']['doc'].get('id'),
@@ -201,6 +208,12 @@ class CityDesk:
         if op=='edit':
             fields(q,common+' fields note')
             return self.stage(adapter(op=op,**snapshot(v),fields=q['fields'],note=q['note']), (key,rev))
+        if op=='route':
+            fields(q,common+' fields note next')
+            need(type(q['fields']) is dict and type(q['next']) is dict and
+                 type(q['note']) is str and len(q['note'])<=120, 'fields')
+            view=adapter(op=op,**snapshot(v),fields=q['fields'],note=q['note'],next=q['next'])
+            return self.stage(view,(key,rev))
         if op=='joint':
             fields(q,common+' fields note raw source')
             need(type(q['fields']) is dict and type(q['raw']) is dict and
@@ -213,7 +226,7 @@ class CityDesk:
             fields(q,common)
             need(v['facility'] is None,'facility exists')
             sample = parse(fixture()[0])['draft']
-            view = adapter(op='restore',revision=rev+1,doc=v['doc'],facility=sample)
+            view = adapter(op='restore',revision=rev+1,**{**snapshot(v),'facility':sample})
             view['origin']='teach'
             return self.stage(view,(key,rev))
         if op=='variant':
@@ -228,6 +241,12 @@ class CityDesk:
                           npc=plan['audit']['metrics']['npc'],status='HISTORICAL_REFERENCE')
             return self.stage(adapter(op='fork',id=new_id(),**snapshot(v)),parent=brief(v),evidence=evidence)
         fields(q,common)
+        if op=='route-csv':
+            from routing_export import export_csv
+            need('routing' in v, 'routing')
+            file=pack(book)
+            raw=export_csv(v,file)
+            return dict(data=base64.b64encode(raw).decode('ascii'),sha256=digest(raw))
         if op=='save-copy':
             fields(q,common)
             raw=pack(book)

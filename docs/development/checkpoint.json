@@ -1,14 +1,14 @@
 {
   "schemaVersion": 1,
   "acceptedBaseline": {
-    "commit": "c722724df24b12bec72b9b1d52d4c1eca21c0414809f89558aaf8c1c2bdf6928",
-    "tree": "6c617ebc943d1f8db7d80e7a0e627ab4555853ebfbffcfe1c31fb9fb76fed6a6",
-    "sourceCount": 1230,
+    "commit": "cc93debc146b229a2c7220e64cb35632c7dac6c23cd43a0461efd997e25f059d",
+    "tree": "1011731a128de6bc41c5d2076b3f1c8b1d6cb4461b788663d354c71228e14d01",
+    "sourceCount": 1234,
     "nativeStatus": "DEPLOYED_VERIFIED",
-    "sourceZipSha256": "c3bd75e53e154ec299ed1ab2bb6478553e8d4bd3e4c925ae0ff008fcee25a59d",
+    "sourceZipSha256": "8a1efc5322d869e1c1f0ea8a338a1d91564610ad975fa3ca14b514acfeab379c",
     "ciRuns": {
-      "web": 50075766944,
-      "sdk": 50075766618
+      "web": 50108765812,
+      "sdk": 50108765764
     },
     "typescriptTests": 4033,
     "pythonTests": 448,
@@ -16,18 +16,18 @@
     "connectTools": 27,
     "shell": "cb1af128c2e09347d9a8216bd84c999c",
     "sourceZipScope": "CI_DEVELOPMENT_HANDOFF",
-    "sourceArtifactId": 17126472779,
+    "sourceArtifactId": 17141723537,
     "nativeReceiptPublished": true
   },
   "increment": {
-    "name": "PR42N / OE-210 Package 02 city and facility capacity review",
+    "name": "PR42O / OE-210 mixed-waste routing from Package 02 to 03",
     "status": "CANDIDATE_UNTIL_EXACT_COMMIT_EVIDENCE",
     "scope": [
-      "Edit six city assumptions and 17 facility values together. Keep approval, source, history, undo and redo on the same revision.",
-      "Inspect all 21 two-site choices and the fixed-share annual demand screen. Check both downloads against the project and facility profile. Compare source and facility values on the hosted and offline viewer.",
-      "On Windows, retain a timed-out DevTools launch and allow one fresh startup before the first check. Require 128 Studio tests, 76 browser tasks, 108 layout observations and 27 screenshots, plus the existing 19 catalog tasks with nine project viewer layouts. Windows, exact CI and live verification remain pending."
+      "Edit local city demand and three to six gate assumptions on one revision. Track daily mass, annual duty, operating costs and combined disposal demand separately from the two-site study.",
+      "Review, approve, cancel, undo, redo, recover and compare. Keep version 1 and add version 2 for routed histories. Reconcile every downloaded row against a Python city replay.",
+      "Require 143 Studio tests, 82 browser tasks, 126 layout observations, 30 screenshots and all prior catalog checks with both recovery versions. Windows, exact CI, live bytes and backup remain pending."
     ],
-    "next": "After exact acceptance, extend shared revision editing to upstream routing and more facility destinations. Recover further startup and annex space before adding larger browser features. External review remains open."
+    "next": "After exact acceptance, bind characterized component routes and downstream material destinations to explicit city revisions. Recover more offline headroom before heavy extensions. External scientific review remains open."
   },
   "scientific": {
     "reference": "OPEN_REFERENCE_DISCREPANCY",

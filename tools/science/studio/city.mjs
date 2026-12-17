@@ -1,4 +1,5 @@
 /** Local city adapter. Only core readers may open a project or issue derived values. */
+import {routeStudy} from './routing.mjs'
 import {facilityEdit,capacityStudy} from './capacity.mjs'
 import {readFileSync} from 'node:fs'
 import {createHash} from 'node:crypto'
@@ -82,12 +83,15 @@ async function imported(bytes){
   return {doc:p.base,facility:p.draft,origin:'profile'}
 }
 async function main(q){
+  let routing=q.routing??null
   let doc,facility=q.facility??null,origin=q.op,previous
   if(q.op==='history'){
     // Check each saved input state with the same readers that own the live editor.
     for(const item of q.states){
       const base=parseProjectDocument(item.doc)
-      check(replayKernelProject(base).status==='READY','history')
+      const replay=replayKernelProject(base)
+      check(replay.status==='READY','history')
+      if(item.routing!==undefined)routeStudy(base,replay,item.routing)
       if(item.facility!==null){
         const p=parseFacilityProfile({schemaVersion:1,base,draft:item.facility})
         facilityNumbers(p.draft)
@@ -110,6 +114,17 @@ async function main(q){
     if(q.op==='edit'){
       previous=replayKernelProject(doc)
       doc=edited(doc,q.fields,q.note)
+    }else if(q.op==='route'){
+      previous=replayKernelProject(doc)
+      const prior=fields(doc)
+      check(q.fields&&Object.keys(prior).length===Object.keys(q.fields).length,'fields')
+      if(Object.keys(prior).some(k=>q.fields[k]!==prior[k]))doc=edited(doc,q.fields,q.note)
+      else {
+        check(JSON.stringify(q.next)!==JSON.stringify(routing),'unchanged')
+        doc=parseProjectDocument({...doc,revision:doc.revision+1})
+      }
+      check(q.next&&(!routing||routing.kind===q.next.kind),'fields')
+      routing=q.next
     }else if(q.op==='joint'){
       previous=replayKernelProject(doc)
       const next=facilityEdit(doc,facility,q)
@@ -134,6 +149,10 @@ async function main(q){
   const series=run.annual.map(x=>[x.year,x.annualGenerated,x.annualLandfill])
   const view={doc,fields:fields(doc),origin,modelRun:run.modelRun,summary:run.summary,row,series,
     archiveHash:sha(raw),archive:Buffer.from(raw).toString('base64'),facility,screen:null,profile:null}
+  if(routing!==null){
+    view.routing=routing
+    view.routeStudy=routeStudy(doc,run,routing)
+  }
   if(facility){
     view.profile=exportFacilityProfile(doc,facility)
     if(row.dailyGenerated>0&&row.dailyGenerated<=1e6){

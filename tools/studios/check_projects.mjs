@@ -108,6 +108,18 @@ export async function checkProjects({evaluate,send,until,viewport,screenshot,pas
   const changed=await evaluate('[...document.querySelectorAll("#facts b")].slice(12).map(x=>x.textContent).filter(x=>x.includes("→"))')
   assert.deepEqual(changed,[prior.kind+' · '+prior.source+' → '+facility.kind+' · '+facility.source,'0.125 → '+facility.raw.price])
   assert.ok(await evaluate('!document.querySelector("#facts span")'))
+  const routing={version:1,source:'<em>Batch</em>',kind:'synthetic',priceYear:'2031',days:'365',
+    capacity:'80',rate:'20',freight:'0.1',sites:['50','30','20'].map(share=>({
+      share,mode:'transfer',days:'365',capacity:'100',km:'5',onward:'2',fee:'0',yield:''}))}
+  const routed=serializeProjectJson({current:{doc,facility,routing},past:[{doc:base,facility:null}],future:[]}).trimEnd()
+  const suffix='\n'+sha(Buffer.from(routed))+'\n'+routed
+  await click('clear')
+  await file('wrong-version.oecity',Buffer.from('OE-CITY/1'+suffix))
+  await wait('document.getElementById("notice").dataset.code==="bad"&&document.getElementById("preview").hidden')
+  await file('routed.oecity',Buffer.from('OE-CITY/2'+suffix))
+  await wait('document.getElementById("notice").dataset.code==="ready"')
+  await evaluate('document.getElementById("revision").selectedIndex=1;document.getElementById("revision").dispatchEvent(new Event("change"))')
+  assert.ok(await evaluate('document.getElementById("facts").textContent.includes("— → synthetic · <em>Batch</em> · A 50% / B 30% / C 20%")&&!document.querySelector("#facts em")'))
   assert.equal(requests.length,fileStart)
   pass('Downloaded project viewer opens an explicit recovery file without HTTP requests')
   await send('Page.navigate',{url:catalogUrl})

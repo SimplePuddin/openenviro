@@ -16,6 +16,7 @@ from accounting_evidence import verify_accounting
 from planner_evidence import verify_planner
 from size_evidence import verify_sizes
 from finance_evidence import verify_finance
+from routing_evidence import verify_routing
 from city_evidence import verify_city, verify_capacity
 from bounds import parse
 
@@ -131,6 +132,26 @@ TESTS += ['test_city.CityTests.test_startup_guard']
 ASSETS += ['capacity.mjs','studio_startup.mjs','startup_checks.mjs']
 SHOTS += ['capacity-editor.png','capacity-results.png','capacity-mobile-tr.png']
 
+TESTS += ['test_routing.RoutingTests.'+name for name in (
+    'test_declared_mass_and_cost_once','test_no_clipping_or_automatic_reassignment',
+    'test_joint_site_calendar_and_shared_exit','test_unresolved_is_not_recovery',
+    'test_missing_invalid_and_incompatible_inputs','test_exact_shape_source_and_count',
+    'test_six_gates_and_yield_endpoints','test_zero_load_and_closed_gate',
+    'test_tiny_share_and_decimal_comma','test_atomic_preview_cancel_and_revision_lock',
+    'test_ordinary_city_edit_recomputes_history','test_recovery_full_history_and_v1',
+    'test_forged_history_and_wrong_header','test_independent_replay_detects_modified_download',
+    'test_growth_and_synthetic_profile_remain_separate')]
+CHECKS[-1:-1] = [
+    'Keyboard opens a blank routing editor and invalid allocation, intake and underflow are refused',
+    'Routing inputs preserve labels and decimal drafts in three locales and nine layouts',
+    'Three requested gate loads survive a shortfall and cancellation, then the approved revision prices both legs once',
+    'Joint demand and gate changes retain historical values and undo and redo recalculate the full network',
+    'Routing flow and annual tables are keyboard reachable without page overflow in all nine layouts',
+    'Actual routing downloads bind the recovery file and CSV and restore future edits into a separate project']
+ASSETS += ['routing.mjs','route_ui.js','routing_export.py','routing_evidence.py','route_checks.mjs','test_routing.py']
+SHOTS += ['routes-editor.png','routes-mobile-tr.png','routes-results.png']
+
+
 def need(ok,label):
     if not ok:raise ValueError(label)
 def sha(raw):return sha256(raw).hexdigest()
@@ -154,12 +175,34 @@ def verify(out):
     need(len(r['thermalLayout'])==9,'Thermal responsive inventory')
     for item,(language,width) in zip(r['thermalLayout'],[(l,w) for l in ('en','tr','de') for w in (320,768,1280)],strict=True):
         need(item['language']==language and item['width']==width and 0<item['scrollWidth']<=item['clientWidth']<=width and item['controls']>=14 and item['minHeight']>=44,'Thermal responsive dimensions')
-    for key,minimum in [('conversionLayout',12),('portfolioLayout',25),('accountingLayout',45),('plannerLayout',30),('sizeLayout',24),('financeLayout',40),('cityLayout',20),('capacityLayout',28)]:
+    for key,minimum in [('conversionLayout',12),('portfolioLayout',25),('accountingLayout',45),('plannerLayout',30),('sizeLayout',24),('financeLayout',40),('cityLayout',20),('capacityLayout',28),('routeLayout',38)]:
         need(len(r[key])==9,'Additional responsive inventory '+key)
         for item,(language,width) in zip(r[key],[(l,w) for l in ('en','tr','de') for w in (320,768,1280)],strict=True):
             need(item['language']==language and item['width']==width and 0<item['scrollWidth']<=item['clientWidth']<=width and item['controls']>=minimum and item['minHeight']>=44,'Additional responsive dimensions '+key)
     need(all(x['labels']==0 for x in r['cityLayout']),'City labels')
     need(all(x['labels']==0 for x in r['capacityLayout']) and r['capacityWidths']==[320,768,1280],'Capacity labels or tables')
+    need(all(x['labels']==0 for x in r['routeLayout']),'Routing labels')
+    for item,ref in zip(r['routeResults'],r['routeLayout'],strict=True):
+        need(item['language']==ref['language'] and item['width']==ref['width'] and
+             0<item['scrollWidth']<=item['clientWidth']<=ref['width'] and
+             item['tables']==[3,20] and item['regions']==2,'Routing result layout')
+    file=read(b/'downloads/OpenEnviro_Routing.oecity',1048576)
+    routing=verify_routing(file,read(b/'downloads/OpenEnviro_Routing.csv'))
+    routed=parse(file.split(b'\n',2)[2])
+    now=routed['current']
+    need(routing['hashes']==r['routeFiles'] and routing['revision']==15 and
+         routing['gates']==3 and routing['years']==20 and routing['firstLimit'] is None and
+         now['doc']['parameters']['basePopulation']['value']==100000 and
+         now['doc']['parameters']['annualPopulationGrowth']['value']==0 and
+         now['doc']['parameters']['baseWasteRate']['value']==1 and
+         now['routing']==dict(version=1,kind='synthetic',source='Synthetic A/B/C · 50/30/20',
+             days='365',rate='20',capacity='80',priceYear='2031',freight='0.1',
+             sites=[dict(share=a,mode=m,days='365',capacity=c,km=k,fee='10',onward='5',**{'yield':y})
+             for a,m,c,k,y in [('50,0','sort','60','10','40'),('30','sort','40','20','20'),
+                               ('20','transfer','20','30','')]]) and
+         len(routed['future'])==1 and routed['future'][0]['routing']['sites'][2]['capacity']=='19'
+         and routed['future'][0]['doc']['parameters']['basePopulation']['value']==110000,
+         'Routing active and future fixture')
     capacity=verify_capacity(*(read(b/('downloads/OpenEnviro_'+name)) for name in
         ('Capacity.openenviro','Capacity.oeprofile.json','Allocations.csv','Capacity.csv')))
     need(r['capacityFiles']==capacity['hashes'],'Capacity file hashes')
@@ -197,4 +240,4 @@ def verify(out):
                            read(b/'downloads/OpenEnviro_Annual_Finance.csv'))
     need(r['financeSha256']==finance['financeSha256'] and r['financeCsvSha256']==finance['csvSha256'],
          'Finance download hashes differ')
-    return dict(status='PASS',scope='READ_ONLY_SCIENTIFIC_STUDIO',capacity=capacity,capacityLayouts=len(r['capacityLayout']),city=city,cityLayouts=len(r['cityLayout']),financeLayouts=len(r['financeLayout']),finance=finance,pythonTests=n,browserTasks=len(CHECKS),layouts=len(r['layout']),decisionLayouts=len(r['decisionLayout']),decision=decision,processLayouts=len(r['processLayout']),process=process,thermalLayouts=len(r['thermalLayout']),thermal=thermal,conversionLayouts=len(r['conversionLayout']),conversion=conversion,portfolioLayouts=len(r['portfolioLayout']),portfolio=joint,accountingLayouts=len(r['accountingLayout']),accounting=accounting,plannerLayouts=len(r['plannerLayout']),planner=planner,sizeLayouts=len(r['sizeLayout']),sizes=sizes,screenshots=len(SHOTS),assetHashes=r['assetHashes'],bundleSha256=r['bundleSha256'],testSha256=sha(tests),browserSha256=sha(rr),scientificAcceptance='NOT_ASSERTED',projectWritten=False)
+    return dict(status='PASS',scope='READ_ONLY_SCIENTIFIC_STUDIO',routing=routing,routeLayouts=len(r['routeLayout']),routeResults=len(r['routeResults']),capacity=capacity,capacityLayouts=len(r['capacityLayout']),city=city,cityLayouts=len(r['cityLayout']),financeLayouts=len(r['financeLayout']),finance=finance,pythonTests=n,browserTasks=len(CHECKS),layouts=len(r['layout']),decisionLayouts=len(r['decisionLayout']),decision=decision,processLayouts=len(r['processLayout']),process=process,thermalLayouts=len(r['thermalLayout']),thermal=thermal,conversionLayouts=len(r['conversionLayout']),conversion=conversion,portfolioLayouts=len(r['portfolioLayout']),portfolio=joint,accountingLayouts=len(r['accountingLayout']),accounting=accounting,plannerLayouts=len(r['plannerLayout']),planner=planner,sizeLayouts=len(r['sizeLayout']),sizes=sizes,screenshots=len(SHOTS),assetHashes=r['assetHashes'],bundleSha256=r['bundleSha256'],testSha256=sha(tests),browserSha256=sha(rr),scientificAcceptance='NOT_ASSERTED',projectWritten=False)

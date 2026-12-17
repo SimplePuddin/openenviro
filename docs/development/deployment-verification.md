@@ -15,3 +15,7 @@ The production index gains localized project links through a post-transform. The
 ## PR42N facility comparison
 
 Keep the accepted core shell and all eight optional files. The project viewer compares raw facility settings and their source across revisions in the hosted and downloaded copy. Verify all 17 inputs with a missing historical facility, and a price and source change with both facilities present. Preserve the original recovery and profile bytes, the single pinned script, the 16 KiB viewer limit and the 1,081,344-byte annex limit. A new native build and byte comparison against the live deployment are required.
+
+## PR42O shared routing
+
+The optional project viewer keeps the eight-file annex, its script digest and the 16,384-byte page bound. It reads both OE-CITY versions and displays routing shares and source. The real file-mode browser scenario checks a version mismatch and untrusted source text. The new solver and routing editor load only in local Scientific Studio. Keep the existing worker, production and deployment checks.

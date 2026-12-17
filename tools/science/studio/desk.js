@@ -1,3 +1,4 @@
+import {routingUI} from './route_ui.js';
 // Loaded only on demand. The host owns decisions, revisions and issued results.
 const root=$('cityDesk'), css=el('link');
 css.rel='stylesheet'; css.href='/desk.css';
@@ -44,7 +45,7 @@ if(updates)updates.onmessage=({data})=>{
   if(linked?.id===data.id&&linked.revision<data.revision){invalidate();linked=null;}
   if(current()?.doc.id!==data.id||current().doc.revision>=data.revision)return;
   if(page==='project')home().then(()=>problem(Error('conflict'))).catch(problem);
-  else if(page==='edit'||page==='preview'||page==='joint')problem(Error('conflict'));
+  else if(page==='edit'||page==='preview'||page==='joint'||page==='routes')problem(Error('conflict'));
 };
 function save(){
   try{sessionStorage.setItem(storeKey,JSON.stringify({raw,note,seed:seed?.ticket,source:current()?key():null,step,mode,goal}));}catch{message(tr('Tab storage unavailable.','Sekme kaydı kullanılamıyor.','Tab-Speicher nicht verfügbar.'),true);}
@@ -71,6 +72,7 @@ function problem(e){
     HORIZON:tr('Up to 200 years.','En çok 200 yıl.','Bis zu 200 Jahre.')
   }[code]||e.message;
   const field=code==='ORDER'?'designYear':k;
+  if(page==='routes'&&routes.error(code,field,why))return;
   if(page==='joint'&&$('city-joint-'+field)){
     const input=$('city-joint-'+field);
     input.setAttribute('aria-invalid','true');
@@ -100,6 +102,7 @@ function select(s){
   if(preview?.from==='joint'&&current()&&s.view.doc.id===current().doc.id&&s.view.doc.revision===current().doc.revision+1){
     drafts.delete(versionId(current()));joint=null;
   }
+  if(preview?.from==='routes')routes.clear(current());
   state=s;recent=s.recent;compare=null;preview=null;clearDraft();page='project';
   if(linked&&linked.id===s.view.doc.id&&linked.revision!==s.view.doc.revision){
     invalidate();linked=null;
@@ -494,7 +497,9 @@ function review(){
     const changes=facilityDiff(v,prior);
     if(changes)left.append(changes);
   }
-  root.append(title(v.doc.title),ui('div','desk-columns',left,right));
+  root.append(title(v.doc.title));
+  if(v.routing)root.append(routes.result(v,prior,false));
+  root.append(ui('div','desk-columns',left,right));
 }
 function downloadCity(profile){
   const v=current(),raw=profile?v.profile:Uint8Array.from(atob(v.archive),c=>c.charCodeAt(0));
@@ -523,7 +528,7 @@ function project(){
   }));
   tools.append(btn('archive',tr('Export city V1','Şehri dışa aktar V1','Stadt V1 exportieren'),()=>downloadCity(false)));
   if(v.profile)tools.append(btn('profile',tr('Export profile','Profili dışa aktar','Profil exportieren'),()=>downloadCity(true)));
-  root.append(tools);
+  root.append(routes.result(v,compare,true),tools);
   const left=ui('div',''),right=ui('div','',metrics(v,compare));
   if(recent.length>1){
     const choice=el('select');choice.id='city-compare';
@@ -571,11 +576,13 @@ function project(){
   right.append(history);
   root.append(ui('div','desk-columns',left,right));
 }
+const routes=routingUI({root,ui,el,btn,pair,box,h,p,small,row,title,number,tr,dt,caption,unit,
+  cityKeys,versionId,short,current,key,stage,apiDesk,message,go:next=>{page=next;draw();},provenance,makeTable});
 function draw(scroll=true){
   root.replaceChildren();
   if(page!=='home'&&page!=='preview')root.append(btn('home',tr('All projects','Tüm projeler','Alle Projekte'),home));
   const msg=el('div','','desk-status');msg.id='city-message';msg.setAttribute('role','status');msg.setAttribute('aria-live','polite');root.append(msg);
-  ({home:welcome,edit:editor,joint:jointEditor,preview:review,project})[page]();
+  ({home:welcome,edit:editor,joint:jointEditor,routes:routes.editor,preview:review,project})[page]();
   root.dataset.page=page;
   if(scroll)requestAnimationFrame(()=>{if(!root.hidden){$('deskTitle').focus({preventScroll:true});window.scrollTo(0,0);}});
 }
