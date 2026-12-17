@@ -22,7 +22,8 @@ def export_csv(view, recovery):
             writer.writerow([y['year'],row['id'],s['mode'],row['input'],row['demand'],
                 row['margin'],row['product'],row['residue'],row['unknown'],
                 row['processing'],row['haul'],None,None,*tail])
-        writer.writerow([y['year'],'common','disposal',None,y['common']['demand'],
+        mode='known_disposal_only' if y['unknown'] else 'disposal'
+        writer.writerow([y['year'],'common',mode,None,y['common']['demand'],
             y['common']['margin'],None,None,None,None,None,y['disposal'],y['total'],*tail])
     raw=out.getvalue().encode('ascii')
     verify_routing(recovery,raw)

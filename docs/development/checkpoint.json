@@ -1,14 +1,14 @@
 {
   "schemaVersion": 1,
   "acceptedBaseline": {
-    "commit": "cc93debc146b229a2c7220e64cb35632c7dac6c23cd43a0461efd997e25f059d",
-    "tree": "1011731a128de6bc41c5d2076b3f1c8b1d6cb4461b788663d354c71228e14d01",
-    "sourceCount": 1234,
+    "commit": "752d66a6c8be314219db8e65a5fe3d19bd485b5364beab739ed4c49338e720a0",
+    "tree": "34eb56153383e53c1febe3d1e78ff2c3c2ef3228fafd7ff30de4bd74c037acaa",
+    "sourceCount": 1241,
     "nativeStatus": "DEPLOYED_VERIFIED",
-    "sourceZipSha256": "8a1efc5322d869e1c1f0ea8a338a1d91564610ad975fa3ca14b514acfeab379c",
+    "sourceZipSha256": "705a1bb815f3efc3622123462ee3a0657985a6d345859c9f42a2ecac0285a654",
     "ciRuns": {
-      "web": 50108765812,
-      "sdk": 50108765764
+      "web": 50132722036,
+      "sdk": 50132721932
     },
     "typescriptTests": 4033,
     "pythonTests": 448,
@@ -16,16 +16,16 @@
     "connectTools": 27,
     "shell": "cb1af128c2e09347d9a8216bd84c999c",
     "sourceZipScope": "CI_DEVELOPMENT_HANDOFF",
-    "sourceArtifactId": 17141723537,
+    "sourceArtifactId": 17151444564,
     "nativeReceiptPublished": true
   },
   "increment": {
-    "name": "PR42O / OE-210 mixed-waste routing from Package 02 to 03",
+    "name": "PR42O FIX1 / OE-210 routing boundaries and conditional disposal",
     "status": "CANDIDATE_UNTIL_EXACT_COMMIT_EVIDENCE",
     "scope": [
-      "Edit local city demand and three to six gate assumptions on one revision. Track daily mass, annual duty, operating costs and combined disposal demand separately from the two-site study.",
-      "Review, approve, cancel, undo, redo, recover and compare. Keep version 1 and add version 2 for routed histories. Reconcile every downloaded row against a Python city replay.",
-      "Require 143 Studio tests, 82 browser tasks, 126 layout observations, 30 screenshots and all prior catalog checks with both recovery versions. Windows, exact CI, live bytes and backup remain pending."
+      "Preserve PR42O mass ownership and unpriced unknowns. Show known disposal demand and the separate all-to-disposal sensitivity in three languages.",
+      "Apply the existing equality guard to integer-scaled rate differences. Compare exports independently with high-precision decimal arithmetic.",
+      "Require 148 Studio tests, 83 real browser tasks, 126 layout observations and 31 screenshots. Windows, candidate and main workflows, live bytes and private backup require new evidence."
     ],
     "next": "After exact acceptance, bind characterized component routes and downstream material destinations to explicit city revisions. Recover more offline headroom before heavy extensions. External scientific review remains open."
   },

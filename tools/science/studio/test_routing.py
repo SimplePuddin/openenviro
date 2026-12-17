@@ -191,3 +191,62 @@ class RoutingTests(unittest.TestCase):
         self.assertEqual(v['routeStudy']['design'],y)
         self.assertEqual(v['screen']['enumerated'],21)
         self.export()
+
+    def test_boundary_and_decimal_csv_agree(self):
+        a,b,_=self.config['sites']
+        a['share']='50.000007'
+        b.update({'share':'29.999993','yield':'20.000002'})
+        self.config['capacity']='73.999998'
+        y=self.save()
+        self.assertEqual(y['limits'],['common'])
+        self.assertAlmostEqual(y['common']['margin'],-1.4e-13,delta=1e-24)
+        self.assertIsNone(y['total'])
+        self.assertEqual(verify_routing(*self.export())['firstLimit'],2031)
+
+    def test_bounded_minimum_and_below(self):
+        y=self.save(basePopulation='1',baseWasteRate='0.000001')
+        self.assertEqual(y['status'],'ok')
+        self.assertGreater(y['total'],0)
+        self.export()
+        with self.assertRaisesRegex(ValueError,'domain'):
+            self.preview(baseWasteRate='0.000000999999')
+
+    def test_micro_share_on_closed_gate(self):
+        a,b,c=self.config['sites']
+        a['share'],b['share'],c['share']='59.999999','40','0.000001'
+        y=self.save()
+        self.assertEqual(y['status'],'ok')
+        self.assertGreater(y['sites'][2]['processing'],0)
+        c['capacity']='0'
+        y=self.save()
+        self.assertEqual(y['limits'],['C'])
+        self.assertAlmostEqual(y['sites'][2]['margin'],-1e-6)
+        self.export()
+
+    def test_open_outlet_sensitivity_is_separate(self):
+        self.config['sites'][2].update(mode='unknown',onward='')
+        self.config['capacity']='60'
+        y=self.save()
+        self.assertEqual((y['common']['margin'],y['ifAllDisposed']['margin']),(6,-14))
+        self.assertEqual((y['status'],y['total'],y['limits']),('unresolved',None,[]))
+        self.assertEqual(y['residue']+y['product']+y['unknown'],y['load'])
+        file,raw=self.export()
+        self.assertIn(b',common,known_disposal_only,',raw)
+        with self.assertRaises(ValueError):
+            verify_routing(file,raw.replace(b'known_disposal_only',b'disposal'))
+        self.config.update(days='300',capacity='65')
+        y=self.save()
+        self.assertEqual(y['limits'],['common'])
+        self.assertAlmostEqual(y['ifAllDisposed']['margin'],65-27010/300)
+        self.assertIsNone(y['total'])
+        self.export()
+
+    def test_disposal_calendar_switch(self):
+        self.config['days']='338'
+        self.assertEqual(self.save()['total'],980755)
+        self.config['days']='337'
+        y=self.save()
+        self.assertEqual(y['limits'],['common'])
+        self.assertAlmostEqual(y['common']['margin']*337,-50)
+        self.assertIsNone(y['total'])
+        self.export()

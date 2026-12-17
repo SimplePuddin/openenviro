@@ -52,6 +52,35 @@ export async function checkRoutes({go,ready,click,input,evaljs,pass,screenshot,v
   await go('cancel','routes')
   assert.equal(await evaljs("document.getElementById('route-C-capacity').value"),'19')
   await set('C-capacity','20')
+  await set('C-mode','unknown')
+  await set('capacity','60')
+  await go('route-preview','preview')
+  for(const [lang,phrase] of [['tr','Belirsiz yükün tamamı'],['de','Falls alle offenen Mengen'],['en','If all unresolved waste']]){
+    await input('lang',lang)
+    await viewport(lang==='tr'?320:1280)
+    const observation=await evaljs(`(()=>{
+      const panel=document.querySelector('#route-result .route-range')
+      const root=document.documentElement
+      return [panel.innerText,root.scrollWidth<=root.clientWidth,
+        document.querySelector('#route-result .route-card:last-child').innerText,
+        document.querySelector('#route-result .route-stats').innerText]
+    })()`)
+    assert.ok(observation[0].includes(phrase)&&observation[1])
+    for(const n of ['54','74','14','2031'])assert.ok(observation[0].includes(n))
+    assert.ok(observation[2].includes('≤')&&!observation[3].includes('980'))
+    if(lang==='en'){
+      assert.match(observation[3],/Undetermined/)
+      assert.match(observation[0],/Shortfall/)
+      assert.match(await result(),/known_disposal_only/)
+      await evaljs("document.getElementById('route-result').scrollIntoView()")
+      await screenshot('routes-uncertain.png')
+    }
+  }
+  await go('cancel','routes')
+  assert.ok(await evaljs(`['A','B','C'].every(k=>document.getElementById('route-'+k+'-share').getAttribute('aria-label').endsWith('Gate '+k))`))
+  await set('C-mode','transfer')
+  await set('capacity','80')
+  pass('Unknown outlets distinguish known duty from conditional disposal without pricing or reassignment')
   await go('route-preview','preview')
   assert.match(await result(),/980,755/)
   await go('approve','project')

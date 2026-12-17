@@ -89,3 +89,8 @@
 @media(max-width:480px){#cityDesk .route-more .desk-kpi{display:block}#cityDesk .route-more strong{display:block;text-align:left}}
 #route-result .route-grid{grid-template-columns:repeat(auto-fit,minmax(min(100%,245px),1fr));margin-bottom:16px}
 #route-result .route-alert meter::-webkit-meter-suboptimum-value{background:#a14f10}
+
+#cityDesk .route-range{padding:16px 18px;margin:14px 0;background:#fff4e3;border-inline-start:4px solid #ac5b0b;border-radius:8px;color:#66340c}
+#cityDesk .route-range :is(p,small){color:#66340c}
+#cityDesk .route-range .desk-kpi{border-color:#ddc6a9;font-variant-numeric:tabular-nums}
+@media(max-width:540px){#cityDesk .route-range .desk-kpi{display:grid;gap:4px}#cityDesk .route-range strong{text-align:left}}

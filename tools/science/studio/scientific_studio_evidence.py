@@ -140,16 +140,19 @@ TESTS += ['test_routing.RoutingTests.'+name for name in (
     'test_tiny_share_and_decimal_comma','test_atomic_preview_cancel_and_revision_lock',
     'test_ordinary_city_edit_recomputes_history','test_recovery_full_history_and_v1',
     'test_forged_history_and_wrong_header','test_independent_replay_detects_modified_download',
-    'test_growth_and_synthetic_profile_remain_separate')]
+    'test_growth_and_synthetic_profile_remain_separate','test_boundary_and_decimal_csv_agree',
+    'test_bounded_minimum_and_below','test_micro_share_on_closed_gate',
+    'test_open_outlet_sensitivity_is_separate','test_disposal_calendar_switch')]
 CHECKS[-1:-1] = [
     'Keyboard opens a blank routing editor and invalid allocation, intake and underflow are refused',
     'Routing inputs preserve labels and decimal drafts in three locales and nine layouts',
+    'Unknown outlets distinguish known duty from conditional disposal without pricing or reassignment',
     'Three requested gate loads survive a shortfall and cancellation, then the approved revision prices both legs once',
     'Joint demand and gate changes retain historical values and undo and redo recalculate the full network',
     'Routing flow and annual tables are keyboard reachable without page overflow in all nine layouts',
     'Actual routing downloads bind the recovery file and CSV and restore future edits into a separate project']
 ASSETS += ['routing.mjs','route_ui.js','routing_export.py','routing_evidence.py','route_checks.mjs','test_routing.py']
-SHOTS += ['routes-editor.png','routes-mobile-tr.png','routes-results.png']
+SHOTS += ['routes-editor.png','routes-mobile-tr.png','routes-results.png','routes-uncertain.png']
 
 
 def need(ok,label):

@@ -5,6 +5,9 @@ export function routingUI({root,ui,el,btn,pair,box,h,p,small,row,title,number,tr
   const tag=i=>'ABCDEF'[i]
   const gates=['mode','share','capacity','days','km','fee','yield','onward']
   const common=['capacity','days','rate','freight','priceYear','source']
+  const perOpen=()=>tr('t/operating day','t/çalışma günü','t/Betriebstag')
+  const knownOnly=()=>tr('Known flows only','Yalnızca bilinen akışlar','Nur bekannte Mengen')
+  const allToSite=()=>tr('If all unresolved waste goes to disposal','Belirsiz yükün tamamı bertarafa giderse','Falls alle offenen Mengen zur Deponie gehen')
   const blank=keys=>Object.fromEntries(keys.map(k=>[k,'']))
   const text=k=>({
     entry:tr('Route city waste','Şehir atığını yönlendir','Stoffströme planen'),
@@ -78,6 +81,8 @@ export function routingUI({root,ui,el,btn,pair,box,h,p,small,row,title,number,tr
       const choice=k==='mode',free=k==='note'||k==='source'
       const input=el(choice?'select':'input')
       input.id='route-'+prefix+k
+      if(prefix)input.setAttribute('aria-label',name+' · '+tr('Gate ','Tesis ','Anlage ')+prefix[0])
+      else if(!city)input.setAttribute('aria-label',name+' · '+text('common'))
       if(choice){
         input.append(new Option('—',''))
         for(const mode of ['sort','transfer','unknown','reject'])input.append(new Option(text(mode),mode))
@@ -180,6 +185,8 @@ export function routingUI({root,ui,el,btn,pair,box,h,p,small,row,title,number,tr
       small(tr('Compare 3–6 gates and one shared disposal limit.','3–6 tesis ve ortak bertaraf sınırını incele.','3–6 Anlagen und gemeinsame Deponie prüfen.')))
     const y=study.design,old=prior?.routeStudy?.design,before=prior?.routing
     const name=id=>id==='common'?text('common'):id
+    const uncertain=study.years.some(x=>x.unknown>0)
+    const conditional=study.years.find(x=>x.ifAllDisposed?.margin<0)
     const first=study.years.find(x=>x.limits.length)
     const sharedLabel=text('common')
     const delta=(a,b)=>old&&a!==b?fmt(a)+' → '+fmt(b):fmt(b)
@@ -189,10 +196,24 @@ export function routingUI({root,ui,el,btn,pair,box,h,p,small,row,title,number,tr
         el('strong',text(y.status),y.status==='ok'?'route-good':'route-bad')))
     main.id='route-result'
     main.append(ui('div','route-stats',metric(text('load'),delta(old?.load,y.load),dt()),
-      metric(text('first'),first?String(first.year):tr('None','Yok','Keine'),first?
-        first.limits.map(k=>name(k)+' · '+fmt(-((k==='common'?first.common:first.sites.find(s=>s.id===k)).margin))+' '+dt()).join(' / '):
+      metric(uncertain?text('first')+' · '+knownOnly():text('first'),first?String(first.year):
+        uncertain?tr('Undetermined','Belirsiz','Unklar'):tr('None','Yok','Keine'),first?
+        first.limits.map(k=>name(k)+' · '+fmt(-((k==='common'?first.common:first.sites.find(s=>s.id===k)).margin))+' '+perOpen()).join(' / '):
         study.years[0].year+'–'+study.years.at(-1).year),
       metric(text('total'),fmt(y.total),'EUR · '+r.priceYear)))
+    if(y.ifAllDisposed){
+      const stress=y.ifAllDisposed
+      const outcome=stress.margin<0?'gap':'margin'
+      const panel=ui('section','route-range',h(text('common')+' · '+text('open')+' '+fmt(y.unknown)+' '+dt()),
+        p(tr('The shared load is a minimum. No flow has been reassigned.',
+          'Ortak tesiste gösterilen yük alt sınırdır. Dağılım değiştirilmedi.',
+          'Die angezeigte Menge ist ein Mindestwert. Keine Umleitung vorgenommen.')),
+        pair(knownOnly(),fmt(y.common.demand)+' '+perOpen()),
+        pair(allToSite(),fmt(stress.demand)+' '+perOpen()),
+        pair(text(outcome),fmt(Math.abs(stress.margin))+' '+perOpen()))
+      if(conditional)panel.append(small(tr('First shared overload in this scenario','Bu senaryoda ilk ortak kapasite aşımı','Erste Überlastung der Deponie im Szenario')+' · '+conditional.year))
+      main.append(panel)
+    }
     if(y.limits.length||y.unknown)main.append(el('p',tr('Review the gaps and unknown outlets. Requested flows are retained. Costs withheld.',
       'Açıkları ve belirsiz çıkışları incele. İstenen miktarlar korundu. Gider gösterilmiyor.',
       'Engpässe und offene Ziele prüfen. Bedarf bleibt erhalten. Keine Kostenausgabe.'),'desk-warning'))
@@ -202,30 +223,32 @@ export function routingUI({root,ui,el,btn,pair,box,h,p,small,row,title,number,tr
     for(const [i,site] of [...y.sites,y.common].entries()){
       const s=r.sites[i]??r,g=site.id??'common',a=old?.sites[i]
       const cap=Number(s.capacity.replace(',','.'))
-      const label=g==='common'?sharedLabel:g+' · '+text(s.mode)
+      const label=g==='common'?sharedLabel+(y.unknown?' · '+knownOnly():''):g+' · '+text(s.mode)
       const meter=el('meter');meter.min=0;meter.max=Math.max(cap,site.demand,1e-12);meter.value=site.demand
       meter.setAttribute('aria-label',label+' · '+text('duty'))
       meter.setAttribute('aria-valuetext',fmt(site.demand)+' / '+fmt(cap)+' '+dt())
       const input=g==='common'?y.residue:site.input
       if(site.margin<0){meter.low=0;meter.high=cap;meter.optimum=0}
-      const summary=ui('section','route-card'+(site.margin<0?' route-alert':''),
+      const partial=g==='common'&&y.unknown>0
+      const summary=ui('section','route-card'+(site.margin<0||partial?' route-alert':''),
         el('strong',label),el('div',delta(g==='common'?old?.residue:a?.input,input)+' '+dt(),'route-amount'),
         small(text('duty')+' · '+fmt(site.demand)+' / '+fmt(cap)+' '+dt()),meter,
-        el('strong',text(site.margin<0?'gap':'margin')+' · '+fmt(Math.abs(site.margin))+' '+dt()))
+        el('strong',text(site.margin<0?'gap':'margin')+(partial?(site.margin<0?' ≥ ':' ≤ '):' · ')+fmt(Math.abs(site.margin))+' '+dt()))
       const openDays=s.days+' '+tr('days','gün','Tage')
       summary.append(small(site.id?fmt(Number(s.share.replace(',','.')))+' % · '+s.km+' km · '+openDays:openDays))
       grid.append(summary)
     }
     main.append(grid,p(boundary()),pair(text('product'),delta(old?.product,y.product)+' '+dt()),
-      pair(text('residue'),delta(old?.residue,y.residue)+' '+dt()),pair(text('open'),delta(old?.unknown,y.unknown)+' '+dt()))
+      pair(text('residue')+(y.unknown?' · '+knownOnly():''),delta(old?.residue,y.residue)+' '+dt()),pair(text('open'),delta(old?.unknown,y.unknown)+' '+dt()))
     if(old){
       const same=y.year===old.year&&Number(r.priceYear)===Number(before.priceYear)&&
         v.row.daysInYear===prior.row.daysInYear&&r.kind===before.kind
-      const historical=ui('div','desk-changes',tr('Historical result','Geçmiş sonuç','Historisches Ergebnis')+' · r'+prior.doc.revision,
+      const historical=ui('div','desk-changes',tr('Historical result','Geçmiş sonuç','Historisches Ergebnis')+' · r'+prior.doc.revision+' · '+old.year,
         pair(text('total')+' · '+before.priceYear,fmt(old.total)+' EUR'))
       for(const [i,x] of [...y.sites,y.common].entries()){
         const previous=x.id?old.sites[i]:old.common
-        historical.append(pair(name(x.id??'common')+' · '+text('margin'),delta(previous?.margin,x.margin)+' '+dt()))
+        const basis=!x.id&&(y.unknown||old.unknown)?' · '+knownOnly():''
+        historical.append(pair(name(x.id??'common')+' · '+text('margin')+basis,delta(previous?.margin,x.margin)+' '+perOpen()))
       }
       if(same&&y.total!==null&&old.total!==null)
         historical.append(pair('Δ · '+text('total'),fmt(y.total-old.total)+' EUR'))
@@ -257,10 +280,13 @@ export function routingUI({root,ui,el,btn,pair,box,h,p,small,row,title,number,tr
       p(tr('Fixed shares. Operating load = annual mass / operating days. Even distribution assumed. Storage between days is unverified.',
         'Paylar sabit. İşletme yükü, yıllık kütlenin çalışma gününe bölümüdür. Eşit dağılım varsayılır. Ara depolama doğrulanmadı.',
         'Feste Anteile. Tagesbedarf aus Jahresmenge geteilt durch Betriebstage. Gleichmäßige Verteilung, Zwischenlager ungeprüft.')),
+      small(tr('Signed margins','İşaretli kapasite farkları','Kapazitätsreserven mit Vorzeichen')+' · '+perOpen()),
       makeTable([tr('Year','Yıl','Jahr'),text('load')+' · '+dt(),...r.sites.map((_,i)=>tag(i)+' · '+text('margin')),
-        text('common')+' · '+text('margin'),tr('Limits','Sınırlar','Grenzen'),'EUR · '+r.priceYear],
+        text('common')+' · '+text('margin')+(uncertain?' · '+knownOnly():''),
+        ...(uncertain?[allToSite()+' · '+text('margin')]:[]),tr('Limits','Sınırlar','Grenzen'),'EUR · '+r.priceYear],
         study.years.map(a=>[String(a.year),fmt(a.load),...a.sites.map(s=>fmt(s.margin)),fmt(a.common.margin),
-          text(a.status)+' '+a.limits.map(name).join(' '),fmt(a.total)])))
+          ...(uncertain?[fmt(a.ifAllDisposed?.margin)]:[]),text(a.status)+' '+a.limits.map(name).join(' '),fmt(a.total)])))
+    if(uncertain)annual.append(small('CSV · known_disposal_only · '+knownOnly()))
     const info=details(tr('Inputs and sources','Girdiler ve kaynaklar','Eingaben und Quellen'),
       small(short(v.doc)+' · '+study.model+' · '+study.network),p(r.source),small('SHA-256 · '+v.archiveHash))
     const show=(label,k,x,b)=>{

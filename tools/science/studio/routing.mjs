@@ -74,28 +74,59 @@ function checkLedger(day,config,days,source,city){
   for(const id of ['product','unresolved','disposal'])node(id,'sink')
   return validateFacilityNetwork({schemaVersion:FACILITY_NETWORK_VERSION,nodes,routes})
 }
-function operating(amount,days,s){
-  const demand=amount*days/s.days
-  // Guard only floating-point noise at a mathematical equality.
-  const difference=s.capacity-demand
-  const margin=Math.abs(difference)<=8*Number.EPSILON*Math.max(demand,s.capacity)?0:difference
-  return {demand,margin}
+// Compare exact decimal loads and integer shares before rounding any route.
+const full=100000000n
+const micro=x=>BigInt(Math.round(x*1e6))
+function ratio(x){
+  const [m,e='0']=String(x).split('e')
+  const [whole,fraction='']=m.split('.')
+  const power=Number(e)-fraction.length
+  return [BigInt(whole+fraction)*10n**BigInt(Math.max(power,0)),10n**BigInt(Math.max(-power,0))]
+}
+function operating(mass,weight,days,s){
+  // Annual requested and rated mass share one denominator. Use the same
+  // eight-epsilon equality guard as before, without subtractive cancellation.
+  const scale=mass[1]*full*full*BigInt(s.days)
+  const request=mass[0]*weight*BigInt(days)
+  const rated=micro(s.capacity)*(scale/1000000n)
+  const delta=rated-request
+  const absolute=delta<0n?-delta:delta
+  const margin=(absolute<<49n)<=(rated>request?rated:request)?0:Number(delta)/Number(scale)
+  return {demand:Number(request)/Number(scale),margin}
+}
+function inDomain(row){
+  const load=row.dailyGenerated
+  if(load===0)return !(row.population>0&&row.wasteRate>0)
+  if(load>1e-9&&load<1e6)return true
+  if(!Number.isFinite(row.population)||!Number.isFinite(row.wasteRate))
+    return load>=1e-9&&load<=1e6
+  // The core evaluates population * (kg per person / 1000). At an endpoint
+  // that intermediate division can move a legal quantity across the bound.
+  const [p,q]=ratio(row.population),[w,v]=ratio(row.wasteRate)
+  return p*w*1000000n>=q*v && p*w<=1000000000n*q*v
 }
 function annual(row,config,days,source,city){
   const load=row.dailyGenerated
-  requireInput(!load||load>=1e-9&&load<=1e6,'domain:baseWasteRate')
+  requireInput(inDomain(row),'domain:baseWasteRate')
+  const mass=ratio(load)
+  let toDisposal=0n,unassigned=0n
   const sites=config.sites.map(s=>{
+    const share=micro(s.share)
+    if(s.mode==='unknown')unassigned+=share*full
+    else toDisposal+=share*(full-micro(s.yield))
     const input=load*s.share/100
     const unknown=s.mode==='unknown'?input:0
     const product=input*s.yield/100
     const residue=s.mode==='unknown'?0:input*(100000000-Math.round(s.yield*1e6))/100000000
     const processing=input*s.fee*days
     const haul=(input*s.km+residue*s.onward)*config.freight*days
-    return {id:s.id,input,...operating(input,days,s),product,residue,unknown,processing,haul}
+    return {id:s.id,input,...operating(mass,share*full,days,s),product,residue,unknown,processing,haul}
   })
   const sum=k=>sites.reduce((n,r)=>n+r[k],0)
   const product=sum('product'),residue=sum('residue'),unknown=sum('unknown')
-  const common=operating(residue,days,config)
+  const common=operating(mass,toDisposal,days,config)
+  // Conditional endpoint only. Do not book this mass or charge a fee for it.
+  const ifAllDisposed=unknown?operating(mass,toDisposal+unassigned,days,config):null
   const limits=sites.filter(x=>x.margin<0).map(x=>x.id)
   if(common.margin<0)limits.push('common')
   const status=limits.length?'over':unknown?'unresolved':load?'ok':'empty'
@@ -103,7 +134,7 @@ function annual(row,config,days,source,city){
   const disposal=price?residue*config.rate*days:null
   const total=price?disposal+sum('processing')+sum('haul'):null
   if(!price)for(const site of sites)site.processing=site.haul=null
-  const day={year:row.year,load,sites,product,residue,unknown,common,limits,status,disposal,total}
+  const day={year:row.year,load,sites,product,residue,unknown,common,ifAllDisposed,limits,status,disposal,total}
   const ledger=checkLedger(day,config,days,source,city)
   return {...day,balanceKg:ledger.residualKgPerDay}
 }

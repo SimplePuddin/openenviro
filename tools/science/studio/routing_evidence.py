@@ -1,6 +1,6 @@
 """Independently reconstruct each CSV cell from the companion city recovery file."""
 import csv
-from decimal import Decimal
+from decimal import Decimal, localcontext
 from hashlib import sha256
 from io import StringIO
 import math
@@ -22,6 +22,12 @@ def val(s):
 
 
 def verify_routing(recovery,raw):
+    with localcontext() as ctx:
+        ctx.prec=60
+        return _reconcile(recovery,raw)
+
+
+def _reconcile(recovery,raw):
     magic,checksum,body=recovery.split(b'\n',2)
     need(magic==b'OE-CITY/2' and checksum.decode()==sha(body),'Routing recovery checksum')
     data=parse(body)
@@ -64,7 +70,7 @@ def verify_routing(recovery,raw):
         def capacity(gate,tonnes,settings):
             duty=tonnes/val(settings['days'])
             spare=val(settings['capacity'])-duty
-            if abs(spare)<=max(duty,val(settings['capacity']))*Decimal('1.78e-15'):
+            if abs(spare)*(2**49)<=max(duty,val(settings['capacity'])):
                 spare=Decimal(0)
             if spare<0:
                 limits.append(gate)
@@ -97,7 +103,7 @@ def verify_routing(recovery,raw):
             compare(rows[cursor],fixed,values+[fee if priced else None,freight if priced else None,None,None])
             cursor+=1
         disposal=burial*val(config['rate'])
-        compare(rows[cursor],[day,'common','disposal'],[None,*shared,*([None]*5),
+        compare(rows[cursor],[day,'common','known_disposal_only' if open_mass else 'disposal'],[None,*shared,*([None]*5),
                 disposal if priced else None,expenses+disposal if priced else None])
         cursor+=1
     return dict(status='PASS',revision=doc['revision'],years=len(replay['annual']),rows=count,
