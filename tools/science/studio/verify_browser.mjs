@@ -85,6 +85,70 @@ try{
  for(const language of ['en','tr','de']){await input('lang',language);await evaljs('document.getElementById("planner-panel").open=true');for(const width of [320,768,1280]){await viewport(width);const item=await evaljs(`(()=>{const root=document.documentElement,controls=[...document.querySelectorAll('#planner-panel button,#planner-panel select,#planner-panel input')].filter(e=>e.getClientRects().length);return {language:root.lang,width:innerWidth,clientWidth:root.clientWidth,scrollWidth:root.scrollWidth,controls:controls.length,minHeight:Math.min(...controls.map(e=>e.getBoundingClientRect().height))};})()`);assert.equal(item.language,language);assert.ok(item.clientWidth>0&&item.scrollWidth<=item.clientWidth&&item.controls>=30&&item.minHeight>=44,JSON.stringify(item));plannerLayout.push(item);assert.equal(await evaljs('document.getElementById("planner-compost-earliestYear").value'),'2054');}}await input('lang','tr');await viewport(320);await evaljs('document.getElementById("planner-panel").scrollIntoView({block:"start"})');await screenshot('planner-mobile-tr.png');await input('lang','en');await viewport(1280);pass('Planner investment inputs survive three locales and nine layouts');
  await input('planner-limit-processed','18251');assert.equal(await evaljs('document.getElementById("planner-ack").checked'),false);assert.equal(await evaljs('document.getElementById("planner-result").children.length'),0);await click('planner-ack');await click('planner-solve');await until(()=>evaljs('!!document.getElementById("planner-export")&&!document.getElementById("calculate").disabled'),'infeasible joint investment');assert.match(await evaljs('document.getElementById("planner-result").textContent'),/No feasible plan under these limits/);pass('Impossible annual capacity threshold issues no feasible plan');
  await evaljs('document.getElementById("planner-restore").closest("details").open=true');await choose('planner-file',plannerFile);await click('planner-restore');await until(()=>evaljs('document.getElementById("planner-limit-processed").value==="18250"&&!document.getElementById("calculate").disabled'),'planner restored');assert.equal(await evaljs('document.getElementById("planner-ack").checked'),false);assert.equal(await evaljs('document.getElementById("planner-result").children.length'),0);await click('planner-ack');await click('planner-solve');await until(()=>evaljs('!!document.getElementById("planner-export")&&!document.getElementById("calculate").disabled'),'planner fresh solve');assert.match(await evaljs('document.getElementById("planner-result").textContent'),/Optimal within the declared model/);pass('Planner import restores inputs only and requires fresh acknowledgement and solve');
+ // Size comparison reuses a fixed snapshot and requires distinct new consent.
+ const sizeFile=join(downloads,'OpenEnviro_Portfolio_Sizes.json'),sizeLayout=[];
+ await click('size-stage');await click('size-solve');await until(done,'empty comparison');
+ assert.match(await status(),/at least one alternative/i);
+ await click('size-compost-add');await click('size-gasification-add');
+ assert.equal(await evaljs('!!document.getElementById("size-ad-add")'),false);
+ await click('size-solve');await until(done,'require size consent');assert.match(await status(),/acknowledge/i);
+ await click('size-ack');await click('size-solve');await until(done,'missing inputs');
+ assert.match(await status(),/different, positive capacity/);
+ assert.ok(await evaljs('document.getElementById("size-compost-capacityTDay").getAttribute("aria-invalid")==="true"'));
+ const sizeKeys=['capacityTDay','capitalEUR','capitalKgCO2e','fixedEURYear','variableEURt','otherKgCO2eT','lifeYears','replacementEUR','replacementKgCO2e','source'];
+ for(const [key,values] of [['compost',['15,0',120000,21000,6000,9,4,10,50000,5000]],['gasification',[5,40000,10000,2500,10,5,10,30000,3500]]]){
+  values.push('Synthetic size comparison');
+  for(const [i,k] of sizeKeys.entries())await input('size-'+key+'-'+k,String(values[i]));
+ }
+ assert.equal(await evaljs('document.getElementById("size-ack").checked'),false);
+ pass('Size comparison requires distinct options, explicit inputs and separate consent');
+ for(const language of ['en','tr','de']){
+  await input('lang',language);await evaljs('document.getElementById("size-panel").open=true');
+  for(const width of [320,768,1280]){
+   await viewport(width);
+   const item=await evaljs(`(()=>{const root=document.documentElement,controls=[...document.querySelectorAll('#size-panel button,#size-panel input')].filter(e=>e.getClientRects().length);return {language:root.lang,width:innerWidth,clientWidth:root.clientWidth,scrollWidth:root.scrollWidth,controls:controls.length,minHeight:Math.min(...controls.map(e=>e.getBoundingClientRect().height))};})()`);
+   assert.equal(item.language,language);
+   assert.ok(item.clientWidth>0&&item.scrollWidth<=item.clientWidth&&item.controls>=24&&item.minHeight>=44,JSON.stringify(item));
+   sizeLayout.push(item);
+   assert.ok(await evaljs('document.getElementById("size-compost-capacityTDay").value==="15,0"&&document.getElementById("size-gasification-capitalEUR").value==="40000"&&[...document.querySelectorAll("#size-panel input")].every(e=>e.labels.length>0)'));
+  }
+ }
+ await input('lang','en');await viewport(1280);
+ pass('Size assumptions and decimal editing persist across three languages and nine layouts');
+ const sizeSolve=async()=>{
+  await click('size-ack');await click('size-solve');
+  await until(()=>evaljs('!!document.getElementById("size-export")&&!document.getElementById("calculate").disabled'),'size comparison solve');
+  assert.match(await evaljs('document.getElementById("size-result").textContent'),/Best declared combination/);
+  assert.ok(await evaljs('document.querySelectorAll("#size-result table")[1].tBodies[0].rows.length===4'));
+ };
+ await sizeSolve();await screenshot('sizes-desktop.png');
+ await click('size-export');await until(()=>existsSync(sizeFile),'actual size download');await until(done,'size download complete');
+ const sizeBytes=await readFile(sizeFile),sizeRecord=JSON.parse(sizeBytes);
+ assert.equal(sizeRecord.result.selectedIndex,3);
+ assert.deepEqual(sizeRecord.result.cases.map(c=>c.status),['OPTIMAL_DECLARED_MODEL','OPTIMAL_DECLARED_MODEL','INFEASIBLE','OPTIMAL_DECLARED_MODEL']);
+ assert.equal(sizeRecord.result.plan.annual.at(-1).flowsT.compost,5475);
+ assert.equal(sizeRecord.result.plan.annual.at(-1).flowsT.gasification,1825);
+ assert.ok(Math.abs(sizeRecord.result.differenceFromBase.grossCost+19594.1261345885)<1e-5);
+ assert.equal(sizeRecord.result.plan.metrics.processed,18250);
+ pass('Four size combinations yield three feasible cases and the verified joint size download');
+ await input('lang','tr');await viewport(320);
+ await evaljs('document.getElementById("size-panel").open=true;document.getElementById("size-result").scrollIntoView({block:"start"})');
+ assert.ok(await evaljs('document.documentElement.scrollWidth<=document.documentElement.clientWidth'));
+ await screenshot('sizes-mobile-tr.png');await input('lang','en');await viewport(1280);
+ await input('size-compost-capacityTDay','10');
+ assert.ok(await evaljs('!document.getElementById("size-ack").checked&&!document.getElementById("size-result").children.length'));
+ await click('size-ack');await click('size-solve');await until(done,'equal size rejected');
+ assert.match(await status(),/different, positive capacity/);
+ assert.ok(await evaljs('!!document.getElementById("planner-export")'));
+ pass('Changing a size invalidates only the comparison and equal capacities are refused');
+ await evaljs('document.getElementById("size-restore").closest("details").open=true');
+ await choose('size-file',sizeFile);await click('size-restore');
+ await until(()=>evaljs('document.getElementById("size-compost-capacityTDay").value==="15"&&!document.getElementById("calculate").disabled'),'size inputs restored');
+ assert.ok(await evaljs('!document.getElementById("size-ack").checked&&!document.getElementById("size-result").children.length'));
+ await sizeSolve();
+ assert.match(await evaljs('document.getElementById("size-result").textContent'),/3,071,504\.207/);
+ pass('Size record reopens settings only and fresh consent reproduces cost');
+
 
  await input('f-sortProcessEURt','12');assert.ok(await evaljs('!document.getElementById("stale").hidden&&!document.getElementById("ack").checked'));await check();await click('calculate');await until(()=>evaljs('document.querySelectorAll("#runList tbody tr").length===2&&!document.getElementById("calculate").disabled'),'alternative computed');const alt=await evaljs('document.getElementById("runList").textContent');const expected=16010500.817548197+2*240*365*Array.from({length:25},(_,i)=>1.04**(-i-1)).reduce((a,b)=>a+b,0);assert.ok(alt.includes(new Intl.NumberFormat('en',{maximumFractionDigits:3}).format(expected)),alt);pass('Edited scenario marks previous output historical; independent discounted-cost delta');
  await evaljs('document.getElementById("decision-restore").closest("details").open=true');await choose('decision-file',feasibleFile);await click('decision-restore');await until(done,'mismatched decision restore');assert.match(await status(),/different study, assumptions or algorithm/);assert.equal(await evaljs('document.getElementById("decision-result").children.length'),0);pass('Changed assumptions refuse the old decision record');
@@ -93,11 +157,17 @@ try{
  await evaljs('document.getElementById("portfolio-panel").open=true;document.getElementById("portfolio-restore").closest("details").open=true');await choose('portfolio-file',portfolioFile);await click('portfolio-restore');await until(done,'foreign portfolio refused');assert.match(await status(),/different study, plan or algorithm/);assert.equal(await evaljs('document.getElementById("portfolio-result").children.length'),0);pass('Changed assumptions refuse an old joint portfolio');
  await evaljs('document.getElementById("accounting-panel").open=true;document.getElementById("accounting-restore").closest("details").open=true');await choose('accounting-file',accountingFile);await click('accounting-restore');await until(done,'foreign accounting refused');assert.match(await status(),/different study, plan or algorithm/);assert.equal(await evaljs('document.getElementById("accounting-result").children.length'),0);pass('Changed assumptions refuse an old accounting record');
  await evaljs('document.getElementById("planner-panel").open=true;document.getElementById("planner-restore").closest("details").open=true');await choose('planner-file',plannerFile);await click('planner-restore');await until(done,'foreign planner refused');assert.match(await status(),/different study, plan or algorithm/);assert.equal(await evaljs('document.getElementById("planner-result").children.length'),0);pass('Changed assumptions refuse an old planner record');
+ await evaljs('document.getElementById("size-panel").open=true;document.getElementById("size-restore").closest("details").open=true');
+ await choose('size-file',sizeFile);await click('size-restore');await until(done,'foreign size record refused');
+ assert.match(await status(),/different study, plan or algorithm/);
+ assert.equal(await evaljs('document.getElementById("size-result").children.length'),0);
+ pass('Changed assumptions refuse an old size comparison');
+
  await input('f-site-land-availableM3','0');await check();await click('calculate');await until(()=>evaljs('document.querySelectorAll("#runList tbody tr").length===3&&!document.getElementById("calculate").disabled'),'infeasible scenario');assert.match(await status(),/No feasible result/);assert.ok(await evaljs('!document.getElementById("export-report")&&document.getElementById("detail").textContent.includes("Minimum required storage mass")'));await screenshot('blocked-desktop.png');pass('Infeasible volume displays necessary bound, certificates and no feasible report');
  await evaljs('document.getElementById("reopen").closest("details").open=true');await choose('bundle',bundle);await click('reopen');await until(()=>evaljs('document.getElementById("emptyResults").hidden===false&&!document.getElementById("calculate").disabled'),'reopened');assert.equal(await evaljs('document.getElementById("ack").checked'),false);assert.equal(await evaljs('document.getElementById("f-sortProcessEURt").value'),'10');await check();await click('calculate');await until(()=>evaljs('!!document.getElementById("export-bundle")&&!document.getElementById("calculate").disabled'),'replayed');assert.match(await evaljs('document.getElementById("runList").textContent'),/16,010,500\.818/);pass('Downloaded ZIP reopens exact inputs, clears old runs and recalculates');
  await choose('profile',join(fixture,'profile.oeprofile.json'));await choose('archive',join(fixture,'baseline.openenviro'));await click('openProfile');await until(()=>evaljs('document.getElementById("f-source").value===""&&!document.getElementById("calculate").disabled'),'own profile opened');assert.equal(await evaljs('document.getElementById("f-directProcessEURt").value'),'');assert.ok(await evaljs('document.getElementById("emptyResults").hidden===false'));pass('Actual profile and matching archive import requires missing reviewed cost fields');
  for(const language of ['en','tr','de']){await input('lang',language);for(const width of [320,768,1280]){await viewport(width);const item=await evaljs(`(()=>{const root=document.documentElement,controls=[...document.querySelectorAll('button,select,input')].filter(e=>e.getClientRects().length);return {language:root.lang,width:innerWidth,clientWidth:root.clientWidth,scrollWidth:root.scrollWidth,controls:controls.length,minHeight:Math.min(...controls.map(e=>e.getBoundingClientRect().height))};})()`);assert.equal(item.language,language);assert.ok(item.clientWidth>0&&item.scrollWidth<=item.clientWidth&&item.controls>=12&&item.minHeight>=44,JSON.stringify(item));layout.push(item);}}
  await input('lang','tr');await viewport(320);await evaljs('document.getElementById("assumptions").scrollIntoView()');await screenshot('assumptions-mobile-tr.png');pass('Three locales and nine responsive layouts; blank input survives locale changes');
- assert.equal(exceptions.length,0,JSON.stringify(exceptions));assert.equal(external.length,0,JSON.stringify(external));pass('No external requests or runtime exceptions');const version=await send('Browser.getVersion');const assetHashes={};for(const name of ['workspace.py','index.html','studio.css','studio.js','decision.py','process_review.py','thermal_review.py','conversion_review.py','portfolio_review.py','portfolio_accounting.py','portfolio_planner.py'])assetHashes[name]=hash(await readFile(resolve('tools/science/studio',name)));
- const receipt={schemaVersion:1,status:'PASS',scope:'SCIENTIFIC_STUDIO_LOCAL_REAL_BROWSER',checks,layout,decisionLayout,processLayout,thermalLayout,conversionLayout,portfolioLayout,accountingLayout,plannerLayout,screenshots:shots,assetHashes,bundleSha256:hash(bytes),decisionSha256:{feasible:hash(feasibleBytes),infeasible:hash(infeasibleBytes)},processSha256:{compost:hash(compostBytes),ad:hash(adBytes)},thermalSha256:hash(wteBytes),conversionSha256:{pyrolysis:hash(pyroBytes),gasification:hash(gasBytes)},portfolioSha256:hash(portfolioBytes),accountingSha256:hash(accountingBytes),plannerSha256:hash(plannerBytes),browser:version.product,externalRequests:0,uncaughtExceptions:0};await writeFile(join(out,'report.json'),JSON.stringify(receipt,null,2)+'\n');console.log(JSON.stringify(receipt));
+ assert.equal(exceptions.length,0,JSON.stringify(exceptions));assert.equal(external.length,0,JSON.stringify(external));pass('No external requests or runtime exceptions');const version=await send('Browser.getVersion');const assetHashes={};for(const name of ['workspace.py','index.html','studio.css','studio.js','decision.py','process_review.py','thermal_review.py','conversion_review.py','portfolio_review.py','portfolio_accounting.py','portfolio_planner.py','portfolio_sizes.py'])assetHashes[name]=hash(await readFile(resolve('tools/science/studio',name)));
+ const receipt={schemaVersion:1,status:'PASS',scope:'SCIENTIFIC_STUDIO_LOCAL_REAL_BROWSER',checks,layout,decisionLayout,processLayout,thermalLayout,conversionLayout,portfolioLayout,accountingLayout,plannerLayout,sizeLayout,screenshots:shots,assetHashes,bundleSha256:hash(bytes),decisionSha256:{feasible:hash(feasibleBytes),infeasible:hash(infeasibleBytes)},processSha256:{compost:hash(compostBytes),ad:hash(adBytes)},thermalSha256:hash(wteBytes),conversionSha256:{pyrolysis:hash(pyroBytes),gasification:hash(gasBytes)},portfolioSha256:hash(portfolioBytes),accountingSha256:hash(accountingBytes),plannerSha256:hash(plannerBytes),sizesSha256:hash(sizeBytes),browser:version.product,externalRequests:0,uncaughtExceptions:0};await writeFile(join(out,'report.json'),JSON.stringify(receipt,null,2)+'\n');console.log(JSON.stringify(receipt));
 }catch(e){await writeFile(join(out,'failure.json'),JSON.stringify({status:'FAIL',checks,message:String(e.message),exceptions,external},null,2)+'\n');throw e;}finally{if(browser)await browser.close();if(host){host.kill();await Promise.race([new Promise(r=>host.once('exit',r)),pause(2000)]);}await writeFile(join(out,'host-stderr.log'),stderr);}

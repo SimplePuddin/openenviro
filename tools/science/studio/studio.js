@@ -17,7 +17,7 @@ function makeTable(headers,rows){const wrap=el('div',undefined,'tablewrap'),tabl
 function drawForm(){if(!model)return;const box=$('fields');box.replaceChildren();controls.clear();for(const [keys,title] of [[required,t('required')],[energy,t('energy')]]){const g=section(title,box);for(const k of keys)renderField([k],draft[k],g);}const adv=el('details');adv.append(el('summary',t('advanced')));for(const k of ['prices','site','geo','shocks']){const g=section(({prices:'Prices / EUR',site:'Physical site',geo:'Geography / loaded routes',shocks:'Finite stress scenarios'})[k],adv);for(const [n,v] of Object.entries(draft[k]))renderField([k,n],v,g);}box.append(adv);}
 function readDraft(){const result=structuredClone(draft);for(const {input,path,numeric} of controls.values()){const raw=input.value.trim();let value=raw;if(numeric){const normalized=raw.replace(',','.');if(!/^[+-]?(?:\d+(?:\.\d*)?|\.\d+)(?:e[+-]?\d+)?$/i.test(normalized)||!Number.isFinite(Number(normalized))||(Number(normalized)===0&&/[1-9]/.test(normalized.split(/e/i)[0]))){input.setAttribute('aria-invalid','true');for(let p=input.parentElement;p;p=p.parentElement)if(p.tagName==='DETAILS')p.open=true;input.focus();throw Error(t('invalid')+' '+input.id);}value=Number(normalized);}else if(!raw){input.setAttribute('aria-invalid','true');for(let p=input.parentElement;p;p=p.parentElement)if(p.tagName==='DETAILS')p.open=true;input.focus();throw Error(t('invalid')+' '+input.id);}assign(result,path,value);}result.acknowledged=$('ack').checked;return result;}
 function renderIdentity(){const x=$('identity');x.className='identity';x.hidden=false;x.replaceChildren(el('h3',model.title+' · r'+model.revision),el('small',model.source),el('small','Profile SHA-256: '+draft.profileSha256),el('small','V1 SHA-256: '+draft.archiveSha256));const b=$('basis');b.replaceChildren();const grid=el('div',undefined,'basis');for(const [l,v] of [[t('horizon'),model.years[0].year+'–'+model.years.at(-1).year],[t('peak'),fmt(Math.max(...model.years.map(y=>y.daily)))],[t('priceYear'),draft.prices.priceYear]]){const a=el('div');a.append(el('small',l),el('strong',String(v)));grid.append(a);}b.append(grid);const boundary=el('p',lang==='tr'?'Önceki tesis fiyatları tasarım yılı reel EUR; yeni çalışma başlangıç yılı reel EUR. Eski değişken maliyetler depolamayı içerebilir; aşağıdaki ayrı proses ve depo maliyetleri onları tekrar eklemez.':lang==='de'?'Vorherige Preise sind reale EUR des Bemessungsjahrs; neue Preise sind reale EUR des Startjahrs. Alte variable Kosten können Deponie enthalten und werden nicht erneut addiert.':'Old facility prices are real design-year EUR; annual prices are real start-year EUR. Old variable costs may include disposal and are not added again to the separate process and storage fees.','notice');b.append(boundary);const profileUnits={directCapacity:'t/day',sortCapacity:'t/day',directCapital:'EUR',sortCapital:'EUR',directFixed:'EUR/year',sortFixed:'EUR/year',directVariable:'EUR/t',sortVariable:'EUR/t',directKm:'km',sortKm:'km',freight:'EUR/(t·km)',yield:'%',price:'EUR/t',budget:'EUR',landfill:'t/day',years:'years',discount:'%'};const d=el('details');d.append(el('summary',t('profileValues')),makeTable(['Field','Value','Unit'],Object.entries(model.profile).map(([k,v])=>[k,v,profileUnits[k]??''])));b.append(d);const cityUnits={basePopulation:'person',baseWasteRate:'kg/person/day',annualPopulationGrowth:'fraction/year',annualWasteRateGrowth:'fraction/year',baseYear:'year',startYear:'year',endYear:'year',designYear:'year',daysInYear:'days/year',recyclingFraction:'0–1',compostFractionOfResidual:'0–1',compostRejectFraction:'0–1'};const city=el('details');city.append(el('summary',t('cityValues')),makeTable(['Field','Value','Unit','Source'],Object.entries(model.cityParameters).map(([k,v])=>[k,v.value,cityUnits[k]??'',v.source])));b.append(city);}
-function opened(m){decisionDrafts.clear();processDrafts.clear();portfolioDrafts.clear();accountingDrafts.clear();plannerDrafts.clear();model=m;draft=structuredClone(m.review);runs=[];selected=null;dirty=false;$('ack').checked=false;$('review').hidden=false;$('emptyReview').hidden=true;renderIdentity();drawForm();renderResults();status(t('loaded'));}
+function opened(m){decisionDrafts.clear();processDrafts.clear();portfolioDrafts.clear();accountingDrafts.clear();plannerDrafts.clear();sizeDrafts.clear();model=m;draft=structuredClone(m.review);runs=[];selected=null;dirty=false;$('ack').checked=false;$('review').hidden=false;$('emptyReview').hidden=true;renderIdentity();drawForm();renderResults();status(t('loaded'));}
 async function api(path,body,raw=false){const r=await fetch('/api/'+path,{method:'POST',headers:{'Content-Type':'application/json','X-OpenEnviro-Session':token},body:JSON.stringify(body),cache:'no-store'});if(!r.ok){const j=await r.json();throw Error(j.error||'Request refused');}return raw?r.blob():r.json();}
 async function file(id,max,optional=false){const f=$(id).files[0];if(!f){if(optional)return null;throw Error(t('noFile'));}if(f.size>max)throw Error('File limit: '+max+' bytes');return new Promise((ok,no)=>{const r=new FileReader();r.onload=()=>ok(String(r.result).split(',')[1]);r.onerror=no;r.readAsDataURL(f);});}
 async function task(fn){if(busy)return;busy=true;const saved=[...document.querySelectorAll('button,input,select')].map(x=>[x,x.disabled]);saved.forEach(([x])=>x.disabled=true);status(t('working'));try{await fn();}catch(e){status(e.message||String(e),true);}finally{saved.forEach(([x,d])=>x.disabled=d);busy=false;}}
@@ -185,6 +185,8 @@ function renderPlannerPanel(parent,run){const w=plannerText[lang],a=accountingLa
  }
  const rest=el('details');rest.open=s.restoreOpen;rest.ontoggle=()=>s.restoreOpen=rest.open;rest.append(el('summary',w.restore));const f=el('input');f.id='planner-file';f.type='file';f.accept='.json';const label=el('label',w.restore);label.htmlFor=f.id;label.append(f);rest.append(label);const b=el('button',w.restore,'secondary');b.id='planner-restore';b.type='button';b.onclick=()=>task(async()=>{const q=await api('process-restore',{session:model.session,id:run.id,record:await file('planner-file',2*1024*1024)});if(q.technology!=='portfolio-planner')throw Error(w.restore);Object.assign(s,{q,open:true,restoreOpen:true,ack:false,out:null});renderResults();status(w.restored);});rest.append(b);box.append(rest,result);
  function draw(){result.replaceChildren();if(!s.out)return;const r=s.out.record.result,p=r.plan;result.append(el('h3',r.status==='OPTIMAL_DECLARED_MODEL'?w.optimal:r.status==='INFEASIBLE'?w.infeasible:w.nonoptimal));if(p){result.append(makeTable([a.grossCost,a.climate,w.processed,w.gap],[[p.metrics.grossCost,p.metrics.climate,p.metrics.processed,r.relativeGap]]),makeTable([a.tech,w.commission],Object.entries(p.commissioned).map(([k,v])=>[cn(k),v??w.never])));const det=el('details');det.append(el('summary',w.annual),makeTable([t('year'),...Object.keys(p.commissioned).map(k=>cn(k)+' (t)'),w.raw,w.capital,w.replacement,t('pv'),a.climate],p.annual.map(y=>[y.year,...Object.keys(p.commissioned).map(k=>y.flowsT[k]),y.rawResidualT,y.capitalEUR,y.replacementEUR,y.discountedEUR,y.climateKgCO2e])),makeTable([t('year'),...Object.keys(s.q.destinations).map(k=>cn(k)+' (t)')],p.annual.map(y=>[y.year,...Object.keys(s.q.destinations).map(k=>y.receivingT[k])])));result.append(det);}
+  const sizing=sizeLabels[lang];
+  result.append(sizeAction('size-stage',sizeState(run).q?sizing.replace:sizing.stage,()=>stageSizes(run,s.out.record.query)));
   const save=el('button',w.save,'secondary');save.id='planner-export';save.type='button';save.onclick=()=>task(async()=>{const blob=await api('process-download',{session:model.session,id:run.id,process:s.out.id},true);const url=URL.createObjectURL(blob),a=el('a');a.href=url;a.download='OpenEnviro_Portfolio_Planner.json';a.click();setTimeout(()=>URL.revokeObjectURL(url),30000);status(t('ready'));});result.append(save);
  }draw();
 }
@@ -192,5 +194,165 @@ function renderPlannerPanel(parent,run){const w=plannerText[lang],a=accountingLa
 function conversionFieldLabel(k){const idx=['en','tr','de'].indexOf(lang);if(k.includes('_')){const [p,e]=k.split('_');return cn(p)+' · '+(e==='energy'?['Chemical energy','Kimyasal enerji','Chemische Energie'][idx]+' · MJ/kg wet':e+' · kg/kg wet');}const special={deliveredHeatMjPerKgWetFeed:['Delivered heat','Sağlanan ısı','Zugeführte Wärme','MJ/kg wet'],auxElectricKwhPerKgWetFeed:['Imported electricity','Dış elektrik','Importstrom','kWh/kg wet'],oxygenKgPerKgWetFeed:['Agent oxygen','Ajan oksijeni','Vergasungsmittel O₂','kg/kg wet'],nitrogenKgPerKgWetFeed:['Agent nitrogen','Ajan azotu','Vergasungsmittel N₂','kg/kg wet'],steamKgPerKgWetFeed:['Agent steam','Ajan buharı','Vergasungsmittel Dampf','kg/kg wet']};const f=special[k]??thermalFields[k]??processFields[k];return f?f[idx]+(f[3]?' · '+f[3]:''):k;}
 function drawConversionResult(result,record,w){const z=record.result.totals,idx=['en','tr','de'].indexOf(lang),tech=record.query.technology;const names=tech==='pyrolysis'?['char','organicCondensate','noncondensableGas','aqueous']:['solidResidue','tar','aqueous','rawGas'];const energy=[['Feed chemical energy','Besleme kimyasal enerjisi','Chemische Inputenergie'],['Delivered heat','Sağlanan ısı','Zugeführte Wärme'],['Imported electricity','Dış elektrik','Importstrom'],['Product chemical energy','Ürün kimyasal enerjisi','Chemische Produktenergie'],['Unallocated LHV ledger','Atanmamış AID bilançosu','Nicht zugeordnete Heizwertbilanz']];result.append(el('h3',cn(tech)+' · '+w.result),makeTable([w.settings,w.total],[[w.inlet,z.availableT],[w.requested,z.requestedT],[w.processed,z.processedT],[w.bypass,z.capacityBypassT],[w.remaining,z.residualOutsideProcessT],[['Agent mass (t)','Ajan kütlesi (t)','Vergasungsmittel (t)'][idx],z.agentT]]),makeTable([[w.settings,w.total][0],['Mass (t)','Kütle (t)','Masse (t)'][idx],['Chemical energy (kWh)','Kimyasal enerji (kWh)','Chemische Energie (kWh)'][idx]],names.map(k=>[cn(k),z[k+'T'],z[k+'ChemicalKWh']])),makeTable([w.settings,'kWh'],['feedChemicalKWh','deliveredHeatKWh','importedElectricKWh','productChemicalKWh','unallocatedLhvKWh'].map((k,i)=>[energy[i][idx],z[k]])),el('p',conversionText[2][idx],'notice'));const details=el('details');details.append(el('summary',['Element closure (t)','Element kapanışı (t)','Elementbilanz (t)'][idx]),makeTable(['Element','Input (t)','Output (t)'],['C','H','O','N','S','Cl','ash'].map(k=>[k,z['input_'+k+'T'],z['output_'+k+'T']])));if(tech==='gasification')details.append(makeTable([cn('rawGas'),'t'],Object.keys(z).filter(k=>/^rawGas_[A-Za-z0-9]+T$/.test(k)).map(k=>[k.slice(7,-1),z[k]])));result.append(details);const annual=el('details');annual.append(el('summary',w.annual),makeTable([t('year'),w.processed,w.bypass,...names.map(k=>cn(k)+' (t)')],record.result.annual.map(a=>[a.year,a.processedT,a.capacityBypassT,...names.map(k=>a[k+'T'])])));result.append(annual);}
 
-function renderResults(){const l=$('runList'),d=$('detail');l.replaceChildren();d.replaceChildren();$('emptyResults').hidden=!!runs.length;$('stale').hidden=!(runs.length&&dirty);if(!runs.length)return;const rows=runs.flatMap(r=>r.plans.length?r.plans.map((p,i)=>[`${t('run')} ${r.sequence} / P${i+1}`,p.built.join(' + '),p.metrics.npc,p.metrics.climate,p.metrics.product,p.metrics.stored,p.unitCost]):[[`${t('run')} ${r.sequence}`,r.status,null,null,null,null,null]]);l.append(makeTable([t('run'),t('plan'),t('npc'),t('climate'),t('product'),t('stored'),t('cost')],rows));const label=el('label',t('selectRun'));label.htmlFor='runSelect';const select=el('select');select.id='runSelect';runs.forEach(r=>{const opt=el('option',`${t('run')} ${r.sequence} · ${r.status}`);opt.value=r.id;select.append(opt);});select.value=selected;select.onchange=()=>{selected=select.value;renderResults();};label.append(select);l.append(label);const r=runs.find(r=>r.id===selected);if(!r)return;d.append(el('h3',`${t('run')} ${r.sequence} · ${r.status}`),el('small',`${t('priceYear')} ${r.priceYear} · ${r.project} r${r.revision} · ${r.binding}`));if(r.diagnostics.length)d.append(el('h3',t('diagnostics')),makeTable([t('plan'),'Required','Upper bound','Unit'],r.diagnostics.map(x=>[t(x.code),x.required,x.available,x.unit])));if(r.status==='PREVIEW'){renderDecisionPanel(d,r);renderProcessPanel(d,r);renderPortfolioPanel(d,r);renderAccountingPanel(d,r);renderPlannerPanel(d,r);for(const [i,p] of r.plans.entries()){d.append(el('h3',`P${i+1} · ${p.built.join(' + ')} · ${t('annual')}`),chart(p));const det=el('details');det.append(el('summary',t('annual')),makeTable([t('year'),t('inlet'),t('product'),t('stored'),t('pv')],p.annual.map(a=>[a.year,a.inletT,a.product,a.stored,a.discountedCost])));d.append(det);}d.append(el('h3',t('stress')),makeTable([t('stress'),t('oracle'),t('policy'),t('status'),t('regret')],r.stress.flatMap(c=>c.policies.map(p=>[c.name,c.oracle,p.build.join(' + '),p.status,p.regret]))));}const cert=el('details');cert.append(el('summary',t('certificates')),makeTable(['Objective',t('status'),'Relative gap','Solver message'],r.certificates.map(x=>[x.objective,x.status,x.relativeGap,x.message])));d.append(cert);const limits=el('ul');r.limitations.forEach(x=>limits.append(el('li',x)));d.append(limits);const actions=el('div',undefined,'actions');for(const kind of (r.status==='PREVIEW'?['bundle','report','csv','geo']:['bundle'])){const b=el('button',t(kind==='bundle'?'download':kind),kind==='bundle'?'':'secondary');b.id='export-'+kind;b.onclick=()=>download(r,kind);actions.append(b);}d.append(actions);}
+// Each comparison owns a frozen copy of one planner query. Only the staged
+// alternatives are editable. Opening a study clears all local comparisons.
+const sizeDrafts=new Map();
+const sizeLabels={
+ en:{
+  title:'08 · Compare facility sizes',stage:'Compare sizes using this plan',empty:'Run step 07 and copy its inputs here. A plan that misses a target can also be explored.',
+  intro:'Choose one or two facilities. Enter a second size for each. Every combination uses the same material, outlet limits, location, prices for transport and commissioning windows.',
+  base:'Base design',copy:'This is a separate copy of step 07. Later changes there do not update this comparison.',
+  capacity:'Effective capacity (wet t/day)',add:'Add another size',source:'Source and date of size assumptions',remove:'Remove alternative',required:'Enter a source and all size factors. Use a different, positive capacity and a whole replacement interval of 1–100 years.',
+  choose:'Add at least one alternative size.',ack:'I reviewed both sizes and the shared assumptions. Recalculate each combination locally without sales or avoided emissions.',
+  solve:'Compare sizes',save:'Download size comparison',restore:'Reopen size inputs',winner:'Best declared combination',delta:'Change from base',noBase:'The base design is infeasible. No change from base can be calculated.',
+  incomplete:'A solve was inconclusive. No combination is recommended.',case:'Case',installed:'Commissioned capacity (wet t/day)',use:'Peak annual use (%)',all:'All combinations',replace:'Replace size inputs with this plan',cost:'Present cost',climate:'Emissions',feed:'Processed feed',help:'Each size replaces the original investment, operations and renewal figures. A facility can stay unbuilt. This comparison only covers the declared sizes.'
+ },
+ tr:{
+  title:'08 · Tesis kapasitelerini karşılaştır',stage:'Bu planla kapasiteleri karşılaştır',empty:'07. adımı çalıştırıp girdileri buraya kopyala. Hedefe ulaşamayan bir planı da inceleyebilirsin.',
+  intro:'Bir veya iki tesis seç. Her biri için ikinci bir kapasite gir. Tüm seçeneklerde malzeme, alıcı sınırları, konum, taşıma fiyatları ve devreye alma aralığı aynı kalır.',
+  base:'Başlangıç tasarımı',copy:'Bu bölüm 07. adımın ayrı bir kopyasıdır. Orada sonradan yaptığın değişiklikler buraya aktarılmaz.',
+  capacity:'Etkin kapasite (yaş ton/gün)',add:'Alternatif kapasite ekle',source:'Kapasite varsayımlarının kaynağı ve tarihi',remove:'Alternatifi kaldır',required:'Kaynağı ve tüm değerleri gir. Kapasite pozitif ve ilk değerden farklı, yenileme süresi 1–100 arasında tam yıl olmalı.',
+  choose:'En az bir alternatif kapasite ekle.',ack:'Kapasiteleri ve ortak varsayımları inceledim. Her kombinasyonu satış geliri veya önlenmiş emisyon düşmeden yerel olarak hesapla.',
+  solve:'Kapasiteleri karşılaştır',save:'Kapasite karşılaştırmasını indir',restore:'Kapasite girdilerini aç',winner:'Girilen seçenekler içinde en iyi kombinasyon',delta:'Başlangıca göre değişim',noBase:'Başlangıç tasarımı kısıtları karşılamıyor. Başlangıca göre fark hesaplanamıyor.',
+  incomplete:'Çözümlerden biri tamamlanamadı. Kombinasyon önerilmedi.',case:'Seçenek',installed:'Devreye alınan kapasite (yaş ton/gün)',use:'En yüksek yıllık kullanım (%)',all:'Tüm kombinasyonlar',replace:'Kapasite girdilerini bu planla değiştir',cost:'Bugünkü maliyet',climate:'Emisyon',feed:'İşlenen atık',help:'Yeni kapasite için girdiğin yatırım, işletme ve yenileme değerleri eskilerinin yerini alır. Tesis hiç kurulmayabilir. Yalnızca girilen seçenekler karşılaştırılır.'
+ },
+ de:{
+  title:'08 · Anlagengrößen vergleichen',stage:'Größen für diesen Plan vergleichen',empty:'Schritt 07 ausführen und Eingaben übernehmen. Auch Pläne mit verfehlten Zielen können untersucht werden.',
+  intro:'Eine oder zwei Anlagen wählen und jeweils eine zweite Größe angeben. Material, Annahmegrenzen, Standort, Frachtpreise und Zeitfenster bleiben gleich.',
+  base:'Ausgangsentwurf',copy:'Eigene Kopie von Schritt 07. Spätere Änderungen dort werden hier nicht übernommen.',
+  capacity:'Effektive Kapazität (t nass/Tag)',add:'Weitere Größe hinzufügen',source:'Quelle und Datum der Größenannahmen',remove:'Alternative entfernen',required:'Quelle und alle Werte eintragen. Abweichende positive Kapazität und ganzzahliges Erneuerungsintervall von 1–100 Jahren angeben.',
+  choose:'Mindestens eine weitere Größe hinzufügen.',ack:'Größen und gemeinsame Annahmen geprüft. Alle Kombinationen lokal ohne Erlöse oder vermiedene Emissionen berechnen.',
+  solve:'Größen vergleichen',save:'Größenvergleich speichern',restore:'Größeneingaben öffnen',winner:'Beste eingegebene Kombination',delta:'Änderung gegenüber Ausgangsentwurf',noBase:'Ausgangsentwurf unzulässig. Keine Differenz berechenbar.',
+  incomplete:'Eine Berechnung blieb offen. Keine Kombination empfohlen.',case:'Fall',installed:'In Betrieb genommene Kapazität (t nass/Tag)',use:'Höchste Jahresauslastung (%)',all:'Alle Kombinationen',replace:'Größeneingaben durch diesen Plan ersetzen',cost:'Barwert',climate:'Emissionen',feed:'Verarbeitete Menge',help:'Investitions-, Betriebs- und Erneuerungswerte ersetzen die bisherigen Werte. Ein Bau ist optional. Nur eingegebene Größen werden verglichen.'
+ }
+};
+const sizeKeys=['capacityTDay',...accountTechKeys.slice(0,5),'lifeYears','replacementEUR','replacementKgCO2e','source'];
+function sizeState(run){
+ if(!sizeDrafts.has(run.id))sizeDrafts.set(run.id,{q:null,open:false,reopen:false,out:null,ack:false});
+ return sizeDrafts.get(run.id);
+}
+function sizeAction(id,text,fn,primary=false){
+ const button=el('button',text,primary?'':'secondary');
+ button.id=id;button.type='button';button.onclick=fn;return button;
+}
+function stageSizes(run,query){
+ const planner=structuredClone(query);
+ planner.acknowledged=false;
+ Object.assign(sizeState(run),{q:{technology:'portfolio-sizes',planner,options:{},acknowledged:false},open:true,ack:false,out:null});
+ renderResults();$('size-panel').scrollIntoView({block:'start'});status(t('ready'));
+}
+function renderSizes(parent,run){
+ const s=sizeState(run),w=sizeLabels[lang],p=plannerText[lang],a=accountingLabels[lang];
+ const box=el('details',undefined,'decision-section');
+ box.id='size-panel';box.open=s.open;box.ontoggle=()=>{if(box.isConnected)s.open=box.open;};
+ box.append(el('summary',w.title));parent.append(box);
+ const result=el('div');result.id='size-result';result.setAttribute('aria-live','polite');
+ const consent=el('input');consent.id='size-ack';consent.type='checkbox';consent.checked=s.ack;
+ function invalidate(){s.ack=false;consent.checked=false;s.out=null;result.replaceChildren();}
+ function rerender(id){invalidate();s.open=true;renderResults();$(id)?.focus();}
+ if(!s.q)box.append(el('p',w.empty,'empty'));
+ else{
+  const {planner:base,options}=s.q,routes=base.template.routes;
+  box.append(el('p',w.intro),el('p',w.copy,'notice'));
+  const details=el('details');
+  const limits=Object.entries(base.limits).map(([k,v])=>[a[{grossCost:'maxCost',climate:'maxClimate',processed:'minProcessed'}[k]],v]);
+  details.append(el('summary',w.base+' · '+a[base.objective]+' · EUR '+String(base.priceYear)),el('p',base.source),el('p',base.boundary),el('small',run.binding));
+  if(limits.length)details.append(makeTable([a.limits,''],limits));
+  details.append(makeTable([a.tech,w.capacity,...accountTechKeys.map(k=>a[k]),...plannerKeys.map(k=>p[k])],
+   routes.map(r=>[cn(r.technology)+' · '+r.material,r.capacityTDay,...accountTechKeys.map(k=>base.routes[r.technology][k]),...plannerKeys.map(k=>String(base.investment[r.technology][k]))])));
+  details.append(makeTable([a.dest,w.capacity,...accountDestKeys.map(k=>a[k])],Object.keys(base.destinations).map(k=>[cn(k),base.template.capacities[k],...accountDestKeys.map(f=>base.destinations[k][f])])));
+  box.append(details,el('small',w.help));
+  const labelFor=k=>k==='source'?w.source:k==='capacityTDay'?w.capacity:a[k]??p[k];
+  for(const route of routes){
+   const key=route.technology,opt=options[key],id='size-'+key+'-';
+   const row=el('div',undefined,'size-line');
+   row.append(el('strong',cn(key)+' · '+fmt(route.capacityTDay)+' t/d'));
+   if(opt)row.append(sizeAction(id+'remove',w.remove,()=>{delete options[key];rerender(id+'add');}));
+   else if(Object.keys(options).length<2)row.append(sizeAction(id+'add',w.add,()=>{options[key]={};rerender(id+'capacityTDay');}));
+   if(row.lastChild.tagName==='BUTTON')row.lastChild.setAttribute('aria-label',row.lastChild.textContent+' · '+cn(key));
+   box.append(row);
+   if(!opt)continue;
+   const grid=section(cn(key)+' · '+a.alternative,box);
+   for(const k of sizeKeys){
+    const label=el('label',labelFor(k)),input=el('input');
+    input.id=id+k;label.htmlFor=input.id;input.type='text';input.autocomplete='off';input.value=opt[k]??'';
+    if(k==='source')input.maxLength=500;
+    else input.inputMode=k==='lifeYears'?'numeric':'decimal';
+    input.oninput=()=>{opt[k]=input.value;input.removeAttribute('aria-invalid');invalidate();};
+    label.append(input);
+    if(k!=='source')label.append(el('small',w.base+' · '+fmt(k==='capacityTDay'?route.capacityTDay:base.routes[key][k]??base.investment[key][k])));
+    grid.append(label);
+   }
+  }
+  const ack=el('label',undefined,'consent');ack.htmlFor=consent.id;ack.append(consent,el('span',w.ack));
+  consent.onchange=()=>{s.ack=consent.checked;if(!s.ack)invalidate();};
+  box.append(ack,sizeAction('size-solve',w.solve,()=>task(async()=>{
+   if(!Object.keys(options).length)throw Error(w.choose);
+   if(!s.ack)throw Error(t('agree'));
+   const query=structuredClone(s.q);
+   for(const [tech,opt] of Object.entries(query.options)){
+    for(const k of sizeKeys){
+     const raw=String(opt[k]??'').trim(),v=raw.replace(',','.'),n=Number(v);
+     const invalid=k==='source'?!raw:
+      !/^[+]?(?:\d+(?:\.\d*)?|\.\d+)(?:e[+-]?\d+)?$/i.test(v)||!Number.isFinite(n)||
+      (n===0&&/[1-9]/.test(v.split(/e/i)[0]))||(n!==0&&n<1e-12)||
+      (k==='lifeYears'&&(!Number.isInteger(n)||n<1||n>100))||
+      (k==='capacityTDay'&&(n<1e-8||n===routes.find(r=>r.technology===tech).capacityTDay))||
+      n>(['capacityTDay','variableEURt','otherKgCO2eT'].includes(k)?1e6:1e12);
+     if(invalid){
+      const input=$('size-'+tech+'-'+k);input.setAttribute('aria-invalid','true');
+      setTimeout(()=>input.focus(),0);throw Error(w.required+' '+cn(tech)+' · '+labelFor(k));
+     }
+     opt[k]=k==='source'?raw:n;
+    }
+   }
+   query.acknowledged=true;s.out=null;result.replaceChildren();
+   s.out=await api('process',{session:model.session,id:run.id,query});
+   draw();status(t('ready'));result.scrollIntoView({block:'start'});
+  }),true));
+ }
+ const rest=el('details'),fileLabel=el('label',w.restore),upload=el('input');
+ rest.open=s.reopen;rest.ontoggle=()=>{if(rest.isConnected)s.reopen=rest.open;};
+ upload.id='size-file';upload.type='file';upload.accept='.json';fileLabel.htmlFor=upload.id;fileLabel.append(upload);
+ rest.append(el('summary',w.restore),fileLabel,sizeAction('size-restore',w.restore,()=>task(async()=>{
+  const q=await api('process-restore',{session:model.session,id:run.id,record:await file('size-file',2*1024*1024)});
+  if(q.technology!=='portfolio-sizes')throw Error(w.restore);
+  Object.assign(s,{q,ack:false,out:null,open:true,reopen:true});renderResults();status(a.restored);
+ })));
+ box.append(rest,result);
+ function draw(){
+  result.replaceChildren();if(!s.out)return;
+  const r=s.out.record.result,plan=r.plan,chosen=r.cases[r.selectedIndex],d=r.differenceFromBase;
+  const name=c=>c.alternatives.length?c.alternatives.map(k=>cn(k)+' '+fmt(c.capacityTDay[k])+' t/d').join(' + '):w.base;
+  result.append(el('h3',plan?w.winner+' · '+name(chosen):r.status==='INFEASIBLE'?p.infeasible:w.incomplete));
+  if(plan){
+   const summary=el('div',undefined,'basis');
+   for(const [k,title,unit] of [['grossCost',w.cost,'EUR'],['climate',w.climate,'kg CO₂e'],['processed',w.feed,'t']]){
+    const cell=el('div');
+    cell.append(el('small',title+' · '+unit),el('strong',fmt(plan.metrics[k])));
+    if(d)cell.append(el('small',w.delta+' '+(d[k]>0?'+':'')+fmt(d[k])+' '+unit));
+    summary.append(cell);
+   }
+   result.append(summary);if(!d)result.append(el('p',w.noBase,'notice'));
+   result.append(makeTable([a.tech,w.installed,p.commission,w.use],Object.entries(plan.commissioned).map(([k,y])=>
+    [cn(k),y===null?null:chosen.capacityTDay[k],y===null?p.never:String(y),y===null?null:Math.max(...plan.annual.map(row=>100*row.flowsT[k]/(row.days*chosen.capacityTDay[k])))])));
+  }
+  result.append(el('h4',w.all),makeTable([w.case,a.alternative,a.grossCost,a.climate,a.processed,p.gap],
+   r.cases.map(c=>[String(c.index+1)+(c.index===r.selectedIndex?' ✓':''),name(c)+(c.metrics?'':' · '+(c.status==='INFEASIBLE'?p.infeasible:p.nonoptimal)),c.metrics?.grossCost,c.metrics?.climate,c.metrics?.processed,c.relativeGap])));
+  if(plan){
+   const annual=el('details'),keys=Object.keys(plan.commissioned);
+   annual.append(el('summary',p.annual),makeTable([t('year'),...keys.map(k=>cn(k)+' (t)'),p.raw,p.capital,p.replacement,t('pv'),a.climate],
+    plan.annual.map(y=>[String(y.year),...keys.map(k=>y.flowsT[k]),y.rawResidualT,y.capitalEUR,y.replacementEUR,y.discountedEUR,y.climateKgCO2e])));
+   result.append(annual);
+  }
+  result.append(sizeAction('size-export',w.save,()=>task(async()=>{
+   const blob=await api('process-download',{session:model.session,id:run.id,process:s.out.id},true);
+   const url=URL.createObjectURL(blob),link=el('a');link.href=url;link.download='OpenEnviro_Portfolio_Sizes.json';
+   link.click();setTimeout(()=>URL.revokeObjectURL(url),30000);status(t('ready'));
+  })));
+ }
+ draw();
+}
+
+function renderResults(){const l=$('runList'),d=$('detail');l.replaceChildren();d.replaceChildren();$('emptyResults').hidden=!!runs.length;$('stale').hidden=!(runs.length&&dirty);if(!runs.length)return;const rows=runs.flatMap(r=>r.plans.length?r.plans.map((p,i)=>[`${t('run')} ${r.sequence} / P${i+1}`,p.built.join(' + '),p.metrics.npc,p.metrics.climate,p.metrics.product,p.metrics.stored,p.unitCost]):[[`${t('run')} ${r.sequence}`,r.status,null,null,null,null,null]]);l.append(makeTable([t('run'),t('plan'),t('npc'),t('climate'),t('product'),t('stored'),t('cost')],rows));const label=el('label',t('selectRun'));label.htmlFor='runSelect';const select=el('select');select.id='runSelect';runs.forEach(r=>{const opt=el('option',`${t('run')} ${r.sequence} · ${r.status}`);opt.value=r.id;select.append(opt);});select.value=selected;select.onchange=()=>{selected=select.value;renderResults();};label.append(select);l.append(label);const r=runs.find(r=>r.id===selected);if(!r)return;d.append(el('h3',`${t('run')} ${r.sequence} · ${r.status}`),el('small',`${t('priceYear')} ${r.priceYear} · ${r.project} r${r.revision} · ${r.binding}`));if(r.diagnostics.length)d.append(el('h3',t('diagnostics')),makeTable([t('plan'),'Required','Upper bound','Unit'],r.diagnostics.map(x=>[t(x.code),x.required,x.available,x.unit])));if(r.status==='PREVIEW'){renderDecisionPanel(d,r);renderProcessPanel(d,r);renderPortfolioPanel(d,r);renderAccountingPanel(d,r);renderPlannerPanel(d,r);renderSizes(d,r);for(const [i,p] of r.plans.entries()){d.append(el('h3',`P${i+1} · ${p.built.join(' + ')} · ${t('annual')}`),chart(p));const det=el('details');det.append(el('summary',t('annual')),makeTable([t('year'),t('inlet'),t('product'),t('stored'),t('pv')],p.annual.map(a=>[a.year,a.inletT,a.product,a.stored,a.discountedCost])));d.append(det);}d.append(el('h3',t('stress')),makeTable([t('stress'),t('oracle'),t('policy'),t('status'),t('regret')],r.stress.flatMap(c=>c.policies.map(p=>[c.name,c.oracle,p.build.join(' + '),p.status,p.regret]))));}const cert=el('details');cert.append(el('summary',t('certificates')),makeTable(['Objective',t('status'),'Relative gap','Solver message'],r.certificates.map(x=>[x.objective,x.status,x.relativeGap,x.message])));d.append(cert);const limits=el('ul');r.limitations.forEach(x=>limits.append(el('li',x)));d.append(limits);const actions=el('div',undefined,'actions');for(const kind of (r.status==='PREVIEW'?['bundle','report','csv','geo']:['bundle'])){const b=el('button',t(kind==='bundle'?'download':kind),kind==='bundle'?'':'secondary');b.id='export-'+kind;b.onclick=()=>download(r,kind);actions.append(b);}d.append(actions);}
 $('lang').onchange=()=>{const raw=new Map([...controls].map(([k,{input}])=>[k,input.value]));lang=$('lang').value;document.documentElement.lang=lang;document.querySelectorAll('[data-t]').forEach(x=>{if(x.id!=='status')x.textContent=t(x.dataset.t);});if(model){renderIdentity();drawForm();for(const [k,v] of raw)if(controls.has(k))controls.get(k).input.value=v;renderResults();}status(t('ready'));};document.documentElement.dataset.ready='true';

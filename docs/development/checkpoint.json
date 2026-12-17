@@ -1,14 +1,14 @@
 {
   "schemaVersion": 1,
   "acceptedBaseline": {
-    "commit": "93933f14fc576da6fdb0e59ed755ded01dc9c6f40dc6ffa36710aa72d0dfdb2e",
-    "tree": "93e2debc3d1250046249ce0cc956d67fdaf426ff132962b435239287a6ea7c60",
-    "sourceCount": 1206,
+    "commit": "619e0ced5edb54301070f7cf2171a3d97469dd1c8211f701848c37c65a7ce494",
+    "tree": "364a19a5ae982339b999c5b3dc3273de52744966cf4d7a5b0f46208475e7ae0c",
+    "sourceCount": 1210,
     "nativeStatus": "DEPLOYED_VERIFIED",
-    "sourceZipSha256": "ae93944da8724cb689ea3f88a21db04a5ce59350834429a3f58f38bb843f9bf4",
+    "sourceZipSha256": "1ef31db6be079bcb8060b90cd132b986dcf83559a8059d2ce6ce8aa17ac052fe",
     "ciRuns": {
-      "web": 49737980084,
-      "sdk": 49737980185
+      "web": 49746830681,
+      "sdk": 49746830701
     },
     "typescriptTests": 4033,
     "pythonTests": 448,
@@ -16,19 +16,19 @@
     "connectTools": 27,
     "shell": "27dfddf050fc1252be4f31470c47e103",
     "sourceZipScope": "CI_DEVELOPMENT_HANDOFF",
-    "sourceArtifactId": 16971780533,
+    "sourceArtifactId": 16975745393,
     "nativeReceiptPublished": true
   },
   "increment": {
-    "name": "PR42I / OE-210 fixed-design commissioning and annual allocation",
+    "name": "PR42J / OE-210 discrete facility size comparison",
     "status": "CANDIDATE_UNTIL_EXACT_COMMIT_EVIDENCE",
     "scope": [
-      "Fixed declared facilities with optional commissioning year, continuous annual wet-tonne allocation and shared material/receiving constraints; explicit investment, periodic renewal, operating and climate ledgers. No live writes, revenue, automatic sizing, avoided credits or full LCA.",
-      "Recalculate every positive allocation through the existing process SDK in the corresponding issued year and independently reconcile physical and economic totals. No plan on infeasible/nonoptimal result. Query-only source-bound restore with fresh consent; evidence verification independent of solver site packages.",
-      "Retain all earlier cases and require 70 Studio test identities, 51 real browser tasks, 72 layouts, 17 screenshots, independent actual planner download verification and exact accepted PR42H PWA bytes.",
-      "Preparation split Python tests, independent fixture ledger and tamper rejection, syntax and read-only import checked; local Chromium page navigation blocked by administrator policy, native/browser/CI acceptance pending."
+      "Stage an independent planner snapshot and one alternative size each for up to two technologies. Evaluate the complete two- or four-case comparison with unchanged physical and annual planners. No inferred prices or capacity scaling.",
+      "Compare gross cost, emissions, throughput, commissioning and utilization. Withhold selection on incomplete solves. Restore only study-bound settings with fresh consent. No revenue, credits or live writes.",
+      "Retain previous cases and require 82 exact Studio tests, 57 browser tasks, 81 locale/viewport observations, 19 screenshots and independent size download checks. Preserve PR42I PWA assets.",
+      "Preparation verifies the Studio Python cases and synthetic ledger. Real browser, full native, CI and deployment acceptance remain pending."
     ],
-    "next": "After exact PR42I acceptance, evaluate variable facility sizes, product-specific verified revenues, risk and robust design without double-counted costs/emissions. Live provider, licensed GIS, external reference and human scientific acceptance remain open."
+    "next": "After exact PR42J acceptance, evaluate evidence-bound product sales and offtake limits with explicit unsold fates, then robustness over declared scenarios. Licensed GIS, live provider and independent reference and field review remain open."
   },
   "scientific": {
     "reference": "OPEN_REFERENCE_DISCREPANCY",

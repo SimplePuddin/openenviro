@@ -192,3 +192,9 @@ PR42H accepted by exact main CI/CD 49737980084 and SDK Readiness 49737980185 plu
 ### PR42I candidate: fixed-design commissioning and annual allocation
 
 [Fixed-design portfolio planner](docs/development/PR42I_PORTFOLIO_PLANNER.md) uses a bounded annual MILP for optional commissioning, explicit periodic renewal, shared inventory and receiving capacity, gross cost and declared climate. Recalculate each positive annual flow with existing process models; preserve exact accepted PWA bytes and every earlier gate. No automatic sizing, revenue, avoided credits or live writes.
+
+PR42I accepted by exact main CI/CD 49746830681 and SDK Readiness 49746830701 plus native receipt.
+
+### PR42J candidate · Declared facility sizes
+
+[Compare facility sizes](docs/development/PR42J_FACILITY_SIZES.md) in local Scientific Studio. Reoptimize the investment schedule and yearly flows for each combination of up to two alternative capacities. Show the change from the base design and withhold a choice if a solve remains incomplete. Keep all prior gates and accepted PWA bytes.

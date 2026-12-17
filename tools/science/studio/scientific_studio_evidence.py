@@ -14,6 +14,7 @@ from thermal_evidence import verify_thermal
 from portfolio_evidence import verify_conversions, verify_joint
 from accounting_evidence import verify_accounting
 from planner_evidence import verify_planner
+from size_evidence import verify_sizes
 
 TESTS=['test_workspace.StudioTests.'+n for n in ['test_alternative_cost_uses_existing_engine','test_corrupt_duplicate_or_traversal_zip_is_rejected','test_http_host_origin_token_and_static_allowlist','test_infeasible_volume_has_no_plan_and_explains_bound','test_open_is_read_only_and_requires_acknowledgement','test_real_profile_open_has_blank_required_review','test_reference_npc_and_annual_mass','test_reopen_preserves_exact_inputs_and_requires_fresh_run','test_transport_limits_and_duplicate_keys','test_wrong_review_and_session_refused_without_changes']]
 TESTS += ['test_decision.DecisionTests.'+n for n in ['test_actual_http_decision_roundtrip_and_independent_export','test_corrupt_record_and_wrong_source_refused','test_import_never_returns_claimed_result','test_impossible_cost_ceiling_no_plan','test_impossible_recovery_no_plan','test_independent_constrained_water_and_material_oracle','test_source_bound_download_and_restore_requires_new_consent','test_stale_session_foreign_run_and_resource_limit','test_strict_numeric_and_acknowledgement','test_tampered_parent_is_refused']]
@@ -23,6 +24,13 @@ TESTS += ['test_portfolio.PortfolioTests.'+n for n in ['test_capacity_bypass_and
 TESTS += ['test_portfolio.PortfolioTests.test_changed_study_http_rejects_portfolio_and_both_conversions_before_plan_lookup','test_portfolio.PortfolioTests.test_same_study_missing_plan_and_material_refused_before_source_lookup']
 TESTS += ['test_accounting.AccountingTests.'+n for n in ['test_accounting_limits_do_not_consume_or_weaken_process_limits', 'test_finite_ranking_and_pareto_tradeoff', 'test_incomparable_design_capacity_and_duplicate_refused', 'test_independent_annual_discount_cost_climate_and_transport', 'test_missing_numeric_price_source_and_consent_refused', 'test_real_http_download_restore_recalculate_and_changed_study', 'test_restore_never_trusts_claimed_result_and_wrong_price_or_study', 'test_unresolved_is_not_ranked_or_zero_cost', 'test_wte_fossil_separate_from_declared_other_emissions']]
 TESTS += ['test_planner.PlannerTests.'+n for n in ['test_actual_http_download_reopen_changed_study_and_limits', 'test_capacity_and_budget_infeasible_never_issue_plan', 'test_climate_objective_and_no_build', 'test_five_technologies_common_feed_and_actual_replay', 'test_joint_material_and_receiving_constraints', 'test_evidence_verification_imports_without_solver_site_packages', 'test_missing_fates_factor_or_window_refused', 'test_nonoptimal_status_never_issues_incumbent', 'test_optimal_late_commission_independent_discount_oracle', 'test_replacements_start_year_and_full_capacity', 'test_restore_only_inputs_stale_before_lookup_and_tamper']]
+TESTS += ['test_sizes.SizeTests.'+name for name in (
+    'test_independent_sizing_and_discount_delta', 'test_objective_switch_and_hard_ceiling',
+    'test_cross_product_requires_both_larger_sizes', 'test_never_stacks_capacities_or_skips_shared_receivers',
+    'test_lifetime_replacement_is_substituted_once', 'test_no_build_tie_prefers_base',
+    'test_one_nonoptimal_case_withholds_selection', 'test_validate_every_option_before_solving',
+    'test_option_scope_and_fresh_consent', 'test_tamper_and_stale_references_before_lookup',
+    'test_independent_record_quotas', 'test_http_download_settings_replay_and_changed_study')]
 CHECKS=['Blank local workspace; no implicit example or result','Explicit review consent required','Blank numeric refused; decimal comma restores real 25-year reference NPC','Actual browser study ZIP download','Edited scenario marks previous output historical; independent discounted-cost delta','Infeasible volume displays necessary bound, certificates and no feasible report','Downloaded ZIP reopens exact inputs, clears old runs and recalculates','Actual profile and matching archive import requires missing reviewed cost fields','Three locales and nine responsive layouts; blank input survives locale changes','No external requests or runtime exceptions']
 CHECKS[4:4]=['Decision requires explicit thresholds and separate consent','Actual constrained solve matches water and recovery oracle; material ledger visible','Decision controls preserve raw limits in all three languages and nine layouts','Actual downloaded decision record matches selected issued study','Impossible recovery threshold issues an infeasibility certificate and no plan','Decision import restores only settings; fresh acknowledgement and solve reproduce the result']
 CHECKS.insert(CHECKS.index('Edited scenario marks previous output historical; independent discounted-cost delta')+1,'Changed assumptions refuse the old decision record')
@@ -36,8 +44,17 @@ CHECKS[CHECKS.index('Edited scenario marks previous output historical; independe
 CHECKS.insert(CHECKS.index('Changed assumptions refuse an old joint portfolio')+1,'Changed assumptions refuse an old accounting record')
 CHECKS[CHECKS.index('Edited scenario marks previous output historical; independent discounted-cost delta'):CHECKS.index('Edited scenario marks previous output historical; independent discounted-cost delta')]=['Planner stages only a complete design and requires explicit investment inputs and consent', 'Actual MILP commissions five fixed facilities in the only allowed year and downloads the verified plan', 'Planner investment inputs survive three locales and nine layouts', 'Impossible annual capacity threshold issues no feasible plan', 'Planner import restores inputs only and requires fresh acknowledgement and solve']
 CHECKS.insert(CHECKS.index('Changed assumptions refuse an old accounting record')+1,'Changed assumptions refuse an old planner record')
-ASSETS=['workspace.py','index.html','studio.css','studio.js','decision.py','process_review.py','thermal_review.py','conversion_review.py','portfolio_review.py','portfolio_accounting.py','portfolio_planner.py']
-SHOTS=['empty-desktop.png','assumptions-desktop.png','results-desktop.png','blocked-desktop.png','assumptions-mobile-tr.png','decision-optimal-desktop.png','decision-mobile-tr.png','process-compost-desktop.png','process-mobile-tr.png','process-wte-desktop.png','conversion-pyrolysis-desktop.png','portfolio-desktop.png','portfolio-mobile-tr.png','accounting-mobile-tr.png','accounting-desktop.png','planner-desktop.png','planner-mobile-tr.png']
+i = CHECKS.index('Edited scenario marks previous output historical; independent discounted-cost delta')
+CHECKS[i:i] = [
+    'Size comparison requires distinct options, explicit inputs and separate consent',
+    'Size assumptions and decimal editing persist across three languages and nine layouts',
+    'Four size combinations yield three feasible cases and the verified joint size download',
+    'Changing a size invalidates only the comparison and equal capacities are refused',
+    'Size record reopens settings only and fresh consent reproduces cost']
+CHECKS.insert(CHECKS.index('Changed assumptions refuse an old planner record')+1,
+              'Changed assumptions refuse an old size comparison')
+ASSETS=['workspace.py','index.html','studio.css','studio.js','decision.py','process_review.py','thermal_review.py','conversion_review.py','portfolio_review.py','portfolio_accounting.py','portfolio_planner.py','portfolio_sizes.py']
+SHOTS=['empty-desktop.png','assumptions-desktop.png','results-desktop.png','blocked-desktop.png','assumptions-mobile-tr.png','decision-optimal-desktop.png','decision-mobile-tr.png','process-compost-desktop.png','process-mobile-tr.png','process-wte-desktop.png','conversion-pyrolysis-desktop.png','portfolio-desktop.png','portfolio-mobile-tr.png','accounting-mobile-tr.png','accounting-desktop.png','planner-desktop.png','planner-mobile-tr.png','sizes-desktop.png','sizes-mobile-tr.png']
 
 def need(ok,label):
     if not ok:raise ValueError(label)
@@ -62,7 +79,7 @@ def verify(out):
     need(len(r['thermalLayout'])==9,'Thermal responsive inventory')
     for item,(language,width) in zip(r['thermalLayout'],[(l,w) for l in ('en','tr','de') for w in (320,768,1280)],strict=True):
         need(item['language']==language and item['width']==width and 0<item['scrollWidth']<=item['clientWidth']<=width and item['controls']>=14 and item['minHeight']>=44,'Thermal responsive dimensions')
-    for key,minimum in [('conversionLayout',12),('portfolioLayout',25),('accountingLayout',45),('plannerLayout',30)]:
+    for key,minimum in [('conversionLayout',12),('portfolioLayout',25),('accountingLayout',45),('plannerLayout',30),('sizeLayout',24)]:
         need(len(r[key])==9,'Additional responsive inventory '+key)
         for item,(language,width) in zip(r[key],[(l,w) for l in ('en','tr','de') for w in (320,768,1280)],strict=True):
             need(item['language']==language and item['width']==width and 0<item['scrollWidth']<=item['clientWidth']<=width and item['controls']>=minimum and item['minHeight']>=44,'Additional responsive dimensions '+key)
@@ -77,4 +94,6 @@ def verify(out):
     joint=verify_joint(raw,portfolio,dict(compost=read(b/'downloads/process-compost.json'),ad=read(b/'downloads/process-ad.json'),wte=read(b/'downloads/process-wte.json'),pyrolysis=pyro,gasification=gas));need(r['portfolioSha256']==joint['portfolioSha256'],'Portfolio download hash differs')
     accounting=verify_accounting(raw,portfolio,read(b/'downloads/OpenEnviro_Portfolio_Accounting.json'));need(r['accountingSha256']==accounting['accountingSha256'],'Accounting download hash differs')
     planner=verify_planner(raw,portfolio,read(b/'downloads/OpenEnviro_Portfolio_Accounting.json'),read(b/'downloads/OpenEnviro_Portfolio_Planner.json'));need(r['plannerSha256']==planner['plannerSha256'],'Planner download hash differs')
-    return dict(status='PASS',scope='READ_ONLY_SCIENTIFIC_STUDIO',pythonTests=n,browserTasks=len(CHECKS),layouts=len(r['layout']),decisionLayouts=len(r['decisionLayout']),decision=decision,processLayouts=len(r['processLayout']),process=process,thermalLayouts=len(r['thermalLayout']),thermal=thermal,conversionLayouts=len(r['conversionLayout']),conversion=conversion,portfolioLayouts=len(r['portfolioLayout']),portfolio=joint,accountingLayouts=len(r['accountingLayout']),accounting=accounting,plannerLayouts=len(r['plannerLayout']),planner=planner,screenshots=len(SHOTS),assetHashes=r['assetHashes'],bundleSha256=r['bundleSha256'],testSha256=sha(tests),browserSha256=sha(rr),scientificAcceptance='NOT_ASSERTED',projectWritten=False)
+    sizes=verify_sizes(raw,read(b/'downloads/OpenEnviro_Portfolio_Planner.json'),read(b/'downloads/OpenEnviro_Portfolio_Sizes.json'))
+    need(r['sizesSha256']==sizes['sizesSha256'],'Size comparison download hash differs')
+    return dict(status='PASS',scope='READ_ONLY_SCIENTIFIC_STUDIO',pythonTests=n,browserTasks=len(CHECKS),layouts=len(r['layout']),decisionLayouts=len(r['decisionLayout']),decision=decision,processLayouts=len(r['processLayout']),process=process,thermalLayouts=len(r['thermalLayout']),thermal=thermal,conversionLayouts=len(r['conversionLayout']),conversion=conversion,portfolioLayouts=len(r['portfolioLayout']),portfolio=joint,accountingLayouts=len(r['accountingLayout']),accounting=accounting,plannerLayouts=len(r['plannerLayout']),planner=planner,sizeLayouts=len(r['sizeLayout']),sizes=sizes,screenshots=len(SHOTS),assetHashes=r['assetHashes'],bundleSha256=r['bundleSha256'],testSha256=sha(tests),browserSha256=sha(rr),scientificAcceptance='NOT_ASSERTED',projectWritten=False)
