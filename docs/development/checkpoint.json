@@ -1,33 +1,33 @@
 {
   "schemaVersion": 1,
   "acceptedBaseline": {
-    "commit": "0b93554ff177800c5e3236f834e29a0ab697576e8d7cf2d94a6b6882dfb57836",
-    "tree": "171ea6551ea97c89c61318fa6ee216a7308832bfec56020a1c12651cb085930a",
-    "sourceCount": 1227,
+    "commit": "c722724df24b12bec72b9b1d52d4c1eca21c0414809f89558aaf8c1c2bdf6928",
+    "tree": "6c617ebc943d1f8db7d80e7a0e627ab4555853ebfbffcfe1c31fb9fb76fed6a6",
+    "sourceCount": 1230,
     "nativeStatus": "DEPLOYED_VERIFIED",
-    "sourceZipSha256": "c5bfe085a7f5877cea96f8aa5ccf9af2285a6c56fba81581861fd4e527ab752c",
+    "sourceZipSha256": "c3bd75e53e154ec299ed1ab2bb6478553e8d4bd3e4c925ae0ff008fcee25a59d",
     "ciRuns": {
-      "web": 49982140665,
-      "sdk": 49982140738
+      "web": 50075766944,
+      "sdk": 50075766618
     },
     "typescriptTests": 4033,
     "pythonTests": 448,
     "browserChecks": 248,
     "connectTools": 27,
-    "shell": "27dfddf050fc1252be4f31470c47e103",
+    "shell": "cb1af128c2e09347d9a8216bd84c999c",
     "sourceZipScope": "CI_DEVELOPMENT_HANDOFF",
-    "sourceArtifactId": 17082948167,
+    "sourceArtifactId": 17126472779,
     "nativeReceiptPublished": true
   },
   "increment": {
-    "name": "PR42M / OE-210 Package 02 project recovery and portable review",
+    "name": "PR42N / OE-210 Package 02 city and facility capacity review",
     "status": "CANDIDATE_UNTIL_EXACT_COMMIT_EVIDENCE",
     "scope": [
-      "Restore approved city and facility inputs across local sessions with replayed history, conflict isolation, explicit approval and a checksum-bound recovery file.",
-      "Link the PWA and static catalog to an optional project viewer with explicit browser storage, revision comparison, offline HTML and profile transfer. Keep all PWA and annex budgets.",
-      "Require 119 local Studio tests, 70 browser tasks, 99 layout observations and 24 screenshots, plus 19 catalog tasks with nine additional viewer layouts and live comparison of all eight annex files. Native Windows, CI and live verification remain pending."
+      "Edit six city assumptions and 17 facility values together. Keep approval, source, history, undo and redo on the same revision.",
+      "Inspect all 21 two-site choices and the fixed-share annual demand screen. Check both downloads against the project and facility profile. Compare source and facility values on the hosted and offline viewer.",
+      "On Windows, retain a timed-out DevTools launch and allow one fresh startup before the first check. Require 128 Studio tests, 76 browser tasks, 108 layout observations and 27 screenshots, plus the existing 19 catalog tasks with nine project viewer layouts. Windows, exact CI and live verification remain pending."
     ],
-    "next": "After exact PR42M acceptance, continue Package 02 with measured capacity recovery, shared editing across labs and remaining numerical boundaries. Then continue the integrated facility network. External scientific review remains open."
+    "next": "After exact acceptance, extend shared revision editing to upstream routing and more facility destinations. Recover further startup and annex space before adding larger browser features. External review remains open."
   },
   "scientific": {
     "reference": "OPEN_REFERENCE_DISCREPANCY",

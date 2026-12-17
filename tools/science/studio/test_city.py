@@ -292,3 +292,114 @@ process.stdout.write(await encodeWteArchive(wteProjectVectors().find(x=>x.id==='
         with self.assertRaises(ValueError):
             self.call('save-copy',**self.key,approved=True)
         self.assertEqual(self.backup(),self.backup())
+
+    def joint(self, v, *, city=None, raw=None, source='Pilot input', note='Projection A', **extra):
+        draft=v['facility'] or json.loads(self.raw)['draft']
+        return self.call('joint',**self.key,fields={**v['fields'],**(city or {})},note=note,
+                         raw={**draft['raw'],**(raw or {})},source=source,**extra)
+
+    def test_combined_preview_is_atomic(self):
+        a=self.rural()
+        old=deepcopy(self.d.books)
+        p=self.joint(a,city={'baseWasteRate':'1,25'},raw={'price':'5,25'})
+        self.assertEqual(old,self.d.books)
+        self.call('cancel',ticket=p['ticket'])
+        self.assertEqual(old,self.d.books)
+        v=self.apply(self.joint(a,city={'baseWasteRate':'1,25'},raw={'price':'5,25'}))
+        self.assertEqual(v['doc']['revision'],a['doc']['revision']+1)
+        self.assertEqual(v['facility']['kind'],'declared')
+        self.assertEqual(v['facility']['raw']['price'],'5.25')
+        self.assertEqual(v['doc']['parameters']['baseWasteRate']['value'],1.25)
+        self.assertEqual(v['screen']['profileHash'],digest(v['profile'].encode()))
+        with self.assertRaisesRegex(ValueError,'synthetic'):
+            self.call('send',**self.key)
+
+    def test_joint_invalid_digits_and_limits(self):
+        a=self.rural()
+        old=deepcopy(self.d.books)
+        for key,value in [('directCapacity','0'),('sortCapacity',''),('directKm','100001'),
+                          ('directCapital','-1'),('sortFixed','NaN'),('landfill','1e-999'),
+                          ('sortVariable','0x2'),('directVariable','4,1.3'),('years','2.5'),
+                          ('years','101'),('yield','100,01'),('discount','1.'),('price','1e-13'),
+                          ('price','3'*257),('budget',True),('extra','0')]:
+            with self.subTest(key=key,value=value), self.assertRaises(ValueError):
+                self.joint(a,raw={key:value})
+        self.assertEqual(old,self.d.books)
+        self.assertFalse(self.d.pending and any('view' in item for item in self.d.pending.values()))
+
+    def test_joint_reject_injection_or_missing_source(self):
+        a=self.rural()
+        for extra in [dict(kind='synthetic'),dict(source='  '),dict(screen={}),
+                      dict(source='a\nb'),dict(note='',city={'basePopulation':'10'})]:
+            with self.assertRaises(ValueError):
+                self.joint(a,**extra)
+        self.assertIsNone(self.d.current(**dict(key=self.key['id'],revision=self.key['revision']))['current']['facility'])
+
+    def test_joint_conflict_and_historical_link(self):
+        self.rural()
+        a=self.apply(self.call('teach',**self.key))
+        self.call('send',**self.key)
+        p=self.joint(a,raw={'budget':'0'})
+        v=self.apply(self.joint(a,raw={'discount':'0'}))
+        self.assertEqual(v['facility']['kind'],'synthetic')
+        with self.assertRaisesRegex(ValueError,'conflict'):
+            self.apply(p)
+        with self.assertRaisesRegex(ValueError,'conflict'):
+            self.d.linked()
+        with self.assertRaisesRegex(ValueError,'unchanged'):
+            self.joint(v)
+
+    def test_capacity_binding_and_revision_replay(self):
+        a=self.rural()
+        v=self.apply(self.joint(a,raw={'budget':'0'}))
+        s=v['screen']
+        self.assertIsNone(s['plan'])
+        self.assertIsNone(s['study']['chosen'])
+        self.assertEqual(s['study']['years'],[])
+        self.assertEqual(len(s['study']['options']),21)
+        for row in s['study']['options']:
+            self.assertEqual(row['status'],'budget')
+            self.assertNotIn('cost',row)
+        u=self.call('undo',**self.key)['view']
+        self.assertIsNone(u['facility'])
+        redo=self.call('redo',id=u['doc']['id'],revision=u['doc']['revision'])['view']
+        self.assertEqual(redo['screen']['study'],s['study'])
+        self.assertNotEqual(redo['screen']['profileHash'],s['profileHash'])
+
+    def test_capacity_growth_and_grid_costs(self):
+        a=self.rural()
+        v=self.apply(self.joint(a,city={'basePopulation':'10000','baseWasteRate':'1,25',
+          'annualPopulationGrowth':'5','designYear':'2031'},raw={'directCapacity':'8','sortCapacity':'12',
+          'sortCapital':'5000','sortFixed':'100','directVariable':'5','landfill':'9','price':'5,25','yield':'50'}))
+        s=v['screen']['study']
+        self.assertEqual([p['directLots'] for p in s['options'] if p['status']=='ok'],list(range(2,8)))
+        self.assertEqual(s['chosen'],7)
+        self.assertEqual(s['firstLimit'],2032)
+        self.assertEqual(s['years'][1]['limits'],['landfill'])
+        self.assertEqual(len(s['years'][-1]['limits']),3)
+        for i,r in enumerate(s['years'],1):
+            self.assertAlmostEqual(r['load'],12.5*1.05**i)
+            self.assertAlmostEqual(r['landfill']+r['product'],r['load'])
+        self.assertAlmostEqual(s['options'][7]['sales'],13.125*.65*.5*365*5.25)
+
+    def test_capacity_zero_daily_does_not_issue_plan(self):
+        v=self.apply(self.joint(self.rural(),city={'basePopulation':'0'}))
+        self.assertIsNone(v['screen'])
+        self.assertTrue(v['profile'])
+
+    def test_capacity_approved_copy_recomputes_only_inputs(self):
+        v=self.apply(self.joint(self.rural(),raw={'yield':'0','freight':'0','discount':'0'}))
+        raw=self.backup()
+        self.assertNotIn(b'"screen"',raw)
+        copy=self.apply(self.call('restore-copy',data=b64(raw)))
+        self.assertNotEqual(copy['doc']['id'],v['doc']['id'])
+        self.assertEqual(copy['screen']['study'],v['screen']['study'])
+        self.assertNotEqual(copy['screen']['profileHash'],v['screen']['profileHash'])
+
+    def test_startup_guard(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            check = subprocess.run(['node','--import','./tools/connect/deny_net.mjs',
+                                    'tools/science/studio/startup_checks.mjs',tmp],
+                                   cwd=ROOT,capture_output=True,text=True,timeout=30)
+            self.assertEqual(check.returncode,0,check.stderr)
+            self.assertEqual(check.stdout.strip(),'12 startup policies verified')

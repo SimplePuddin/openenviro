@@ -1,4 +1,5 @@
 /** Local city adapter. Only core readers may open a project or issue derived values. */
+import {facilityEdit,capacityStudy} from './capacity.mjs'
 import {readFileSync} from 'node:fs'
 import {createHash} from 'node:crypto'
 import {PROJECT_PARAMETERS as specs, PROJECT_PARAMETER_KEYS as keys} from '../../../packages/core/src/projectContracts.ts'
@@ -109,6 +110,19 @@ async function main(q){
     if(q.op==='edit'){
       previous=replayKernelProject(doc)
       doc=edited(doc,q.fields,q.note)
+    }else if(q.op==='joint'){
+      previous=replayKernelProject(doc)
+      const next=facilityEdit(doc,facility,q)
+      const prior=fields(doc)
+      const cityChanged=Object.keys(prior).some(k=>prior[k]!==q.fields[k])
+      if(cityChanged) doc=edited(doc,q.fields,q.note)
+      else {
+        check(Object.keys(prior).length===Object.keys(q.fields).length,'fields')
+        check(!facility||facility.source!==next.source||
+          Object.keys(next.raw).some(k=>next.raw[k]!==facility.raw[k]),'unchanged')
+        doc=parseProjectDocument({...doc,revision:doc.revision+1})
+      }
+      facility=next
     }else if(q.op==='fork')doc=forkProjectDocument(doc,q.id)
     else if(q.op==='restore')doc=parseProjectDocument({...doc,revision:q.revision})
     else check(q.op==='review'||q.op==='facility','action')
@@ -125,7 +139,7 @@ async function main(q){
     if(row.dailyGenerated>0&&row.dailyGenerated<=1e6){
       const {grid,projectDigest}=await solveFacility(doc,facility)
       const best=grid.frontier.reduce((best,p)=>!best||p.npCost<best.npCost?p:best,null)
-      view.screen={projectDigest,enumerated:grid.enumerated,feasible:grid.feasible,
+      view.screen={study:capacityStudy(grid,run,best),profileHash:sha(view.profile),projectDigest,enumerated:grid.enumerated,feasible:grid.feasible,
         plan:best?{cost:best.npCost,wet:best.wetTDay,annualOpex:best.annualOpex,capex:best.capex}:null}
     }
   }

@@ -96,7 +96,7 @@ function financeSetup(run,query,example=false){
  const q={technology:'portfolio-finance',design,life,markets,stress:{},priceYear:run.priceYear,kind:'DECLARED',acknowledged:false};
  if(example){
   Object.assign(q,{kind:'SYNTHETIC',source:'Teaching case',currency:'EUR',fxEUR:1,fxSource:'EUR',inflation:.02,gateEURt:0,stress:{price:.1,demand:.5,yield:.75}});
-  const k=Object.hasOwn(markets,'gasification.rawGas')?'gasification.rawGas':Object.keys(markets)[0];
+  const k=Object.prototype.hasOwnProperty.call(markets,'gasification.rawGas')?'gasification.rawGas':Object.keys(markets)[0];
   if(k)markets[k]={buyer:'Teaching buyer',quality:'Declared feedstock',source:'Teaching quote',price:200,annualLimit:1000,qualified:1,internal:0,deliveryEUR:0,bufferShare:0,bufferEUR:0,growth:0};
  }
  Object.assign(financeState(run),{q,out:null,open:true,ack:false});
@@ -124,8 +124,7 @@ function renderFinance(parent,run){
   readers.push(()=>{
    const str=e.value.trim(),token=str.replace(',','.'),v=Number(token);
    const bad=text?(!str||(key==='currency'&&!/^[A-Z]{3}$/.test(str))):
-    (!/^[+-]?(?:\d+(?:\.\d*)?|\.\d+)(?:e[+-]?\d+)?$/i.test(token)||!Number.isFinite(v)||
-     (v===0&&/[1-9]/.test(token.split(/e/i)[0]))||(v!==0&&Math.abs(v)<1e-12)||
+    (!completeStudioNumber(token)||(v!==0&&Math.abs(v)<1e-12)||
      (key==='lastYear'&&(!Number.isInteger(v)||v<run.plans[0].annual[0].year||v>run.plans[0].annual.at(-1).year))||
      (['internal','qualified','bufferShare'].includes(key)&&v>1)||
      (key==='inflation'?(v<-.2||v>.5):key==='growth'?(v< -1||v>.5):v<0)||

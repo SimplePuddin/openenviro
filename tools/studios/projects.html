@@ -1,4 +1,4 @@
-<!doctype html><html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-mHScmXO/QtL4RiOet61NIBNiBQNzsRshlz/zpIAmfas='; style-src 'unsafe-inline'; base-uri 'none'; form-action 'none'"><title>OpenEnviro · Project files</title>
+<!doctype html><html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-S/IXIbJFgQGSrXAcIdDZPWdKoSKqffXyHX1Ft+KXl80='; style-src 'unsafe-inline'; base-uri 'none'; form-action 'none'"><title>OpenEnviro · Project files</title>
 <style>*{box-sizing:border-box}body{font:16px/1.5 system-ui,Arial,sans-serif;margin:auto;max-width:60rem;padding:4%;background:#f0f6f4;color:#123c37;overflow-wrap:anywhere}a,small{--accent:#12634e;color:#12634e}article{background:white;border:1px solid #bad3c9;border-radius:16px;padding:16px}.primary{color:white;background:#12634e}a{display:inline-block;padding:11px 0;min-height:44px}button{font-weight:bold}#tag{color:#12634e;font-weight:bold}#preview{margin-top:15px}h1{line-height:1.2}:root{--accent:#12634e;--line:#9dbbb4}
 #vault .sides,#vault .fact{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px}
 #vault .fact{padding:12px 0;border-top:1px solid var(--line)}
@@ -43,7 +43,7 @@ const $=id=>document.getElementById(id);
 const labels={
 offline:'Save offline HTML|Çevrimdışı HTML indir|Offline-HTML speichern',
 'project-heading':'Project files|Proje dosyaları|Projektdateien',
-intro:'In Scientific Studio, save a recovery file. Review its inputs here and download it to resume work on another computer.|Scientific Studio’da kurtarma dosyası indir. Girdileri burada incele, başka bilgisayarda devam etmek için dosyayı indir.|In Scientific Studio eine Sicherung speichern. Hier Eingaben prüfen und die Datei zur Weiterarbeit herunterladen.',
+intro:'Compare Scientific Studio backups here.|Scientific Studio dosyandaki sürümleri karşılaştır.|Versionen der Studio-Sicherung vergleichen.',
 pick:'1 · Choose .oecity (≤ 1 MiB)|1 · .oecity seç (≤ 1 MiB)|1 · .oecity wählen (≤ 1 MiB)',
 check:'Preview inputs|Girdileri incele|Eingaben ansehen',
 help:'No uploads. Browser copies are unencrypted and can be cleared. Keep your file.|Yükleme yok. Tarayıcı kopyaları şifresizdir ve silinebilir. Dosyanı sakla.|Kein Upload. Browserkopien sind unverschlüsselt und können verloren gehen. Original behalten.',
@@ -53,7 +53,7 @@ open:'Open|Aç|Öffnen',remove:'Delete|Sil|Löschen',sure:'Delete the selected b
 erase:'Delete copy|Kopyayı sil|Kopie löschen',cancel:'Cancel|İptal|Abbrechen',
 tag:'2 · Input preview only|2 · Girdi önizlemesi|2 · Eingabevorschau',
 history:'Compare current inputs with|Güncel girdileri karşılaştır|Aktuelle Eingaben vergleichen mit',
-review:'Checksum checked. Reopen the full file in Scientific Studio for validation and calculation. The profile contains only the current inputs for Decision Studio.|Sağlama toplamı eşleşti. Doğrulama ve hesap için dosyayı Scientific Studio’da yeniden aç. Profil, Decision Studio için yalnızca güncel girdileri içerir.|Prüfsumme stimmt. Zur Prüfung und Berechnung in Scientific Studio öffnen. Das Profil enthält nur aktuelle Eingaben für Decision Studio.',
+review:'Checksum matched. Validate and calculate in Scientific Studio. Profile exports current inputs only.|Sağlama toplamı eşleşti. Kontrol ve hesap için Scientific Studio’yu aç. Profil yalnızca güncel girdileri taşır.|Prüfsumme stimmt. In Scientific Studio prüfen und rechnen. Profil nur mit aktuellen Eingaben.',
 keep:'Save in browser|Tarayıcıda sakla|Im Browser speichern',export:'Download .oecity|.oecity indir|.oecity herunterladen',
 profile:'Download profile|Profili indir|Profil herunterladen',clear:'Close preview|Önizlemeyi kapat|Vorschau schließen'
 };
@@ -82,6 +82,7 @@ const show=k=>{$('notice').dataset.code=k;text('notice',k?tr(msg[k]):'')};
 const check=x=>{if(!x)throw Error()};
 const sum=async b=>Array.from(new Uint8Array(await crypto.subtle.digest('SHA-256',b)),n=>n.toString(16).padStart(2,'0')).join('');
 const fields=(o,s)=>check(o&&Object.keys(o).sort().join(' ')===s);
+const plant='budget directCapacity directCapital directFixed directKm directVariable discount freight landfill price sortCapacity sortCapital sortFixed sortKm sortVariable years yield';
 async function inspect(bytes){
 check(bytes instanceof Uint8Array&&bytes.length<=1048576&&bytes.length>75);
 const decode=b=>new TextDecoder('utf-8',{fatal:true,ignoreBOM:true}).decode(b);
@@ -125,7 +126,7 @@ for(const k of ['recyclingFraction','compostFractionOfResidual','compostRejectFr
 check(Number.isSafeInteger(v('basePopulation'))&&v('basePopulation')>=0&&v('baseWasteRate')>=0&&Number.isInteger(v('daysInYear'))&&v('daysInYear')>0&&v('daysInYear')<=366);
 if(row.facility!==null){
 fields(row.facility,'kind raw source');check(typeof row.facility.source==='string');
-fields(row.facility.raw,'budget directCapacity directCapital directFixed directKm directVariable discount freight landfill price sortCapacity sortCapital sortFixed sortKm sortVariable years yield');
+fields(row.facility.raw,plant);
 check(['synthetic','declared'].includes(row.facility.kind)&&Object.values(row.facility.raw).every(x=>typeof x==='string'&&x.length<=256))
 }
 }
@@ -142,18 +143,32 @@ rows.forEach((r,i)=>select.add(new Option(tr(!i?msg.now:i<=n?msg.past:msg.future
 select.value=String(index);
 text('name',title);
 text('identity',doc.id+' · SHA-256 · '+key);
-text('source',[doc.location.city,doc.location.country,doc.model.id,facility&&facility.source].filter(Boolean).join(' · '));
+text('source',[doc.location.city,doc.location.country,doc.model.id].filter(Boolean).join(' · '));
 $('profile').hidden=!facility;
 const facts=$('facts');facts.textContent='';
 for(const k of Object.keys(names)){
 const a=ref.doc.parameters[k],b=doc.parameters[k];
 const value=p=>k.endsWith('Year')?String(p.value):p.value.toLocaleString($('vl').value,{style:names[k].includes('%')?'percent':'decimal',maximumSignificantDigits:17});
-const row=document.createElement('div'),v=document.createElement('b'),s=document.createElement('small');
-row.className='fact';
-v.textContent=(index&&a.value!==b.value?value(a)+' → ':'')+value(b);
-s.textContent=b.source+' · '+b.sourceId;
-v.append(s);row.append(tr(names[k]),v);facts.append(row)
+fact(tr(names[k]),value(a),value(b),b.source+' · '+b.sourceId)
 }
+function fact(label,a,b,source){
+const row=document.createElement('div'),v=document.createElement('b');
+row.className='fact';
+v.textContent=(index&&a!==b?a+' → ':'')+b;
+if(source){
+const s=document.createElement('small');s.textContent=source;v.append(s)
+}
+row.append(label,v);facts.append(row)
+}
+const old=ref.facility;
+if(!facility&&!old)return;
+const from=f=>f?f.kind+' · '+f.source:'—';
+fact(tr('Facility|Tesis|Anlage'),from(old),from(facility));
+const labels=tr('Investment limit,Direct capacity,Direct investment,Direct fixed,Direct haul,Direct variable,Discount,Freight,Total landfill,Product price,Sorting capacity,Sorting investment,Sorting fixed,Sorting haul,Sorting variable,Cost years,Sorting yield|Yatırım sınırı,Depolama kapasitesi,Depolama yatırımı,Depolama sabit gideri,Depolama mesafesi,Depolama birim gideri,İskonto,Taşıma,Toplam depolama sınırı,Ürün fiyatı,Ayırma kapasitesi,Ayırma yatırımı,Ayırma sabit gideri,Ayırma mesafesi,Ayırma birim gideri,Maliyet dönemi (yıl),Ayırma verimi|Budget,Direktkapazität,Direktinvestition,Direkt fix,Direktstrecke,Direkt variabel,Zins,Fracht,Deponie gesamt,Produktpreis,Sortierkapazität,Sortierinvestition,Sortierung fix,Sortierstrecke,Sortierung variabel,Kostenjahre,Sortierausbeute').split(',');
+plant.split(' ').forEach((k,i)=>{
+const get=f=>f?f.raw[k]||'∅':'—';
+fact(labels[i]+' '+['€','t/d','€','€/a','km','€/t','%','€/(t·km)','t/d','€/t','t/d','€','€/a','km','€/t','','%'][i],get(old),get(facility))
+})
 }
 function storage(op,key){
 return new Promise((ok,no)=>{

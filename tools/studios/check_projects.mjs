@@ -61,6 +61,8 @@ export async function checkProjects({evaluate,send,until,viewport,screenshot,pas
           compared:document.querySelector('#facts b').textContent.includes('→'),controls:els.length}
       })()`)
       assert.ok(item.language===language&&item.width===width&&item.clientWidth>0&&item.scrollWidth<=item.clientWidth&&item.minHeight>=44&&!item.labels&&item.compared&&item.controls>=11,JSON.stringify(item))
+      const cells=await evaluate('[...document.querySelectorAll("#facts b")].map(x=>x.textContent).slice(12)')
+      assert.deepEqual(cells,['— → '+facility.kind+' · '+facility.source,...Object.keys(facility.raw).sort().map(k=>'— → '+facility.raw[k])])
       layouts.push(item)
       if(language==='tr'&&width!==768){
         await evaluate('document.getElementById("preview").scrollIntoView()')
@@ -97,6 +99,15 @@ export async function checkProjects({evaluate,send,until,viewport,screenshot,pas
   await file('offline.oecity',copy)
   await wait('document.getElementById("notice").dataset.code==="ready"')
   assert.ok(await evaluate('document.getElementById("identity").textContent.includes("'+sha(copy)+'")&&document.getElementById("facts").textContent.includes("2030")'))
+  const prior={...facility,source:'<span>source</span>',raw:{...facility.raw,price:'0.125'}}
+  const history=serializeProjectJson({current:{doc,facility},past:[{doc:base,facility:prior}],future:[]}).trimEnd()
+  await click('clear')
+  await file('history.oecity',Buffer.from('OE-CITY/1\n'+sha(Buffer.from(history))+'\n'+history))
+  await wait('document.getElementById("notice").dataset.code==="ready"')
+  await evaluate('document.getElementById("revision").selectedIndex=1;document.getElementById("revision").dispatchEvent(new Event("change"))')
+  const changed=await evaluate('[...document.querySelectorAll("#facts b")].slice(12).map(x=>x.textContent).filter(x=>x.includes("→"))')
+  assert.deepEqual(changed,[prior.kind+' · '+prior.source+' → '+facility.kind+' · '+facility.source,'0.125 → '+facility.raw.price])
+  assert.ok(await evaluate('!document.querySelector("#facts span")'))
   assert.equal(requests.length,fileStart)
   pass('Downloaded project viewer opens an explicit recovery file without HTTP requests')
   await send('Page.navigate',{url:catalogUrl})

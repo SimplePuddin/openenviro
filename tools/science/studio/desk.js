@@ -44,7 +44,7 @@ if(updates)updates.onmessage=({data})=>{
   if(linked?.id===data.id&&linked.revision<data.revision){invalidate();linked=null;}
   if(current()?.doc.id!==data.id||current().doc.revision>=data.revision)return;
   if(page==='project')home().then(()=>problem(Error('conflict'))).catch(problem);
-  else if(page==='edit'||page==='preview')problem(Error('conflict'));
+  else if(page==='edit'||page==='preview'||page==='joint')problem(Error('conflict'));
 };
 function save(){
   try{sessionStorage.setItem(storeKey,JSON.stringify({raw,note,seed:seed?.ticket,source:current()?key():null,step,mode,goal}));}catch{message(tr('Tab storage unavailable.','Sekme kaydı kullanılamıyor.','Tab-Speicher nicht verfügbar.'),true);}
@@ -71,6 +71,12 @@ function problem(e){
     HORIZON:tr('Up to 200 years.','En çok 200 yıl.','Bis zu 200 Jahre.')
   }[code]||e.message;
   const field=code==='ORDER'?'designYear':k;
+  if(page==='joint'&&$('city-joint-'+field)){
+    const input=$('city-joint-'+field);
+    input.setAttribute('aria-invalid','true');
+    input.focus();input.scrollIntoView({block:'center'});
+    message(caption(field)+' · '+why,true);return;
+  }
   if(page==='edit'&&names[field]){
     error=field;search='';step=groups.findIndex(g=>g[1].includes(field));draw(false);
     const input=$('city-'+field);input.setAttribute('aria-invalid','true');
@@ -91,6 +97,9 @@ async function home(){
 }
 function select(s){
   updates?.postMessage({id:s.view.doc.id,revision:s.view.doc.revision});
+  if(preview?.from==='joint'&&current()&&s.view.doc.id===current().doc.id&&s.view.doc.revision===current().doc.revision+1){
+    drafts.delete(versionId(current()));joint=null;
+  }
   state=s;recent=s.recent;compare=null;preview=null;clearDraft();page='project';
   if(linked&&linked.id===s.view.doc.id&&linked.revision!==s.view.doc.revision){
     invalidate();linked=null;
@@ -239,10 +248,200 @@ function metrics(v,prior){
     pair(label('basePopulation'),number(x.population)));
   return a;
 }
-function facility(v){
+const facilityMeta={
+  directCapacity:['Direct capacity','Doğrudan depolama kapasitesi','Direktkapazität','t/d'],
+  sortCapacity:['Sorting capacity','Ayırma kapasitesi','Sortierkapazität','t/d'],
+  directCapital:['Direct investment','Depolama yatırımı','Direktinvestition','EUR'],
+  sortCapital:['Sorting investment','Ayırma yatırımı','Sortierinvestition','EUR'],
+  directFixed:['Direct fixed cost','Depolama sabit gideri','Fixkosten Deponie','EUR/a'],
+  sortFixed:['Sorting fixed cost','Ayırma sabit gideri','Fixkosten Sortierung','EUR/a'],
+  directVariable:['Direct variable cost','Depolama birim gideri','Variable Kosten Deponie','EUR/t'],
+  sortVariable:['Sorting variable cost','Ayırma birim gideri','Variable Kosten Sortierung','EUR/t'],
+  directKm:['Direct haul','Depolama mesafesi','Direktstrecke','km'],
+  sortKm:['Haul to sorting','Ayırma mesafesi','Sortierstrecke','km'],
+  freight:['Freight rate','Taşıma bedeli','Frachttarif','EUR/(t·km)'],
+  yield:['Sorting yield','Ayırma verimi','Sortierausbeute','%'],
+  price:['Product price','Ürün satış fiyatı','Produktpreis','EUR/t'],
+  budget:['Investment ceiling','Yatırım sınırı','Investitionsgrenze','EUR'],
+  landfill:['Total landfill limit','Toplam depolama sınırı','Deponiegrenze','t/d'],
+  years:['Cost horizon','Maliyet dönemi','Kostenzeitraum','a'],
+  discount:['Real discount rate','Reel iskonto oranı','Realer Diskontsatz','%'],
+  source:['Facility data source','Tesis verilerinin kaynağı','Quelle der Anlagendaten']
+};
+const jointKeys=Object.keys(facilityMeta);
+const cityKeys=['basePopulation','baseWasteRate','annualPopulationGrowth','annualWasteRateGrowth','designYear','daysInYear','note'];
+const caption=k=>facilityMeta[k]?tr(...facilityMeta[k].slice(0,3)):label(k);
+const symbol=k=>facilityMeta[k]?(facilityMeta[k][3]==='t/d'?dt():facilityMeta[k][3]??''):unit(k);
+const provenance=kind=>kind==='synthetic'?tr('Synthetic example','Sentetik örnek','Synthetisches Beispiel'):tr('User declaration','Kullanıcı beyanı','Eigene Angaben');
+let joint=null;
+const drafts=new Map();
+const versionId=v=>v.doc.id+'@'+v.doc.revision;
+function beginJoint(v){
+  const id=versionId(v);
+  joint=drafts.get(id)??Object.fromEntries([...cityKeys,...jointKeys].map(k=>
+    [k,v.fields[k]??v.facility?.raw[k]??(k==='source'?v.facility?.source:'')??'']));
+  page='joint';draw();
+}
+function jointEditor(){
+  const v=current(),id=versionId(v);
+  const heading=title(tr('City and facility inputs','Şehir ve tesis girdileri','Stadt- und Anlagendaten'));
+  root.append(btn('back',tr('Back to project','Projeye dön','Zum Projekt'),()=>{page='project';draw();}),
+    heading,small(short(v.doc)));
+  const panel=(name,keys)=>{
+    const area=box(h(name)),form=ui('div','joint-grid');
+    for(const k of keys){
+      const e=el('input'),text=k==='note'||k==='source';
+      e.id='city-joint-'+k;e.type='text';e.inputMode=text?'text':'decimal';
+      e.maxLength=text?(k==='source'?200:120):256;
+      e.value=joint[k];e.autocomplete='off';e.required=k!=='note';
+      e.setAttribute('aria-describedby','city-message');
+      e.oninput=()=>{
+        joint[k]=e.value;drafts.set(id,joint);
+        e.removeAttribute('aria-invalid');message('');
+      };
+      const field=ui('label',text?'joint-wide':'',caption(k)+(symbol(k)?' · '+symbol(k):''),e);
+      if(k==='note')field.append(small(tr('Required for city changes.','Şehir değişirse gerekli.','Bei Stadtänderungen erforderlich.')));
+      form.append(field);
+    }
+    area.append(form);return area;
+  };
+  const feed=panel(tr('1   City demand','1   Şehir yükü','1   Abfallaufkommen'),cityKeys);
+  const sites=panel(tr('2   Two destinations','2   İki hedef','2   Zwei Ziele'),jointKeys.slice(0,10));
+  const prices=panel(tr('3   Limits and costs','3   Sınırlar ve maliyetler','3   Grenzen und Kosten'),jointKeys.slice(10));
+  const summary=box(h(provenance(v.facility?.kind)),
+    p(tr('Enter a period or comma for decimals. Do not group thousands. Enter zero explicitly.',
+      'Ondalık için nokta veya virgül kullan. Binlik ayırıcı ekleme. Sıfır değerlerini yaz.',
+      'Punkt oder Komma als Dezimalzeichen. Keine Tausendertrennung. Null ausdrücklich eingeben.')),
+    p(tr('The design day uses all generated waste. The city recycling and compost shares are a separate balance.',
+      'Tasarım gününde oluşan atığın tamamı kullanılır. Şehrin geri dönüşüm ve kompost payları ayrı bir dengedir.',
+      'Grundlage ist das gesamte Tagesaufkommen. Recycling und Kompostierung der Stadt sind eine eigene Bilanz.')),
+    pair(tr('Approved load','Onaylı yük','Freigegebene Menge'),number(v.row.dailyGenerated)+' '+dt()),
+    small(tr('Capacity must be positive. Yield and discount are 0–100%. Choose 1–100 whole cost years.',
+      'Kapasite pozitif olmalı. Verim ve iskonto %0–100, maliyet dönemi 1–100 tam yıl.',
+      'Positive Kapazität. Ausbeute und Diskontsatz 0–100 %. Kostenzeitraum 1–100 volle Jahre.')));
+  const action=btn('joint-preview',tr('Review both changes','İki bölümü birlikte incele','Beide Bereiche prüfen'),()=>{
+    const fields={...v.fields};
+    for(const k of cityKeys)if(k!=='note')fields[k]=joint[k];
+    return stage({op:'joint',...key(),fields,note:joint.note,source:joint.source,
+      raw:Object.fromEntries(jointKeys.slice(0,-1).map(k=>[k,joint[k]]))});
+  },'');
+  const cancel=btn('joint-discard',tr('Discard draft','Taslağı sil','Entwurf verwerfen'),()=>{
+    drafts.delete(id);joint=null;page='project';draw();
+  });
+  root.append(ui('div','desk-columns',ui('div','',feed,sites),ui('div','',summary,prices)),
+    ui('div','desk-row desk-controls',action,cancel));
+}
+function facilityDiff(v,prior){
+  const boxEl=box(h(tr('Facility changes','Tesis değişiklikleri','Anlagenänderungen')));
+  const a=v.facility,b=prior?.facility;
+  if(!a)return null;
+  const before={...b?.raw,source:b?.source},after={...a.raw,source:a.source};
+  for(const k of jointKeys)if(after[k]!==before[k])
+    boxEl.append(pair(caption(k),(before[k]??'—')+' → '+after[k]+' '+symbol(k)));
+  if(v.screen?.plan&&prior?.screen?.plan){
+    const sameBasis=v.row.year===prior.row.year&&['discount','years'].every(k=>Number(a.raw[k])===Number(b.raw[k]))&&v.fields.daysInYear===prior.fields.daysInYear;
+    const delta=v.screen.plan.cost-prior.screen.plan.cost;
+    if(sameBasis)boxEl.append(pair(tr('Change in present cost','Bugünkü maliyet farkı','Änderung des Kostenbarwerts'),(delta>0?'+':'')+number(delta)+' EUR'));
+    else boxEl.append(p(tr('Different periods, price years or discounts. Compare costs separately.',
+      'Dönem, fiyat yılı veya iskonto farklı. Maliyetleri ayrı değerlendir.',
+      'Andere Zeitbasis, Preisjahre oder Zinssätze. Kosten getrennt prüfen.')));
+  }
+  return boxEl.children.length>1?boxEl:null;
+}
+function statusName(status){
+  return ({
+    ok:tr('Within limits','Sınırlar içinde','Zulässig'),
+    capacity:tr('Capacity exceeded','Kapasite aşıldı','Kapazität überschritten'),
+    budget:caption('budget'),landfill:caption('landfill'),
+    empty:tr('No feed','Girdi yok','Kein Zulauf'),
+    over:tr('Over limit','Sınır aşıldı','Grenze überschritten'),
+    outside:tr('Outside model range','Model aralığı dışında','Außerhalb des Modells')
+  })[status]??status;
+}
+function csvStudy(v,annual){
+  const study=v.screen.study;
+  const columns=annual?
+    ['year','feed_t_d','direct_t_d','sorting_t_d','product_t_d','landfill_t_d','direct_margin_t_d','sorting_margin_t_d','landfill_margin_t_d','status','limits']:
+    ['direct_pct','sorting_pct','status','direct_t_d','sorting_t_d','product_t_d','landfill_t_d','capex_eur','opex_eur_a','sales_eur_a','npc_eur','selected'];
+  const rows=annual?study.years.map(r=>[r.year,r.load,r.direct,r.sorting,r.product,r.landfill,r.directMargin,r.sortMargin,r.exitMargin,r.status,r.limits.join('|')]):
+    study.options.map(r=>[r.directLots*5,r.sortLots*5,r.status,r.direct,r.sorting,r.product,r.landfill,r.capex,r.opex,r.sales,r.cost,Number(r.directLots===study.chosen)]);
+  const meta=['revision','design_year','cost_years','discount_pct','city_sha256','profile_sha256'];
+  const raw=[columns.concat(meta),...rows.map(r=>r.concat(v.doc.revision,v.row.year,Number(v.facility.raw.years),Number(v.facility.raw.discount),v.archiveHash,v.screen.profileHash))];
+  const link=el('a');link.download=annual?'OpenEnviro_Capacity.csv':'OpenEnviro_Allocations.csv';
+  link.href=URL.createObjectURL(new Blob([raw.map(r=>r.join(',')).join('\r\n')+'\r\n'],{type:'text/csv;charset=utf-8'}));
+  document.body.append(link);link.click();link.remove();setTimeout(()=>URL.revokeObjectURL(link.href),30000);message('');
+}
+function capacityPanel(v,approved){
+  const {options,years,chosen,firstLimit}=v.screen.study;
+  const panel=box(h(tr('Where can the waste go?','Atık nereye gidebilir?','Wohin mit dem Abfall?')));
+  panel.id='city-capacity';
+  const feasible=options.filter(x=>x.status==='ok');
+  const summary=ui('div','joint-summary');
+  summary.append(pair(tr('Feasible splits','Uygun dağılım','Zulässige Varianten'),feasible.length+' / 21'));
+  const tally=new Map();
+  for(const o of options)if(o.status!=='ok')tally.set(o.status,(tally.get(o.status)??0)+1);
+  for(const [code,count] of tally)summary.append(pair(statusName(code),String(count)));
+  panel.append(summary,small(tr('First blocking condition for each split. The lowest present cost uses constant design-day flows and sales at the stated price.',
+    'Her dağılımın ilk engeli gösterilir. En düşük bugünkü maliyet, sabit tasarım günü yükü ve beyan edilen satış fiyatıyla hesaplanır.',
+    'Erster Ablehnungsgrund je Aufteilung. Niedrigster Kostenbarwert bei konstanten Auslegungsmengen und angegebenem Verkaufspreis.')));
+  if(chosen!==null){
+    const o=options[chosen];
+    const bar=svg('svg',{viewBox:'0 0 400 19','aria-hidden':'true',class:'joint-bar'});
+    bar.append(svg('rect',{width:400,height:19,rx:5,fill:'#9cbcbc'}),svg('rect',{width:chosen*20,height:19,rx:4,fill:'#136451'}));
+    panel.append(bar,ui('div','desk-caption',
+      el('strong',tr('Direct','Doğrudan','Direkt')+' '+chosen*5+'%'),
+      el('strong',tr('Sorting','Ayırma','Sortierung')+' '+o.sortLots*5+'%')));
+    for(const [name,value,u] of [
+      [tr('Product','Ürün','Produkt'),o.product,dt()],
+      [tr('Operating cost','İşletme gideri','Betriebskosten'),o.opex,'EUR/a'],
+      [tr('Product sales','Ürün satışı','Produktumsatz'),o.sales,'EUR/a']
+    ])panel.append(pair(name,number(value)+' '+u));
+    const first=years.find(r=>r.year===firstLimit);
+    const unknown=years.filter(r=>r.status==='outside');
+    const note=ui('div',first||unknown.length?'desk-warning':'desk-changes');
+    note.id='city-first-limit';
+    note.append(el('strong',first?tr('First limit exceeded','İlk sınır aşımı','Erste Überschreitung')+' · '+first.year:
+      tr('No overload in covered years','Kapsanan yıllarda aşım yok','Keine Überlastung in den geprüften Jahren')));
+    if(first)for(const k of first.limits){
+      const margin=first[{directCapacity:'directMargin',sortCapacity:'sortMargin',landfill:'exitMargin'}[k]];
+      note.append(pair(caption(k),'+'+number(-margin)+' '+dt()));
+    }
+    if(unknown.length)note.append(p(statusName('outside')+' · '+unknown.map(x=>x.year).join(', ')));
+    panel.append(h(tr('Capacity over time','Yıllara göre kapasite','Kapazität im Zeitverlauf')),note,
+      p(tr('Same split each year. Negative margins show extra capacity needed. This demand check does not update costs or approve a plan.',
+        'Dağılım her yıl sabit. Eksi marjlar ek kapasite ihtiyacıdır. Bu yük kontrolü maliyetleri güncellemez veya plan onaylamaz.',
+        'Gleiche Anteile pro Jahr. Negative Reserven zeigen Zusatzbedarf. Diese Lastprüfung ändert keine Kosten und erteilt keine Freigabe.')));
+    const trend=svg('svg',{viewBox:'0 0 400 100',role:'img','aria-label':tr('Annual daily load','Yıllık günlük yük','Tageslast nach Jahr')});
+    trend.classList.add('joint-trend');
+    const peak=Math.max(...years.map(r=>r.load)),w=400/years.length;
+    years.forEach((r,i)=>{
+      const height=94*(r.load/peak);
+      const mark=svg('rect',{x:w*i,y:98-height,width:w*.82,height,fill:r.status==='over'?'#be541d':r.status==='outside'?'#6d737a':'#167b65'});
+      mark.append(svg('title',{},r.year+' · '+number(r.load)+' '+dt()+' · '+statusName(r.status)));trend.append(mark);
+    });
+    panel.append(trend,ui('div','desk-caption',small(String(years[0].year)),small(tr('Peak','Zirve','Spitze')+' '+number(peak)+' '+dt()),small(String(years.at(-1).year))));
+    const annual=ui('details','',el('summary',tr('Annual margins','Yıllık marjlar','Jährliche Reserven')+' · '+dt()));
+    annual.append(makeTable([unit('designYear'),tr('Load','Yük','Last'),tr('Direct','Doğrudan','Direkt'),tr('Sorting','Ayırma','Sortieren'),tr('Landfill','Depolama','Deponie'),tr('Status','Durum','Status')],
+      years.map(r=>[String(r.year),...['load','directMargin','sortMargin','exitMargin'].map(k=>number(r[k])),statusName(r.status)])));
+    panel.append(annual);
+  }
+  const table=ui('details','',el('summary',tr('All 21 splits','21 dağılımın tamamı','Alle 21 Varianten')));
+  table.append(makeTable([tr('Sorting','Ayırma','Sortieren'),'CAPEX · EUR','OPEX · EUR/a',tr('Sales','Satış','Erlös')+' · EUR/a',tr('Present cost','Bugünkü maliyet','Barwert')+' · EUR',tr('Status','Durum','Status')],
+    options.map(o=>[o.sortLots*5+'%',...['capex','opex','sales','cost'].map(k=>o.status==='ok'?number(o[k]):'—'),statusName(o.status)])));
+  panel.append(table);
+  if(approved){
+    const buttons=row(btn('splits-csv',tr('Splits CSV','Dağılım CSV','Varianten CSV'),()=>csvStudy(v,false)));
+    if(years.length)buttons.append(btn('years-csv',tr('Capacity CSV','Kapasite CSV','Kapazität CSV'),()=>csvStudy(v,true)));
+    panel.append(buttons);
+  }
+  return panel;
+}
+
+
+function facility(v,approved=false){
   if(!v.facility)return null;
   const a=box(h(tr('Facility screening','Tesis ön incelemesi','Anlagenvergleich')),
-    small(v.facility.kind+' · '+v.facility.source),p(tr('21 allocations of design-day waste. Separate from the city allocation.','Tasarım günü için 21 dağılım. Şehir dağılımından ayrı hesaplanır.','21 Aufteilungen am Auslegungstag. Getrennt von der Stadtbilanz.')));
+    small(provenance(v.facility.kind)+' · '+v.facility.source),p(tr('21 allocations of design-day waste. Separate from the city allocation.','Tasarım günü için 21 dağılım. Şehir dağılımından ayrı hesaplanır.','21 Aufteilungen am Auslegungstag. Getrennt von der Stadtbilanz.')));
   const plan=v.screen?.plan;
   if(v.series.length!==Number(v.facility.raw.years))a.append(el('p',tr('Screening years / city years','Ön inceleme yılı / şehir dönemi','Prüfjahre / Stadtjahre')+' · '+v.facility.raw.years+' / '+v.series.length,'desk-warning'));
   if(plan)a.append(pair(tr('Lowest present cost','En düşük bugünkü maliyet','Niedrigster Kostenbarwert'),number(plan.cost)+' EUR'),
@@ -252,8 +451,8 @@ function facility(v){
   const sizes=ui('details','',el('summary',tr('Facility inputs','Tesis girdileri','Anlagendaten')));
   const units={directCapacity:dt(),sortCapacity:dt(),directCapital:'EUR',sortCapital:'EUR',directFixed:'EUR/a',sortFixed:'EUR/a',
     directVariable:'EUR/t',sortVariable:'EUR/t',directKm:'km',sortKm:'km',freight:'EUR/(t·km)',yield:'%',price:'EUR/t',budget:'EUR',landfill:dt(),years:'a',discount:'%'};
-  for(const [k,value] of Object.entries(v.facility.raw))sizes.append(pair(k,value+' '+units[k]));
-  a.append(sizes);return a;
+  for(const [k,value] of Object.entries(v.facility.raw))sizes.append(pair(caption(k),value+' '+units[k]));
+  a.append(sizes);return v.screen?ui('div','',a,capacityPanel(v,approved)):a;
 }
 function changes(v,prior){
   const summary=box(h(tr('Review inputs','Girdileri incele','Eingaben prüfen')));
@@ -290,7 +489,11 @@ function review(){
     await apiDesk({op:'cancel',ticket:preview.ticket});page=preview.from;preview=null;draw();
   })));
   const left=ui('div','',action,changes(v,prior)),right=ui('div','',metrics(v,prior));
-  if(v.facility)right.append(facility(v));
+  if(v.facility){
+    right.append(facility(v));
+    const changes=facilityDiff(v,prior);
+    if(changes)left.append(changes);
+  }
   root.append(title(v.doc.title),ui('div','desk-columns',left,right));
 }
 function downloadCity(profile){
@@ -331,11 +534,18 @@ function project(){
     left.append(box(ui('label','',tr('Compare with','Karşılaştır','Vergleichen mit'),choice)));
   }
   const path=box(h(tr('Next decision','Sonraki karar','Nächste Entscheidung')));
+  const resume=drafts.has(versionId(v));
+  path.append(btn('joint',resume?tr('Resume facility draft','Tesis taslağına dön','Anlagenentwurf fortsetzen'):
+    tr('Edit city and facilities','Şehir ve tesisleri düzenle','Stadt und Anlagen bearbeiten'),()=>beginJoint(v),''));
   if(!v.facility){
     path.append(p(tr('Optionally test an explicit synthetic two-site example. Your city inputs stay the same.','İstersen iki tesisli sentetik örneği dene. Şehir girdilerin aynı kalır.','Optional ein synthetisches Beispiel mit zwei Anlagen prüfen. Stadtdaten bleiben gleich.')),
       btn('teach',tr('Preview example facilities','Örnek tesisleri incele','Beispielanlagen prüfen'),()=>stage({op:'teach',...entry}),goal==='facility'?'':'secondary'));
   }else{
-    right.append(facility(v));
+    right.append(facility(v,true));
+    if(compare){
+      const delta=facilityDiff(v,compare);
+      if(delta)left.append(delta);
+    }
     if(v.facility.kind==='synthetic'&&v.series.length<=50){
       path.append(p(tr('Send this revision for a fresh review. Opening it clears earlier Studio runs. Download them first.','Bu sürümü incelemeye gönder. Açıldığında önceki Stüdyo sonuçları temizlenir. Önce indir.','Revision zur Prüfung senden. Vorherige Studio-Läufe werden geleert. Vorher herunterladen.')),
         btn('send',tr('Open in Scientific Studio','Bilimsel Stüdyo’da aç','Im Studio öffnen'),async()=>{
@@ -365,7 +575,7 @@ function draw(scroll=true){
   root.replaceChildren();
   if(page!=='home'&&page!=='preview')root.append(btn('home',tr('All projects','Tüm projeler','Alle Projekte'),home));
   const msg=el('div','','desk-status');msg.id='city-message';msg.setAttribute('role','status');msg.setAttribute('aria-live','polite');root.append(msg);
-  ({home:welcome,edit:editor,preview:review,project})[page]();
+  ({home:welcome,edit:editor,joint:jointEditor,preview:review,project})[page]();
   root.dataset.page=page;
   if(scroll)requestAnimationFrame(()=>{if(!root.hidden){$('deskTitle').focus({preventScroll:true});window.scrollTo(0,0);}});
 }

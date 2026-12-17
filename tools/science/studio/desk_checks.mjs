@@ -1,7 +1,7 @@
 /** Runs inside the existing isolated Chromium session, after the finance scenarios. */
 import assert from 'node:assert/strict'
 import {join} from 'node:path'
-import {readFile} from 'node:fs/promises'
+import {readFile,rename} from 'node:fs/promises'
 import {existsSync} from 'node:fs'
 import {inspectProjectArchive} from '../../../packages/core/src/projectArchive.ts'
 import {parseFacilityProfile} from '../../../apps/web/src/studioFacility.ts'
@@ -109,5 +109,100 @@ export async function checkCity({click,input,evaljs,until,pass,screenshot,viewpo
   assert.match(await daily(),/^12\.5 /)
   await go('redo','project',"!!document.getElementById('city-send')")
   pass('Recovery file restores approved inputs and undo history under a separate project identity')
-  return {cityLayout:layout,cityArchive:hash(archive),cityProfile:hash(profile),cityRecovery:hash(recovery)}
+  await go('joint','joint')
+  const jointInput=(k,x)=>input('city-joint-'+k,x)
+  await jointInput('price','1e-999')
+  await go('joint-preview','joint',"document.getElementById('city-joint-price').getAttribute('aria-invalid')==='true'")
+  await jointInput('price','5,25')
+  await jointInput('years','3.5')
+  await go('joint-preview','joint',"document.getElementById('city-joint-years').getAttribute('aria-invalid')==='true'")
+  await jointInput('years','25')
+  await jointInput('source','Site B')
+  for(const [name,x] of Object.entries({annualPopulationGrowth:'5',designYear:'2031',note:'Demand A',directCapacity:'8',sortCapacity:'12',
+    sortCapital:'5000',sortFixed:'100',directVariable:'5',landfill:'9',yield:'50'}))await jointInput(name,x)
+  await go('back','project')
+  await go('joint','joint')
+  assert.equal(await value('joint-price'),'5,25')
+  pass('Shared editor rejects underflow and fractional years and keeps both draft sections')
+  const capacityLayout=[]
+  for(const language of ['en','tr','de']){
+    await input('lang',language)
+    for(const width of [320,768,1280]){
+      await viewport(width)
+      const item=await evaljs(`(()=>{
+        const root=document.documentElement,items=[...document.querySelectorAll('#cityDesk input,#cityDesk button')];
+        return {language:root.lang,width:innerWidth,clientWidth:root.clientWidth,scrollWidth:root.scrollWidth,controls:items.length,minHeight:Math.min(...items.map(x=>x.getBoundingClientRect().height)),labels:items.filter(x=>x.tagName==='INPUT'&&!x.labels?.length).length}
+      })()`)
+      assert.equal(item.language,language)
+      assert.ok(item.scrollWidth<=item.clientWidth&&item.controls>=28&&item.minHeight>=44&&item.labels===0,JSON.stringify(item))
+      assert.equal(await value('joint-price'),'5,25')
+      if(language==='tr'&&width===320){
+        await evaljs("document.getElementById('city-joint-price').scrollIntoView({block:'center'})")
+        await screenshot('capacity-mobile-tr.png')
+      }
+      if(language==='en'&&width===1280){
+        await evaljs('window.scrollTo(0,0)');await screenshot('capacity-editor.png')
+      }
+      capacityLayout.push(item)
+    }
+  }
+  await input('lang','en')
+  pass('Facility and city labels and decimal drafts survive three locales and nine widths')
+  await go('joint-preview','preview')
+  const first=()=>evaljs("document.getElementById('city-first-limit')?.textContent")
+  assert.match(await first(),/2032/)
+  assert.ok(!await evaljs("!!document.getElementById('city-splits-csv')"))
+  await go('cancel','joint')
+  assert.equal(await value('joint-directCapacity'),'8')
+  await jointInput('budget','0')
+  await go('joint-preview','preview')
+  assert.ok(await evaljs("document.getElementById('city-capacity').textContent.includes('0 / 21')&&!document.getElementById('city-first-limit')"))
+  await go('cancel','joint')
+  await jointInput('budget','18500000')
+  pass('Zero capital blocks every split and cancellation preserves both parts of the revision')
+  await go('joint-preview','preview');await go('approve','project')
+  assert.match(await daily(),/^13\.125 /);assert.match(await first(),/2032/)
+  await evaljs("document.getElementById('city-capacity').scrollIntoView({block:'start'})")
+  await screenshot('capacity-results.png')
+  const capacityWidths=[]
+  for(const width of [320,768,1280]){
+    await viewport(width)
+    const info=await evaljs(`(()=>{
+      const root=document.documentElement,p=document.getElementById('city-capacity');
+      for(const d of p.querySelectorAll('details'))d.open=true;
+      return [root.scrollWidth<=root.clientWidth,...Array.from(p.querySelectorAll('tbody'),x=>x.rows.length)]
+    })()`)
+    assert.deepEqual(info,[true,20,21]);capacityWidths.push(width)
+  }
+  pass('A shared revision displays every design split and the first year of excess demand')
+  const splits=await download('splits-csv','OpenEnviro_Allocations.csv')
+  const years=await download('years-csv','OpenEnviro_Capacity.csv')
+  const second=async(id,ext)=>{
+    const name='OpenEnviro_City.'+ext,tmp=join(downloads,'first-'+name)
+    await rename(join(downloads,name),tmp)
+    const data=await download(id,name)
+    await rename(join(downloads,name),join(downloads,'OpenEnviro_Capacity.'+ext))
+    await rename(tmp,join(downloads,name))
+    return data
+  }
+  const updated=await second('profile','oeprofile.json')
+  const cityNew=await second('archive','openenviro')
+  const profileNew=parseFacilityProfile(JSON.parse(updated))
+  assert.equal(profileNew.base.revision,8)
+  assert.deepEqual((await inspectProjectArchive(new Uint8Array(cityNew))).document,profileNew.base)
+  assert.equal(profileNew.draft.raw.price,'5.25')
+  const entries=splits.toString().trim().split('\r\n').slice(1).map(x=>x.split(','))
+  assert.equal(entries.length,21);assert.equal(entries.filter(r=>r[2]==='ok').length,6)
+  assert.equal(entries.find(x=>x[11]==='1')[0],'35')
+  assert.equal(years.toString().trim().split('\r\n').length,21)
+  pass('Both CSV downloads and the exported profile refer to the same reviewed city revision')
+  await go('undo','project',"!document.getElementById('city-redo').disabled")
+  assert.match(await daily(),/^12\.5 /)
+  assert.doesNotMatch(await first(),/2032/)
+  await go('redo','project',"document.getElementById('city-redo').disabled")
+  assert.match(await daily(),/^13\.125 /);assert.match(await first(),/2032/)
+  pass('Undo and redo recalculate facility bottlenecks and city totals together')
+
+  return {capacityLayout,capacityWidths,capacityFiles:[cityNew,updated,splits,years].map(x=>hash(x)),
+    cityLayout:layout,cityArchive:hash(archive),cityProfile:hash(profile),cityRecovery:hash(recovery)}
 }

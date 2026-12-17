@@ -11,3 +11,7 @@ No application source, dependency lock, numerical model, archive, published pack
 ## PR42M optional project viewer
 
 The production index gains localized project links through a post-transform. The worker and manifest are generated from the resulting bytes. Keep the same startup and offline budgets and compare every PWA asset. The optional annex now contains eight files including projects.html. The catalog remains script-free. Check the viewer's inline script digest before staging. Download and reopen its exact HTML in a browser, compare the recovery file and exported profile with their input fixtures and verify that no HTTP requests occur during offline use. Fetch all eight live files and bracket the transfer with two identical manifest reads.
+
+## PR42N facility comparison
+
+Keep the accepted core shell and all eight optional files. The project viewer compares raw facility settings and their source across revisions in the hosted and downloaded copy. Verify all 17 inputs with a missing historical facility, and a price and source change with both facilities present. Preserve the original recovery and profile bytes, the single pinned script, the 16 KiB viewer limit and the 1,081,344-byte annex limit. A new native build and byte comparison against the live deployment are required.

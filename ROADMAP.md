@@ -216,3 +216,7 @@ PR42L accepted on main by CI/CD 49982140665, SDK Readiness 49982140738 and the m
 ### PR42M candidate · Package 02 recovery and portable review
 
 [Recover a project](docs/development/PR42M_RECOVERY.md) after closing the local server. Review current and previous inputs, save a browser copy explicitly or download the offline viewer. The published app links to the viewer. The local workspace revalidates the complete saved history and requires confirmation. Continue with shared lab editing, numeric input boundaries and measured offline headroom after acceptance.
+
+### PR42N candidate · Package 02 city and facility capacity
+
+[Review one city and facility revision](docs/development/PR42N_CAPACITY.md). Explore 21 design-day splits, check the first annual shortfall, export both tables and compare facility history in the optional project viewer. PR42M is accepted. PR42N requires fresh native, CI and live evidence. Additional routing destinations, broader shared lab editing and external scientific review remain open.

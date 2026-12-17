@@ -201,6 +201,13 @@ class CityDesk:
         if op=='edit':
             fields(q,common+' fields note')
             return self.stage(adapter(op=op,**snapshot(v),fields=q['fields'],note=q['note']), (key,rev))
+        if op=='joint':
+            fields(q,common+' fields note raw source')
+            need(type(q['fields']) is dict and type(q['raw']) is dict and
+                 type(q['note']) is str and len(q['note'])<=120, 'fields')
+            view=adapter(op=op,**snapshot(v),fields=q['fields'],note=q['note'],
+                         raw=q['raw'],source=q['source'])
+            return self.stage(view,(key,rev))
         if op=='teach':
             from example import fixture
             fields(q,common)

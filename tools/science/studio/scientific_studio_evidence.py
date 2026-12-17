@@ -16,7 +16,7 @@ from accounting_evidence import verify_accounting
 from planner_evidence import verify_planner
 from size_evidence import verify_sizes
 from finance_evidence import verify_finance
-from city_evidence import verify_city
+from city_evidence import verify_city, verify_capacity
 from bounds import parse
 
 TESTS=['test_workspace.StudioTests.'+n for n in ['test_alternative_cost_uses_existing_engine','test_corrupt_duplicate_or_traversal_zip_is_rejected','test_http_host_origin_token_and_static_allowlist','test_infeasible_volume_has_no_plan_and_explains_bound','test_open_is_read_only_and_requires_acknowledgement','test_real_profile_open_has_blank_required_review','test_reference_npc_and_annual_mass','test_reopen_preserves_exact_inputs_and_requires_fresh_run','test_transport_limits_and_duplicate_keys','test_wrong_review_and_session_refused_without_changes']]
@@ -111,6 +111,26 @@ CHECKS.insert(-1,'Recovery file restores approved inputs and undo history under 
 ASSETS += ['city.mjs', 'city_desk.py', 'desk_checks.mjs', 'desk.js', 'desk.css', 'city_evidence.py']
 SHOTS += ['city-home.png','city-mobile-tr.png','city-results.png']
 
+TESTS += ['test_city.CityTests.'+name for name in (
+    'test_combined_preview_is_atomic',
+    'test_joint_invalid_digits_and_limits',
+    'test_joint_reject_injection_or_missing_source',
+    'test_joint_conflict_and_historical_link',
+    'test_capacity_binding_and_revision_replay',
+    'test_capacity_growth_and_grid_costs',
+    'test_capacity_zero_daily_does_not_issue_plan',
+    'test_capacity_approved_copy_recomputes_only_inputs')]
+CHECKS[-1:-1] = [
+    'Shared editor rejects underflow and fractional years and keeps both draft sections',
+    'Facility and city labels and decimal drafts survive three locales and nine widths',
+    'Zero capital blocks every split and cancellation preserves both parts of the revision',
+    'A shared revision displays every design split and the first year of excess demand',
+    'Both CSV downloads and the exported profile refer to the same reviewed city revision',
+    'Undo and redo recalculate facility bottlenecks and city totals together']
+TESTS += ['test_city.CityTests.test_startup_guard']
+ASSETS += ['capacity.mjs','studio_startup.mjs','startup_checks.mjs']
+SHOTS += ['capacity-editor.png','capacity-results.png','capacity-mobile-tr.png']
+
 def need(ok,label):
     if not ok:raise ValueError(label)
 def sha(raw):return sha256(raw).hexdigest()
@@ -134,11 +154,15 @@ def verify(out):
     need(len(r['thermalLayout'])==9,'Thermal responsive inventory')
     for item,(language,width) in zip(r['thermalLayout'],[(l,w) for l in ('en','tr','de') for w in (320,768,1280)],strict=True):
         need(item['language']==language and item['width']==width and 0<item['scrollWidth']<=item['clientWidth']<=width and item['controls']>=14 and item['minHeight']>=44,'Thermal responsive dimensions')
-    for key,minimum in [('conversionLayout',12),('portfolioLayout',25),('accountingLayout',45),('plannerLayout',30),('sizeLayout',24),('financeLayout',40),('cityLayout',20)]:
+    for key,minimum in [('conversionLayout',12),('portfolioLayout',25),('accountingLayout',45),('plannerLayout',30),('sizeLayout',24),('financeLayout',40),('cityLayout',20),('capacityLayout',28)]:
         need(len(r[key])==9,'Additional responsive inventory '+key)
         for item,(language,width) in zip(r[key],[(l,w) for l in ('en','tr','de') for w in (320,768,1280)],strict=True):
             need(item['language']==language and item['width']==width and 0<item['scrollWidth']<=item['clientWidth']<=width and item['controls']>=minimum and item['minHeight']>=44,'Additional responsive dimensions '+key)
     need(all(x['labels']==0 for x in r['cityLayout']),'City labels')
+    need(all(x['labels']==0 for x in r['capacityLayout']) and r['capacityWidths']==[320,768,1280],'Capacity labels or tables')
+    capacity=verify_capacity(*(read(b/('downloads/OpenEnviro_'+name)) for name in
+        ('Capacity.openenviro','Capacity.oeprofile.json','Allocations.csv','Capacity.csv')))
+    need(r['capacityFiles']==capacity['hashes'],'Capacity file hashes')
     city=verify_city(read(b/'downloads/OpenEnviro_City.openenviro'),
                      read(b/'downloads/OpenEnviro_City.oeprofile.json'))
     recovery=read(b/'downloads/OpenEnviro_City.oecity',1048576)
@@ -173,4 +197,4 @@ def verify(out):
                            read(b/'downloads/OpenEnviro_Annual_Finance.csv'))
     need(r['financeSha256']==finance['financeSha256'] and r['financeCsvSha256']==finance['csvSha256'],
          'Finance download hashes differ')
-    return dict(status='PASS',scope='READ_ONLY_SCIENTIFIC_STUDIO',city=city,cityLayouts=len(r['cityLayout']),financeLayouts=len(r['financeLayout']),finance=finance,pythonTests=n,browserTasks=len(CHECKS),layouts=len(r['layout']),decisionLayouts=len(r['decisionLayout']),decision=decision,processLayouts=len(r['processLayout']),process=process,thermalLayouts=len(r['thermalLayout']),thermal=thermal,conversionLayouts=len(r['conversionLayout']),conversion=conversion,portfolioLayouts=len(r['portfolioLayout']),portfolio=joint,accountingLayouts=len(r['accountingLayout']),accounting=accounting,plannerLayouts=len(r['plannerLayout']),planner=planner,sizeLayouts=len(r['sizeLayout']),sizes=sizes,screenshots=len(SHOTS),assetHashes=r['assetHashes'],bundleSha256=r['bundleSha256'],testSha256=sha(tests),browserSha256=sha(rr),scientificAcceptance='NOT_ASSERTED',projectWritten=False)
+    return dict(status='PASS',scope='READ_ONLY_SCIENTIFIC_STUDIO',capacity=capacity,capacityLayouts=len(r['capacityLayout']),city=city,cityLayouts=len(r['cityLayout']),financeLayouts=len(r['financeLayout']),finance=finance,pythonTests=n,browserTasks=len(CHECKS),layouts=len(r['layout']),decisionLayouts=len(r['decisionLayout']),decision=decision,processLayouts=len(r['processLayout']),process=process,thermalLayouts=len(r['thermalLayout']),thermal=thermal,conversionLayouts=len(r['conversionLayout']),conversion=conversion,portfolioLayouts=len(r['portfolioLayout']),portfolio=joint,accountingLayouts=len(r['accountingLayout']),accounting=accounting,plannerLayouts=len(r['plannerLayout']),planner=planner,sizeLayouts=len(r['sizeLayout']),sizes=sizes,screenshots=len(SHOTS),assetHashes=r['assetHashes'],bundleSha256=r['bundleSha256'],testSha256=sha(tests),browserSha256=sha(rr),scientificAcceptance='NOT_ASSERTED',projectWritten=False)
