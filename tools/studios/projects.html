@@ -1,0 +1,264 @@
+<!doctype html><html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-mHScmXO/QtL4RiOet61NIBNiBQNzsRshlz/zpIAmfas='; style-src 'unsafe-inline'; base-uri 'none'; form-action 'none'"><title>OpenEnviro · Project files</title>
+<style>*{box-sizing:border-box}body{font:16px/1.5 system-ui,Arial,sans-serif;margin:auto;max-width:60rem;padding:4%;background:#f0f6f4;color:#123c37;overflow-wrap:anywhere}a,small{--accent:#12634e;color:#12634e}article{background:white;border:1px solid #bad3c9;border-radius:16px;padding:16px}.primary{color:white;background:#12634e}a{display:inline-block;padding:11px 0;min-height:44px}button{font-weight:bold}#tag{color:#12634e;font-weight:bold}#preview{margin-top:15px}h1{line-height:1.2}:root{--accent:#12634e;--line:#9dbbb4}
+#vault .sides,#vault .fact{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px}
+#vault .fact{padding:12px 0;border-top:1px solid var(--line)}
+#vault .fact small{display:block;color:var(--accent)}
+#vault .bar{display:flex;gap:8px;flex-wrap:wrap}
+#vault p,#facts{margin:12px 0}
+#identity{font:13px/1.5 monospace}
+#vault button,#vault input,#vault select{font:inherit;min-height:44px;border-radius:8px;max-width:100%;min-width:0;padding:8px;border:1px solid var(--line);cursor:pointer}
+#vault button:not(.primary),#vault input,#vault select{background:Canvas;color:CanvasText}
+#vault button:disabled{opacity:.55;cursor:default}
+#vault :focus,#project-heading:focus{outline:3px solid var(--accent);outline-offset:2px}
+#vault input,#saved{display:block;margin:10px 0;width:100%}
+#notice[data-code=bad]{color:light-dark(#9a2918,#ffa790)}
+@media(max-width:720px){#vault .sides,#vault .fact{grid-template-columns:minmax(0,1fr);gap:6px}#vault .bar>*{width:100%}}
+</style><main><div id="links"><a href="./">OpenEnviro / Studios</a> · <a id="offline" href="projects.html" download="OpenEnviro_Projects.html"></a></div><h1 id="project-heading">Project files</h1>
+<div id="vault">
+<label>Language / Dil / Sprache <select id="vl"><option value="en">English</option><option value="tr">Türkçe</option><option value="de">Deutsch</option></select></label>
+<p id="intro"></p>
+<div class="sides"><article>
+<label><b id="pick"></b><input id="vf" type="file" accept=".oecity"></label>
+<button id="check" class="primary"></button>
+<p id="help"></p>
+</article><article>
+<label><b id="recent"></b><select id="saved"></select></label>
+<div class="bar"><button id="refresh"></button><button id="open"></button><button id="remove"></button></div>
+<div id="confirm" hidden><p id="sure"></p><button id="erase"></button> <button id="cancel"></button></div>
+</article></div>
+<p id="notice" role="status" aria-live="polite"></p>
+<article id="preview" hidden>
+<p class="eyebrow" id="tag"></p><h2 id="name"></h2>
+<p id="source"></p><p id="identity"></p>
+<label><span id="history"></span> <select id="revision"></select></label>
+<div id="facts"></div>
+<p id="review"></p>
+<div class="bar"><button id="keep" class="primary"></button><button id="export"></button><button id="profile"></button><button id="clear"></button></div>
+</article>
+</div>
+</main><script>
+(()=>{
+'use strict';
+const $=id=>document.getElementById(id);
+const labels={
+offline:'Save offline HTML|Çevrimdışı HTML indir|Offline-HTML speichern',
+'project-heading':'Project files|Proje dosyaları|Projektdateien',
+intro:'In Scientific Studio, save a recovery file. Review its inputs here and download it to resume work on another computer.|Scientific Studio’da kurtarma dosyası indir. Girdileri burada incele, başka bilgisayarda devam etmek için dosyayı indir.|In Scientific Studio eine Sicherung speichern. Hier Eingaben prüfen und die Datei zur Weiterarbeit herunterladen.',
+pick:'1 · Choose .oecity (≤ 1 MiB)|1 · .oecity seç (≤ 1 MiB)|1 · .oecity wählen (≤ 1 MiB)',
+check:'Preview inputs|Girdileri incele|Eingaben ansehen',
+help:'No uploads. Browser copies are unencrypted and can be cleared. Keep your file.|Yükleme yok. Tarayıcı kopyaları şifresizdir ve silinebilir. Dosyanı sakla.|Kein Upload. Browserkopien sind unverschlüsselt und können verloren gehen. Original behalten.',
+recent:'Browser copies (max 12)|Tarayıcı kopyaları (en çok 12)|Browserkopien (max. 12)',
+refresh:'List copies|Kopyaları listele|Kopien auflisten',
+open:'Open|Aç|Öffnen',remove:'Delete|Sil|Löschen',sure:'Delete the selected browser copy?|Seçili tarayıcı kopyası silinsin mi?|Gewählte Browserkopie löschen?',
+erase:'Delete copy|Kopyayı sil|Kopie löschen',cancel:'Cancel|İptal|Abbrechen',
+tag:'2 · Input preview only|2 · Girdi önizlemesi|2 · Eingabevorschau',
+history:'Compare current inputs with|Güncel girdileri karşılaştır|Aktuelle Eingaben vergleichen mit',
+review:'Checksum checked. Reopen the full file in Scientific Studio for validation and calculation. The profile contains only the current inputs for Decision Studio.|Sağlama toplamı eşleşti. Doğrulama ve hesap için dosyayı Scientific Studio’da yeniden aç. Profil, Decision Studio için yalnızca güncel girdileri içerir.|Prüfsumme stimmt. Zur Prüfung und Berechnung in Scientific Studio öffnen. Das Profil enthält nur aktuelle Eingaben für Decision Studio.',
+keep:'Save in browser|Tarayıcıda sakla|Im Browser speichern',export:'Download .oecity|.oecity indir|.oecity herunterladen',
+profile:'Download profile|Profili indir|Profil herunterladen',clear:'Close preview|Önizlemeyi kapat|Vorschau schließen'
+};
+const msg={
+bad:'Check file type, size and integrity.|Dosya türünü, boyutunu ve bütünlüğünü denetle.|Dateityp, Größe und Integrität prüfen.',
+db:'Storage unavailable, full or changed. Refresh the list.|Depo dolu, kapalı veya değişti. Listeyi yenile.|Speicher voll, gesperrt oder geändert. Liste aktualisieren.',
+ok:'Copy saved.|Kopya kaydedildi.|Kopie gespeichert.',
+gone:'Copy deleted.|Kopya silindi.|Kopie gelöscht.',
+ready:'Inputs loaded.|Girdiler açıldı.|Eingaben geladen.',
+empty:'No copies|Kopya yok|Keine Kopien',now:'Current|Güncel|Aktuell',
+past:'Undo|Geri al|Rückgängig',future:'Redo|Yinele|Wiederholen'
+};
+const names={
+basePopulation:'Population|Nüfus|Bevölkerung',baseWasteRate:'kg/person/day|kg/kişi/gün|kg/Person/Tag',
+baseYear:'Base year|Baz yıl|Basisjahr',startYear:'Start|Başlangıç|Beginn',endYear:'End|Bitiş|Ende',
+designYear:'Design year|Tasarım yılı|Auslegungsjahr',daysInYear:'Days/year|Gün/yıl|Tage/Jahr',
+annualPopulationGrowth:'Growth %/yr|Nüfus artışı %/yıl|Wachstum %/Jahr',
+annualWasteRateGrowth:'Waste growth %/yr|Atık artışı %/yıl|Abfallanstieg %/Jahr',
+recyclingFraction:'Recycling %|Geri dönüşüm %|Recycling %',
+compostFractionOfResidual:'Compost / residual %|Kompost / kalan %|Kompost / Rest %',
+compostRejectFraction:'Compost rejects %|Kompost artığı %|Kompostierrest %'
+};
+const tr=s=>s.split('|')[$('vl').selectedIndex];
+const text=(id,s)=>{$(id).textContent=s};
+const show=k=>{$('notice').dataset.code=k;text('notice',k?tr(msg[k]):'')};
+const check=x=>{if(!x)throw Error()};
+const sum=async b=>Array.from(new Uint8Array(await crypto.subtle.digest('SHA-256',b)),n=>n.toString(16).padStart(2,'0')).join('');
+const fields=(o,s)=>check(o&&Object.keys(o).sort().join(' ')===s);
+async function inspect(bytes){
+check(bytes instanceof Uint8Array&&bytes.length<=1048576&&bytes.length>75);
+const decode=b=>new TextDecoder('utf-8',{fatal:true,ignoreBOM:true}).decode(b);
+const body=bytes.subarray(75);
+check(decode(bytes.subarray(0,75))==='OE-CITY/1\n'+await sum(body)+'\n');
+const raw=decode(body);
+const stack=[];
+for(const m of raw.matchAll(/"(?:[^"\\]|\\.)*"|[{}]/g)){
+const token=m[0];
+if(token==='{'){stack.push('');check(stack.length<=36)}
+else if(token==='}')stack.pop();
+else if(raw[m.index+token.length]===':'){
+const key=JSON.parse(token);
+check(/^[A-Za-z]+$/.test(key)&&key>stack[stack.length-1]);
+stack[stack.length-1]=key
+}else check(!/\s/.test(raw[m.index+token.length]))
+}
+const data=JSON.parse(raw,(k,v)=>{
+check(!['__proto__','constructor','prototype'].includes(k));return v
+});
+fields(data,'current future past');
+const {current,past,future}=data;
+check(Array.isArray(past)&&Array.isArray(future)&&past.length+future.length<=20);
+const rows=[current,...past.slice().reverse(),...future.slice().reverse()],seen=new Set();
+for(const row of rows){
+fields(row,'doc facility');
+const d=row.doc;
+fields(d,'id kind location model parameters revision schemaVersion sources title');
+fields(d.location,'city country');fields(d.model,'fingerprint id');
+check(d.model.id==='city-planning-v1'&&Array.isArray(d.sources)&&typeof d.location.city==='string'&&typeof d.location.country==='string');
+check(d.kind==='openenviro-project'&&d.schemaVersion===1&&typeof d.title==='string'&&typeof d.id==='string'&&d.id===current.doc.id);
+check(Number.isSafeInteger(d.revision)&&d.revision>0&&d.revision<=current.doc.revision&&!seen.has(d.revision));
+seen.add(d.revision);
+fields(d.parameters,Object.keys(names).sort().join(' '));
+for(const p of Object.values(d.parameters)){
+fields(p,'source sourceId value');check(Number.isFinite(p.value)&&typeof p.source==='string')
+}
+const v=k=>d.parameters[k].value;
+for(const k of ['baseYear','startYear','endYear','designYear'])check(Number.isInteger(v(k))&&v(k)>0&&v(k)<=9999);
+for(const k of ['recyclingFraction','compostFractionOfResidual','compostRejectFraction'])check(v(k)>=0&&v(k)<=1);
+check(Number.isSafeInteger(v('basePopulation'))&&v('basePopulation')>=0&&v('baseWasteRate')>=0&&Number.isInteger(v('daysInYear'))&&v('daysInYear')>0&&v('daysInYear')<=366);
+if(row.facility!==null){
+fields(row.facility,'kind raw source');check(typeof row.facility.source==='string');
+fields(row.facility.raw,'budget directCapacity directCapital directFixed directKm directVariable discount freight landfill price sortCapacity sortCapital sortFixed sortKm sortVariable years yield');
+check(['synthetic','declared'].includes(row.facility.kind)&&Object.values(row.facility.raw).every(x=>typeof x==='string'&&x.length<=256))
+}
+}
+return {bytes,rows,n:past.length,key:await sum(bytes),title:current.doc.title.slice(0,100)+' · r'+current.doc.revision};
+}
+let selected=null,locked=false;
+function draw(){
+$('preview').hidden=!selected;
+if(!selected)return;
+const {rows,n,key,title}=selected,{doc,facility}=rows[0],select=$('revision'),index=+select.value||0;
+const ref=rows[index]||rows[0];
+select.length=0;
+rows.forEach((r,i)=>select.add(new Option(tr(!i?msg.now:i<=n?msg.past:msg.future)+' · r'+r.doc.revision,i)));
+select.value=String(index);
+text('name',title);
+text('identity',doc.id+' · SHA-256 · '+key);
+text('source',[doc.location.city,doc.location.country,doc.model.id,facility&&facility.source].filter(Boolean).join(' · '));
+$('profile').hidden=!facility;
+const facts=$('facts');facts.textContent='';
+for(const k of Object.keys(names)){
+const a=ref.doc.parameters[k],b=doc.parameters[k];
+const value=p=>k.endsWith('Year')?String(p.value):p.value.toLocaleString($('vl').value,{style:names[k].includes('%')?'percent':'decimal',maximumSignificantDigits:17});
+const row=document.createElement('div'),v=document.createElement('b'),s=document.createElement('small');
+row.className='fact';
+v.textContent=(index&&a.value!==b.value?value(a)+' → ':'')+value(b);
+s.textContent=b.source+' · '+b.sourceId;
+v.append(s);row.append(tr(names[k]),v);facts.append(row)
+}
+}
+function storage(op,key){
+return new Promise((ok,no)=>{
+const req=indexedDB.open('oe-project-copies-v1',1);
+req.onupgradeneeded=()=>req.result.createObjectStore('files');
+req.onerror=req.onblocked=()=>no(Error());
+req.onsuccess=()=>{
+const db=req.result;
+try{
+const t=db.transaction('files',op==='list'||op==='read'?'readonly':'readwrite');
+const store=t.objectStore('files');let out;
+t.oncomplete=()=>ok(out);t.onabort=()=>no(Error());
+if(op==='list')store.getAllKeys().onsuccess=e=>out=e.target.result;
+if(op==='read')store.get(key).onsuccess=e=>out=e.target.result;
+if(op==='delete')store.delete(key);
+if(op==='save')store.count().onsuccess=e=>{
+if(e.target.result>=12)t.abort();else store.add(selected.bytes,key)
+}
+}catch(e){no(e)}finally{db.close()}
+}
+})
+}
+async function refresh(preferred){
+const list=$('saved');list.length=0;
+const keys=await storage('list');
+for(const key of keys){
+let label=tr(msg.bad);
+try{
+const o=await inspect(await storage('read',key));
+if(o.key===key)label=o.title
+}catch{}
+list.add(new Option(label+' · '+String(key).slice(0,8),key))
+}
+if(!keys.length)list.add(new Option(tr(msg.empty),''));
+if(preferred)list.value=preferred
+}
+function buttons(){
+const key=$('saved').value;
+$('remove').disabled=$('open').disabled=!key;
+$('keep').disabled=!selected||Array.from($('saved').options).some(o=>o.value===selected.key);
+$('confirm').hidden=true
+}
+function preview(item){
+selected=item;$('revision').length=0;draw()
+}
+function action(id,run){
+$(id).onclick=async()=>{
+if(locked)return;
+locked=true;
+const controls=Array.from($('vault').querySelectorAll('input,select,button')).filter(e=>!e.disabled);
+controls.forEach(e=>e.disabled=true);
+try{show('');await run()}
+catch{show(id==='check'?'bad':'db')}
+finally{controls.forEach(e=>e.disabled=false);buttons();locked=false}
+}
+}
+$('vf').onchange=()=>{preview(null);show('');buttons()};
+action('check',async()=>{
+const f=$('vf').files[0];
+check(f&&f.size<=1048576);
+preview(await inspect(new Uint8Array(await f.arrayBuffer())));show('ready')
+});
+action('keep',async()=>{
+await storage('save',selected.key);await refresh(selected.key);show('ok')
+});
+action('refresh',()=>refresh());
+action('open',async()=>{
+const key=$('saved').value,o=await inspect(await storage('read',key));
+check(o.key===key);preview(o);show('ready')
+});
+action('erase',async()=>{
+const key=$('saved').value;
+await storage('delete',key);
+if(selected&&selected.key===key)preview(null);
+await refresh();show('gone')
+});
+$('remove').onclick=()=>{$('confirm').hidden=false;$('cancel').focus()};
+$('cancel').onclick=()=>{buttons();$('remove').focus()};
+$('saved').onchange=buttons;
+$('revision').onchange=draw;
+$('clear').onclick=()=>{preview(null);$('vf').value='';show('');buttons()};
+function download(blob,name){
+const a=document.createElement('a');
+a.href=URL.createObjectURL(blob);a.download='OpenEnviro_City.'+name;
+document.body.append(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(a.href),30000)
+}
+$('export').onclick=()=>download(new Blob([selected.bytes]),'oecity');
+$('profile').onclick=()=>{
+const {doc:base,facility:draft}=selected.rows[0];
+download(new Blob([JSON.stringify({base,draft,schemaVersion:1})+'\n'],{type:'application/json'}),'oeprofile.json')
+};
+function locale(){
+document.documentElement.lang=$('vl').value;
+for(const id of Object.keys(labels))text(id,tr(labels[id]));
+show($('notice').dataset.code);draw();buttons()
+}
+$('vl').onchange=locale;
+function start(){
+const lang=location.hash.slice(1);
+$('vl').value=['tr','de'].includes(lang)?lang:'en';
+locale();
+
+}
+if(location.protocol==='file:')$('links').hidden=true;
+window.addEventListener('hashchange',start);
+start()
+})();
+</script></html>

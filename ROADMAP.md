@@ -210,3 +210,9 @@ PR42K accepted on main by CI/CD 49948582156, SDK Readiness 49948582301 and the m
 ### PR42L candidate · Package 02 local project workspace
 
 [Start or review a city](docs/development/PR42L_CITY.md) from Scientific Studio. Use one local copy across guided, project and expert views. Check V1–V9 archives before extracting shared city inputs, compare revisions and verify facility consequences before sending inputs for a new study. Keep the original archive, lab owners, solver and hosted application unchanged. The hosted workspace and migration of the remaining direct numeric tools are still open.
+
+PR42L accepted on main by CI/CD 49982140665, SDK Readiness 49982140738 and the matching native deployment receipt.
+
+### PR42M candidate · Package 02 recovery and portable review
+
+[Recover a project](docs/development/PR42M_RECOVERY.md) after closing the local server. Review current and previous inputs, save a browser copy explicitly or download the offline viewer. The published app links to the viewer. The local workspace revalidates the complete saved history and requires confirmation. Continue with shared lab editing, numeric input boundaries and measured offline headroom after acceptance.

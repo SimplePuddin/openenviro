@@ -82,6 +82,18 @@ async function imported(bytes){
 }
 async function main(q){
   let doc,facility=q.facility??null,origin=q.op,previous
+  if(q.op==='history'){
+    // Check each saved input state with the same readers that own the live editor.
+    for(const item of q.states){
+      const base=parseProjectDocument(item.doc)
+      check(replayKernelProject(base).status==='READY','history')
+      if(item.facility!==null){
+        const p=parseFacilityProfile({schemaVersion:1,base,draft:item.facility})
+        facilityNumbers(p.draft)
+      }
+    }
+    return {checked:q.states.length}
+  }
   if(q.op==='seed'){
     doc=projectDocumentFromDraft(q.seed==='blank'?blankProjectDraft(q.id):syntheticProjectDraft(q.seed,q.id))
     return {fields:fields(doc),doc}

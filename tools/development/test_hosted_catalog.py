@@ -48,6 +48,8 @@ class CatalogTests(unittest.TestCase):
         self.residue=self.base/'residue.html'; self.residue.write_bytes(b'residue fixture HTML')
         a=patch.object(h,'RESIDUE_SHA',h.sha(self.residue.read_bytes())); b=patch.object(h,'RESIDUE_BYTES',self.residue.stat().st_size)
         a.start(); b.start(); self.addCleanup(a.stop); self.addCleanup(b.stop)
+        page=template.with_name('projects.html')
+        page.write_bytes((h.ROOT/'tools/studios/projects.html').read_bytes())
         launcher=template.with_name('owned-project-hosted.html')
         launcher.write_bytes((h.ROOT/'tools/studios/owned-project-hosted.html').read_bytes())
         modules=[[f'oe/Fixture{i:02d}', 'export const x = '+str(i)+'; // \u011f'] for i in range(70)]
@@ -86,6 +88,8 @@ class CatalogTests(unittest.TestCase):
         self.assertEqual((self.out/'studios/material-routing.html').read_bytes(),self.material.read_bytes())
         m=json.loads((self.out/'studios/manifest.json').read_bytes())
         self.assertEqual(m['sourceCommit'],COMMIT)
+        self.assertEqual(m['projects'],{'path':'projects.html','automaticCache':False,
+                          **h.ident((self.out/'studios/projects.html').read_bytes())})
         self.assertEqual(m['catalog']['sha256'],h.sha((self.out/'studios/index.html').read_bytes()))
         self.assertEqual(m['studios'][0]['sha256'],h.STUDIO_SHA)
         self.assertIs(m['studios'][0]['automaticCache'],False)
@@ -109,7 +113,7 @@ class CatalogTests(unittest.TestCase):
         self.assertEqual(len([a for a in parser.links if a.get('href')=='material-routing.html' and 'download' not in a]),3)
         self.assertEqual(len([a for a in parser.links if a.get('download')=='OpenEnviro_Residue_Workspace.html' and a.get('href')=='residue-storage.html']),3)
         self.assertEqual(len([a for a in parser.links if a.get('href')=='residue-storage.html' and 'download' not in a]),3)
-        self.assertEqual({a['href'] for a in parser.links},{'#en','#tr','#de','../','city-thermal.html','material-routing.html','residue-storage.html','own-project.html#en','own-project.html#tr','own-project.html#de','manifest.json','../license.txt'})
+        self.assertEqual({a['href'] for a in parser.links},{'#en','#tr','#de','../','city-thermal.html','material-routing.html','residue-storage.html','own-project.html#en','own-project.html#tr','own-project.html#de','manifest.json','../license.txt','projects.html#en','projects.html#tr','projects.html#de'})
         with self.assertRaises(ValueError):h.remote_gate.inspect_dist(self.out) # not an offline shell
 
     def test_wrong_residue_same_size_fails_before_staging(self):
@@ -222,8 +226,13 @@ class CatalogTests(unittest.TestCase):
         report=self.stage();calls=[]
         def fetch(url,limit):calls.append(url);return self.transport(url,limit)
         live=h.verify_live(self.out,report,COMMIT,1,fetch=fetch)
-        self.assertEqual(live['status'],'PASS');self.assertEqual(live['filesCompared'],7);self.assertEqual(live['materialStudioSha256'],h.MATERIAL_SHA)
-        self.assertEqual(len(calls),8); self.assertIn('manifest.json?',calls[0]); self.assertIn('manifest.json?',calls[-1])
+        self.assertEqual(live['status'],'PASS');self.assertEqual(live['filesCompared'],8);self.assertEqual(live['materialStudioSha256'],h.MATERIAL_SHA)
+        self.assertEqual(len(calls),9); self.assertTrue(any('projects.html?' in url for url in calls)); self.assertIn('manifest.json?',calls[0]); self.assertIn('manifest.json?',calls[-1])
+        def changed_page(url,limit):
+            raw=self.transport(url,limit)
+            return b'X'+raw[1:] if 'projects.html?' in url else raw
+        self.assertEqual(h.verify_live(self.out,report,COMMIT,1,fetch=changed_page),
+                         {'status':'ASSET_MISMATCH','asset':'studios/projects.html'})
         def changed(url,limit):
             raw=self.transport(url,limit);return b'X'+raw[1:] if 'city-thermal.html?' in url else raw
         self.assertEqual(h.verify_live(self.out,report,COMMIT,1,fetch=changed),{'status':'ASSET_MISMATCH','asset':'studios/city-thermal.html'})

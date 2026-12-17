@@ -35,6 +35,39 @@ def snapshot(view):
     return {k:view[k] for k in ('doc', 'facility')}
 
 
+HEADER = b'OE-CITY/1\n'
+
+
+def pack(book):
+    body = encode(dict(current=snapshot(book['current']), past=book['past'], future=book['future']))
+    raw = HEADER + digest(body).encode('ascii') + b'\n' + body
+    need(len(raw) <= 1048576, 'size')
+    return raw
+
+
+def unpack(raw):
+    magic, checksum, body = raw.split(b'\n', 2)
+    need(magic+b'\n' == HEADER and checksum == digest(body).encode('ascii'), 'checksum')
+    data = parse(body)
+    fields(data, 'current past future')
+    need(encode(data) == body, 'encoding')
+    for side in ('past','future'):
+        need(type(data[side]) is list and len(data[side])<=HISTORY, 'history')
+    states = [data['current'], *data['past'], *data['future']]
+    need(len(states)<=HISTORY+1, 'history')
+    revisions = set()
+    for item in states:
+        fields(item, 'doc facility')
+        doc = item['doc']
+        need(type(doc) is dict and type(doc.get('revision')) is int and
+             doc['revision'] not in revisions and doc.get('id') == data['current']['doc'].get('id'),
+             'history')
+        revisions.add(doc['revision'])
+    need(max(revisions)==data['current']['doc']['revision'], 'history')
+    need(adapter(op='history',states=states)['checked']==len(states),'history')
+    return data
+
+
 class CityDesk:
     def __init__(self):
         self.books = {}
@@ -79,7 +112,8 @@ class CityDesk:
         else:
             need(key not in self.books, 'duplicate')
             need(len(self.books)<LIMIT, 'limit')
-            book = dict(past=[],future=[],log=[])
+            history = item.get('history', {})
+            book = dict(past=history.get('past', []),future=history.get('future', []),log=[])
         book['current'] = v
         book['log'] = (book['log']+[dict(**brief(v), parent=item['parent'], evidence=item['evidence'])])[-HISTORY:]
         self.books[key] = book
@@ -113,6 +147,26 @@ class CityDesk:
             ref=source['doc']
             return self.stage(adapter(op='fork',id=new_id(),**snapshot(v)),
                               parent={k:ref[k] for k in ('id','title','revision')})
+        if op=='restore-copy':
+            fields(q,'op data')
+            try:
+                need(type(q['data']) is str and 0<len(q['data'])<=1398104,'size')
+                raw=base64.b64decode(q['data'],validate=True)
+                need(len(raw)<=1048576,'size')
+                data=unpack(raw)
+                original=data['current']['doc']
+                parent=dict(id=original['id'],title=original['title'],revision=original['revision'],
+                            copySha256=digest(raw),undo=len(data['past']),redo=len(data['future']))
+                if original['id'] in self.books:
+                    key=new_id()
+                    for item in [data['current'], *data['past'], *data['future']]:
+                        item['doc']['id']=key
+                view=adapter(op='review',**data['current'])
+            except (KeyError,ValueError,TypeError,OverflowError,RecursionError) as exc:
+                raise ValueError('copy') from exc
+            result=self.stage(view,parent=parent)
+            self.pending[result['ticket']]['history']=data
+            return result
         if op=='import':
             fields(q,'op data')
             data = q['data']
@@ -167,6 +221,10 @@ class CityDesk:
                           npc=plan['audit']['metrics']['npc'],status='HISTORICAL_REFERENCE')
             return self.stage(adapter(op='fork',id=new_id(),**snapshot(v)),parent=brief(v),evidence=evidence)
         fields(q,common)
+        if op=='save-copy':
+            fields(q,common)
+            raw=pack(book)
+            return dict(data=base64.b64encode(raw).decode('ascii'),sha256=digest(raw))
         if op=='read':
             return self.state(book)
         if op=='fork':

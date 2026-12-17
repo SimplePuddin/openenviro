@@ -65,6 +65,8 @@ function problem(e){
     ORDER:tr('Check year order and design year.','Yıl sırasını ve tasarım yılını kontrol et.','Reihenfolge und Auslegungsjahr prüfen.'),
     unchanged:tr('No changes yet.','Henüz değişiklik yok.','Noch keine Änderungen.'),
     conflict:tr('Another revision is active. Your draft is kept. Save a copy or reload the last revision.','Başka bir sürüm etkin. Taslağın korundu. Kopyasını kaydet veya son sürümü aç.','Andere Revision aktiv. Entwurf bleibt erhalten. Kopie speichern oder neu laden.'),
+    copy:tr('Invalid recovery file. Check the version and checksum.','Kurtarma dosyası geçersiz. Sürümü ve bütünlüğü denetle.','Ungültige Sicherung. Version und Prüfsumme prüfen.'),
+    size:tr('1 MiB limit. Use the individual exports for larger projects.','Sınır 1 MiB. Büyük projeler için ayrı dışa aktarma seçeneklerini kullan.','Grenze 1 MiB. Große Projekte einzeln exportieren.'),
     limit:tr('Eight copies open. Export before restarting.','Sekiz kopya açık. Yeniden başlatmadan önce dışa aktar.','Acht Kopien offen. Vor Neustart exportieren.'),
     HORIZON:tr('Up to 200 years.','En çok 200 yıl.','Bis zu 200 Jahre.')
   }[code]||e.message;
@@ -140,6 +142,12 @@ function welcome(){
   library.append(ui('label','',tr('Archive V1–V9 or facility profile','V1–V9 arşivi veya tesis profili','Archiv V1–V9 oder Anlagenprofil'),input),
     small(tr('Up to 1 MiB. Only city data is copied from archives. Keep the original for other labs.','En çok 1 MiB. Arşivden yalnızca şehir kopyalanır. Diğer laboratuvarlar için orijinali sakla.','Bis 1 MiB. Nur Stadtdaten werden kopiert. Original für weitere Labore behalten.')),
     row(btn('import',tr('Check file','Dosyayı denetle','Datei prüfen'),async()=>{state=null;await stage({op:'import',data:await file('city-file',1048576)});},'')));
+  const copy=el('input');copy.type='file';copy.id='city-copy-file';copy.accept='.oecity';
+  library.append(ui('label','',tr('Recovery file (.oecity)','Kurtarma dosyası (.oecity)','Sicherungsdatei (.oecity)'),copy),
+    small(tr('City, facility inputs and up to 20 changes. Recalculate studies after reopening.','Şehir, tesis girdileri ve en çok 20 değişiklik. Açtıktan sonra çalışmaları yeniden hesapla.','Stadt, Anlageneingaben und bis zu 20 Änderungen. Studien danach neu berechnen.')),
+    row(btn('restore',tr('Review recovery','Kurtarmayı incele','Wiederherstellung prüfen'),async()=>{
+      const data=await file('city-copy-file',1048576);state=null;await stage({op:'restore-copy',data});
+    })));
   const rec=box(h(tr('This session','Bu oturum','Diese Sitzung')),p(tr('Export a file before closing the local server.','Yerel sunucuyu kapatmadan önce dosyanı dışa aktar.','Vor dem Beenden des lokalen Servers exportieren.')));
   if(saved())rec.append(btn('resume',tr('Resume tab draft','Sekme taslağına dön','Tab-Entwurf fortsetzen'),resume,'desk-entry'));
   recent.forEach((x,i)=>{
@@ -272,6 +280,11 @@ function review(){
   const action=box(h(tr('Local preview','Yerel önizleme','Lokale Vorschau')),p(tr('Check the values. Approval saves only a session copy.','Değerleri incele. Onay sadece oturum kopyasını kaydeder.','Werte prüfen. Die Freigabe speichert nur eine Sitzungskopie.')));
   if(preview.parent)action.append(small(tr('Source','Kaynak','Quelle')+' · '+short(preview.parent)));
   if(preview.parent?.fileSha256)action.append(small('SHA-256 · '+preview.parent.fileSha256),p(tr('Only the shared city is carried over from an archive.','Arşivden yalnızca ortak şehir aktarılır.','Aus dem Archiv wird nur die Stadt übernommen.')));
+  if(preview.parent?.copySha256){
+    const x=preview.parent;
+    action.append(small('SHA-256 · '+x.copySha256),p(tr('Undo / redo','Geri al / yinele','Rückgängig / wiederholen')+' · '+x.undo+' / '+x.redo));
+    if(x.id!==v.doc.id)action.append(p(tr('Already open. Restore to a new ID.','Proje açık. Yeni kimlikle kurtarılacak.','Bereits geöffnet. Neue Kennung wird vergeben.')));
+  }
   if(preview.evidence)action.append(historyPlan(preview.evidence));
   action.append(row(btn('approve',tr('Save local copy','Yerel kopyayı kaydet','Lokale Kopie speichern'),async()=>select(await apiDesk({op:'commit',ticket:preview.ticket,confirm:true})),''),btn('cancel',tr('Cancel','İptal','Abbrechen'),async()=>{
     await apiDesk({op:'cancel',ticket:preview.ticket});page=preview.from;preview=null;draw();
@@ -299,6 +312,12 @@ function project(){
   for(const [k,text] of [['undo',tr('Undo','Geri al','Rückgängig')],['redo',tr('Redo','Yinele','Wiederholen')]]){
     const b=btn(k,text,async()=>select(await apiDesk({op:k,...entry})));b.disabled=!state[k];tools.append(b);
   }
+  tools.append(btn('backup',tr('Save recovery file','Kurtarma dosyası indir','Sicherung speichern'),async()=>{
+    const {data,sha256}=await apiDesk({op:'save-copy',...entry});
+    const url=URL.createObjectURL(new Blob([Uint8Array.from(atob(data),c=>c.charCodeAt(0))],{type:'application/octet-stream'}));
+    const a=el('a');a.href=url;a.download='OpenEnviro_City.oecity';document.body.append(a);a.click();a.remove();
+    setTimeout(()=>URL.revokeObjectURL(url),30000);message('SHA-256 · '+sha256);
+  }));
   tools.append(btn('archive',tr('Export city V1','Şehri dışa aktar V1','Stadt V1 exportieren'),()=>downloadCity(false)));
   if(v.profile)tools.append(btn('profile',tr('Export profile','Profili dışa aktar','Profil exportieren'),()=>downloadCity(true)));
   root.append(tools);

@@ -32,7 +32,7 @@ OWN_SHA = '0fe51804c01d6febba29c6c795f734b9b0336997244c947c9113935a2f3acc73'
 OWN_BYTES = 682661
 PACK_SHA = '9e0c8a35703cbc1198b186d16226a2056ed1d4d371d9a9f9c58cb6df66dd338b'
 PACK_BYTES = 148184
-EXTRAS = {'studios/own-project.html', 'studios/own-project.oehtml', 'studios/residue-storage.html', 'studios/index.html', 'studios/city-thermal.html', 'studios/material-routing.html', 'studios/manifest.json'}
+EXTRAS = {'studios/projects.html', 'studios/own-project.html', 'studios/own-project.oehtml', 'studios/residue-storage.html', 'studios/index.html', 'studios/city-thermal.html', 'studios/material-routing.html', 'studios/manifest.json'}
 MAX_ANNEX = 1024 * 1024 + 32 * 1024
 
 
@@ -95,13 +95,17 @@ def render_launcher(template):
     return template.encode('utf-8')
 
 
-def annex_bytes(studio, material, residue, own, pack, template, launcher, commit):
+def annex_bytes(studio, material, residue, own, pack, template, launcher, commit, projects):
     valid_commit(commit)
     require(len(studio) == STUDIO_BYTES and sha(studio) == STUDIO_SHA, 'Studio bytes differ from exact accepted HTML')
     require(len(material) == MATERIAL_BYTES and sha(material) == MATERIAL_SHA, 'Material routing Studio bytes differ from exact accepted HTML')
     require(len(residue) == RESIDUE_BYTES and sha(residue) == RESIDUE_SHA, 'Residue workspace bytes differ from exact accepted HTML')
     require(unpack_owned_project(pack) == own, 'Own-project transport does not reproduce original HTML')
     launch = render_launcher(launcher)
+    require(0 < len(projects) <= 16384, 'Project page exceeds bound')
+    script = re.findall(b'<script>(.*?)</script>', projects, re.S)
+    require(len(script)==1 and b"script-src 'sha256-"+base64.b64encode(hashlib.sha256(script[0]).digest())+b"';" in projects,
+            'Project script identity differs')
     require(0 < len(studio) <= 1024*1024 and 0 < len(material) <= 1024*1024, 'Individual Studio exceeds file bound')
     require(len(template.encode('utf-8')) <= 32768, 'Catalog template exceeds bound')
     text = template
@@ -112,6 +116,7 @@ def annex_bytes(studio, material, residue, own, pack, template, launcher, commit
     index = text.encode('utf-8')
     manifest = canonical({'schemaVersion': 1, 'scope': 'OPTIONAL_HOSTED_STUDIO_NOT_PWA_CACHE', 'sourceCommit': commit,
                           'catalog': {'path': 'index.html', **ident(index)},
+                          'projects': {'path': 'projects.html', **ident(projects), 'automaticCache': False},
                           'studios': [{'id': 'city-thermal', 'path': 'city-thermal.html', **ident(studio),
                                        'languages': ['en', 'tr', 'de'], 'offlineUse': 'EXPLICIT_HTML_DOWNLOAD',
                                        'automaticCache': False},
@@ -125,7 +130,7 @@ def annex_bytes(studio, material, residue, own, pack, template, launcher, commit
                                          'transport': {'path': 'own-project.oehtml', **ident(pack), 'format': 'OEHOST1'},
                                          'offlineHtml': ident(own), 'languages': ['en', 'tr', 'de'],
                                          'offlineUse': 'VERIFIED_RECONSTRUCTED_HTML_DOWNLOAD', 'automaticCache': False}})
-    files = {'studios/index.html': index, 'studios/city-thermal.html': studio, 'studios/material-routing.html': material, 'studios/residue-storage.html': residue, 'studios/manifest.json': manifest, 'studios/own-project.html': launch, 'studios/own-project.oehtml': pack}
+    files = {'studios/projects.html': projects, 'studios/index.html': index, 'studios/city-thermal.html': studio, 'studios/material-routing.html': material, 'studios/residue-storage.html': residue, 'studios/manifest.json': manifest, 'studios/own-project.html': launch, 'studios/own-project.oehtml': pack}
     require(sum(map(len, files.values())) <= MAX_ANNEX, 'Hosted annex exceeds separate bound')
     return files
 
@@ -164,7 +169,8 @@ def stage(root, dist, studio, material, residue, own, pack, out, commit):
     require(not out.exists() and not out.is_symlink(), 'Staging output must be new')
     out = out.resolve()
     require(not out.is_relative_to(root) and not out.is_relative_to(dist), 'Staging must remain outside source and core distribution')
-    files = annex_bytes(studio.read_bytes(), material.read_bytes(), residue.read_bytes(), own.read_bytes(), pack.read_bytes(), (root/'tools/studios/catalog.html').read_text(encoding='utf-8'), (root/'tools/studios/owned-project-hosted.html').read_text(encoding='utf-8'), commit)
+    files = annex_bytes(studio.read_bytes(), material.read_bytes(), residue.read_bytes(), own.read_bytes(), pack.read_bytes(), (root/'tools/studios/catalog.html').read_text(encoding='utf-8'), (root/'tools/studios/owned-project-hosted.html').read_text(encoding='utf-8'), commit,
+                        (root/'tools/studios/projects.html').read_text(encoding='utf-8').encode('utf-8'))
     _, core = remote_gate.inspect_dist(dist)
     require(not any(n.casefold().startswith('studios/') or n.casefold() == 'studios' for n in core), 'Core/annex path collision')
     out.mkdir()
@@ -211,7 +217,8 @@ def verify_live(staged, report, commit, attempts=8, *, fetch=None, pause=None):
     for i in range(attempts):
         query = f'?oe={commit}&verify={i}-{time.time_ns()}'
         try:
-            order = ['studios/manifest.json', 'studios/index.html', 'studios/city-thermal.html', 'studios/material-routing.html', 'studios/residue-storage.html', 'studios/own-project.html', 'studios/own-project.oehtml', 'studios/manifest.json']
+            order = ['studios/manifest.json', 'studios/index.html', 'studios/projects.html', 'studios/city-thermal.html', 'studios/material-routing.html', 'studios/residue-storage.html', 'studios/own-project.html', 'studios/own-project.oehtml', 'studios/manifest.json']
+            require(set(order)==EXTRAS and order[0]==order[-1]=='studios/manifest.json', 'Incomplete live comparison')
             for name in order:
                 raw = fetch(remote_gate.PAGES + quote(name, safe='/') + query, len(expected[name]))
                 if raw != expected[name]:

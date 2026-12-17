@@ -205,3 +205,90 @@ process.stdout.write(await encodeWteArchive(wteProjectVectors().find(x=>x.id==='
         with self.assertRaises(ValueError):
             self.call('read',id=self.key['id'],revision=True)
         self.assertEqual(self.call('read',**self.key)['view'],v)
+
+    def backup(self):
+        r=self.call('save-copy',**self.key)
+        raw=base64.b64decode(r['data'])
+        self.assertEqual(digest(raw),r['sha256'])
+        return raw
+
+    def test_restart_and_both_stacks(self):
+        v=self.rural()
+        v=self.apply(self.change(v,basePopulation='8200'))
+        self.apply(self.call('teach',**self.key))
+        self.call('undo',**self.key)
+        self.key['revision']=4
+        raw=self.backup()
+        with tempfile.TemporaryDirectory() as folder:
+            other=Workspace(folder)
+            def invoke(op,**kw):
+                return other.desk.request(dict(op=op,**kw),other)
+            p=invoke('restore-copy',data=b64(raw))
+            self.assertEqual(p['view']['doc']['id'],self.key['id'])
+            self.assertFalse(other.desk.books)
+            self.assertEqual(p['view']['row'],v['row'])
+            s=invoke('commit',ticket=p['ticket'],confirm=True)
+            self.assertTrue(s['undo'] and s['redo'])
+            self.assertEqual(raw,base64.b64decode(invoke('save-copy',**self.key)['data']))
+            self.assertIsNone(other.desk.link)
+            self.assertTrue(invoke('redo',**self.key)['view']['profile'])
+
+    def test_restore_collision_isolated_and_cancelable(self):
+        a=self.rural()
+        self.apply(self.change(a,basePopulation='7000'))
+        key=self.key
+        data=b64(self.backup())
+        p=self.call('restore-copy',data=data)
+        self.call('cancel',ticket=p['ticket'])
+        with self.assertRaises(ValueError):
+            self.apply(p)
+        self.assertEqual(len(self.d.books),1)
+        self.apply(self.call('restore-copy',data=data))
+        self.assertNotEqual(key,self.key)
+        restored=self.call('undo',**self.key)['view']
+        self.assertEqual(restored['doc']['id'],self.key['id'])
+        self.assertEqual(restored['row'],a['row'])
+        self.assertEqual(self.call('read',**key)['view']['row']['population'],7000)
+
+    def test_copy_bytes_and_version(self):
+        self.rural()
+        raw=self.backup()
+        pending=deepcopy(self.d.pending)
+        for bad in [raw[:-1],raw+b' ',raw.replace(b'/1',b'/2',1),b'x',b'x'*1048577]:
+            with self.assertRaisesRegex(ValueError,'copy'):
+                self.call('restore-copy',data=b64(bad))
+        self.assertEqual(pending,self.d.pending)
+        self.assertEqual(raw,self.backup())
+
+    def test_rehashed_history_rejected(self):
+        from bounds import encode
+        v=self.rural()
+        self.apply(self.change(v,basePopulation='100'))
+        raw=self.backup()
+        pending=deepcopy(self.d.pending)
+        for change in ['id','revision','value','result','facility','size','excess']:
+            data=json.loads(raw.split(b'\n',2)[2])
+            old=data['past'][0]
+            if change=='id': old['doc']['id']='another'
+            if change=='revision': old['doc']['revision']=2
+            if change=='value': old['doc']['parameters']['recyclingFraction']['value']=2
+            if change=='result': old['approved']=True
+            if change=='facility': old['facility']={'kind':'synthetic'}
+            if change=='size': data['future']=[old]*21
+            if change=='excess': data['current']['doc']['summary']={}
+            body=encode(data)
+            bad=b'OE-CITY/1\n'+digest(body).encode()+b'\n'+body
+            with self.assertRaisesRegex(ValueError,'copy'):
+                self.call('restore-copy',data=b64(bad))
+        self.assertEqual(pending,self.d.pending)
+        self.assertEqual(raw,self.backup())
+
+    def test_backup_revision_guard(self):
+        v=self.rural()
+        old=self.key
+        self.apply(self.change(v,basePopulation='11000'))
+        with self.assertRaisesRegex(ValueError,'conflict'):
+            self.call('save-copy',**old)
+        with self.assertRaises(ValueError):
+            self.call('save-copy',**self.key,approved=True)
+        self.assertEqual(self.backup(),self.backup())

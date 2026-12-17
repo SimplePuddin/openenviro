@@ -24,3 +24,23 @@ export function openenviroPwa(): Plugin {
     },
   }
 }
+
+/** Optional Pages catalog. No scripts, preloads or project data cross this link. */
+export function projectLinks(): Plugin {
+  return {
+    name: 'openenviro-project-links',
+    apply: 'build',
+    transformIndexHtml: {
+      order: 'post',
+      handler(html: string) {
+        const marker = '<div id="root"></div>'
+        if (html.split(marker).length !== 2) throw Error('Expected one workspace root')
+        const links = [
+          '    <style>#oe-files{background:#101914;text-align:center;padding:12px}#oe-files a{display:inline-flex;align-items:center;min-height:44px;color:#a4ecd7;font:600 16px system-ui}#oe-files a[lang]{display:none}html:lang(tr) #oe-files a[lang=tr],html:lang(de) #oe-files a[lang=de]{display:inline-flex}html:lang(tr) #oe-files a:first-child,html:lang(de) #oe-files a:first-child{display:none}</style>',
+          '    <div id="oe-files"><a href="./studios/projects.html#en" target="_blank" rel="noopener">Project files and studios ↗</a><a lang="tr" href="./studios/projects.html#tr" target="_blank" rel="noopener">Proje dosyaları ve stüdyolar ↗</a><a lang="de" href="./studios/projects.html#de" target="_blank" rel="noopener">Projektdateien und Studios ↗</a></div>',
+        ]
+        return html.replace(marker, [marker, ...links].join('\n'))
+      },
+    },
+  }
+}

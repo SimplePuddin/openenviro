@@ -17,6 +17,7 @@ from planner_evidence import verify_planner
 from size_evidence import verify_sizes
 from finance_evidence import verify_finance
 from city_evidence import verify_city
+from bounds import parse
 
 TESTS=['test_workspace.StudioTests.'+n for n in ['test_alternative_cost_uses_existing_engine','test_corrupt_duplicate_or_traversal_zip_is_rejected','test_http_host_origin_token_and_static_allowlist','test_infeasible_volume_has_no_plan_and_explains_bound','test_open_is_read_only_and_requires_acknowledgement','test_real_profile_open_has_blank_required_review','test_reference_npc_and_annual_mass','test_reopen_preserves_exact_inputs_and_requires_fresh_run','test_transport_limits_and_duplicate_keys','test_wrong_review_and_session_refused_without_changes']]
 TESTS += ['test_decision.DecisionTests.'+n for n in ['test_actual_http_decision_roundtrip_and_independent_export','test_corrupt_record_and_wrong_source_refused','test_import_never_returns_claimed_result','test_impossible_cost_ceiling_no_plan','test_impossible_recovery_no_plan','test_independent_constrained_water_and_material_oracle','test_source_bound_download_and_restore_requires_new_consent','test_stale_session_foreign_run_and_resource_limit','test_strict_numeric_and_acknowledgement','test_tampered_parent_is_refused']]
@@ -88,6 +89,11 @@ TESTS += ['test_city.CityTests.'+name for name in (
     'test_conflicting_preview_and_fork_recovery',
     'test_undo_redo_monotone_and_new_branch',
     'test_corrupt_oversize_profile_and_archive',
+    'test_restart_and_both_stacks',
+    'test_restore_collision_isolated_and_cancelable',
+    'test_copy_bytes_and_version',
+    'test_rehashed_history_rejected',
+    'test_backup_revision_guard',
     'test_v1_through_v9_strict_read_city_only',
     'test_real_facility_refresh_and_explicit_teaching',
     'test_bound_study_variant_requires_fresh_approval',
@@ -101,6 +107,7 @@ CHECKS[-1:-1] = [
     'City preview cancel undo and redo preserve the approved city mass',
     'Downloaded city and facility files replay the same revision in the core',
     'Handoff requires consent and archive restore opens a separate city after invalid file refusal']
+CHECKS.insert(-1,'Recovery file restores approved inputs and undo history under a separate project identity')
 ASSETS += ['city.mjs', 'city_desk.py', 'desk_checks.mjs', 'desk.js', 'desk.css', 'city_evidence.py']
 SHOTS += ['city-home.png','city-mobile-tr.png','city-results.png']
 
@@ -134,6 +141,18 @@ def verify(out):
     need(all(x['labels']==0 for x in r['cityLayout']),'City labels')
     city=verify_city(read(b/'downloads/OpenEnviro_City.openenviro'),
                      read(b/'downloads/OpenEnviro_City.oeprofile.json'))
+    recovery=read(b/'downloads/OpenEnviro_City.oecity',1048576)
+    magic,checksum,body=recovery.split(b'\n',2)
+    data=parse(body)
+    profile=parse(read(b/'downloads/OpenEnviro_City.oeprofile.json'))
+    need(magic==b'OE-CITY/1' and checksum==sha(body).encode() and
+         set(data)=={'current','past','future'} and not data['future'] and
+         data['current']==dict(doc=profile['base'],facility=profile['draft']) and
+         [s['doc']['revision'] for s in data['past']]==[3,4] and
+         [s['doc']['parameters']['basePopulation']['value'] for s in data['past']]==[5000,10000] and
+         all(s['facility'] is None and s['doc']['id']==profile['base']['id'] for s in data['past'])
+         and r['cityRecovery']==sha(recovery),'City recovery history differs')
+    city['recoverySha256']=sha(recovery)
     need(r['cityArchive']==city['archiveSha256'] and r['cityProfile']==city['profileSha256'],
          'City exports differ')
     raw=read(b/'downloads/OpenEnviro_Study.zip');need(r['bundleSha256']==sha(raw),'Actual downloaded bytes differ')

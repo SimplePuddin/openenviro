@@ -7,3 +7,7 @@ The permanent verifier accepts both historical object and compact array worker r
 Raw native browser reports normalize CRLF only. Exactly one valid success receipt, positive check count, zero warnings, no malformed competing success marker or explicit failure marker is required. The installer checks the raw report count against the structured quality report before promotion. Do not confuse parser fixtures or replayed CI artifact bytes with fresh live/browser acceptance.
 
 No application source, dependency lock, numerical model, archive, published package or budget changes in this increment. Node 24 and native browser tests remain mandatory. Follow with detached thermal integration after exact acceptance.
+
+## PR42M optional project viewer
+
+The production index gains localized project links through a post-transform. The worker and manifest are generated from the resulting bytes. Keep the same startup and offline budgets and compare every PWA asset. The optional annex now contains eight files including projects.html. The catalog remains script-free. Check the viewer's inline script digest before staging. Download and reopen its exact HTML in a browser, compare the recovery file and exported profile with their input fixtures and verify that no HTTP requests occur during offline use. Fetch all eight live files and bracket the transfer with two identical manifest reads.

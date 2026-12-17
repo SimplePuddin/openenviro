@@ -1,14 +1,14 @@
 {
   "schemaVersion": 1,
   "acceptedBaseline": {
-    "commit": "f48e99ed47d13fb34070b76bc3092bd63ce10d5f940b82462b22437032ad91e9",
-    "tree": "399e3e047d20fa90fafffe841db82e239c8fb4934f29ff7e0963bc3035adbed4",
-    "sourceCount": 1219,
+    "commit": "0b93554ff177800c5e3236f834e29a0ab697576e8d7cf2d94a6b6882dfb57836",
+    "tree": "171ea6551ea97c89c61318fa6ee216a7308832bfec56020a1c12651cb085930a",
+    "sourceCount": 1227,
     "nativeStatus": "DEPLOYED_VERIFIED",
-    "sourceZipSha256": "37da0fb34d62055681804f81cf0efb7734dd933768ea4bfa090a4f5e5828b28f",
+    "sourceZipSha256": "c5bfe085a7f5877cea96f8aa5ccf9af2285a6c56fba81581861fd4e527ab752c",
     "ciRuns": {
-      "web": 49948582156,
-      "sdk": 49948582301
+      "web": 49982140665,
+      "sdk": 49982140738
     },
     "typescriptTests": 4033,
     "pythonTests": 448,
@@ -16,18 +16,18 @@
     "connectTools": 27,
     "shell": "27dfddf050fc1252be4f31470c47e103",
     "sourceZipScope": "CI_DEVELOPMENT_HANDOFF",
-    "sourceArtifactId": 17066964574,
+    "sourceArtifactId": 17082948167,
     "nativeReceiptPublished": true
   },
   "increment": {
-    "name": "PR42L / OE-210 Package 02 local project workspace",
+    "name": "PR42M / OE-210 Package 02 project recovery and portable review",
     "status": "CANDIDATE_UNTIL_EXACT_COMMIT_EVIDENCE",
     "scope": [
-      "Start, preview and approve a local shared city with guided, project and expert modes. Inspect V1–V9 archives and facility profiles, preserve provenance and compare, fork, undo or redo local scenarios.",
-      "Bind the local annual solver to an eligible revision. Reopen a historical plan reference only on a separate variant. The hosted PWA, original files, solver and lab owners stay unchanged.",
-      "Keep all earlier gates and require 114 Studio tests, 69 real browser tasks, 99 layout observations, 24 screenshots and independent replay of both city downloads. Windows, CI and deployment remain pending."
+      "Restore approved city and facility inputs across local sessions with replayed history, conflict isolation, explicit approval and a checksum-bound recovery file.",
+      "Link the PWA and static catalog to an optional project viewer with explicit browser storage, revision comparison, offline HTML and profile transfer. Keep all PWA and annex budgets.",
+      "Require 119 local Studio tests, 70 browser tasks, 99 layout observations and 24 screenshots, plus 19 catalog tasks with nine additional viewer layouts and live comparison of all eight annex files. Native Windows, CI and live verification remain pending."
     ],
-    "next": "After exact PR42L acceptance, continue Package 02 with measured hosted headroom, durable project recovery, lab integration and remaining numeric boundaries. Then address the integrated facility network. External evidence remains open."
+    "next": "After exact PR42M acceptance, continue Package 02 with measured capacity recovery, shared editing across labs and remaining numerical boundaries. Then continue the integrated facility network. External scientific review remains open."
   },
   "scientific": {
     "reference": "OPEN_REFERENCE_DISCREPANCY",
@@ -35,7 +35,7 @@
     "stable": "BLOCKED_EXTERNAL_ACCEPTANCE"
   },
   "compatibility": {
-    "webBytesFrozen": true,
+    "webBytesFrozen": false,
     "archives": "V1-V9",
     "connect": "0.1.0-alpha.9 local candidate, 27 read-only tools; no registry publication",
     "publishedTagsUnchanged": true,

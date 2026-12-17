@@ -4,7 +4,7 @@ import {compactReactJsx} from "./build/compactReactJsx.mjs"
 import { compactPresentationAssets } from "./build/compactPresentationAssets.mjs"
 import { compactStyleDelivery } from "./build/compactStyleDelivery.mjs"
 /* OE_M19_M20_BATCH */
-import { openenviroPwa } from "./build/openenviroPwa.ts"
+import { openenviroPwa, projectLinks } from "./build/openenviroPwa.ts"
 import { compactPresentationCatalog } from "./build/compactPresentationCatalog.ts"
 
 import react from '@vitejs/plugin-react'
@@ -12,7 +12,7 @@ import { defineConfig } from 'vite'
 
 export default defineConfig({
   base: '/openenviro/',
-  plugins: [compactReactJsx(), compactStyleDelivery(), compactPresentationCatalog(), compactPresentationAssets(), react(), compactPropertyLiterals(), deferredRuntime(), openenviroPwa()],
+  plugins: [compactReactJsx(), compactStyleDelivery(), compactPresentationCatalog(), compactPresentationAssets(), react(), compactPropertyLiterals(), deferredRuntime(), projectLinks(), openenviroPwa()],
   // Stable framework chunk; retain all shell assets in the offline manifest.
   build: { rolldownOptions: { output: {
     // Preserve explicit architecture and parser gate names; all other chunks use content hashes.
