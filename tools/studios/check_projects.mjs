@@ -120,6 +120,24 @@ export async function checkProjects({evaluate,send,until,viewport,screenshot,pas
   await wait('document.getElementById("notice").dataset.code==="ready"')
   await evaluate('document.getElementById("revision").selectedIndex=1;document.getElementById("revision").dispatchEvent(new Event("change"))')
   assert.ok(await evaluate('document.getElementById("facts").textContent.includes("— → synthetic · <em>Batch</em> · A 50% / B 30% / C 20%")&&!document.querySelector("#facts em")'))
+  await click('clear')
+  Object.assign(routing.sites[0],{mode:'sort',yield:'40'})
+  const flow={version:1,kind:'synthetic',gate:'A',source:'Test',speed:'4',hours:'10',availability:'100',
+    receiver:'<b>Mill</b>',limit:'6570',purity:'90',distance:'25',fee:'4',target:'0',
+    excess:'common',bypass:'common',reject:'common',parts:['60','40'].map((share,i)=>({
+      name:'Part '+i,share,water:'20',pick:'80',bio:'50',C:'40',H:'6',N:'1',O:'35',P:'0.5',S:'0.5'}))}
+  const packet=(v,f)=>{
+    const text=serializeProjectJson({current:{doc,facility,routing,flow:f},past:[{doc:base,facility:null}],future:[]}).trimEnd()
+    return Buffer.from('OE-CITY/'+v+'\n'+sha(Buffer.from(text))+'\n'+text)
+  }
+  for(const [name,bytes] of [['old-header',packet(2,flow)],['extra-field',packet(3,{...flow,price:'10'})]]){
+    await file(name+'.oecity',bytes)
+    await wait('document.getElementById("notice").dataset.code==="bad"&&document.getElementById("preview").hidden')
+    await click('clear')
+  }
+  await file('line.oecity',packet(3,flow))
+  await wait('document.getElementById("notice").dataset.code==="ready"')
+  assert.ok(await evaluate('document.getElementById("facts").textContent.includes("synthetic · A → <b>Mill</b>")&&!document.querySelector("#facts b b")'))
   assert.equal(requests.length,fileStart)
   pass('Downloaded project viewer opens an explicit recovery file without HTTP requests')
   await send('Page.navigate',{url:catalogUrl})

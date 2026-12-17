@@ -1,12 +1,11 @@
 /** Reproducible scripted usability observations, not real participants or LLM reviews. */
 import assert from 'node:assert/strict'
-import {readFile, writeFile, mkdir, mkdtemp, rm} from 'node:fs/promises'
+import {readFile, writeFile, mkdir} from 'node:fs/promises'
 import {existsSync} from 'node:fs'
 import {createHash} from 'node:crypto'
 import {createServer} from 'node:http'
-import {spawn} from 'node:child_process'
+import {openAudit} from './audit_launch.mjs'
 import {join,resolve,extname} from 'node:path'
-import {tmpdir} from 'node:os'
 import {parseArgs} from 'node:util'
 import {inspectControls, summarize, assessWaste, auditStatus} from './ux_contract.mjs'
 import {verifyLiveStudio} from '../workspace/live_studio_browser.mjs'
@@ -25,7 +24,6 @@ const env=process.env
 const executable=[env.OPENENVIRO_BROWSER,...[env.ProgramFiles,env['ProgramFiles(x86)'],env.ProgramW6432,env.LOCALAPPDATA].filter(Boolean).flatMap(p=>[join(p,'Google','Chrome','Application','chrome.exe'),join(p,'Microsoft','Edge','Application','msedge.exe')]),'/usr/bin/google-chrome','/usr/bin/google-chrome-stable','/usr/bin/chromium','/usr/bin/chromium-browser','/Applications/Google Chrome.app/Contents/MacOS/Google Chrome'].find(p=>p&&existsSync(p))
 assert.ok(executable,'No supported Chromium browser found')
 await mkdir(out,{recursive:false})
-const profile=await mkdtemp(join(tmpdir(),'oe-ux-'))
 const server=createServer((req,res)=>{try{const p=new URL(req.url,'http://localhost').pathname;assert.ok(p.startsWith('/openenviro/'));const name=decodeURIComponent(p.slice('/openenviro/'.length))||'index.html';const data=assets.get(name);assert.ok(data);res.writeHead(200,{'Content-Type':types[extname(name)]||'application/octet-stream','Cache-Control':'no-store','Content-Length':data.length});res.end(data)}catch{res.writeHead(404);res.end()}})
 const sleep=ms=>new Promise(r=>setTimeout(r,ms))
 async function until(fn,label,timeout=20000){const end=Date.now()+timeout;let last;while(Date.now()<end){try{const v=await fn();if(v)return v}catch(e){last=e}await sleep(100)}throw Error(`Timeout: ${label}${last?': '+last.message:''}`)}
@@ -39,9 +37,9 @@ async function fill(selector,value,desc){await evaluate(`(()=>{const e=document.
 async function observe(id,language,scope='body'){const raw=await evaluate(`(${inspectControls.toString()})(${JSON.stringify(scope)})`);const result={id,language,...summarize(raw)};observations.push(result);await screenshot(id);return result}
 try{
  await new Promise((yes,no)=>{server.once('error',no);server.listen(0,'127.0.0.1',yes)});origin=`http://127.0.0.1:${server.address().port}`
- const flags=['--headless=new','--remote-debugging-port=0','--remote-debugging-address=127.0.0.1',`--user-data-dir=${profile}`,'--no-first-run','--no-default-browser-check','--disable-background-networking','--disable-gpu','--disable-extensions','--no-proxy-server','--disable-dev-shm-usage','about:blank'];if(process.platform==='linux'&&process.getuid?.()===0)flags.unshift('--no-sandbox')
- browser=spawn(executable,flags,{stdio:'ignore',windowsHide:true});let launchError;browser.on('error',e=>{launchError=e})
- const port=await until(async()=>{if(launchError)throw launchError;return Number((await readFile(join(profile,'DevToolsActivePort'),'utf8')).split(/\r?\n/)[0])||false},'browser launch')
+ const flags=['--headless=new','--remote-debugging-port=0','--remote-debugging-address=127.0.0.1','--no-first-run','--no-default-browser-check','--disable-background-networking','--disable-gpu','--disable-extensions','--no-proxy-server','--disable-dev-shm-usage','about:blank'];if(process.platform==='linux'&&process.getuid?.()===0)flags.unshift('--no-sandbox')
+ browser=await openAudit(executable,flags)
+ const {port}=browser
  const target=await until(async()=>(await(await fetch(`http://127.0.0.1:${port}/json/list`)).json()).find(x=>x.type==='page'&&x.webSocketDebuggerUrl),'browser target')
  socket=new WebSocket(target.webSocketDebuggerUrl);await new Promise((yes,no)=>{const t=setTimeout(()=>no(Error('socket timeout')),10000);socket.addEventListener('open',()=>{clearTimeout(t);yes()},{once:true});socket.addEventListener('error',()=>{clearTimeout(t);no(Error('socket error'))},{once:true})})
  socket.addEventListener('message',e=>{const m=JSON.parse(String(e.data));if(m.id){const p=pending.get(m.id);if(!p)return;clearTimeout(p.timer);pending.delete(m.id);m.error?p.no(Error(m.error.message)):p.yes(m.result)}else if(m.method==='Runtime.exceptionThrown')exceptions.push('Runtime.exceptionThrown');else if(m.method==='Fetch.requestPaused'){const p=m.params;const local=p.request.url.startsWith(origin+'/');if(!local)externalRequests++;send(local?'Fetch.continueRequest':'Fetch.failRequest',local?{requestId:p.requestId}:{requestId:p.requestId,errorReason:'BlockedByClient'}).catch(()=>{})}})
@@ -62,4 +60,4 @@ try{
  const report={schemaVersion:1,scope:'SCRIPTED_BROWSER_OBSERVATIONS',sourceTree:values.tree,shell:shell.version,provider:'deterministic-cdp',humanParticipants:0,llmExecutions:0,status:auditStatus(taskResults,exceptions,externalRequests),observations,taskResults,steps,images,externalRequests,uncaughtExceptions:exceptions.length,limitations:['Scripted selector-assisted tasks; not human usability or independent AI-agent research.','Visible label, unit and source signals are heuristics, not full accessibility or provenance validation.','Timing and number of actions are not human completion time or success-rate estimates.']}
  await writeFile(join(out,'report.json'),JSON.stringify(report,null,2)+'\n',{flag:'wx'});console.log('UX audit',report.status,observations.map(o=>`${o.id}:${o.counts.controls}/${o.counts.numeric} numeric`).join(', '));assert.equal(report.status,'PASS')
 }catch(e){await writeFile(join(out,'failure.json'),JSON.stringify({scope:'SCRIPTED_BROWSER_OBSERVATIONS',status:'FAIL',message:String(e.message).slice(0,400),steps,taskResults,observations,externalRequests,uncaughtExceptions:exceptions.length},null,2)+'\n',{flag:'wx'});throw e}
-finally{if(socket){socket.close();for(const p of pending.values()){clearTimeout(p.timer);p.no(Error('closed'))}pending.clear()}if(browser){browser.kill();await Promise.race([new Promise(r=>browser.once('exit',r)),sleep(2000)])}server.close();await rm(profile,{recursive:true,force:true,maxRetries:5,retryDelay:200}).catch(()=>{})}
+finally{if(socket){socket.close();for(const p of pending.values()){clearTimeout(p.timer);p.no(Error('closed'))}pending.clear()}server.close();if(browser)await browser.close()}

@@ -1,3 +1,4 @@
+import {checkFlow} from './flow_checks.mjs'
 /** Runs inside the existing isolated Chromium session, after the finance scenarios. */
 import {checkRoutes} from './route_checks.mjs'
 import assert from 'node:assert/strict'
@@ -205,6 +206,7 @@ export async function checkCity({click,input,evaljs,until,pass,screenshot,viewpo
   pass('Undo and redo recalculate facility bottlenecks and city totals together')
 
   const routing=await checkRoutes({go,ready,click,input,evaljs,pass,screenshot,viewport,choose,downloads,hash,download,send})
-  return {...routing,capacityLayout,capacityWidths,capacityFiles:[cityNew,updated,splits,years].map(x=>hash(x)),
+  const flow=await checkFlow({go,ready,input,evaljs,pass,screenshot,viewport,choose,downloads,hash,download,send})
+  return {...flow,...routing,capacityLayout,capacityWidths,capacityFiles:[cityNew,updated,splits,years].map(x=>hash(x)),
     cityLayout:layout,cityArchive:hash(archive),cityProfile:hash(profile),cityRecovery:hash(recovery)}
 }

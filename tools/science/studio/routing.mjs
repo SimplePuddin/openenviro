@@ -9,18 +9,19 @@ function exact(x,keys){
   requireInput(x&&typeof x==='object'&&!Array.isArray(x)&&
     Object.keys(x).length===keys.split(' ').length&&keys.split(' ').every(k=>Object.hasOwn(x,k)),'fields')
 }
-function number(x,key,max=1e6,min=0){
+export function number(x,key,max=1e6,min=0){
   requireInput(typeof x==='string'&&x.trim(),'missing:'+key)
   const s=x.trim().replace(',','.')
   const n=decimal(s)
   // Fixed decimal precision keeps both percentage endpoints and the allocation
   // sum exact as integers in millionths of a percentage point.
-  requireInput(x.length<=32&&x===x.trim()&&/^(?:\d{1,7}(?:\.\d{1,6})?|\.\d{1,6})$/.test(s)
+  const syntax=max===1e9?/^(?:\d{1,10}(?:\.\d{1,6})?|\.\d{1,6})$/:/^(?:\d{1,7}(?:\.\d{1,6})?|\.\d{1,6})$/
+  requireInput(x.length<=32&&x===x.trim()&&syntax.test(s)
     &&Number.isFinite(n),'precision:'+key)
   requireInput(n>=min&&n<=max&&(!min||Number.isInteger(n)),'range:'+key)
   return n
 }
-function readRoute(r){
+export function readRoute(r){
   exact(r,'capacity days freight kind priceYear rate sites source version')
   requireInput(r.version===1&&['declared','synthetic'].includes(r.kind),'fields')
   requireInput(typeof r.source==='string'&&r.source.trim()&&r.source.length<=160&&
@@ -77,7 +78,7 @@ function checkLedger(day,config,days,source,city){
 // Compare exact decimal loads and integer shares before rounding any route.
 const full=100000000n
 const micro=x=>BigInt(Math.round(x*1e6))
-function ratio(x){
+export function ratio(x){
   const [m,e='0']=String(x).split('e')
   const [whole,fraction='']=m.split('.')
   const power=Number(e)-fraction.length

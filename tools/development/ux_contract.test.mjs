@@ -89,3 +89,48 @@ test('browser release total includes every declared additive group and the OE-11
  assert.equal(counts.get('PR35C_BROWSER_CHECK_COUNT'),1,'OE-110 discovery count must be explicitly declared');
  assert.equal(total,247+1,'All 247 accepted browser checks and the new OE-110 discovery check must run');
 });
+
+import {openAudit} from './audit_launch.mjs'
+function ports(mode){
+  let t=0,n=0
+  const events=[]
+  const missing=()=>Object.assign(Error('absent'),{code:'ENOENT'})
+  const io={
+    make:async()=>String(++n),
+    start:(_,args)=>{
+      events.push(args[0])
+      return {pid:1,exitCode:mode==='exit'?1:null,signalCode:null,
+        on(_,cb){if(mode==='spawn')cb(Error('spawn'))},
+        kill(){this.signalCode='SIGTERM'}}
+    },
+    read:async()=>{
+      if(mode==='denied')throw Object.assign(Error(mode),{code:'EACCES'})
+      if(mode==='invalid')return '65536'
+      if(n===1||mode==='both')throw missing()
+      return '12589\r\n/ws'
+    },
+    wait:async ms=>{t+=ms},clock:()=>t,
+    remove:async path=>{events.push('closed '+path)},warn:()=>events.push('warn')
+  }
+  return {events,run:()=>openAudit('fixture',[],io)}
+}
+test('audit only restarts an absent port before navigation with a new profile',async()=>{
+  const f=ports('late')
+  const browser=await f.run()
+  assert.equal(browser.port,12589)
+  assert.deepEqual(f.events,['--user-data-dir=1','closed 1','warn','--user-data-dir=2'])
+  await browser.close()
+  assert.equal(f.events.at(-1),'closed 2')
+})
+test('audit startup exhausts exactly two attempts on a persistent missing port',async()=>{
+  const f=ports('both')
+  await assert.rejects(f.run,/Timeout: browser launch/)
+  assert.deepEqual(f.events,['--user-data-dir=1','closed 1','warn','--user-data-dir=2','closed 2'])
+})
+test('audit refuses to retry on browser exit, spawn error, unreadable or invalid port',async()=>{
+  for(const mode of ['exit','spawn','denied','invalid']){
+    const f=ports(mode)
+    await assert.rejects(f.run)
+    assert.deepEqual(f.events,['--user-data-dir=1','closed 1'])
+  }
+})

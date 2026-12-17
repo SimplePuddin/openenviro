@@ -19,3 +19,9 @@ Keep the accepted core shell and all eight optional files. The project viewer co
 ## PR42O shared routing
 
 The optional project viewer keeps the eight-file annex, its script digest and the 16,384-byte page bound. It reads both OE-CITY versions and displays routing shares and source. The real file-mode browser scenario checks a version mismatch and untrusted source text. The new solver and routing editor load only in local Scientific Studio. Keep the existing worker, production and deployment checks.
+
+## PR42P project files and browser startup
+
+The local Scientific Studio calculates sorting results. The optional offline viewer displays selected inputs from OE-CITY/1, /2 and /3 and treats user text as text. Rebuild the single inline script and its content security policy from tools/studios/projects.js with the locked web dependencies and node tools/studios/build_projects.mjs --write. Run the command without --write for byte verification. Keep the 16,384-byte viewer budget, eight annex files and existing deployment and cache checks. Verify a missing version upgrade, an extra result field and a legitimate V3 history in the downloaded copy without HTTP.
+
+The PR42O FIX1 first main UX audit timed out before recording any step while waiting for DevToolsActivePort. Only that startup interval can use a second fresh profile. The first process must be alive at timeout and must stop before a new launch. A spawn error, an unexpected exit, other file errors, a malformed port or any failure after the port is issued ends the check. No navigation or assertion can be retried by the startup helper.

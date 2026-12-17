@@ -219,6 +219,9 @@ export function routingUI({root,ui,el,btn,pair,box,h,p,small,row,title,number,tr
       'Engpässe und offene Ziele prüfen. Bedarf bleibt erhalten. Keine Kostenausgabe.'),'desk-warning'))
     if(approved)main.append(row(action,btn('route-csv',tr('Annual CSV','Yıllık CSV','Jahres-CSV'),()=>download('route-csv','csv')),
       btn('route-file',tr('Save routing & history','Dağılımı ve geçmişi kaydet','Plan und Verlauf sichern'),()=>download('save-copy','oecity'))))
+    if(v.flow)main.prepend(el('p',tr('Reference with fixed yield. Its CSV excludes sorting line changes.',
+      'Sabit verim hesabı. Bu CSV, ayırma hattı senaryosunu içermez.',
+      'Referenz mit fester Ausbeute. CSV ohne Sortierlinie.'),'desk-warning'))
     const grid=ui('div','route-grid')
     for(const [i,site] of [...y.sites,y.common].entries()){
       const s=r.sites[i]??r,g=site.id??'common',a=old?.sites[i]

@@ -17,6 +17,7 @@ from planner_evidence import verify_planner
 from size_evidence import verify_sizes
 from finance_evidence import verify_finance
 from routing_evidence import verify_routing
+from flow_evidence import verify_flow
 from city_evidence import verify_city, verify_capacity
 from bounds import parse
 
@@ -155,6 +156,37 @@ ASSETS += ['routing.mjs','route_ui.js','routing_export.py','routing_evidence.py'
 SHOTS += ['routes-editor.png','routes-mobile-tr.png','routes-results.png','routes-uncertain.png']
 
 
+TESTS += ['test_flow.FlowTests.'+name for name in (
+    'test_separate_gate_and_whole_city_cost',
+    'test_water_elements_and_parallel_dry_inventory',
+    'test_full_dry_closure_and_eight_parts',
+    'test_exact_quality_and_strict_refusal',
+    'test_receiver_micro_shortfall',
+    'test_outlets_not_counted_twice',
+    'test_over_and_unknown_both_reported',
+    'test_closed_line_still_accepts_gate_feed',
+    'test_zero_capture',
+    'test_zero_demand_has_no_ratio_or_cost',
+    'test_reject_input_without_changing_project',
+    'test_component_shape_closure_and_names',
+    'test_preview_cancel_stale_and_repeat',
+    'test_city_edit_fork_and_recompute',
+    'test_route_edit_cannot_orphan_line',
+    'test_restore_future_only_and_old_table',
+    'test_reject_forged_future_with_valid_checksum',
+    'test_tampered_rows_and_other_source',
+    'test_other_gate_uses_own_calendar',
+    'test_decimal_limit_matches_fixed_reference')]
+CHECKS[-1:-1] = [
+    'Sorting editor opens from keyboard and exposes a bad wet split or hidden element total without losing draft',
+    'Two-component drafts and dry fractions remain labelled at three widths in all locales',
+    'A refused lot remains unpriced until explicit redirection and approval of the capped receiver',
+    'Sorting outputs and parallel ledgers have labelled keyboard regions in all nine layouts',
+    'Closing a sorting line transfers feed once to bypass and undo restores the receiver',
+    'Both verified CSVs match the downloaded V3 history and a restored line can be removed and undone']
+ASSETS += ['flow.mjs','flow_ui.js','flow_evidence.py','flow_checks.mjs','test_flow.py']
+SHOTS += ['flow-editor.png','flow-results-tr.png','flow-mobile-tr.png']
+
 def need(ok,label):
     if not ok:raise ValueError(label)
 def sha(raw):return sha256(raw).hexdigest()
@@ -178,7 +210,7 @@ def verify(out):
     need(len(r['thermalLayout'])==9,'Thermal responsive inventory')
     for item,(language,width) in zip(r['thermalLayout'],[(l,w) for l in ('en','tr','de') for w in (320,768,1280)],strict=True):
         need(item['language']==language and item['width']==width and 0<item['scrollWidth']<=item['clientWidth']<=width and item['controls']>=14 and item['minHeight']>=44,'Thermal responsive dimensions')
-    for key,minimum in [('conversionLayout',12),('portfolioLayout',25),('accountingLayout',45),('plannerLayout',30),('sizeLayout',24),('financeLayout',40),('cityLayout',20),('capacityLayout',28),('routeLayout',38)]:
+    for key,minimum in [('conversionLayout',12),('portfolioLayout',25),('accountingLayout',45),('plannerLayout',30),('sizeLayout',24),('financeLayout',40),('cityLayout',20),('capacityLayout',28),('routeLayout',38),('flowLayout',36)]:
         need(len(r[key])==9,'Additional responsive inventory '+key)
         for item,(language,width) in zip(r[key],[(l,w) for l in ('en','tr','de') for w in (320,768,1280)],strict=True):
             need(item['language']==language and item['width']==width and 0<item['scrollWidth']<=item['clientWidth']<=width and item['controls']>=minimum and item['minHeight']>=44,'Additional responsive dimensions '+key)
@@ -206,6 +238,27 @@ def verify(out):
          len(routed['future'])==1 and routed['future'][0]['routing']['sites'][2]['capacity']=='19'
          and routed['future'][0]['doc']['parameters']['basePopulation']['value']==110000,
          'Routing active and future fixture')
+    for item,ref in zip(r['flowResults'],r['flowLayout'],strict=True):
+        need(ref['labels']==0 and item['language']==ref['language'] and item['width']==ref['width']
+             and 0<item['scrollWidth']<=item['clientWidth']<=ref['width'] and item['regions']==4
+             and item['rows']==[2,12,20,2],'Sorter editor or results layout')
+    card,years,ledger=(read(b/('downloads/OpenEnviro_Flow'+suffix)) for suffix in ('.oecity','_Years.csv','_Ledger.csv'))
+    hashes=list(map(sha,(card,years,ledger)))
+    need(hashes==r['flowFiles'],'Sorter downloads')
+    annual=verify_flow(card,years,True)
+    inventory=verify_flow(card,ledger,False)
+    line=parse(card.split(b'\n',2)[2])
+    active=line['current']
+    expected=dict(version=1,kind='synthetic',source='Synthetic · 60/40',gate='A',speed='4',hours='10',
+                  availability='100',receiver='Mill 01',limit='6570',purity='90',distance='25',fee='4',
+                  target='0',excess='common',bypass='common',reject='common',
+                  parts=[dict(name='Fibre',share='60,0',water='20',pick='80',C='40',H='6',O='35',N='1',P='0.5',S='0.5',bio='50'),
+                         dict(name='Organics',share='40',water='50',pick='10',C='45',H='6',O='38',N='3',P='0.5',S='0.5',bio='75')])
+    need(annual['revision']==20 and annual['years']==annual['rows']==20 and inventory['rows']==100
+         and active['routing']==now['routing'] and active['doc']['parameters']==now['doc']['parameters']
+         and active['flow']==expected and len(line['future'])==1
+         and line['future'][0]['flow']==dict(expected,hours='0'),'Sorter current and redo fixture')
+    flow=dict(years=annual,ledger=inventory,hashes=hashes,layouts=18)
     capacity=verify_capacity(*(read(b/('downloads/OpenEnviro_'+name)) for name in
         ('Capacity.openenviro','Capacity.oeprofile.json','Allocations.csv','Capacity.csv')))
     need(r['capacityFiles']==capacity['hashes'],'Capacity file hashes')
@@ -243,4 +296,4 @@ def verify(out):
                            read(b/'downloads/OpenEnviro_Annual_Finance.csv'))
     need(r['financeSha256']==finance['financeSha256'] and r['financeCsvSha256']==finance['csvSha256'],
          'Finance download hashes differ')
-    return dict(status='PASS',scope='READ_ONLY_SCIENTIFIC_STUDIO',routing=routing,routeLayouts=len(r['routeLayout']),routeResults=len(r['routeResults']),capacity=capacity,capacityLayouts=len(r['capacityLayout']),city=city,cityLayouts=len(r['cityLayout']),financeLayouts=len(r['financeLayout']),finance=finance,pythonTests=n,browserTasks=len(CHECKS),layouts=len(r['layout']),decisionLayouts=len(r['decisionLayout']),decision=decision,processLayouts=len(r['processLayout']),process=process,thermalLayouts=len(r['thermalLayout']),thermal=thermal,conversionLayouts=len(r['conversionLayout']),conversion=conversion,portfolioLayouts=len(r['portfolioLayout']),portfolio=joint,accountingLayouts=len(r['accountingLayout']),accounting=accounting,plannerLayouts=len(r['plannerLayout']),planner=planner,sizeLayouts=len(r['sizeLayout']),sizes=sizes,screenshots=len(SHOTS),assetHashes=r['assetHashes'],bundleSha256=r['bundleSha256'],testSha256=sha(tests),browserSha256=sha(rr),scientificAcceptance='NOT_ASSERTED',projectWritten=False)
+    return dict(status='PASS',scope='READ_ONLY_SCIENTIFIC_STUDIO',flow=flow,routing=routing,routeLayouts=len(r['routeLayout']),routeResults=len(r['routeResults']),capacity=capacity,capacityLayouts=len(r['capacityLayout']),city=city,cityLayouts=len(r['cityLayout']),financeLayouts=len(r['financeLayout']),finance=finance,pythonTests=n,browserTasks=len(CHECKS),layouts=len(r['layout']),decisionLayouts=len(r['decisionLayout']),decision=decision,processLayouts=len(r['processLayout']),process=process,thermalLayouts=len(r['thermalLayout']),thermal=thermal,conversionLayouts=len(r['conversionLayout']),conversion=conversion,portfolioLayouts=len(r['portfolioLayout']),portfolio=joint,accountingLayouts=len(r['accountingLayout']),accounting=accounting,plannerLayouts=len(r['plannerLayout']),planner=planner,sizeLayouts=len(r['sizeLayout']),sizes=sizes,screenshots=len(SHOTS),assetHashes=r['assetHashes'],bundleSha256=r['bundleSha256'],testSha256=sha(tests),browserSha256=sha(rr),scientificAcceptance='NOT_ASSERTED',projectWritten=False)

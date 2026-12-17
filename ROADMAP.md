@@ -228,3 +228,7 @@ PR42N was accepted on main with CI/CD 50108765812, SDK Readiness 50108765764 and
 ### PR42O FIX1 candidate · Audit of the Package 02–03 boundary
 
 PR42O is accepted on main with workflows 50132722036 and 50132721932 and a matching native receipt. [FIX1](docs/development/PR42O_ROUTING.md#fix1-review) reconciles capacity limits with exports and labels incomplete disposal estimates before approval. Retain the controlled native, CI and deployment checks for this change.
+
+### PR42P candidate · Package 03
+
+PR42O FIX1 is accepted on main with CI/CD 50147771411, SDK Readiness 50147771514 and the matching deployment receipt. [Trace one sorting line](docs/development/PR42P_SORTING.md) through a city revision, a buyer specification and a shared disposal constraint. Keep the fixed-yield case available for comparison. Connecting treatment and residual inventories remains open until the material ownership and time boundaries are explicit.

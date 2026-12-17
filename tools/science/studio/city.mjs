@@ -1,4 +1,5 @@
 /** Local city adapter. Only core readers may open a project or issue derived values. */
+import {flowStudy} from './flow.mjs'
 import {routeStudy} from './routing.mjs'
 import {facilityEdit,capacityStudy} from './capacity.mjs'
 import {readFileSync} from 'node:fs'
@@ -83,7 +84,7 @@ async function imported(bytes){
   return {doc:p.base,facility:p.draft,origin:'profile'}
 }
 async function main(q){
-  let routing=q.routing??null
+  let routing=q.routing??null,flow=q.flow
   let doc,facility=q.facility??null,origin=q.op,previous
   if(q.op==='history'){
     // Check each saved input state with the same readers that own the live editor.
@@ -91,7 +92,8 @@ async function main(q){
       const base=parseProjectDocument(item.doc)
       const replay=replayKernelProject(base)
       check(replay.status==='READY','history')
-      if(item.routing!==undefined)routeStudy(base,replay,item.routing)
+      const allocation=item.routing===undefined?null:routeStudy(base,replay,item.routing)
+      if(item.flow!==undefined)flowStudy(base,item.routing,allocation,item.flow)
       if(item.facility!==null){
         const p=parseFacilityProfile({schemaVersion:1,base,draft:item.facility})
         facilityNumbers(p.draft)
@@ -114,6 +116,13 @@ async function main(q){
     if(q.op==='edit'){
       previous=replayKernelProject(doc)
       doc=edited(doc,q.fields,q.note)
+    }else if(q.op==='flow'){
+      check(routing&&q.next!==undefined,'flowGate:gate')
+      if(q.next===null)check(flow!==undefined,'unchanged')
+      else check(!flow||flow.kind===q.next.kind,'fields')
+      check(JSON.stringify(q.next)!==JSON.stringify(flow),'unchanged')
+      flow=q.next??undefined
+      doc=parseProjectDocument({...doc,revision:doc.revision+1})
     }else if(q.op==='route'){
       previous=replayKernelProject(doc)
       const prior=fields(doc)
@@ -152,6 +161,10 @@ async function main(q){
   if(routing!==null){
     view.routing=routing
     view.routeStudy=routeStudy(doc,run,routing)
+  }
+  if(flow!==undefined){
+    view.flow=flow
+    view.flowStudy=flowStudy(doc,routing,view.routeStudy,flow)
   }
   if(facility){
     view.profile=exportFacilityProfile(doc,facility)
