@@ -13,3 +13,22 @@
 #size-result .basis div{min-width:0}
 #size-panel button,#size-stage{white-space:normal;overflow-wrap:anywhere}
 #size-stage{display:block;margin:12px 0}
+
+#fin-panel {overflow-wrap:anywhere}
+#fin-panel .actions {margin:18px 0}
+#fin-panel .formgrid {gap:14px;padding:14px;background:var(--soft);border-radius:10px}
+#fin-panel .formgrid label {display:flex;flex-direction:column;justify-content:space-between;gap:5px;min-width:0}
+#fin-panel input:not([type=checkbox]) {min-width:0;width:100%}
+#fin-panel details {min-width:0;max-width:100%}
+#fin-panel .finance-product {display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:10px;padding:12px 0;border-bottom:1px solid var(--line)}
+#fin-panel h3 {margin:24px 0 8px}
+#fin-panel button,#fin-from-plan,#fin-from-sizes {white-space:normal;overflow-wrap:anywhere}
+#fin-from-plan,#fin-from-sizes,#fin-result button {margin:10px 8px 0 0}
+#fin-panel summary {white-space:normal;overflow-wrap:anywhere}
+#fin-result {scroll-margin-top:20px}
+#fin-result .basis {grid-template-columns:repeat(auto-fit,minmax(min(100%,185px),1fr));padding:20px;border-left:4px solid var(--accent)}
+#fin-result .basis strong {font-size:1.32rem;display:block;margin-top:4px;font-variant-numeric:tabular-nums}
+#fin-result .basis div {min-width:0}
+#fin-result table {font-variant-numeric:tabular-nums}
+#fin-result tr:first-child th {white-space:normal;min-width:92px}
+#fin-result details details {border-left:2px solid var(--line);padding-left:12px}

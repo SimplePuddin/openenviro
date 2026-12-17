@@ -31,6 +31,7 @@ from portfolio_review import evaluate as evaluate_portfolio, restore as restore_
 
 from portfolio_accounting import evaluate as evaluate_accounting, restore as restore_accounting
 import portfolio_sizes as sizes
+import portfolio_finance as finance
 from portfolio_planner import evaluate as evaluate_planner, restore as restore_planner
 
 MAX_PROCESSES = 32
@@ -51,7 +52,7 @@ PREVIEW = {'SHA256SUMS', 'profile.oeprofile.json', 'review-input.json', 'profile
            *('study/' + n for n in ('SHA256SUMS', 'annual.csv', 'baseline.openenviro', 'review.html', 'sites.geojson',
               'study-results.json', 'inputs/brief.json', 'inputs/network.json', 'inputs/site.json', 'inputs/shocks.json'))}
 BLOCKED = {'SHA256SUMS', 'profile.oeprofile.json', 'review-input.json', 'profile-binding.json', 'blocked.json', 'baseline.openenviro'}
-STATIC = {'/': ('index.html', 'text/html; charset=utf-8'), '/studio.css': ('studio.css', 'text/css; charset=utf-8'), '/studio.js': ('studio.js', 'text/javascript; charset=utf-8')}
+STATIC = {'/finance.js': ('finance.js', 'text/javascript; charset=utf-8'), '/': ('index.html', 'text/html; charset=utf-8'), '/studio.css': ('studio.css', 'text/css; charset=utf-8'), '/studio.js': ('studio.js', 'text/javascript; charset=utf-8')}
 
 
 def decode(raw, limit):
@@ -121,6 +122,7 @@ def summary(result, capture_data, review):
         a=p['audit']
         common['plans'].append(dict(id=p['id'], built=p['built'], metrics=a['metrics'], unitCost=a['levelizedEURperT'],
              recovery=a['recoveryFraction'], annual=[{k:x[k] for k in ('year','inletT','product','stored','discountedCost')} for x in a['annual']]))
+    common['realDiscount'] = result['files']['network.json']['network']['realDiscount']
     common['processBasis'] = dict(materials=[{k:m[k] for k in ('id','moisture','bioDry','elements')} for m in result['files']['site.json']['materials']], examples={**process_examples(),'wte':thermal_example(),**conversion_examples()},portfolio=dict(capacities=CAPACITIES,streams=STREAMS))
     common['stress']=[dict(name=c['name'], oracle=c['oracle']['status'], policies=[dict(build=x['build'], status=x['result']['status'], regret=x['regret']) for x in c['policies']]) for c in result['risk']['cases']]
     common['riskStatus']=result['risk']['status']
@@ -131,7 +133,7 @@ class Workspace:
     def __init__(self, folder):
         self.folder = Path(folder).resolve()
         need(self.folder.is_dir() and not self.folder.is_relative_to(ROOT), 'Private workspace must be outside repository')
-        self.raw = None; self.c = None; self.runs = {}; self.revision = 0; self.total_runs = 0; self.decisions = {}; self.total_decisions = 0; self.processes = {}; self.total_processes = 0; self.accountings = {}; self.total_accountings = 0; self.planners = {}; self.sizings = {}; self.total_planners = 0; self.total_sizings = 0
+        self.raw = None; self.c = None; self.runs = {}; self.revision = 0; self.total_runs = 0; self.decisions = {}; self.total_decisions = 0; self.processes = {}; self.total_processes = 0; self.accountings = {}; self.total_accountings = 0; self.planners = {}; self.sizings = {}; self.finances = {}; self.total_planners = 0; self.total_sizings = 0; self.total_finances = 0
 
     def opened(self, profile, archive=None, review=None):
         c = capture(profile, archive)
@@ -141,7 +143,7 @@ class Workspace:
             build_inputs(c, r)
         r['acknowledged'] = False
         self.raw, self.c, self.runs = profile, c, {}
-        self.decisions = {}; self.processes = {}; self.accountings = {}; self.planners = {}; self.sizings = {}
+        self.decisions = {}; self.processes = {}; self.accountings = {}; self.planners = {}; self.sizings = {}; self.finances = {}
         self.revision += 1
         p = c['profile']['base']
         return dict(session=self.revision, title=p['title'], project=p['id'], revision=p['revision'],
@@ -192,6 +194,14 @@ class Workspace:
         parent,b,_=self.decision_parent(session,key)
         need(type(request) is dict,'Process request object')
         tech=request.get('technology');need(type(tech) is str,'Process technology')
+        if tech == 'portfolio-finance':
+            need(len(self.finances.get(key, {})) < finance.PER_RUN and self.total_finances < finance.MAX_FINANCES,
+                 'Finance limit reached. Export and reopen or restart Studio')
+            record = finance.evaluate(parent, b, request)
+            process_id = secrets.token_hex(12)
+            self.finances.setdefault(key, {})[process_id] = encode(record)
+            self.total_finances += 1
+            return dict(id=process_id, record=record)
         if tech == 'portfolio-sizes':
             need(len(self.sizings.get(key, {})) < MAX_SIZINGS_PER_RUN and self.total_sizings < MAX_SIZINGS,
                  'Size comparison limit reached. Export and reopen or restart Studio')
@@ -222,11 +232,12 @@ class Workspace:
         parent,b,_=self.decision_parent(session,key)
         data=parse(raw,MAX_PROCESS_RECORD)
         need(type(data) is dict and type(data.get('schema')) is str,'Process record object')
-        restore={sizes.SCHEMA:sizes.restore,'oe-science-wte/1':restore_thermal,'oe-science-conversion/1':restore_conversion,'oe-science-portfolio/1':restore_portfolio,'oe-science-portfolio-accounting/1':restore_accounting,'oe-science-portfolio-planner/1':restore_planner}.get(data['schema'],restore_process)
+        restore={finance.SCHEMA:finance.restore,sizes.SCHEMA:sizes.restore,'oe-science-wte/1':restore_thermal,'oe-science-conversion/1':restore_conversion,'oe-science-portfolio/1':restore_portfolio,'oe-science-portfolio-accounting/1':restore_accounting,'oe-science-portfolio-planner/1':restore_planner}.get(data['schema'],restore_process)
         return restore(raw,parent,b)
 
     def process_download(self, session, key, process_id):
-        need(type(session) is int and session==self.revision and type(key) is str and type(process_id) is str and (process_id in self.processes.get(key,{}) or process_id in self.accountings.get(key,{}) or process_id in self.planners.get(key,{}) or process_id in self.sizings.get(key,{})),'Unknown or stale process record')
+        need(type(session) is int and session==self.revision and type(key) is str and type(process_id) is str and (process_id in self.processes.get(key,{}) or process_id in self.accountings.get(key,{}) or process_id in self.planners.get(key,{}) or process_id in self.finances.get(key,{}) or process_id in self.sizings.get(key,{})),'Unknown or stale process record')
+        if process_id in self.finances.get(key, {}):return self.finances[key][process_id]
         if process_id in self.sizings.get(key, {}):return self.sizings[key][process_id]
         if process_id in self.planners.get(key,{}):return self.planners[key][process_id]
         if process_id in self.accountings.get(key,{}):return self.accountings[key][process_id]

@@ -198,3 +198,9 @@ PR42I accepted by exact main CI/CD 49746830681 and SDK Readiness 49746830701 plu
 ### PR42J candidate · Declared facility sizes
 
 [Compare facility sizes](docs/development/PR42J_FACILITY_SIZES.md) in local Scientific Studio. Reoptimize the investment schedule and yearly flows for each combination of up to two alternative capacities. Show the change from the base design and withhold a choice if a solve remains incomplete. Keep all prior gates and accepted PWA bytes.
+
+PR42J accepted by exact main CI/CD 49940877685 and SDK Readiness 49940877634 plus native receipt.
+
+### PR42K candidate · Package 01 investment and sales
+
+[Compare investment cash flows](docs/development/PR42K_FINANCE.md) in local Scientific Studio. Review capped sales, retained outlet expenses, expansion, renewal, retirement, NPV, IRR diagnostics, payback, break-even intake fees and stress scenarios on fixed plans. Preserve physical dispatch, prior archives and accepted web bytes. Require exact local and hosted evidence before acceptance.

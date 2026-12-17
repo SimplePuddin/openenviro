@@ -1,14 +1,14 @@
 {
   "schemaVersion": 1,
   "acceptedBaseline": {
-    "commit": "619e0ced5edb54301070f7cf2171a3d97469dd1c8211f701848c37c65a7ce494",
-    "tree": "364a19a5ae982339b999c5b3dc3273de52744966cf4d7a5b0f46208475e7ae0c",
-    "sourceCount": 1210,
+    "commit": "337539d4fe29aa707d953468f830a1492bbd404c4de73a1d6b8d70fe344152d7",
+    "tree": "771b76838fc3e4e3bc80bef45a174de65c45f99d141d757d2dae018316d31d0f",
+    "sourceCount": 1214,
     "nativeStatus": "DEPLOYED_VERIFIED",
-    "sourceZipSha256": "1ef31db6be079bcb8060b90cd132b986dcf83559a8059d2ce6ce8aa17ac052fe",
+    "sourceZipSha256": "e4788bd26358df568690287f8f54bc4dc74e85b4fdef8f4c399b093a1e4394c4",
     "ciRuns": {
-      "web": 49746830681,
-      "sdk": 49746830701
+      "web": 49940877685,
+      "sdk": 49940877634
     },
     "typescriptTests": 4033,
     "pythonTests": 448,
@@ -16,19 +16,18 @@
     "connectTools": 27,
     "shell": "27dfddf050fc1252be4f31470c47e103",
     "sourceZipScope": "CI_DEVELOPMENT_HANDOFF",
-    "sourceArtifactId": 16975745393,
+    "sourceArtifactId": 17063409827,
     "nativeReceiptPublished": true
   },
   "increment": {
-    "name": "PR42J / OE-210 discrete facility size comparison",
+    "name": "PR42K / OE-210 Package 01 investment and sales",
     "status": "CANDIDATE_UNTIL_EXACT_COMMIT_EVIDENCE",
     "scope": [
-      "Stage an independent planner snapshot and one alternative size each for up to two technologies. Evaluate the complete two- or four-case comparison with unchanged physical and annual planners. No inferred prices or capacity scaling.",
-      "Compare gross cost, emissions, throughput, commissioning and utilization. Withhold selection on incomplete solves. Restore only study-bound settings with fresh consent. No revenue, credits or live writes.",
-      "Retain previous cases and require 82 exact Studio tests, 57 browser tasks, 81 locale/viewport observations, 19 screenshots and independent size download checks. Preserve PR42I PWA assets.",
-      "Preparation verifies the Studio Python cases and synthetic ledger. Real browser, full native, CI and deployment acceptance remain pending."
+      "Compare the fixed schedules of steps 07 and 08 in local Scientific Studio. Model capped product sales, explicit unsold charges, real and nominal cash flows, closure, optional expansion, NPV, IRR diagnostics, payback and intake fee.",
+      "Require same-study settings-only restore, real annual CSV and JSON downloads, independent financial reconciliation and ranking under stress. No revenue-driven redispatch, upstream credits, PWA changes, live writes or external acceptance.",
+      "Retain all earlier gates. Require 100 Studio tests, 63 actual browser tasks, 90 layout observations and 21 screenshots. Windows, CI and deployment remain pending."
     ],
-    "next": "After exact PR42J acceptance, evaluate evidence-bound product sales and offtake limits with explicit unsold fates, then robustness over declared scenarios. Licensed GIS, live provider and independent reference and field review remain open."
+    "next": "After exact PR42K acceptance, continue Package 02 with the unified guided workspace, performance headroom, explicit review of local results, versioned project state and reversible changes. Keep external evidence open."
   },
   "scientific": {
     "reference": "OPEN_REFERENCE_DISCREPANCY",

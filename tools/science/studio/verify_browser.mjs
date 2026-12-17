@@ -148,6 +148,59 @@ try{
  await sizeSolve();
  assert.match(await evaljs('document.getElementById("size-result").textContent'),/3,071,504\.207/);
  pass('Size record reopens settings only and fresh consent reproduces cost');
+ const financeFile=join(downloads,'OpenEnviro_Portfolio_Finance.json');
+ const financeCsv=join(downloads,'OpenEnviro_Annual_Finance.csv'),financeLayout=[];
+ await click('fin-from-sizes');await click('fin-solve');await until(done,'finance consent');
+ assert.match(await status(),/acknowledge/i);
+ await click('fin-ack');await click('fin-solve');await until(done,'finance missing inputs');
+ assert.ok(await evaljs('document.getElementById("fin-source").getAttribute("aria-invalid")==="true"'));
+ pass('Finance requires separate review and never infers missing costs');
+ await click('fin-example');await input('fin-shock-price','0,1');
+ for(const language of ['en','tr','de']){
+  await input('lang',language);await evaljs('document.getElementById("fin-panel").open=true');
+  for(const width of [320,768,1280]){
+   await viewport(width);
+   const item=await evaljs(`(()=>{const root=document.documentElement,controls=[...document.querySelectorAll('#fin-panel button,#fin-panel input')].filter(e=>e.getClientRects().length);return {language:root.lang,width:innerWidth,clientWidth:root.clientWidth,scrollWidth:root.scrollWidth,controls:controls.length,minHeight:Math.min(...controls.map(e=>e.getBoundingClientRect().height))};})()`);
+   assert.equal(item.language,language);
+   assert.ok(item.clientWidth>0&&item.scrollWidth<=item.clientWidth&&item.controls>=40&&item.minHeight>=44,JSON.stringify(item));
+   financeLayout.push(item);
+   assert.ok(await evaljs('document.getElementById("fin-shock-price").value==="0,1"&&document.getElementById("fin-gasification-rawGas-price").value==="200"&&[...document.querySelectorAll("#fin-panel input")].every(e=>e.labels.length>0)'));
+  }
+ }
+ pass('Finance inputs and labels survive three languages and nine layouts');
+ await input('lang','en');await viewport(1280);
+ const solveFinance=async()=>{
+  await evaljs('document.getElementById("fin-panel").open=true');
+  await click('fin-ack');await click('fin-solve');await until(done,'finance calculation');
+  assert.ok(await evaljs('!!document.getElementById("fin-export")'),await status());
+  const copy=await evaljs('document.getElementById("fin-result").textContent');
+  assert.match(copy,/Highest present value · #1/);assert.ok(copy.includes('3,015,114.674'));
+  assert.ok(copy.includes('#4 → #1 → #2')&&copy.includes('#1 → #4 → #2'));
+ };
+ await solveFinance();await screenshot('finance-desktop.png');
+ await click('fin-export');await until(()=>existsSync(financeFile),'actual finance download');await until(done,'finance download');
+ await click('fin-csv');await until(()=>existsSync(financeCsv),'annual CSV download');
+ const financeBytes=await readFile(financeFile),csvBytes=await readFile(financeCsv),financeResult=JSON.parse(financeBytes).result;
+ assert.deepEqual(financeResult.ranking,{gross:[3,0,1],base:[0,3,1],stress:[3,0,1],noBuyer:[3,0,1]});
+ assert.equal(financeResult.cases[0].scenarios.base.annual.at(-1).salesEUR,200000);
+ assert.equal(csvBytes.toString().trim().split('\n').length,226);
+ pass('Capped sales reverse the investment ranking and export 225 annual cash flows');
+ await input('lang','tr');await viewport(320);
+ await evaljs('document.getElementById("fin-panel").open=true;document.getElementById("fin-result").scrollIntoView({block:"start"})');
+ assert.ok(await evaljs('document.documentElement.scrollWidth<=document.documentElement.clientWidth'));
+ await screenshot('finance-mobile-tr.png');await input('lang','en');await viewport(1280);
+ await input('fin-gasification-rawGas-annualLimit','-1');
+ assert.ok(await evaljs('!document.getElementById("fin-ack").checked&&!document.getElementById("fin-result").children.length&&!!document.getElementById("size-export")'));
+ await click('fin-ack');await click('fin-solve');await until(done,'negative offtake refused');
+ assert.ok(await evaljs('document.getElementById("fin-gasification-rawGas-annualLimit").getAttribute("aria-invalid")==="true"'));
+ pass('Negative offtake is refused and edits invalidate only finance');
+ await evaljs('document.getElementById("fin-restore").closest("details").open=true');
+ await choose('fin-file',financeFile);await click('fin-restore');await until(done,'open finance settings');
+ assert.ok(await evaljs('!document.getElementById("fin-ack").checked&&!document.getElementById("fin-result").children.length&&document.getElementById("fin-gasification-rawGas-annualLimit").value==="1000"'));
+ await solveFinance();
+ pass('Finance import restores assumptions only and reproduces the net ranking after consent');
+
+
 
 
  await input('f-sortProcessEURt','12');assert.ok(await evaljs('!document.getElementById("stale").hidden&&!document.getElementById("ack").checked'));await check();await click('calculate');await until(()=>evaljs('document.querySelectorAll("#runList tbody tr").length===2&&!document.getElementById("calculate").disabled'),'alternative computed');const alt=await evaljs('document.getElementById("runList").textContent');const expected=16010500.817548197+2*240*365*Array.from({length:25},(_,i)=>1.04**(-i-1)).reduce((a,b)=>a+b,0);assert.ok(alt.includes(new Intl.NumberFormat('en',{maximumFractionDigits:3}).format(expected)),alt);pass('Edited scenario marks previous output historical; independent discounted-cost delta');
@@ -162,12 +215,17 @@ try{
  assert.match(await status(),/different study, plan or algorithm/);
  assert.equal(await evaljs('document.getElementById("size-result").children.length'),0);
  pass('Changed assumptions refuse an old size comparison');
+ await evaljs('document.getElementById("fin-panel").open=true;document.getElementById("fin-restore").closest("details").open=true');
+ await choose('fin-file',financeFile);await click('fin-restore');await until(done,'different finance study');
+ assert.match(await status(),/different study, plan or algorithm/);
+ assert.equal(await evaljs('document.getElementById("fin-result").children.length'),0);
+ pass('Changed assumptions refuse an old finance record');
 
  await input('f-site-land-availableM3','0');await check();await click('calculate');await until(()=>evaljs('document.querySelectorAll("#runList tbody tr").length===3&&!document.getElementById("calculate").disabled'),'infeasible scenario');assert.match(await status(),/No feasible result/);assert.ok(await evaljs('!document.getElementById("export-report")&&document.getElementById("detail").textContent.includes("Minimum required storage mass")'));await screenshot('blocked-desktop.png');pass('Infeasible volume displays necessary bound, certificates and no feasible report');
  await evaljs('document.getElementById("reopen").closest("details").open=true');await choose('bundle',bundle);await click('reopen');await until(()=>evaljs('document.getElementById("emptyResults").hidden===false&&!document.getElementById("calculate").disabled'),'reopened');assert.equal(await evaljs('document.getElementById("ack").checked'),false);assert.equal(await evaljs('document.getElementById("f-sortProcessEURt").value'),'10');await check();await click('calculate');await until(()=>evaljs('!!document.getElementById("export-bundle")&&!document.getElementById("calculate").disabled'),'replayed');assert.match(await evaljs('document.getElementById("runList").textContent'),/16,010,500\.818/);pass('Downloaded ZIP reopens exact inputs, clears old runs and recalculates');
  await choose('profile',join(fixture,'profile.oeprofile.json'));await choose('archive',join(fixture,'baseline.openenviro'));await click('openProfile');await until(()=>evaljs('document.getElementById("f-source").value===""&&!document.getElementById("calculate").disabled'),'own profile opened');assert.equal(await evaljs('document.getElementById("f-directProcessEURt").value'),'');assert.ok(await evaljs('document.getElementById("emptyResults").hidden===false'));pass('Actual profile and matching archive import requires missing reviewed cost fields');
  for(const language of ['en','tr','de']){await input('lang',language);for(const width of [320,768,1280]){await viewport(width);const item=await evaljs(`(()=>{const root=document.documentElement,controls=[...document.querySelectorAll('button,select,input')].filter(e=>e.getClientRects().length);return {language:root.lang,width:innerWidth,clientWidth:root.clientWidth,scrollWidth:root.scrollWidth,controls:controls.length,minHeight:Math.min(...controls.map(e=>e.getBoundingClientRect().height))};})()`);assert.equal(item.language,language);assert.ok(item.clientWidth>0&&item.scrollWidth<=item.clientWidth&&item.controls>=12&&item.minHeight>=44,JSON.stringify(item));layout.push(item);}}
  await input('lang','tr');await viewport(320);await evaljs('document.getElementById("assumptions").scrollIntoView()');await screenshot('assumptions-mobile-tr.png');pass('Three locales and nine responsive layouts; blank input survives locale changes');
- assert.equal(exceptions.length,0,JSON.stringify(exceptions));assert.equal(external.length,0,JSON.stringify(external));pass('No external requests or runtime exceptions');const version=await send('Browser.getVersion');const assetHashes={};for(const name of ['workspace.py','index.html','studio.css','studio.js','decision.py','process_review.py','thermal_review.py','conversion_review.py','portfolio_review.py','portfolio_accounting.py','portfolio_planner.py','portfolio_sizes.py'])assetHashes[name]=hash(await readFile(resolve('tools/science/studio',name)));
- const receipt={schemaVersion:1,status:'PASS',scope:'SCIENTIFIC_STUDIO_LOCAL_REAL_BROWSER',checks,layout,decisionLayout,processLayout,thermalLayout,conversionLayout,portfolioLayout,accountingLayout,plannerLayout,sizeLayout,screenshots:shots,assetHashes,bundleSha256:hash(bytes),decisionSha256:{feasible:hash(feasibleBytes),infeasible:hash(infeasibleBytes)},processSha256:{compost:hash(compostBytes),ad:hash(adBytes)},thermalSha256:hash(wteBytes),conversionSha256:{pyrolysis:hash(pyroBytes),gasification:hash(gasBytes)},portfolioSha256:hash(portfolioBytes),accountingSha256:hash(accountingBytes),plannerSha256:hash(plannerBytes),sizesSha256:hash(sizeBytes),browser:version.product,externalRequests:0,uncaughtExceptions:0};await writeFile(join(out,'report.json'),JSON.stringify(receipt,null,2)+'\n');console.log(JSON.stringify(receipt));
+ assert.equal(exceptions.length,0,JSON.stringify(exceptions));assert.equal(external.length,0,JSON.stringify(external));pass('No external requests or runtime exceptions');const version=await send('Browser.getVersion');const assetHashes={};for(const name of ['workspace.py','index.html','studio.css','studio.js','decision.py','process_review.py','thermal_review.py','conversion_review.py','portfolio_review.py','portfolio_accounting.py','portfolio_planner.py','portfolio_sizes.py','portfolio_finance.py','finance.js'])assetHashes[name]=hash(await readFile(resolve('tools/science/studio',name)));
+ const receipt={schemaVersion:1,status:'PASS',scope:'SCIENTIFIC_STUDIO_LOCAL_REAL_BROWSER',checks,layout,decisionLayout,processLayout,thermalLayout,conversionLayout,portfolioLayout,accountingLayout,plannerLayout,sizeLayout,financeLayout,financeSha256:hash(financeBytes),financeCsvSha256:hash(csvBytes),screenshots:shots,assetHashes,bundleSha256:hash(bytes),decisionSha256:{feasible:hash(feasibleBytes),infeasible:hash(infeasibleBytes)},processSha256:{compost:hash(compostBytes),ad:hash(adBytes)},thermalSha256:hash(wteBytes),conversionSha256:{pyrolysis:hash(pyroBytes),gasification:hash(gasBytes)},portfolioSha256:hash(portfolioBytes),accountingSha256:hash(accountingBytes),plannerSha256:hash(plannerBytes),sizesSha256:hash(sizeBytes),browser:version.product,externalRequests:0,uncaughtExceptions:0};await writeFile(join(out,'report.json'),JSON.stringify(receipt,null,2)+'\n');console.log(JSON.stringify(receipt));
 }catch(e){await writeFile(join(out,'failure.json'),JSON.stringify({status:'FAIL',checks,message:String(e.message),exceptions,external},null,2)+'\n');throw e;}finally{if(browser)await browser.close();if(host){host.kill();await Promise.race([new Promise(r=>host.once('exit',r)),pause(2000)]);}await writeFile(join(out,'host-stderr.log'),stderr);}

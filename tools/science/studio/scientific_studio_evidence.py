@@ -15,6 +15,7 @@ from portfolio_evidence import verify_conversions, verify_joint
 from accounting_evidence import verify_accounting
 from planner_evidence import verify_planner
 from size_evidence import verify_sizes
+from finance_evidence import verify_finance
 
 TESTS=['test_workspace.StudioTests.'+n for n in ['test_alternative_cost_uses_existing_engine','test_corrupt_duplicate_or_traversal_zip_is_rejected','test_http_host_origin_token_and_static_allowlist','test_infeasible_volume_has_no_plan_and_explains_bound','test_open_is_read_only_and_requires_acknowledgement','test_real_profile_open_has_blank_required_review','test_reference_npc_and_annual_mass','test_reopen_preserves_exact_inputs_and_requires_fresh_run','test_transport_limits_and_duplicate_keys','test_wrong_review_and_session_refused_without_changes']]
 TESTS += ['test_decision.DecisionTests.'+n for n in ['test_actual_http_decision_roundtrip_and_independent_export','test_corrupt_record_and_wrong_source_refused','test_import_never_returns_claimed_result','test_impossible_cost_ceiling_no_plan','test_impossible_recovery_no_plan','test_independent_constrained_water_and_material_oracle','test_source_bound_download_and_restore_requires_new_consent','test_stale_session_foreign_run_and_resource_limit','test_strict_numeric_and_acknowledgement','test_tampered_parent_is_refused']]
@@ -53,8 +54,28 @@ CHECKS[i:i] = [
     'Size record reopens settings only and fresh consent reproduces cost']
 CHECKS.insert(CHECKS.index('Changed assumptions refuse an old planner record')+1,
               'Changed assumptions refuse an old size comparison')
-ASSETS=['workspace.py','index.html','studio.css','studio.js','decision.py','process_review.py','thermal_review.py','conversion_review.py','portfolio_review.py','portfolio_accounting.py','portfolio_planner.py','portfolio_sizes.py']
-SHOTS=['empty-desktop.png','assumptions-desktop.png','results-desktop.png','blocked-desktop.png','assumptions-mobile-tr.png','decision-optimal-desktop.png','decision-mobile-tr.png','process-compost-desktop.png','process-mobile-tr.png','process-wte-desktop.png','conversion-pyrolysis-desktop.png','portfolio-desktop.png','portfolio-mobile-tr.png','accounting-mobile-tr.png','accounting-desktop.png','planner-desktop.png','planner-mobile-tr.png','sizes-desktop.png','sizes-mobile-tr.png']
+TESTS += ['test_finance.FinanceTests.'+name for name in (
+    'test_capped_100_t_product_and_40_t_management','test_internal_quality_buffer_freight_and_fx',
+    'test_irr_normal_negative_zero_and_ambiguous','test_payback_requires_sustained_recovery',
+    'test_discount_zero_and_gate_break_even','test_closed_market_exact_gross_bridge_and_no_mutation',
+    'test_cash_schedule_nominal_pv_and_disposal_offset','test_replacement_and_early_retirement',
+    'test_unused_facility_has_no_terminal_value','test_energy_combines_net_ad_and_wte_with_one_offtake',
+    'test_no_chemical_power_or_unclaimed_upstream_sale','test_invalid_market_and_life_refused_before_solver',
+    'test_incomplete_or_infeasible_is_not_ranked','test_source_checksum_stale_and_exported_totals_untrusted',
+    'test_phased_upgrade_replaces_capital_and_restarts_renewals',
+    'test_late_expansion_never_licenses_early_throughput',
+    'test_separate_finance_quotas','test_local_http_download_and_fresh_consent')]
+i = CHECKS.index('Edited scenario marks previous output historical; independent discounted-cost delta')
+CHECKS[i:i] = [
+    'Finance requires separate review and never infers missing costs',
+    'Finance inputs and labels survive three languages and nine layouts',
+    'Capped sales reverse the investment ranking and export 225 annual cash flows',
+    'Negative offtake is refused and edits invalidate only finance',
+    'Finance import restores assumptions only and reproduces the net ranking after consent']
+CHECKS.insert(CHECKS.index('Changed assumptions refuse an old size comparison')+1,
+              'Changed assumptions refuse an old finance record')
+ASSETS=['workspace.py','index.html','studio.css','studio.js','decision.py','process_review.py','thermal_review.py','conversion_review.py','portfolio_review.py','portfolio_accounting.py','portfolio_planner.py','portfolio_sizes.py','portfolio_finance.py','finance.js']
+SHOTS=['empty-desktop.png','assumptions-desktop.png','results-desktop.png','blocked-desktop.png','assumptions-mobile-tr.png','decision-optimal-desktop.png','decision-mobile-tr.png','process-compost-desktop.png','process-mobile-tr.png','process-wte-desktop.png','conversion-pyrolysis-desktop.png','portfolio-desktop.png','portfolio-mobile-tr.png','accounting-mobile-tr.png','accounting-desktop.png','planner-desktop.png','planner-mobile-tr.png','sizes-desktop.png','sizes-mobile-tr.png','finance-desktop.png','finance-mobile-tr.png']
 
 def need(ok,label):
     if not ok:raise ValueError(label)
@@ -79,7 +100,7 @@ def verify(out):
     need(len(r['thermalLayout'])==9,'Thermal responsive inventory')
     for item,(language,width) in zip(r['thermalLayout'],[(l,w) for l in ('en','tr','de') for w in (320,768,1280)],strict=True):
         need(item['language']==language and item['width']==width and 0<item['scrollWidth']<=item['clientWidth']<=width and item['controls']>=14 and item['minHeight']>=44,'Thermal responsive dimensions')
-    for key,minimum in [('conversionLayout',12),('portfolioLayout',25),('accountingLayout',45),('plannerLayout',30),('sizeLayout',24)]:
+    for key,minimum in [('conversionLayout',12),('portfolioLayout',25),('accountingLayout',45),('plannerLayout',30),('sizeLayout',24),('financeLayout',40)]:
         need(len(r[key])==9,'Additional responsive inventory '+key)
         for item,(language,width) in zip(r[key],[(l,w) for l in ('en','tr','de') for w in (320,768,1280)],strict=True):
             need(item['language']==language and item['width']==width and 0<item['scrollWidth']<=item['clientWidth']<=width and item['controls']>=minimum and item['minHeight']>=44,'Additional responsive dimensions '+key)
@@ -96,4 +117,9 @@ def verify(out):
     planner=verify_planner(raw,portfolio,read(b/'downloads/OpenEnviro_Portfolio_Accounting.json'),read(b/'downloads/OpenEnviro_Portfolio_Planner.json'));need(r['plannerSha256']==planner['plannerSha256'],'Planner download hash differs')
     sizes=verify_sizes(raw,read(b/'downloads/OpenEnviro_Portfolio_Planner.json'),read(b/'downloads/OpenEnviro_Portfolio_Sizes.json'))
     need(r['sizesSha256']==sizes['sizesSha256'],'Size comparison download hash differs')
-    return dict(status='PASS',scope='READ_ONLY_SCIENTIFIC_STUDIO',pythonTests=n,browserTasks=len(CHECKS),layouts=len(r['layout']),decisionLayouts=len(r['decisionLayout']),decision=decision,processLayouts=len(r['processLayout']),process=process,thermalLayouts=len(r['thermalLayout']),thermal=thermal,conversionLayouts=len(r['conversionLayout']),conversion=conversion,portfolioLayouts=len(r['portfolioLayout']),portfolio=joint,accountingLayouts=len(r['accountingLayout']),accounting=accounting,plannerLayouts=len(r['plannerLayout']),planner=planner,sizeLayouts=len(r['sizeLayout']),sizes=sizes,screenshots=len(SHOTS),assetHashes=r['assetHashes'],bundleSha256=r['bundleSha256'],testSha256=sha(tests),browserSha256=sha(rr),scientificAcceptance='NOT_ASSERTED',projectWritten=False)
+    finance=verify_finance(raw,read(b/'downloads/OpenEnviro_Portfolio_Sizes.json'),
+                           read(b/'downloads/OpenEnviro_Portfolio_Finance.json'),
+                           read(b/'downloads/OpenEnviro_Annual_Finance.csv'))
+    need(r['financeSha256']==finance['financeSha256'] and r['financeCsvSha256']==finance['csvSha256'],
+         'Finance download hashes differ')
+    return dict(status='PASS',scope='READ_ONLY_SCIENTIFIC_STUDIO',financeLayouts=len(r['financeLayout']),finance=finance,pythonTests=n,browserTasks=len(CHECKS),layouts=len(r['layout']),decisionLayouts=len(r['decisionLayout']),decision=decision,processLayouts=len(r['processLayout']),process=process,thermalLayouts=len(r['thermalLayout']),thermal=thermal,conversionLayouts=len(r['conversionLayout']),conversion=conversion,portfolioLayouts=len(r['portfolioLayout']),portfolio=joint,accountingLayouts=len(r['accountingLayout']),accounting=accounting,plannerLayouts=len(r['plannerLayout']),planner=planner,sizeLayouts=len(r['sizeLayout']),sizes=sizes,screenshots=len(SHOTS),assetHashes=r['assetHashes'],bundleSha256=r['bundleSha256'],testSha256=sha(tests),browserSha256=sha(rr),scientificAcceptance='NOT_ASSERTED',projectWritten=False)
