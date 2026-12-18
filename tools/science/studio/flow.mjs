@@ -60,8 +60,17 @@ function feed(parts,gate,day,days){
     const {name,source,unit,scope,elementMasses,...amounts}=v
     const out={id:'c'+i,...Object.fromEntries(Object.entries(amounts).map(([k,x])=>[k,x*days])),
       elementMasses:Object.fromEntries(elements.map(k=>[k,elementMasses[k]*days]))}
-    // Preserve exact endpoints even for dry compositions that round above or below one.
-    out.uncharacterizedDryMass=out.dryMass*Number(100000000n-integerSum(elements.map(k=>parts[i][k])))/1e8
+    // Resolve small complements from the declared decimal fractions before
+    // multiplying. Subtracting nearly equal wet and water masses can destroy
+    // several significant digits of every subsequent dry-matter amount.
+    const p=parts[i]
+    const dry=out.wetMass*Number(100000000n-micro(p.water))/1e8
+    check(Math.abs(out.dryMass-dry)<=8*Number.EPSILON*out.wetMass,'componentBalance')
+    out.dryMass=dry
+    for(const k of elements)out.elementMasses[k]=dry*p[k]/100
+    out.uncharacterizedDryMass=dry*Number(100000000n-integerSum(elements.map(k=>p[k])))/1e8
+    out.biodegradableDryMass=dry*p.bio/100
+    out.remainingDryMass=dry*Number(100000000n-micro(p.bio))/1e8
     return out
   })
 }
@@ -89,7 +98,30 @@ function thresholds(day,days,f,c,a){
   const capacity=micro(a.capacity)*BigInt(a.days)*(unit/1000000n)
   const divide=(x,y)=>y?Number(x)/Number(y):0
   return {overflow,take:divide(take,lot),refuse:divide(lot-take,lot),bypass:divide(input-treated,input),
-    margin:divide(margin(capacity,common),unit)}
+    margin:divide(margin(capacity,common),unit),
+    basis:{unit,input,treated,lot,take,other,year}}
+}
+
+// Preserve the exact wet shares at the handoff. Each year may have a
+// different decimal load scale but the proportional lot weights are fixed.
+// These integers are only needed for downstream capacity and quality checks.
+export function residualSupply(days,flow,config){
+  const c=settings(flow,config)
+  const percent=100000000n
+  const shares=c.parts.map(p=>micro(p.share))
+  const weights=c.parts.map((p,i)=>shares[i]*micro(p.pick))
+  const scale=weights.reduce((a,x)=>a+x,0n)||1n
+  const unknown=integerSum(config.sites.filter(s=>s.mode==='unknown').map(s=>s.share))
+  return day=>{
+    const {unit,input,treated,lot,take,other,year}=thresholds(day,days,flow,c,config).basis
+    // Residual columns follow ledger order, excluding accepted product.
+    const rows=shares.map((share,i)=>[
+      (lot-take)*weights[i],
+      (treated*share/percent-treated*weights[i]/percent/percent)*scale,
+      (input-treated)*share/percent*scale
+    ])
+    return {unit:unit*scale,rows,other:other*scale,open:year*unknown/percent*scale}
+  }
 }
 function year(day,days,f,c,a){
   const gate=a.sites[c.index],site=day.sites[c.index]
@@ -109,8 +141,15 @@ function year(day,days,f,c,a){
   const ledger=c.parts.map((part,i)=>{
     const product=lot.components[i],reject=stage.rejectComponents[i]
     const vector=x=>keys.map(k=>x[k]??x.elementMasses[k])
+    const keep=Number(100000000n-micro(part.pick))/1e8
+    const remainder=vector(reject)
+    const stable=vector(stage.processedComponents[i]).map((x,k)=>{
+      const mass=x*keep
+      check(Math.abs(mass-remainder[k])<=8*Number.EPSILON*x,'componentBalance')
+      return mass
+    })
     const split=[vector(product).map(x=>x*cut.take),vector(product).map(x=>x*cut.refuse),
-      vector(reject),vector(components[i]).map(x=>x*cut.bypass)]
+      stable,vector(components[i]).map(x=>x*cut.bypass)]
     for(const [j,v] of split.entries()){
       const bin=bins[['receiver','common','unresolved'].indexOf(outlet[j])]
       v.forEach((x,k)=>{bin[k]+=x})

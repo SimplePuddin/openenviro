@@ -7,7 +7,8 @@ import math
 from pathlib import Path
 import re
 import sys
-from bounds import fields, need, parse
+from bounds import need
+from city_format import read_history
 
 sys.path.insert(0,str(Path(__file__).resolve().parents[2]/'projects'))
 from project_archive import replay_document
@@ -28,13 +29,8 @@ def verify_routing(recovery,raw):
 
 
 def _reconcile(recovery,raw):
-    magic,checksum,body=recovery.split(b'\n',2)
-    need(magic in (b'OE-CITY/2',b'OE-CITY/3') and checksum.decode()==sha(body),'Routing recovery checksum')
-    data=parse(body)
-    fields(data,'current past future')
-    current=data['current']
-    need(any('flow' in s for s in [current,*data['past'],*data['future']])==(magic==b'OE-CITY/3'),'Routing file version')
-    fields(current,'doc facility routing flow' if 'flow' in current else 'doc facility routing')
+    current=read_history(recovery)['current']
+    need('routing' in current,'Missing routing inputs')
     doc=current['doc']
     config=current['routing']
     replay=replay_document(doc)

@@ -187,11 +187,146 @@ CHECKS[-1:-1] = [
 ASSETS += ['flow.mjs','flow_ui.js','flow_evidence.py','flow_checks.mjs','test_flow.py']
 SHOTS += ['flow-editor.png','flow-results-tr.png','flow-mobile-tr.png']
 
+TESTS += ['test_tail.TailTests.'+name for name in (
+    'test_selected_feed_and_network_are_distinct',
+    'test_water_dry_elements_and_biodegradable_partitions',
+    'test_near_saturated_biodegradable_feed_retains_trace_solids',
+    'test_known_cost_includes_each_leg_and_power_once',
+    'test_mixture_uses_dry_mass_and_proportional_intake',
+    'test_excess_can_be_routed_without_reusing_primary_delivery',
+    'test_all_or_none_diversion_and_no_implicit_recovery',
+    'test_inclusive_quality_boundaries_and_separate_refusal',
+    'test_absent_nitrogen_does_not_qualify',
+    'test_calendar_and_exact_capacity_boundary',
+    'test_zero_capacity_and_unresolved_paths_are_exclusive',
+    'test_unresolved_volume_uncertainty_carries_forward',
+    'test_airspace_exhaustion_differs_from_reserve_warning',
+    'test_exact_airspace_and_then_one_micro_cubic_metre_short',
+    'test_multiple_overloads_do_not_hide_unknown_mass',
+    'test_diversion_can_resolve_old_common_overload',
+    'test_prior_open_outlets_are_replaced_only_for_this_gate',
+    'test_decimal_disposal_limit_survives_no_change_in_mass',
+    'test_zero_city_mass_does_not_erase_surface_water',
+    'test_optional_treatment_boundary_does_not_change_network_prices',
+    'test_invalid_settings_cannot_issue_preview',
+    'test_preview_is_atomic_cancel_and_conflict_protected',
+    'test_binding_survives_rate_edits_and_rejects_reassignment',
+    'test_city_change_undo_redo_fork_and_export',
+    'test_history_upgrade_restore_and_legacy_exports',
+    'test_wrong_version_and_rehashed_future_forgery_are_rejected',
+    'test_all_tables_reject_tampered_cells_and_foreign_files')]
+TESTS += ['test_tail_water.TailWaterTests.'+name for name in (
+    'test_annual_fluxes_carry_and_treatment_price',
+    'test_area_changes_depth_conversion_but_preserves_external_water',
+    'test_dry_period_depletes_storage_without_negative_drainage',
+    'test_initial_excess_drains_and_collection_is_applied_once',
+    'test_capacity_exact_and_shortfall',
+    'test_zero_net_recharge_has_no_false_bypass_or_cod',
+    'test_cod_transfer_at_recovery_endpoints',
+    'test_near_endpoints_and_long_storage_sequence',
+    'test_invalid_shape_days_ranges_and_impossible_cod',
+    'test_nonconsecutive_or_outside_horizon_refused')]
+TESTS += ['test_tail_report.ReportTests.'+name for name in (
+    'test_private_archive_rebuilds_in_three_languages',
+    'test_calendar_peaks_and_reserve',
+    'test_exact_whole_volume_does_not_gain_a_cubic_metre',
+    'test_refused_mass_excluded_and_untrusted_labels_escaped',
+    'test_stale_or_tampered_study_never_packs',
+    'test_archive_corruption_and_language_mismatch',
+    'test_approval_required_and_old_ticket_blocked')]
+CHECKS[-1:-1] = [
+    'Keyboard opens an empty residual editor and invalid moisture, C/N and treatment fractions focus the source field',
+    'Residual draft preserves decimal commas, eligible components and labelled water inputs in nine layouts',
+    'A quality refusal leaves the requested organic mass unassigned and blocks cost until the user revises the draft',
+    'Approval separates receiver and water costs and distinguishes reserve failure from airspace exhaustion',
+    'Material, network, airspace and water ledgers have labelled keyboard regions in all nine layouts',
+    'Zero receiving capacity restores the original disposal cost and undo recovers the accepted mix',
+    'All three downloaded residual tables bind every row to the approved V4 history, revision and price year',
+    'The approved residual report downloads as a complete ZIP archive',
+    'Reopening the V4 copy reproduces the future plan and reversible removal preserves the sorting line',
+    'The 100 t/day example previews the same balances and cancellation leaves session copies unchanged']
+ASSETS += ['city_format.py', 'network_example.mjs', 'tail.mjs', 'tail_ui.js', 'tail_evidence.py', 'tail_water.mjs',
+ 'tail_water_evidence.py', 'tail_report.py', 'tail_checks.mjs', 'test_tail.py', 'test_tail_water.py',
+ 'test_tail_report.py']
+SHOTS += ['tail-editor.png', 'tail-mobile-tr.png', 'tail-results-tr.png', 'tail-water.png']
+
 def need(ok,label):
     if not ok:raise ValueError(label)
 def sha(raw):return sha256(raw).hexdigest()
 def read(p,limit=8*1024*1024):
     need(p.is_file() and not p.is_symlink() and 0<p.stat().st_size<=limit,'Missing or oversized Studio evidence '+p.name);return p.read_bytes()
+def downstream_evidence(b, r, parent):
+    from tail_evidence import verify_tail
+    from tail_report import verify_report
+    from city_format import read_history
+    for item, ref in zip(r['tailResults'], r['tailLayout'], strict=True):
+        need(ref['labels'] == 0 and item['language'] == ref['language'] and item['width'] == ref['width']
+             and 0 < item['scrollWidth'] <= item['clientWidth'] <= ref['width'] and item['regions'] == 5
+             and item['rows'] == [2, 12, 20, 20, 20], 'Residual editor or results layout')
+    files = [read(b/('downloads/OpenEnviro_Residual'+s))
+             for s in ('.oecity', '_Years.csv', '_Ledger.csv', '_Water.csv', '.zip')]
+    hashes = list(map(sha, files))
+    need(hashes == r['tailFiles'], 'Residual downloads')
+    card, years, ledger, water, report = files
+    saved = read_history(card)
+    current = saved['current']
+    expected = {'allowed': [False, True],
+     'bypass': '50',
+     'capacity': '15',
+     'cover': '10',
+     'days': '300',
+     'density': '0.8',
+     'distance': '30',
+     'end': '2050',
+     'excess': '0',
+     'fallback': 'common',
+     'fee': '12',
+     'gate': 'A',
+     'kind': 'synthetic',
+     'maxCN': '30',
+     'minCN': '10',
+     'moisture': '60',
+     'names': ['Fibre', 'Organics'],
+     'receiver': 'Organics 02',
+     'reject': '100',
+     'reserve': '10',
+     'source': 'Synthetic · 2031',
+     'space': '500000',
+     'specific': '20',
+     'spill': 'common',
+     'start': '2031',
+     'tariff': '0.15',
+     'version': 1,
+     'water': {'area': '10000',
+               'capacity': '6',
+               'cod': '1000',
+               'collection': '90',
+               'days': '300',
+               'drain': '50',
+               'evap': '300',
+               'external': '0',
+               'fee': '3',
+               'initial': '0',
+               'rain': '800',
+               'recovery': '80',
+               'removal': '90',
+               'runoff': '25',
+               'specific': '2',
+               'storage': '500',
+               'tariff': '0.15',
+               'transfer': '50'}}
+    need(current['doc']['revision'] == 23 and current['doc']['parameters'] == parent['doc']['parameters']
+         and current['flow'] == parent['flow'] and current['routing'] == parent['routing']
+         and current['tail'] == expected and saved['past'][-1]['doc']['revision'] == 20
+         and saved['past'][-1]['flow'] == parent['flow'] and 'tail' not in saved['past'][-1]
+         and len(saved['future']) == 1 and saved['future'][0]['doc']['revision'] == 22
+         and saved['future'][0]['tail'] == dict(expected, capacity='0'), 'Residual current and redo fixture')
+    tables = {'tail-years': years, 'tail-ledger': ledger, 'tail-water': water}
+    data = {op[5:]: verify_tail(card, raw, op) for op, raw in tables.items()}
+    need([x['rows'] for x in data.values()] == [20, 100, 20], 'Residual row inventory')
+    return dict(**data, hashes=hashes, layouts=18, report=verify_report(report, card, tables, 'en'))
+
+
 def verify(out):
     out=Path(out);tests=read(out/'tests.json');n=optimizer_identities(tests,TESTS);b=out/'browser';rr=read(b/'report.json');r=json.loads(rr)
     need(r['schemaVersion']==1 and r['status']=='PASS' and r['scope']=='SCIENTIFIC_STUDIO_LOCAL_REAL_BROWSER' and r['checks']==CHECKS and r['externalRequests']==r['uncaughtExceptions']==0 and bool(r['browser']),'Studio real-browser acceptance')
@@ -210,7 +345,7 @@ def verify(out):
     need(len(r['thermalLayout'])==9,'Thermal responsive inventory')
     for item,(language,width) in zip(r['thermalLayout'],[(l,w) for l in ('en','tr','de') for w in (320,768,1280)],strict=True):
         need(item['language']==language and item['width']==width and 0<item['scrollWidth']<=item['clientWidth']<=width and item['controls']>=14 and item['minHeight']>=44,'Thermal responsive dimensions')
-    for key,minimum in [('conversionLayout',12),('portfolioLayout',25),('accountingLayout',45),('plannerLayout',30),('sizeLayout',24),('financeLayout',40),('cityLayout',20),('capacityLayout',28),('routeLayout',38),('flowLayout',36)]:
+    for key,minimum in [('conversionLayout',12),('portfolioLayout',25),('accountingLayout',45),('plannerLayout',30),('sizeLayout',24),('financeLayout',40),('cityLayout',20),('capacityLayout',28),('routeLayout',38),('flowLayout',36),('tailLayout',42)]:
         need(len(r[key])==9,'Additional responsive inventory '+key)
         for item,(language,width) in zip(r[key],[(l,w) for l in ('en','tr','de') for w in (320,768,1280)],strict=True):
             need(item['language']==language and item['width']==width and 0<item['scrollWidth']<=item['clientWidth']<=width and item['controls']>=minimum and item['minHeight']>=44,'Additional responsive dimensions '+key)
@@ -259,6 +394,7 @@ def verify(out):
          and active['flow']==expected and len(line['future'])==1
          and line['future'][0]['flow']==dict(expected,hours='0'),'Sorter current and redo fixture')
     flow=dict(years=annual,ledger=inventory,hashes=hashes,layouts=18)
+    tail=downstream_evidence(b,r,active)
     capacity=verify_capacity(*(read(b/('downloads/OpenEnviro_'+name)) for name in
         ('Capacity.openenviro','Capacity.oeprofile.json','Allocations.csv','Capacity.csv')))
     need(r['capacityFiles']==capacity['hashes'],'Capacity file hashes')
@@ -296,4 +432,4 @@ def verify(out):
                            read(b/'downloads/OpenEnviro_Annual_Finance.csv'))
     need(r['financeSha256']==finance['financeSha256'] and r['financeCsvSha256']==finance['csvSha256'],
          'Finance download hashes differ')
-    return dict(status='PASS',scope='READ_ONLY_SCIENTIFIC_STUDIO',flow=flow,routing=routing,routeLayouts=len(r['routeLayout']),routeResults=len(r['routeResults']),capacity=capacity,capacityLayouts=len(r['capacityLayout']),city=city,cityLayouts=len(r['cityLayout']),financeLayouts=len(r['financeLayout']),finance=finance,pythonTests=n,browserTasks=len(CHECKS),layouts=len(r['layout']),decisionLayouts=len(r['decisionLayout']),decision=decision,processLayouts=len(r['processLayout']),process=process,thermalLayouts=len(r['thermalLayout']),thermal=thermal,conversionLayouts=len(r['conversionLayout']),conversion=conversion,portfolioLayouts=len(r['portfolioLayout']),portfolio=joint,accountingLayouts=len(r['accountingLayout']),accounting=accounting,plannerLayouts=len(r['plannerLayout']),planner=planner,sizeLayouts=len(r['sizeLayout']),sizes=sizes,screenshots=len(SHOTS),assetHashes=r['assetHashes'],bundleSha256=r['bundleSha256'],testSha256=sha(tests),browserSha256=sha(rr),scientificAcceptance='NOT_ASSERTED',projectWritten=False)
+    return dict(status='PASS',scope='READ_ONLY_SCIENTIFIC_STUDIO',tail=tail,flow=flow,routing=routing,routeLayouts=len(r['routeLayout']),routeResults=len(r['routeResults']),capacity=capacity,capacityLayouts=len(r['capacityLayout']),city=city,cityLayouts=len(r['cityLayout']),financeLayouts=len(r['financeLayout']),finance=finance,pythonTests=n,browserTasks=len(CHECKS),layouts=len(r['layout']),decisionLayouts=len(r['decisionLayout']),decision=decision,processLayouts=len(r['processLayout']),process=process,thermalLayouts=len(r['thermalLayout']),thermal=thermal,conversionLayouts=len(r['conversionLayout']),conversion=conversion,portfolioLayouts=len(r['portfolioLayout']),portfolio=joint,accountingLayouts=len(r['accountingLayout']),accounting=accounting,plannerLayouts=len(r['plannerLayout']),planner=planner,sizeLayouts=len(r['sizeLayout']),sizes=sizes,screenshots=len(SHOTS),assetHashes=r['assetHashes'],bundleSha256=r['bundleSha256'],testSha256=sha(tests),browserSha256=sha(rr),scientificAcceptance='NOT_ASSERTED',projectWritten=False)

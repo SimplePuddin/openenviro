@@ -4,7 +4,8 @@ from decimal import Decimal as D, localcontext
 from io import StringIO
 import math
 import re
-from bounds import parse, fields, need
+from bounds import need
+from city_format import read_history
 from routing_evidence import replay_document, val, sha
 
 ELEMENTS = 'CHONSP'
@@ -127,10 +128,8 @@ def oracle(day,doc,r,f):
 
 
 def verify_flow(recovery,raw,annual):
-    magic,checksum,body=recovery.split(b'\n',2)
-    need(magic==b'OE-CITY/3' and checksum.decode()==sha(body),'Flow recovery checksum')
-    current=parse(body)['current']
-    fields(current,'doc facility routing flow')
+    current=read_history(recovery)['current']
+    need('flow' in current,'Missing flow inputs')
     doc,r,f=(current[k] for k in ('doc','routing','flow'))
     feed=replay_document(doc)
     need(feed['status']=='READY' and r['version']==f['version']==1 and f['gate'] in list('ABCDEF')

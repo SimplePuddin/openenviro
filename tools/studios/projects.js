@@ -44,6 +44,8 @@ const show=k=>{$('notice').dataset.code=k;text('notice',k?tr(msg[k]):'')};
 const ok=x=>{if(!x)throw Error()};
 const sum=async b=>Array.from(new Uint8Array(await crypto.subtle.digest('SHA-256',b)),n=>n.toString(16).padStart(2,'0')).join('');
 const fields=(o,s)=>ok(o&&Object.keys(o).sort().join(' ')===s);
+const texts=(o,n)=>ok(Object.values(o).every(x=>typeof x==='string'&&x.length<=n));
+const kind=k=>['declared','synthetic'].includes(k);
 const plant='budget directCapacity directCapital directFixed directKm directVariable discount freight landfill price sortCapacity sortCapital sortFixed sortKm sortVariable years yield';
 async function inspect(bytes){
 ok(bytes instanceof Uint8Array&&bytes.length<=1048576&&bytes.length>75);
@@ -69,27 +71,35 @@ fields(data,'current future past');
 const {current,past,future}=data;
 ok(Array.isArray(past)&&Array.isArray(future)&&past.length+future.length<=20);
 const rows=[current,...past.slice().reverse(),...future.slice().reverse()],seen=new Set();
-ok(head==='OE-CITY/'+(rows.some(x=>'flow'in x)?3:rows.some(x=>'routing'in x)?2:1)+'\n'+await sum(body)+'\n');
+ok(head==='OE-CITY/'+(rows.some(x=>'tail'in x)?4:rows.some(x=>'flow'in x)?3:rows.some(x=>'routing'in x)?2:1)+'\n'+await sum(body)+'\n');
 for(const row of rows){
 const r=row.routing;
-fields(row,'flow'in row?'doc facility flow routing':r?'doc facility routing':'doc facility');
+fields(row,'tail'in row?'doc facility flow routing tail':'flow'in row?'doc facility flow routing':r?'doc facility routing':'doc facility');
 if('flow'in row){
 const f=row.flow;
 fields(f,'availability bypass distance excess fee gate hours kind limit parts purity receiver reject source speed target version');
 ok(r&&f.version===1&&Object.keys(f).every(k=>k==='parts'||k==='version'||typeof f[k]==='string'&&f[k].length<=160));
-ok(['declared','synthetic'].includes(f.kind)&&/^[A-F]$/.test(f.gate)&&r.sites['ABCDEF'.indexOf(f.gate)].mode==='sort');
+ok(kind(f.kind)&&/^[A-F]$/.test(f.gate)&&r.sites['ABCDEF'.indexOf(f.gate)].mode==='sort');
 ok(Array.isArray(f.parts)&&f.parts.length>=2&&f.parts.length<=8&&/^[0-7]$/.test(f.target)&&f.parts[f.target]);
 for(const p of f.parts){
 fields(p,'C H N O P S bio name pick share water');
-ok(Object.values(p).every(v=>typeof v==='string'&&v.length<=48))
+texts(p,48)
+}
+}
+if('tail'in row){
+const {version,kind:k,gate,names,allowed,water,...inputs}=row.tail;
+fields(inputs,'bypass capacity cover days density distance end excess fallback fee maxCN minCN moisture receiver reject reserve source space specific spill start tariff');texts(inputs,160);
+ok(version===1&&kind(k)&&gate===row.flow.gate&&Array.isArray(allowed)&&allowed.some(Boolean)&&allowed.every(x=>typeof x==='boolean')&&allowed.length===row.flow.parts.length&&JSON.stringify(names)===JSON.stringify(row.flow.parts.map(c=>c.name)));
+if(water!==null){
+fields(water,'area capacity cod collection days drain evap external fee initial rain recovery removal runoff specific storage tariff transfer');texts(water,32)
 }
 }
 if(r){
 fields(r,'capacity days freight kind priceYear rate sites source version');
-ok(r.version===1&&['declared','synthetic'].includes(r.kind)&&typeof r.source==='string'&&r.source.trim()&&r.source.length<=160&&['days','freight','priceYear','capacity','rate'].every(k=>typeof r[k]==='string'&&r[k].length<=32)&&Array.isArray(r.sites)&&r.sites.length>=3&&r.sites.length<=6);
+ok(r.version===1&&kind(r.kind)&&typeof r.source==='string'&&r.source.trim()&&r.source.length<=160&&['days','freight','priceYear','capacity','rate'].every(k=>typeof r[k]==='string'&&r[k].length<=32)&&Array.isArray(r.sites)&&r.sites.length>=3&&r.sites.length<=6);
 for(const a of r.sites){
 fields(a,'capacity days fee km mode onward share yield');
-ok(['sort','transfer','reject','unknown'].includes(a.mode)&&Object.values(a).every(v=>typeof v==='string'&&v.length<=32))
+ok(['sort','transfer','reject','unknown'].includes(a.mode));texts(a,32)
 }
 }
 const d=row.doc;
@@ -110,7 +120,7 @@ ok(Number.isSafeInteger(v('basePopulation'))&&v('basePopulation')>=0&&v('baseWas
 if(row.facility!==null){
 fields(row.facility,'kind raw source');ok(typeof row.facility.source==='string');
 fields(row.facility.raw,plant);
-ok(['synthetic','declared'].includes(row.facility.kind)&&Object.values(row.facility.raw).every(x=>typeof x==='string'&&x.length<=256))
+ok(kind(row.facility.kind));texts(row.facility.raw,256)
 }
 }
 return {bytes,rows,n:past.length,key:await sum(bytes),title:current.doc.title.slice(0,100)+' · r'+current.doc.revision};
@@ -147,6 +157,8 @@ const route=r=>r?r.kind+' · '+r.source+' · '+r.sites.map((s,i)=>'ABCDEF'[i]+' 
 if(ref.routing||rows[0].routing)fact(tr('Routing|Dağılım|Verteilung'),route(ref.routing),route(rows[0].routing));
 const line=f=>f?f.kind+' · '+f.gate+' → '+f.receiver+' · '+f.parts.map(c=>c.name+' '+c.share+'%').join(' / '):'—';
 if(ref.flow||rows[0].flow)fact(tr('Sorting line|Ayırma hattı|Sortierlinie'),line(ref.flow),line(rows[0].flow));
+const destination=t=>t?t.kind+' · '+t.receiver+' · '+t.capacity+' t/d · '+t.space+' m³'+(t.water?' · '+t.water.capacity+' m³/d':''):'—';
+if(ref.tail||rows[0].tail)fact(tr('Residuals|Kalıntılar|Reststoffe'),destination(ref.tail),destination(rows[0].tail),rows[0].tail?.source);
 const old=ref.facility;
 if(!facility&&!old)return;
 const from=f=>f?f.kind+' · '+f.source:'—';

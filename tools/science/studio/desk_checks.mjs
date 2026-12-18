@@ -1,3 +1,4 @@
+import {checkTail} from './tail_checks.mjs'
 import {checkFlow} from './flow_checks.mjs'
 /** Runs inside the existing isolated Chromium session, after the finance scenarios. */
 import {checkRoutes} from './route_checks.mjs'
@@ -70,8 +71,15 @@ export async function checkCity({click,input,evaljs,until,pass,screenshot,viewpo
   const download=async(id,name)=>{
     const path=join(downloads,name)
     await go(id,'project')
-    await until(()=>existsSync(path),'city file '+name)
-    return readFile(path)
+    let previous
+    // Chromium can reserve an empty final filename before writing the download.
+    return until(async()=>{
+      if(!existsSync(path)||existsSync(path+'.crdownload'))return false
+      const data=await readFile(path)
+      if(data.length&&previous?.equals(data))return data
+      previous=data
+      return false
+    },'complete city file '+name)
   }
   const archive=await download('archive','OpenEnviro_City.openenviro')
   const profile=await download('profile','OpenEnviro_City.oeprofile.json')
@@ -207,6 +215,7 @@ export async function checkCity({click,input,evaljs,until,pass,screenshot,viewpo
 
   const routing=await checkRoutes({go,ready,click,input,evaljs,pass,screenshot,viewport,choose,downloads,hash,download,send})
   const flow=await checkFlow({go,ready,input,evaljs,pass,screenshot,viewport,choose,downloads,hash,download,send})
-  return {...flow,...routing,capacityLayout,capacityWidths,capacityFiles:[cityNew,updated,splits,years].map(x=>hash(x)),
+  const tail=await checkTail({go,ready,input,evaljs,pass,screenshot,viewport,choose,downloads,hash,download,send})
+  return {...tail,...flow,...routing,capacityLayout,capacityWidths,capacityFiles:[cityNew,updated,splits,years].map(x=>hash(x)),
     cityLayout:layout,cityArchive:hash(archive),cityProfile:hash(profile),cityRecovery:hash(recovery)}
 }

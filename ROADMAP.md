@@ -232,3 +232,7 @@ PR42O is accepted on main with workflows 50132722036 and 50132721932 and a match
 ### PR42P candidate · Package 03
 
 PR42O FIX1 is accepted on main with CI/CD 50147771411, SDK Readiness 50147771514 and the matching deployment receipt. [Trace one sorting line](docs/development/PR42P_SORTING.md) through a city revision, a buyer specification and a shared disposal constraint. Keep the fixed-yield case available for comparison. Connecting treatment and residual inventories remains open until the material ownership and time boundaries are explicit.
+
+### PR42Q candidate · Package 03
+
+PR42P is accepted on main with CI/CD 50189865829, SDK Readiness 50189865766 and the matching deployment receipt. [Trace sorting residuals to the site](docs/development/PR42Q_RESIDUALS.md) to review annual acceptance, costs, remaining volume and optional water treatment. Preserve the prior comparison and independently replay the approved inputs. Product yields after delivery, permit compliance and site calibration remain open.

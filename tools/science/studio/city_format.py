@@ -1,0 +1,41 @@
+"""Versioned, input-only city histories shared by restoration and CSV verification."""
+from hashlib import sha256
+
+from bounds import encode, fields, need, parse
+
+HISTORY = 20
+HEADER, ROUTED, SORTED, DOWNSTREAM = (f'OE-CITY/{n}\n'.encode('ascii') for n in range(1, 5))
+
+
+def header(states):
+    # Undo and redo may still require a layer removed from the current revision.
+    for layer, marker in (('tail', DOWNSTREAM), ('flow', SORTED), ('routing', ROUTED)):
+        if any(layer in item for item in states):
+            return marker
+    return HEADER
+
+
+def read_history(raw):
+    magic, checksum, body = raw.split(b'\n', 2)
+    need(len(raw) <= 1048576 and checksum == sha256(body).hexdigest().encode('ascii'), 'checksum')
+    data = parse(body)
+    fields(data, 'current past future')
+    need(encode(data) == body, 'encoding')
+    for side in ('past', 'future'):
+        need(type(data[side]) is list and len(data[side]) <= HISTORY, 'history')
+    states = [data['current'], *data['past'], *data['future']]
+    need(len(states) <= HISTORY+1 and all(type(s) is dict for s in states), 'history')
+    need(magic+b'\n' == header(states), 'version')
+    revisions = set()
+    for item in states:
+        shape = ('doc facility routing flow tail' if 'tail' in item else
+                 'doc facility routing flow' if 'flow' in item else
+                 'doc facility routing' if 'routing' in item else 'doc facility')
+        fields(item, shape)
+        doc = item['doc']
+        need(type(doc) is dict and type(doc.get('revision')) is int and
+             doc['revision'] not in revisions and doc.get('id') == data['current']['doc'].get('id'),
+             'history')
+        revisions.add(doc['revision'])
+    need(max(revisions) == data['current']['doc']['revision'], 'history')
+    return data

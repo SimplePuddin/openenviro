@@ -1,3 +1,4 @@
+import {networkExample} from '../science/studio/network_example.mjs'
 import {pathToFileURL} from 'node:url'
 /** Actual Annex navigation, privacy, recovery and file transfer in Chromium. */
 import assert from 'node:assert/strict'
@@ -138,6 +139,24 @@ export async function checkProjects({evaluate,send,until,viewport,screenshot,pas
   await file('line.oecity',packet(3,flow))
   await wait('document.getElementById("notice").dataset.code==="ready"')
   assert.ok(await evaluate('document.getElementById("facts").textContent.includes("synthetic · A → <b>Mill</b>")&&!document.querySelector("#facts b b")'))
+  await click('clear')
+  const tail={...networkExample(doc.id).tail,receiver:'<i>Receiver</i>',names:flow.parts.map(p=>p.name)}
+  const residual=(version,t)=>{
+    const before={doc:base,facility:null,routing,flow,tail:{...tail,capacity:'10'}}
+    const text=serializeProjectJson({current:{doc,facility,routing,flow,tail:t},past:[before],future:[]}).trimEnd()
+    return Buffer.from('OE-CITY/'+version+'\n'+sha(Buffer.from(text))+'\n'+text)
+  }
+  let rejection=0
+  for(const [v,t] of [[3,tail],[4,{...tail,price:'0'}],[4,{...tail,names:tail.names.slice().reverse()}],
+      [4,{...tail,water:{...tail.water,area:30}}]]){
+    await file('invalid-residual-'+(++rejection)+'.oecity',residual(v,t))
+    await wait('document.getElementById("notice").dataset.code==="bad"&&document.getElementById("preview").hidden')
+    await click('clear')
+  }
+  await file('residual.oecity',residual(4,tail))
+  await wait('document.getElementById("notice").dataset.code==="ready"')
+  await evaluate('document.getElementById("revision").selectedIndex=1;document.getElementById("revision").dispatchEvent(new Event("change"))')
+  assert.ok(await evaluate('document.getElementById("facts").textContent.includes("<i>Receiver</i> · 10 t/d · 500000 m³ · 6 m³/d → synthetic · <i>Receiver</i> · 15 t/d")&&!document.querySelector("#facts i")'))
   assert.equal(requests.length,fileStart)
   pass('Downloaded project viewer opens an explicit recovery file without HTTP requests')
   await send('Page.navigate',{url:catalogUrl})

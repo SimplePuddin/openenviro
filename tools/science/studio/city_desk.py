@@ -6,10 +6,10 @@ import secrets
 import subprocess
 from bounds import ROOT, encode, fields, need, parse
 from bridge import digest
+from city_format import HISTORY, header, read_history
 
 HERE = Path(__file__).resolve().parent
 LIMIT = 8
-HISTORY = 20
 
 
 def adapter(**query):
@@ -32,47 +32,20 @@ def brief(view):
 
 
 def snapshot(view):
-    return {k:view[k] for k in ('doc', 'facility', 'routing', 'flow') if k in view}
-
-
-HEADER = b'OE-CITY/1\n'
-
-
-ROUTED = b'OE-CITY/2\n'
-SORTED = b'OE-CITY/3\n'
+    return {k:view[k] for k in ('doc', 'facility', 'routing', 'flow', 'tail') if k in view}
 
 
 def pack(book):
     body = encode(dict(current=snapshot(book['current']), past=book['past'], future=book['future']))
     states = [book['current'], *book['past'], *book['future']]
-    header = SORTED if any('flow' in s for s in states) else ROUTED if any('routing' in s for s in states) else HEADER
-    raw = header + digest(body).encode('ascii') + b'\n' + body
+    raw = header(states) + digest(body).encode('ascii') + b'\n' + body
     need(len(raw) <= 1048576, 'size')
     return raw
 
 
 def unpack(raw):
-    magic, checksum, body = raw.split(b'\n', 2)
-    need(magic+b'\n' in (HEADER, ROUTED, SORTED) and checksum == digest(body).encode('ascii'), 'checksum')
-    data = parse(body)
-    fields(data, 'current past future')
-    need(encode(data) == body, 'encoding')
-    for side in ('past','future'):
-        need(type(data[side]) is list and len(data[side])<=HISTORY, 'history')
+    data = read_history(raw)
     states = [data['current'], *data['past'], *data['future']]
-    need(len(states)<=HISTORY+1, 'history')
-    routed = any(type(s) is dict and 'routing' in s for s in states)
-    sorted_feed = any(type(s) is dict and 'flow' in s for s in states)
-    need(magic+b'\n' == (SORTED if sorted_feed else ROUTED if routed else HEADER), 'version')
-    revisions = set()
-    for item in states:
-        fields(item, 'doc facility routing flow' if 'flow' in item else 'doc facility routing' if 'routing' in item else 'doc facility')
-        doc = item['doc']
-        need(type(doc) is dict and type(doc.get('revision')) is int and
-             doc['revision'] not in revisions and doc.get('id') == data['current']['doc'].get('id'),
-             'history')
-        revisions.add(doc['revision'])
-    need(max(revisions)==data['current']['doc']['revision'], 'history')
     need(adapter(op='history',states=states)['checked']==len(states),'history')
     return data
 
@@ -134,6 +107,9 @@ class CityDesk:
         if op=='list':
             fields(q,'op')
             return dict(recent=self.index())
+        if op=='tail-example':
+            fields(q,'op')
+            return self.stage(adapter(op=op,id=new_id()))
         if op=='seed':
             fields(q,'op seed')
             return self.start(q['seed'])
@@ -210,7 +186,7 @@ class CityDesk:
         if op=='edit':
             fields(q,common+' fields note')
             return self.stage(adapter(op=op,**snapshot(v),fields=q['fields'],note=q['note']), (key,rev))
-        if op=='flow':
+        if op in ('flow','tail'):
             fields(q,common+' next')
             need(q['next'] is None or type(q['next']) is dict,'fields')
             view=adapter(op=op,**snapshot(v),next=q['next'])
@@ -247,7 +223,17 @@ class CityDesk:
             evidence=dict(plan=q['plan'],binding=b['studyBinding'],review=b['reviewSha256'],
                           npc=plan['audit']['metrics']['npc'],status='HISTORICAL_REFERENCE')
             return self.stage(adapter(op='fork',id=new_id(),**snapshot(v)),parent=brief(v),evidence=evidence)
+        if op=='tail-report':
+            from tail_report import build_report
+            fields(q,common+' lang')
+            raw=build_report(v,pack(book),q['lang'])
+            return dict(data=base64.b64encode(raw).decode('ascii'),sha256=digest(raw))
         fields(q,common)
+        if op in ('tail-ledger','tail-years','tail-water'):
+            from tail_evidence import export_tail
+            need('tail' in v and (op!='tail-water' or v['tail']['water'] is not None),'tail')
+            raw=export_tail(v,pack(book),op)
+            return dict(data=base64.b64encode(raw).decode('ascii'),sha256=digest(raw))
         if op in ('flow-ledger','flow-years'):
             from flow_evidence import export_flow
             need('flow' in v,'flow')

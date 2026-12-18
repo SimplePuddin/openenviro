@@ -1,14 +1,14 @@
 {
   "schemaVersion": 1,
   "acceptedBaseline": {
-    "commit": "75b615b9a8403c280f87dd5ca6b285024b69194d7fdcf8563951d0a3d3d12869",
-    "tree": "60a9588108c1fab0e51aefda1906824898ca1197e72e63ae428a9b61d5f1903e",
-    "sourceCount": 1241,
+    "commit": "fcb46a3ab2b754cc7360afc071ca0669de9474127971f94f5c1015f572610eb2",
+    "tree": "b5b83a653ea13c94f83f30ae3d305ce0412479c5e6c9396ee6501a38dd9fba26",
+    "sourceCount": 1250,
     "nativeStatus": "DEPLOYED_VERIFIED",
-    "sourceZipSha256": "a40625947813630685bbec2a06564473a78b7c9c35ced83718a7f737313af3db",
+    "sourceZipSha256": "ca04a79b2d021842afbe3e85b030272c11b3976d3ff7928fdb28cc775518a7fd",
     "ciRuns": {
-      "web": 50147771411,
-      "sdk": 50147771514
+      "web": 50189865829,
+      "sdk": 50189865766
     },
     "typescriptTests": 4033,
     "pythonTests": 448,
@@ -16,18 +16,18 @@
     "connectTools": 27,
     "shell": "cb1af128c2e09347d9a8216bd84c999c",
     "sourceZipScope": "CI_DEVELOPMENT_HANDOFF",
-    "sourceArtifactId": 17164931213,
+    "sourceArtifactId": 17179782464,
     "nativeReceiptPublished": true
   },
   "increment": {
-    "name": "PR42P / OE-210 component recovery and receiver limits",
+    "name": "PR42Q / OE-210 residual recovery, disposal capacity and site water",
     "status": "CANDIDATE_UNTIL_EXACT_COMMIT_EVIDENCE",
     "scope": [
-      "Replace the fixed yield at one selected sorting gate for a revision. Account separately for product, excess, rejects, bypass, unresolved destinations and whole-network cost.",
-      "Require two reference-checked tables and bind revision history to OE-CITY/3. Preserve older copies and six-gate and two-site workflows.",
-      "Require 168 Studio tests, 89 browser tasks, 144 layout observations and 34 screenshots. Native and hosted acceptance, live bytes and backup need fresh evidence."
+      "Trace a selected sorting line to a second receiver, gate calendar, acceptance conditions, priced network, airspace and reserve margins.",
+      "Close optional annual water, COD and treatment accounts independently. Restore OE-CITY/1 through /4 and verify three downloaded tables and a private offline report.",
+      "Require 212 Studio tests, 99 browser tasks, 162 layout observations and 38 screenshots. Native and hosted acceptance, live bytes and backup require fresh evidence."
     ],
-    "next": "After acceptance, connect the residual streams to downstream treatment and disposal inventories with explicit ownership, calendar and source checks. Preserve offline headroom and seek external scientific review."
+    "next": "After acceptance, follow receiver feed into a separately evidenced conversion model and reconcile products, rejects and storage. Preserve ownership and avoid inferring gas yields or water inputs."
   },
   "scientific": {
     "reference": "OPEN_REFERENCE_DISCREPANCY",
