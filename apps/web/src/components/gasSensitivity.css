@@ -29,3 +29,11 @@
 @media(max-width:850px){.oe-sensitivity-controls{grid-template-columns:1fr}.oe-sensitivity-controls button{justify-self:start}}
 @media(max-width:480px){.oe-sensitivity-row{grid-template-columns:1fr}.oe-sensitivity-values{grid-column:1}.oe-workspace .oe-sensitivity{padding:10px}}
 .oe-sensitivity-exports{display:flex;flex-wrap:wrap;gap:8px;min-width:0;max-width:100%}
+#methane-trace{overflow-wrap:anywhere}
+#methane-trace summary,#methane-download{min-height:44px;align-content:center;cursor:pointer;font-weight:700;white-space:normal}
+#methane-trace table{min-width:0;font-variant-numeric:tabular-nums;text-align:right}
+#methane-trace td{white-space:nowrap}
+#methane-trace th:first-child{position:sticky;left:0;background:var(--oe-inset)}
+#methane-trace .allocation-table-wrapper{max-height:26rem;margin-top:0}
+@media(max-width:480px){#methane-trace :is(td,th){padding:9px 5px}}
+@media print{#methane-download{display:none}#methane-trace .allocation-table-wrapper{max-height:none;overflow:visible}}

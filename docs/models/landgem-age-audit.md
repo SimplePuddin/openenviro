@@ -1,5 +1,7 @@
 # LandGEM age-grid audit (diagnostic, not an EPA compatibility claim)
 
+[Follow-up static review](landgem-evidence.md) covers the 3.03 and 3.1 workbooks. Original 3.02 workbook verification remains open.
+
 The [published example comparison](landgem-reference.md) remains `OPEN_REFERENCE_DISCREPANCY`. The production engines are unchanged. This additional analysis is independent of their recurrence: a 50-digit decimal calculation evaluates each cohort at ten ages and independently integrates the continuous first-order decay over the same interval.
 
 For an accepted mass M in year a, and calculation year y > a, set b = y - a - 1. Both candidate grids evaluate k L0 M / 10 multiplied by exp(-k t), with identical k and L0. The existing grid uses t = b + j/10 for j = 1..10; the alternative uses j = 0..9. Every left-grid term equals the corresponding right-grid term times exp(k/10), so the relationship is exact for any mixture of earlier cohorts at the same k. There is no fitted correction coefficient. For k = 0 both generated amounts are zero (the ratio is then undefined, but the theoretical multiplier is one).

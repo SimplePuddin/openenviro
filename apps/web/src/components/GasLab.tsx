@@ -1,5 +1,6 @@
 /* OE_M19_M20_BATCH */
 import AccessibleChartTable from "./AccessibleChartTable"
+import DeferredToolDisclosure from "./DeferredToolDisclosure"
 import GasSensitivityDisclosure from "./GasSensitivityDisclosure"
 import "./gasSensitivity.css"
 import { chartCopy, chartPattern } from "../../../../packages/core/src/chartAccessibility"
@@ -22,6 +23,9 @@ import { syntheticGasDefaults, syntheticGasMaterials } from "../../../../package
 import ExpertProvenance from "./ExpertProvenance"
 import { useExpertProvenance } from "./useExpertProvenance"
 import {gasSettingsDraft,type GasSettings} from '../engineeringLabAdapters'
+
+const loadTrace=()=>import('./MethaneTrace')
+const traceTitle={tr:'Metan hangi yıllardan geliyor?',en:'Which years generated the methane?',de:'Aus welchen Jahren stammt das Methan?'}
 
 function defaultDraft(historical=false) {
   const d=historical?sakaryaGasDefaults():syntheticGasDefaults(), p=d.projection, m=d.management, e=d.energy, c=d.climate
@@ -94,7 +98,7 @@ function Flow({row}:{row:Scenario["rows"][number]}){
 }
 
 export default function GasLab({landfillSnapshot}:{landfillSnapshot:GasWasteSnapshot|null}){
-  useOpenEnviroLanguage();
+  const lang=useOpenEnviroLanguage()
 
   const {state,engineering}=useCityWorkspace()
   const connected=state.mode==="connected"
@@ -164,9 +168,12 @@ export default function GasLab({landfillSnapshot}:{landfillSnapshot:GasWasteSnap
     {r&&row&&<>
       {r.warnings.map(w=><p key={w} className="formula-note">{oeEngineeringMessage(w)}</p>)}
       <div className="result" aria-live="polite"><small>{oeText("Peak generated landfill gas · ")}{r.gas.peak?.year??oeEngineeringMessage("No generation")}</small><h2>{mm(r.gas.peak?.totalGasVolume??0)}{oeText("/year")}</h2><p>{fmt(r.gas.totalAcceptedMass)}{oeText(" tonnes accepted · ")}{r.gas.startYear}–{r.gas.closureYear}</p></div>
-      <Stats items={[{label:"FOD methane potential",value:fmt(r.gas.methanePotential),unit:"m³/t wet"},{label:"FOD methane fraction",value:pct(r.gas.methaneFraction)},{label:"Ultimate CH₄ potential",value:mm(r.gas.ultimateMethanePotential)},{label:"Modeled cumulative CH₄",value:mm(r.gas.cumulativeMethaneVolume)}]}/>
+      <Stats items={[{label:"FOD methane potential",value:fmt(r.gas.methanePotential),unit:"m³/t wet"},{label:"FOD methane fraction",value:pct(mode==="buswell"?r.potential.methaneFraction:r.gas.methaneFraction)},{label:"Ultimate CH₄ potential",value:mm(r.gas.ultimateMethanePotential)},{label:"Modeled cumulative CH₄",value:mm(r.gas.cumulativeMethaneVolume)}]}/>
       {sensitivityInput&&<GasSensitivityDisclosure input={sensitivityInput} year={selected}/>}
       <h3>{oeText("Annual generation and emissions")}</h3><label htmlFor="gas-simulation-year">{oeText("Simulation year: ")}{selected}</label><input id="gas-simulation-year" type="range" min={r.gas.startYear} max={r.gas.endYear} step="1" value={selected} onChange={e=>setYear(Number(e.target.value))}/>
+      <DeferredToolDisclosure id="methane-trace" className="formula-note oe-sensitivity" label={selected+' · '+traceTitle[lang]}
+        load={loadTrace} panelProps={{result:r,year:selected,source,assumptions:basis.status,potential:mode,
+          capacity:source==='manual'?null:landfillSnapshot?.capacityAdequate??null}}/>
       <Trend rows={r.rows} selected={selected} closure={r.gas.closureYear} unit={oeText("Million m³/year")} series={[{label:"Total generated gas",color:"var(--oe-c-60a5fa,#60a5fa)",values:r.rows.map(z=>z.gas.totalGasVolume/1e6)},{label:"Generated methane",color:"var(--oe-c-83dba0,#83dba0)",values:r.rows.map(z=>z.gas.methaneVolume/1e6)},{label:"Emitted methane",color:"var(--oe-c-d6a477,#d6a477)",values:r.rows.map(z=>z.management.emittedMethane/1e6)}]}/>
       <Stats items={[{label:"Accepted waste",value:fmt(row.gas.acceptedMass),unit:"t/year"},{label:"Generated methane",value:mm(row.gas.methaneVolume)+"/year"},{label:"Generated CO₂",value:mm(row.gas.carbonDioxideVolume)+"/year"},{label:"Equivalent total gas flow",value:fmt(row.gas.totalGasVolumePerHour),unit:"m³/hour"}]}/>
       <h3>{oeText("Methane balance — ")}{selected}</h3><Flow row={row}/><Stats items={[{label:"Collected methane",value:mm(row.management.collectedMethane)},{label:"Methane routed back to flare",value:mm(row.methaneReroutedToFlare)},{label:"Device methane slip",value:mm(row.management.collectedSlipMethane)},{label:"Atmospheric CH₄",value:fmt(row.climate.emittedMethaneTonnes),unit:"t/year"}]}/>

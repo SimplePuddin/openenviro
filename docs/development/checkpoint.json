@@ -1,34 +1,34 @@
 {
   "schemaVersion": 1,
   "acceptedBaseline": {
-    "commit": "a05168fbbbdb37dcbac86c7a0d4ab1095eb9a67107a660a05468745a125b7052",
-    "tree": "f6f554eb20a4d3aec920aa86eae8f254c45bebe288e5257d87464773f9a74cf7",
-    "sourceCount": 1275,
+    "commit": "0e2ee7ffbbe411c25c24679288fd3c41053ce1608c33e762171aca1bb3a187e7",
+    "tree": "81bad50e159025e13cb8e5c3e425e63abf597d20ab19915e219c1512e0f8cfcb",
+    "sourceCount": 1291,
     "nativeStatus": "DEPLOYED_VERIFIED",
-    "sourceZipSha256": "59256171ca404bb8a0ce7066b50c839f707d99b53b790a76786e7c2fe03167c2",
+    "sourceZipSha256": "b8848f015fecad6b88d7dd0fa585f79c00fd810cccf2621d1e789d7ae8739752",
     "ciRuns": {
-      "web": 50421200584,
-      "sdk": 50421200642
+      "web": 50446048457,
+      "sdk": 50446048418
     },
     "typescriptTests": 4033,
     "pythonTests": 448,
     "browserChecks": 248,
     "connectTools": 27,
-    "shell": "cb1af128c2e09347d9a8216bd84c999c",
+    "shell": "62e421e5f936ce26907d0dd483195e54",
     "sourceZipScope": "CI_DEVELOPMENT_HANDOFF",
-    "sourceArtifactId": 17282091140,
+    "sourceArtifactId": 17293025850,
     "nativeReceiptPublished": true
   },
   "increment": {
-    "name": "PR42S / OE-210 integrated city and compost buyer workspace",
+    "name": "PR42T / OE-220 methane generation trace and process balances",
     "status": "CANDIDATE_UNTIL_EXACT_COMMIT_EVIDENCE",
     "scope": [
-      "Compare applied city revisions in the PWA. Pair the exact local build with Studio and approve a city and a separate synthetic facility template without moving files by hand.",
-      "Trace buyer withdrawal through storage, disposal, reserve and costs. Reconcile both scenarios for every year and support approval, undo, redo and recovery with the existing project owner.",
-      "FIX2 keeps the FIX1 worker fixture and checks bounded handling of refused local POST bodies. Require an actual 403 and healthy follow-up requests.",
-      "Keep all previous checks. Require bridge lifecycle tests, a matched local module, both new browser flows and independent accounting. Windows, hosted CI, live bytes, synchronization and backup require fresh evidence."
+      "Trace methane by intake year and export the current calculation with source, version, units, sum and residual. Recompute on edits and archive replay.",
+      "Check production values against independent decimal nodes and hand-balanced wet, dry, water, element, gas and energy examples. Record the EPA 3.03 and 3.1 NSPS formula grid separately from Inventory.",
+      "Keep numerical engines and historic archives unchanged. The original 3.02 workbook and independent external acceptance remain open.",
+      "Require all previous gates plus fresh numerical replay and browser evidence for the exact candidate."
     ],
-    "next": "PR42T scientific methods and references. Verify the official LandGEM workbook independently before changing equations. Preserve compatibility and report unresolved evidence."
+    "next": "PR42U. Compare exclusive compost and digestion feed allocations with digestate, methane, water, energy and receiving capacity on the same calendar. Continue OE-220 external review independently."
   },
   "scientific": {
     "reference": "OPEN_REFERENCE_DISCREPANCY",

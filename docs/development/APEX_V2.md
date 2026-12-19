@@ -4,7 +4,7 @@ The end-to-end task is to take one municipality from population and waste projec
 
 ## How to read this register
 
-The inventory describes the [accepted PR42R source](https://github.com/SimplePuddin/openenviro/commit/a05168fbbbdb37dcbac86c7a0d4ab1095eb9a67107a660a05468745a125b7052). PR42S is a candidate. Check the [current checkpoint](checkpoint.json), [implementation queue](implementation-queue.json), exact push runs and [acceptance procedure](handoff.md) before advancing a status. The [roadmap](../../ROADMAP.md) retains prior decisions. A new candidate can change several rows. Record the evidence, remaining boundary and next observable task for each change.
+The inventory describes the [accepted PR42S FIX2 source](https://github.com/SimplePuddin/openenviro/commit/0e2ee7ffbbe411c25c24679288fd3c41053ce1608c33e762171aca1bb3a187e7). PR42T is a candidate. Check the [current checkpoint](checkpoint.json), [implementation queue](implementation-queue.json), exact push runs and [acceptance procedure](handoff.md) before advancing a status. The [roadmap](../../ROADMAP.md) retains prior decisions. A new candidate can change several rows. Record the evidence, remaining boundary and next observable task for each change.
 
 | Status | Evidence required |
 | --- | --- |
@@ -22,7 +22,7 @@ Statuses apply to the capability in each row. A passed software check establishe
 | Increment | User task | Evidence needed to advance |
 | --- | --- | --- |
 | PR42S | [Compare a compost buyer's withdrawal](PR42S_WORKSPACE.md). | Use the same city, year and process inputs. Explain physical destinations and costs, approve or cancel, undo, redo and replay after recovery. Prove older model outputs still agree. |
-| PR42T | Audit a scientific result. | Record equation, units, version, source, domain and uncertainty. Reconcile independent examples with both engines. Preserve the previous method when a verified change needs migration. |
+| PR42T | [Audit methane generation](PR42T_METHANE.md). | Record equation, units, version, source, domain and uncertainty. Reconcile independent examples with both engines. Preserve the previous method when a verified change needs migration. |
 | PR42U | Connect a second treatment pathway. | Compare compost with anaerobic digestion on exclusive feed. Close digestate, methane, energy and water ledgers. Reconcile collection, sorting, thermal products, residues and capacity on an annual calendar. |
 | PR42V | Select a defensible investment. | Compare cost, environmental impacts, recovery and risk on the same scope. Check a small optimum exhaustively and report rejected plans and their violated constraints. |
 | PR42W | Defend the choice to a municipality or reviewer. | Rebuild the tables and charts from approved inputs on another machine. Preserve missing values, provenance, assumptions and limits in each format. |

@@ -1,5 +1,7 @@
 # External reference comparison: EPA LandGEM 3.02, Example 2
 
+[Follow-up static review](landgem-evidence.md) covers the 3.03 and 3.1 workbooks. Original 3.02 workbook verification remains open.
+
 **Status: OPEN_REFERENCE_DISCREPANCY.** This is not a failed software installation; it is a scientific comparison that prevents an unqualified external-validation claim.
 
 Source: EPA-600/R-05/047, May 2005, [public guide](https://portal.ct.gov/-/media/deep/air/permits/landgemv302guidepdf.pdf#page=22), printed page 14, Example 2. Sections 1.2 and 3 and Tables 2–3 provide the model equation and default parameters. The example does not restate k, L0 or output unit beside the numerical result. For this reproduction we infer the documented conventional CAA defaults (k=0.05 year^-1, L0=170 m3/Mg) and interpret the results as annual m3 CH4. This interpretation is supported by the magnitude and diagnostic result but requires workbook confirmation.

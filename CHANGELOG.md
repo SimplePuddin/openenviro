@@ -2,7 +2,12 @@
 
 ## Unreleased
 
-### PR42S source candidate
+### PR42T source candidate
+
+- [Trace generated methane](docs/development/PR42T_METHANE.md) by intake year in the gas simulator. Review the selected cumulative value, source and residual, then export a reproducible calculation.
+- Compare [EPA worksheet formulas](docs/models/landgem-evidence.md) and independent material and energy balances. Existing production equations and archive formats remain unchanged.
+
+### PR42S FIX2 accepted
 
 - [Buyer withdrawal comparison](docs/development/PR42S_WORKSPACE.md) connects the project, compost flows, storage and annual costs. The calculation method is unchanged.
 - The [APEX V2 register](docs/development/APEX_V2.md) records existing capabilities and outstanding work across the twelve original packages.
