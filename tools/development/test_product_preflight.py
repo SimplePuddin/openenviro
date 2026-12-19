@@ -40,10 +40,30 @@ class ProductPreflightTests(unittest.TestCase):
             p=self.dist/name;p.parent.mkdir(parents=True,exist_ok=True);p.write_bytes(data)
             entries.append({'path':name,'sha256':digest(data),'size':len(data)})
         compact=lambda x:json.dumps(x,separators=(',',':'),ensure_ascii=False)
-        template=(ROOT/'apps/web/build/openenviro-sw.txt').read_bytes().decode('utf-8')
+        template=(ROOT/'apps/web/build/openenviro-sw.txt').read_bytes().decode('utf-8').replace('\r\n','\n')
         manifest={'version':digest((compact(entries)+'\n'+template).encode())[:32],'entries':entries}
         (self.dist/'openenviro-shell.json').write_bytes(compact(manifest).encode())
         (self.dist/'sw.js').write_bytes(template.replace('/*__OE_SHELL__*/null',compact([manifest['version'],[[e['path'],base64.b64encode(bytes.fromhex(e['sha256'])).decode('ascii'),e['size']] for e in entries]])).encode())
+
+    def test_worker_template_eol_and_exact_output(self):
+        from unittest.mock import patch
+        from product_preflight import check_shell
+        source=ROOT/'apps/web/build/openenviro-sw.txt'
+        lf=source.read_bytes().replace(b'\r\n',b'\n')
+        self.assertIn(b'\n',lf)
+        template=self.base/source.relative_to(ROOT)
+        template.parent.mkdir(parents=True)
+        outputs=[]
+        for data in (lf,lf.replace(b'\n',b'\r\n')):
+            template.write_bytes(data)
+            with patch(__name__+'.ROOT',self.base):
+                self.write()
+            check_shell(self.dist,template)
+            outputs.append(tuple((self.dist/name).read_bytes() for name in ('openenviro-shell.json','sw.js')))
+        self.assertEqual(outputs[0],outputs[1])
+        (self.dist/'sw.js').write_bytes(outputs[0][1].replace(b'\n',b'\r\n'))
+        with self.assertRaisesRegex(ValueError,'Worker contents differ from manifest'):
+            check_shell(self.dist,template)
 
     def test_index_contract(self):
         p=parse_index(HTML);self.assertEqual(p['roots'],1);self.assertTrue(p['noscript']);self.assertEqual(p['title'],'OpenEnviro test')

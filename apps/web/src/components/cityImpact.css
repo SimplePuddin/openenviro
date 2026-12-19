@@ -1,0 +1,11 @@
+.oe-impact-city {overflow-wrap:anywhere}
+.oe-impact-city details summary {min-height:44px}
+.oe-impact-city .oe-dash-actions a {display:flex;align-items:center;min-height:44px}
+.oe-impact-city label {display:inline-grid;gap:.25rem}
+.oe-impact-city select {min-height:44px}
+.oe-impact-city .ci-result {display:flex;align-items:baseline;justify-content:space-between;flex-wrap:wrap;gap:6px;margin-top:1em;border-block:1px solid var(--oe-border);padding:.65em 0}
+.oe-impact-city .ci-result strong {font-size:clamp(1.35rem,3vw,2rem);font-variant-numeric:tabular-nums}
+.oe-impact-city table {width:100%}
+.oe-impact-city thead th:first-child,.oe-impact-city tbody th {text-align:left}
+.oe-impact-city [data-change],.oe-impact-city .ci-result strong {color:var(--oe-accent);font-weight:700}
+.oe-impact-city :focus-visible {outline:2px solid var(--oe-focus);outline-offset:2px}

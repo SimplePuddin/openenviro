@@ -37,3 +37,11 @@ Require the downloaded OE-CITY/4 recovery, annual ledger, component ledger, wate
 Build the offline project viewer from source. Verify OE-CITY/5 summaries and history alongside versions 1–4, including an escaped buyer name, invalid links and a download reopened offline. Keep the 16 KiB viewer limit. The summary is read-only. Scientific replay belongs to the local Studio. The catalog and private project downloads have separate scopes.
 
 Preserve all prior Studio checks. Verify the exact inventory of 251 Studio tests, 111 browser tasks, 180 layout observations and 42 captures. Match both downloaded compost tables and the report members to the approved recovery document. Recompute the complete horizon, including years with withheld prices, before promotion. Keep project data, local evidence and private backups out of the published site.
+
+### PR42S paired workspace
+
+Keep the full web shell and the hosted catalog under their existing limits. Check the exact production assets first. Run the bridge lifecycle suite, then build the optional local React module into a new private directory beside the candidate. Bind it to the production manifest, service worker and module file digests. Refuse an incompatible pair before opening the server. Keep the previous installation for rollback.
+
+Run both additional browser verifiers with the same solver, production build and local module. Check project identity, revision, approval, both annual series, cancellation, undo, redo, the downloaded recovery project and the restored comparison. Verify the reports and seven new screenshots before promotion and after synchronization. Keep native logs and evidence private. These checks supplement the existing browser, Studio, installed SDK, compatibility, live and backup checks. See the [workspace procedure](PR42S_WORKSPACE.md).
+
+For an independent checkout with CRLF, compare the complete distribution with the LF build. Both the production plugin and the SDK verifier convert only CRLF pairs in the worker source template to LF before computing the version. The verifier requires exact emitted worker bytes. A rewritten output still fails. Keep the existing packed stylesheet inventory. The second allocation and reduced-motion block in index.css was identical to the preceding block and has been removed.

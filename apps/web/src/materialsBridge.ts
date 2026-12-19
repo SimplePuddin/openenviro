@@ -10,18 +10,33 @@ export function createMaterialsBridge(transport:TransportBridge){
  let physical:EngineeringAdapter<MaterialPhysicalSettings>|null=null,elemental:EngineeringAdapter<MaterialElementalSettings>|null=null,biodegradability:EngineeringAdapter<MaterialBiodegradabilitySettings>|null=null
  let transferLoad:number|null=null
  const listeners=new Set<()=>void>()
- let materialToken=''
+ let materialToken:readonly string[]|null=null
  const materialListeners=new Set<()=>void>()
- const publishMaterial=()=>{const next=JSON.stringify([physical?.read().token??null,elemental?.read().token??null,biodegradability?.read().token??null]);if(next!==materialToken){materialToken=next;for(const listener of materialListeners)listener()}}
+ // Layout effects clean up before reattaching on every render. The getter
+ // reflects absence immediately. Publish a missing source only if it is
+ // still absent at the end of the commit, including a full unmount.
+ const ready=()=>Boolean(physical&&elemental&&biodegradability)
+ const publishMaterial=()=>{
+  if(!physical||!elemental||!biodegradability)return
+  const next=[physical.read().token,elemental.read().token,biodegradability.read().token]
+  if(materialToken&&next.every((v,i)=>v===materialToken?.[i]))return
+  materialToken=Object.freeze(next)
+  for(const listener of materialListeners)listener()
+ }
+ const removed=()=>{
+  if(ready()||!materialToken)return
+  materialToken=null
+  for(const listener of materialListeners)listener()
+ }
  const adapters=()=>{if(!physical||!elemental||!biodegradability)throw new RangeError('Material laboratories are not ready.');return {physical,elemental,biodegradability}}
  const tokens=():MaterialsTokens=>{const a=adapters();return {transport:transport.tokens(),physical:a.physical.read().token,elemental:a.elemental.read().token,biodegradability:a.biodegradability.read().token}}
  const guard=(expected:MaterialsTokens)=>{if(JSON.stringify(tokens())!==JSON.stringify(expected))throw new RangeError('Material inputs changed. Capture or inspect again.')}
  return {
-  registerPhysical(a:EngineeringAdapter<MaterialPhysicalSettings>){physical=a;publishMaterial();return()=>{if(physical===a)physical=null}},
-  registerElemental(a:EngineeringAdapter<MaterialElementalSettings>){elemental=a;publishMaterial();return()=>{if(elemental===a)elemental=null}},
-  registerBiodegradability(a:EngineeringAdapter<MaterialBiodegradabilitySettings>){biodegradability=a;publishMaterial();return()=>{if(biodegradability===a)biodegradability=null}},
+  registerPhysical(a:EngineeringAdapter<MaterialPhysicalSettings>){physical=a;publishMaterial();return()=>{if(physical===a){physical=null;queueMicrotask(removed)}}},
+  registerElemental(a:EngineeringAdapter<MaterialElementalSettings>){elemental=a;publishMaterial();return()=>{if(elemental===a){elemental=null;queueMicrotask(removed)}}},
+  registerBiodegradability(a:EngineeringAdapter<MaterialBiodegradabilitySettings>){biodegradability=a;publishMaterial();return()=>{if(biodegradability===a){biodegradability=null;queueMicrotask(removed)}}},
   subscribeMaterial(listener:()=>void){materialListeners.add(listener);return()=>{materialListeners.delete(listener)}},
-  getMaterialToken:()=>materialToken,
+  getMaterialToken:()=>ready()?materialToken:null,
   materialSnapshot():MaterialSettings|null{const p=physical?.read().input,e=elemental?.read().input,b=biodegradability?.read().input;return p&&e&&b?structuredClone({physical:p,elemental:e,biodegradability:b}):null},
   subscribeTransferLoad(listener:()=>void){listeners.add(listener);return()=>{listeners.delete(listener)}},
   getTransferLoad:()=>transferLoad,

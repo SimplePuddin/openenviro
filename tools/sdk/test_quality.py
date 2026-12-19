@@ -14,9 +14,23 @@ class GateTests(unittest.TestCase):
         for n,b in self.files.items(): p=self.dist/n;p.parent.mkdir(parents=True,exist_ok=True);p.write_bytes(b)
         entries=[{'path':n,'sha256':sha(b),'size':len(b)} for n,b in sorted(self.files.items())]
         compact=lambda v:json.dumps(v,separators=(',',':'),ensure_ascii=False)
-        raw=self.template.read_bytes().decode(); manifest={'version':sha((compact(entries)+'\n'+raw).encode())[:32],'entries':entries}
+        raw=self.template.read_bytes().decode().replace('\r\n','\n'); manifest={'version':sha((compact(entries)+'\n'+raw).encode())[:32],'entries':entries}
         (self.dist/'openenviro-shell.json').write_text(json.dumps(manifest));(self.dist/'sw.js').write_bytes(raw.replace('/*__OE_SHELL__*/null',compact([manifest['version'],[[e['path'],base64.b64encode(bytes.fromhex(e['sha256'])).decode('ascii'),e['size']] for e in entries]])).encode())
     def test_valid_shell(self): self.assertEqual(check_shell(self.dist,self.template)['files'],len(self.files))
+    def test_same_worker_from_both_checkout_formats(self):
+        self.assertIn(b'\r\n', self.template.read_bytes())
+        expected = check_shell(self.dist, self.template)
+        self.template.write_bytes(self.template.read_bytes().replace(b'\r\n', b'\n'))
+        self.assertEqual(check_shell(self.dist, self.template), expected)
+
+    def test_reject_worker_with_converted_output_bytes(self):
+        worker = self.dist/'sw.js'
+        data = worker.read_bytes()
+        self.assertNotIn(b'\r', data)
+        worker.write_bytes(data.replace(b'\n', b'\r\n'))
+        with self.assertRaisesRegex(ValueError, 'Worker contents'):
+            check_shell(self.dist, self.template)
+
     def test_tamper(self):
         (self.dist/'assets/app.js').write_bytes(b'tampered')
         with self.assertRaisesRegex(ValueError,'hash or size'): check_shell(self.dist,self.template)

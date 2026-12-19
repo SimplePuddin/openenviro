@@ -95,6 +95,71 @@ class StudioTests(unittest.TestCase):
         with self.assertRaises(ValueError):transport_json(b'{"constructor":1}')
         with self.assertRaises(ValueError):transport_json(b'{"archive":NaN}')
 
+    def test_denied_post_framing_and_deadline(self):
+        from email.message import Message
+        from unittest.mock import Mock, patch
+        from types import SimpleNamespace
+        from workspace import Handler, MAX_REQUEST
+        payload=b'x'*131073
+        for sizes,extra,consumed in [
+            ([str(len(payload))],{},len(payload)), (['2'],{},2), ([],{},0),
+            (['2','3'],{},0), (['2'],{'Transfer-Encoding':'chunked'},0),
+            (['2'],{'Expect':'100-continue'},0), (['-1'],{},0),
+            ([str(MAX_REQUEST+1)],{},0), (['9'*5000],{},0)
+        ]:
+            h=Handler.__new__(Handler)
+            h.headers=Message()
+            for size in sizes:h.headers['Content-Length']=size
+            for k,v in extra.items():h.headers[k]=v
+            h.server=SimpleNamespace(host='127.0.0.1:1234')
+            h.connection=Mock()
+            h.connection.gettimeout.return_value=30
+            h.rfile=io.BytesIO(payload+b'trailer')
+            h.reply=Mock()
+            h.do_POST()
+            self.assertTrue(h.close_connection)
+            self.assertEqual(h.rfile.tell(),consumed)
+            h.reply.assert_called_once_with(403,b'{"error":"Local session refused"}')
+            if consumed:h.connection.settimeout.assert_called_with(30)
+        h.headers=Message()
+        h.headers['Content-Length']=str(len(payload))
+        h.rfile=io.BytesIO(payload)
+        h.reply.reset_mock()
+        with patch('workspace.time.monotonic',side_effect=[0,0.1,0.51]):
+            h.do_POST()
+        self.assertEqual(h.rfile.tell(),65536)
+        h.connection.settimeout.assert_called_with(30)
+        h.reply.assert_called_once_with(403,b'{"error":"Local session refused"}')
+
+    def test_denied_post_loopback_and_recovery(self):
+        with server(self.tmp.name) as s:
+            thread=threading.Thread(target=s.serve_forever,daemon=True)
+            thread.start()
+            try:
+                good={'Host':s.host,'Origin':'http://'+s.host,'X-OpenEnviro-Session':s.token,'Content-Type':'application/json'}
+                for header,value in [('Origin','https://evil.example'),('Host','invalid.example'),
+                                     ('X-OpenEnviro-Session','bad'),('X-OpenEnviro-Session','é')]:
+                    c=HTTPConnection('127.0.0.1',s.server_port,timeout=5)
+                    try:
+                        c.request('POST','/api/decision',body=b'!'*131073,headers={**good,header:value})
+                        r=c.getresponse()
+                        self.assertEqual((r.status,r.read()),(403,b'{"error":"Local session refused"}'))
+                    finally:c.close()
+                c=HTTPConnection('127.0.0.1',s.server_port,timeout=5)
+                try:
+                    c.request('POST','/api/decision',body=b'x',headers={**good,'Origin':'null','Content-Length':'20'})
+                    r=c.getresponse()
+                    self.assertEqual((r.status,r.read()),(403,b'{"error":"Local session refused"}'))
+                finally:c.close()
+                c=HTTPConnection('127.0.0.1',s.server_port,timeout=5)
+                try:
+                    c.request('GET','/',headers={'Host':s.host})
+                    r=c.getresponse()
+                    self.assertEqual(r.status,200)
+                    self.assertIn(b'Scientific Studio',r.read())
+                finally:c.close()
+            finally:s.shutdown();thread.join()
+
     def test_http_host_origin_token_and_static_allowlist(self):
         with server(self.tmp.name) as s:
             thread=threading.Thread(target=s.serve_forever,daemon=True);thread.start()

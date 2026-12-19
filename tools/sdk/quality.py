@@ -75,8 +75,8 @@ def check_shell(dist, template):
     require(set(actual)==set(paths)|{'sw.js','openenviro-shell.json'},'Shell does not cover complete web build')
     for needed in ('index.html','manifest.webmanifest','icons/icon-192.png','icons/icon-512.png','templates/population.csv','templates/population.xlsx','license.txt'):
         require(needed in paths,'Missing distribution asset: '+needed)
-    # Match the build plugin's exact serialization, including checked-out worker line endings.
-    raw=template.read_bytes().decode('utf-8'); token='/*__OE_SHELL__*/null'
+    # Match canonicalWorkerTemplate before hashing. Distribution bytes stay exact.
+    raw=template.read_bytes().decode('utf-8').replace('\r\n','\n'); token='/*__OE_SHELL__*/null'
     compact=lambda obj:json.dumps(obj,separators=(',',':'),ensure_ascii=False)
     require(raw.count(token)==1,'Unexpected worker template')
     require(sha((compact(entries)+'\n'+raw).encode())[:32]==version,'Offline version mismatch')

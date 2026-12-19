@@ -1,6 +1,25 @@
 # Changelog
 
-## Unreleased — Development continuity and attribution
+## Unreleased
+
+### PR42S source candidate
+
+- [Buyer withdrawal comparison](docs/development/PR42S_WORKSPACE.md) connects the project, compost flows, storage and annual costs. The calculation method is unchanged.
+- The [APEX V2 register](docs/development/APEX_V2.md) records existing capabilities and outstanding work across the twelve original packages.
+
+### Accepted source milestones through PR42R
+
+- **PR42O–R.** Follow municipal waste through three to six receiving gates, one characterized sorting line and a second receiver. Review disposal capacity, water, compost production, stock, pickup limits and sales in [one recovery history](docs/development/PR42R_COMPOST.md).
+- **PR42L–N.** Review and approve city inputs, recover earlier revisions, compare scenarios and check [two-site capacity](docs/development/PR42N_CAPACITY.md).
+- **PR42G–K.** Compare declared process portfolios, gross costs and climate impacts. Plan commissioning and annual flows, test discrete facility sizes and [rank existing schedules under three market scenarios](docs/development/PR42K_FINANCE.md).
+- **PR42A–F.** Carry a city profile into a local annual study, screen constraints and review biological and thermal processes against the same input basis. See the [Scientific Studio guide](docs/development/PR42C_SCIENTIFIC_STUDIO.md).
+- **PR41A–C.** Introduce the browser Decision Studio, local study drafts and a [bounded facility cost comparison](docs/development/PR41C_FACILITY_COST.md).
+
+These milestones describe the repository. Published package versions and their licenses remain separate. [Roadmap and acceptance records](ROADMAP.md) track the deployment sequence.
+
+### Earlier development notes
+
+Candidate labels below describe the original preparation stage. PR40C FIX1 subsequently passed main CI/CD 49454394497 and SDK Readiness 49454394416.
 
 ### PR40C FIX1 / OE-100 measured build capacity (candidate)
 
