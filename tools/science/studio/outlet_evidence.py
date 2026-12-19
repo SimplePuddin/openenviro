@@ -64,7 +64,7 @@ def _balance(incoming, *outputs, exchange_guard=ZERO):
          and abs(incoming - sum(outputs)) <= incoming*D('1e-50') + exchange_guard, 'Receiver mass balance')
 
 
-def settle(routing, tail, baseline, rows, config):
+def settle(routing, tail, baseline, rows, config, *, diverted=None):
     """Substitute the receiver disposition once. Separate estimates from issued totals."""
     need(0 < len(rows) == len(baseline) <= 200, 'Receiver horizon')
     with localcontext() as ctx:
@@ -76,7 +76,11 @@ def settle(routing, tail, baseline, rows, config):
         space = val(tail['space'])
         occupied_to_date = pending_volume = closing = ZERO
         result = []
-        for q, row in zip(baseline, rows, strict=True):
+        # In the paired study this branch leaves the compost boundary exactly once.
+        # The caller closes its separate digestion ledger. No network price is issued.
+        branches = [ZERO]*len(rows) if diverted is None else diverted
+        for q, row, branch in zip(baseline, rows, branches, strict=True):
+            need(branch >= ZERO and (diverted is None or q['total'] is None), 'Receiver scope')
             year = row['year']
             need(type(year) is int and 1 <= year <= 9999 and year == q['year']
                  and (not result or year == result[-1]['year']+1), 'Receiver year binding')
@@ -98,7 +102,7 @@ def settle(routing, tail, baseline, rows, config):
             _balance(q['accepted'] + row['addition'], row['loss'], row['removed'], row['screen'],
                      row['product'], exchange_guard=guard)
             _balance(q['generated'] + opening + row['addition'], q['received'], q['otherProducts'],
-                     common, unresolved, row['loss'], row['removed'], sold, closing, exchange_guard=guard)
+                     common, unresolved, branch, row['loss'], row['removed'], sold, closing, exchange_guard=guard)
 
             waste = common/density
             occupied = waste + waste*cover

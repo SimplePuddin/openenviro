@@ -2,7 +2,12 @@
 
 ## Unreleased
 
-### PR42T source candidate
+### PR42U source candidate
+
+- [Compare exclusive annual compost and digestion flows](docs/development/PR42U_FEED_SPLIT.md) in the integrated local Studio. Check conditional output, storage, airspace, gas and digestate receivers.
+- Save the approved project separately from the read-only scenario. Verify the project basis and recompute loaded settings in both digestion engines.
+
+### PR42T accepted
 
 - [Trace generated methane](docs/development/PR42T_METHANE.md) by intake year in the gas simulator. Review the selected cumulative value, source and residual, then export a reproducible calculation.
 - Compare [EPA worksheet formulas](docs/models/landgem-evidence.md) and independent material and energy balances. Existing production equations and archive formats remain unchanged.

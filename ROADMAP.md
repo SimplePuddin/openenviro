@@ -16,11 +16,11 @@ OpenEnviro is a research and education platform for transparent environmental en
 
 ## Current baseline and direction
 
-[PR42S FIX2](https://github.com/SimplePuddin/openenviro/commit/0e2ee7ffbbe411c25c24679288fd3c41053ce1608c33e762171aca1bb3a187e7) is the accepted parent for PR42T. [CI/CD](https://github.com/SimplePuddin/openenviro/actions/runs/50446048457), [SDK Readiness](https://github.com/SimplePuddin/openenviro/actions/runs/50446048418) and the [native deployment receipt](https://github.com/SimplePuddin/openenviro/blob/validation/receipts/0e2ee7ffbbe411c25c24679288fd3c41053ce1608c33e762171aca1bb3a187e7.json) share this revision. The [buyer withdrawal study](docs/development/PR42S_WORKSPACE.md) remains available.
+[PR42T](https://github.com/SimplePuddin/openenviro/commit/2cab05e3317b7f3a9e0676b616cf055cb37f2be5f351bfae4b7c556ead70fc86) is the accepted parent for PR42U. [CI/CD](https://github.com/SimplePuddin/openenviro/actions/runs/50499537954), [SDK Readiness](https://github.com/SimplePuddin/openenviro/actions/runs/50499537799) and the [native deployment receipt](https://github.com/SimplePuddin/openenviro/blob/validation/receipts/2cab05e3317b7f3a9e0676b616cf055cb37f2be5f351bfae4b7c556ead70fc86.json) share this revision. The [methane trace](docs/development/PR42T_METHANE.md) keeps the existing solver while the 3.02 reference remains open.
 
-**PR42T candidate.** [Trace methane generation by intake year](docs/development/PR42T_METHANE.md), replay a saved calculation and check independent process balances. The [workbook review](docs/models/landgem-evidence.md) identifies different age grids. Preserve the existing solver while the 3.02 reference and external acceptance remain open.
+**PR42U candidate.** [Compare compost and digestion](docs/development/PR42U_FEED_SPLIT.md) on the same approved receiver. Allocate each tonne once. Trace digestate destinations, power, heat and disposal capacity without changing the city or crediting unverified sales.
 
-**Next priorities.** PR42U connects facility flows, including the outstanding digestion, gas and digestate path. PR42V links investment, risk and optimization. PR42W consolidates professional reporting and usability. The [APEX V2 capability register](docs/development/APEX_V2.md) maps these priorities to all twelve work packages, comparison objectives and later decisions. Design, accessibility, scientific evidence and capacity checks apply throughout.
+**Next priorities.** Continue thermal and residue destinations alongside the engineering checks. PR42V links investment, risk and optimization. PR42W consolidates professional reporting and usability. The [APEX V2 capability register](docs/development/APEX_V2.md) maps these priorities to all twelve work packages, comparison objectives and later decisions. Design, accessibility, scientific evidence and capacity checks apply throughout.
 
 ## Development history
 

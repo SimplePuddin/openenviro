@@ -1,34 +1,34 @@
 {
   "schemaVersion": 1,
   "acceptedBaseline": {
-    "commit": "0e2ee7ffbbe411c25c24679288fd3c41053ce1608c33e762171aca1bb3a187e7",
-    "tree": "81bad50e159025e13cb8e5c3e425e63abf597d20ab19915e219c1512e0f8cfcb",
-    "sourceCount": 1291,
+    "commit": "2cab05e3317b7f3a9e0676b616cf055cb37f2be5f351bfae4b7c556ead70fc86",
+    "tree": "103d149beb6d3bd0f4779afd98be16953511e6f42d4f2131e2e6b307176d0d87",
+    "sourceCount": 1301,
     "nativeStatus": "DEPLOYED_VERIFIED",
-    "sourceZipSha256": "b8848f015fecad6b88d7dd0fa585f79c00fd810cccf2621d1e789d7ae8739752",
+    "sourceZipSha256": "8167cd63cc77d8f1bf1f41f7c03014e56ed31fe1fe361f3e160a7edff27a2283",
     "ciRuns": {
-      "web": 50446048457,
-      "sdk": 50446048418
+      "web": 50499537954,
+      "sdk": 50499537799
     },
     "typescriptTests": 4033,
     "pythonTests": 448,
     "browserChecks": 248,
     "connectTools": 27,
-    "shell": "62e421e5f936ce26907d0dd483195e54",
+    "shell": "f85ea79a4619a8fa4b3eaf54caed48a4",
     "sourceZipScope": "CI_DEVELOPMENT_HANDOFF",
-    "sourceArtifactId": 17293025850,
+    "sourceArtifactId": 17314596371,
     "nativeReceiptPublished": true
   },
   "increment": {
-    "name": "PR42T / OE-220 methane generation trace and process balances",
+    "name": "PR42U / OE-230 exclusive compost and digestion study",
     "status": "CANDIDATE_UNTIL_EXACT_COMMIT_EVIDENCE",
     "scope": [
-      "Trace methane by intake year and export the current calculation with source, version, units, sum and residual. Recompute on edits and archive replay.",
-      "Check production values against independent decimal nodes and hand-balanced wet, dry, water, element, gas and energy examples. Record the EPA 3.03 and 3.1 NSPS formula grid separately from Inventory.",
-      "Keep numerical engines and historic archives unchanged. The original 3.02 workbook and independent external acceptance remain open.",
-      "Require all previous gates plus fresh numerical replay and browser evidence for the exact candidate."
+      "Compare an approved receiver with an annual split into compost and digestion. Retain baseline inputs, operating days, buyer, storage and airspace history.",
+      "Reconcile wet and dry matter, elements, process water, gas, electricity, heat and digestate destinations. Check reactor and receiving capacity without issuing cost or climate credits.",
+      "Use the local Studio React extension. Save the approved OE-CITY/5 project and a separate oe-feed-split/1 calculation. Recalculate only from matching settings and a current project.",
+      "Retain all earlier gates. Require a fresh split audit, daily Python and TypeScript parity and real browser downloads. Keep public PWA bytes unchanged."
     ],
-    "next": "PR42U. Compare exclusive compost and digestion feed allocations with digestate, methane, water, energy and receiving capacity on the same calendar. Continue OE-220 external review independently."
+    "next": "PR42V. Compare feasible investments on a common annual boundary. Require explicit destination, price, cost and risk assumptions. Keep thermal routing, field validation and the 3.02 methane reference open."
   },
   "scientific": {
     "reference": "OPEN_REFERENCE_DISCREPANCY",
@@ -36,7 +36,7 @@
     "stable": "BLOCKED_EXTERNAL_ACCEPTANCE"
   },
   "compatibility": {
-    "webBytesFrozen": false,
+    "webBytesFrozen": true,
     "archives": "V1-V9",
     "connect": "0.1.0-alpha.9 local candidate, 27 read-only tools; no registry publication",
     "publishedTagsUnchanged": true,

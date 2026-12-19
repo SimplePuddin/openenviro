@@ -1,6 +1,6 @@
 {
   "schemaVersion": 1,
-  "reviewScope": "PR42T_CANDIDATE_SOURCE",
+  "reviewScope": "PR42U_CANDIDATE_SOURCE",
   "items": [
     {
       "id": "OE-100",
@@ -72,11 +72,21 @@
       "id": "OE-220",
       "status": "OPEN_EXTERNAL_EVIDENCE",
       "dependsOn": [],
-      "scope": "PR42T candidate. Selected-year methane attribution and reproducible evidence, static EPA formula review, independent source engine checks and bounded process balances. External acceptance remains open.",
+      "scope": "PR42T deployed. Selected-year methane attribution and reproducible evidence, static EPA formula review, independent source engine checks and bounded process balances. External acceptance remains open.",
       "findings": [
         "F11"
       ],
       "acceptance": "Retain all previous checks. Require twelve trace cases, process quantities and residuals in both engines, six browser tasks including V2 replay and offline equality, and eighteen locale, theme and width checks. Keep the strict published-example comparison independent. No tuning or compatibility claim without independent workbook reproduction and explicit migration review."
+    },
+    {
+      "id": "OE-230",
+      "status": "CANDIDATE",
+      "dependsOn": [
+        "OE-210"
+      ],
+      "scope": "PR42U. Share one annual accepted blend between compost and digestion, compare material and energy flows, carry stock and check receiving capacities. Existing historical models remain independently replayable.",
+      "findings": [],
+      "acceptance": "Twelve reference cases plus variable demand and closure. Require independent mass and gas checks, daily AD parity, ten browser tasks, nine layouts, project and settings replay, all previous gates and exact native, CI and Pages verification."
     }
   ]
 }

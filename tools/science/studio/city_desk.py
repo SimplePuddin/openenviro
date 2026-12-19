@@ -104,6 +104,9 @@ class CityDesk:
 
     def request(self, q, workspace):
         op = q.get('op')
+        if op in ('feed-split', 'split-context'):
+            from split_service import compare
+            return compare(self, q)
         if op=='buyer-impact':
             from buyer_impact import impact
             return impact(self,q)
