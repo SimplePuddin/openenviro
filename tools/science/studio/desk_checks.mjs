@@ -1,3 +1,4 @@
+import {checkPlant} from './plant_checks.mjs'
 import {checkTail} from './tail_checks.mjs'
 import {checkFlow} from './flow_checks.mjs'
 /** Runs inside the existing isolated Chromium session, after the finance scenarios. */
@@ -216,6 +217,7 @@ export async function checkCity({click,input,evaljs,until,pass,screenshot,viewpo
   const routing=await checkRoutes({go,ready,click,input,evaljs,pass,screenshot,viewport,choose,downloads,hash,download,send})
   const flow=await checkFlow({go,ready,input,evaljs,pass,screenshot,viewport,choose,downloads,hash,download,send})
   const tail=await checkTail({go,ready,input,evaljs,pass,screenshot,viewport,choose,downloads,hash,download,send})
-  return {...tail,...flow,...routing,capacityLayout,capacityWidths,capacityFiles:[cityNew,updated,splits,years].map(x=>hash(x)),
+  const plant=await checkPlant({go,ready,input,evaljs,pass,screenshot,viewport,choose,downloads,hash,download,send})
+  return {...plant,...tail,...flow,...routing,capacityLayout,capacityWidths,capacityFiles:[cityNew,updated,splits,years].map(x=>hash(x)),
     cityLayout:layout,cityArchive:hash(archive),cityProfile:hash(profile),cityRecovery:hash(recovery)}
 }

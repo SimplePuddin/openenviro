@@ -158,3 +158,62 @@
   #cityDesk #tail-result th:not(:first-child){min-width:112px;max-width:146px;white-space:normal}
 }
 #cityDesk #tail-privacy{max-width:none;border-inline-start:3px solid #506c95;padding:8px 12px;background:#f2f6fa;margin-block:16px 0}
+
+/* Composting uses the project desk's field, section and ledger primitives. */
+#cityDesk :is(#plant-editor,#plant-result){
+  color-scheme:light;--surface:#fff;--ink:#17343a;--accent:#126b65;--line:#d4e0df;
+  --muted:#526971;--soft:#e7f2ef;color:var(--ink);font-variant-numeric:tabular-nums
+}
+#cityDesk #plant-editor :is(input,select){scroll-margin-block:100px;background:white;color:var(--ink);border-color:#748989;font-weight:450}
+#cityDesk #plant-editor [aria-invalid]{border-color:#932e1a}
+#cityDesk #plant-editor [aria-invalid]+small{margin-top:9px;color:#932e1a;font-weight:600}
+#cityDesk #plant-editor small:empty{display:none}
+#cityDesk #plant-editor>.plant-field{max-width:72ch;margin-bottom:20px}
+#cityDesk #plant-editor .tail-choice{padding-inline-start:0}
+#cityDesk #plant-editor .tail-choice span{margin:0}
+#cityDesk #plant-editor .plant-field>span{text-wrap:pretty}
+#cityDesk #plant-editor .tail-step{margin-top:0}
+#cityDesk #plant-editor #deskTitle:focus-visible{outline:0;box-shadow:-9px 0 white,-13px 0 #25669d}
+#cityDesk :is(#plant-editor,#plant-result) small{font-size:13px}
+#cityDesk #plant-result .eyebrow{margin-bottom:7px;font-size:12px;letter-spacing:.08em}
+#cityDesk #plant-result h2{margin-bottom:5px}
+#cityDesk #plant-result .desk-kpi{padding:9px 0}
+#cityDesk .plant-head,#cityDesk .plant-status{
+  display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:22px;padding:18px 22px;
+  margin:14px 0;background:#123b3c;color:white;border-radius:10px
+}
+#cityDesk .plant-status{grid-template-columns:repeat(2,minmax(0,1fr));gap:12px;padding:0;background:none;color:var(--ink)}
+#cityDesk #plant-result .plant-status .desk-kpi{border:0;background:#f0f4f3;padding:10px 14px;align-items:center;border-radius:6px}
+#cityDesk .plant-status strong[data-code]{color:#78400e}
+#cityDesk .plant-status strong:is([data-code=ok],[data-code=within]){color:#135948}
+#cityDesk #plant-result .plant-head .desk-kpi{display:grid;align-content:start;gap:4px;border:0;padding:0}
+#cityDesk .plant-head span{font-size:14px;color:#cae6e2}
+#cityDesk .plant-head strong{font-size:clamp(18px,1.9vw,26px);letter-spacing:-.03em;line-height:1.25;text-align:left}
+#cityDesk #plant-result p{max-width:92ch}
+#cityDesk #plant-result .plant-short{color:#8a3411;font-weight:600}
+#cityDesk #plant-result .flow-tone-3{--stripe:#905e88}
+#cityDesk .plant-strip .flow-stack{margin:14px 0 4px;height:14px}
+#cityDesk .plant-legend .desk-kpi span{padding-inline-start:12px;border-inline-start:5px solid var(--stripe)}
+#cityDesk #plant-privacy{max-width:none;border-inline-start:3px solid #506c95;padding:8px 12px;background:#f2f6fa;margin-block:16px 0}
+#cityDesk #plant-result .route-more{margin:0;padding:0;border:0}
+#cityDesk #plant-result .route-more[open]{padding-bottom:16px}
+#cityDesk #plant-result .tablewrap{max-height:420px;overflow:auto}
+#cityDesk #plant-result :is(th,td){text-align:end}
+#cityDesk #plant-result :is(th,td):first-child{text-align:start;position:sticky;left:0;min-width:70px;background:#f2f6f5}
+#cityDesk #plant-result th{position:sticky;top:0;background:#e7f2ef;z-index:1}
+#cityDesk #plant-result th:first-child{z-index:2}
+@media(max-width:900px){
+  #cityDesk .plant-head{grid-template-columns:repeat(2,minmax(0,1fr));gap:14px}
+  #cityDesk .plant-status{grid-template-columns:minmax(0,1fr);gap:6px}
+}
+@media(max-width:530px){
+  #cityDesk #plant-editor .tail-feed{gap:5px;margin:10px 0}
+  #cityDesk #plant-editor .tail-feed>div{display:flex;flex-wrap:wrap;align-items:baseline;justify-content:space-between;column-gap:6px}
+  #cityDesk #plant-editor .tail-feed strong{font-size:16px}
+  #cityDesk #plant-editor .desk-row{margin-block:10px;gap:4px}
+  #cityDesk .plant-head{grid-template-columns:minmax(0,1fr);padding:14px;gap:10px}
+  #cityDesk #plant-result .desk-kpi{display:grid;gap:2px}
+  #cityDesk #plant-result .desk-kpi strong{text-align:left}
+  #cityDesk #plant-result th:not(:first-child){min-width:112px;max-width:156px;white-space:normal}
+}
+#cityDesk #plant-no-buyer-warning strong{display:block;margin-top:4px}

@@ -1,3 +1,4 @@
+import {plantUI} from './plant_ui.js';
 import {tailUI} from './tail_ui.js';
 import {flowUI} from './flow_ui.js';
 import {routingUI} from './route_ui.js';
@@ -47,7 +48,7 @@ if(updates)updates.onmessage=({data})=>{
   if(linked?.id===data.id&&linked.revision<data.revision){invalidate();linked=null;}
   if(current()?.doc.id!==data.id||current().doc.revision>=data.revision)return;
   if(page==='project')home().then(()=>problem(Error('conflict'))).catch(problem);
-  else if(page==='edit'||page==='preview'||page==='joint'||page==='routes'||page==='flow'||page==='tail')problem(Error('conflict'));
+  else if(page==='edit'||page==='preview'||page==='joint'||page==='routes'||page==='flow'||page==='tail'||page==='plant')problem(Error('conflict'));
 };
 function save(){
   try{sessionStorage.setItem(storeKey,JSON.stringify({raw,note,seed:seed?.ticket,source:current()?key():null,step,mode,goal}));}catch{message(tr('Tab storage unavailable.','Sekme kaydı kullanılamıyor.','Tab-Speicher nicht verfügbar.'),true);}
@@ -74,6 +75,13 @@ function problem(e){
     HORIZON:tr('Up to 200 years.','En çok 200 yıl.','Bis zu 200 Jahre.')
   }[code]||e.message;
   const field=code==='ORDER'?'designYear':k;
+  if(code==='plantLink')return message(tr('Review removal of the compost unit before changing its receiver.',
+    'Alıcıyı değiştirmeden önce kompost ünitesini kaldırmayı incele.',
+    'Vor dem Wechsel des Abnehmers die Entfernung der Kompostanlage prüfen.'),true);
+  if(code==='plantYear')return message(tr('Remove the compost unit before changing the price year. Review costs and buyer prices in the new year.',
+    'Fiyat yılını değiştirmeden önce kompost ünitesini kaldır. Gider ve alıcı fiyatlarını yeni yıl için gözden geçir.',
+    'Vor dem Wechsel des Preisjahres die Kompostanlage entfernen und die Preise für das neue Jahr prüfen.'),true);
+  if(page==='plant'&&plants.error(code,field,why))return;
   if(code==='tailLink')return message(tr('Remove the downstream link before changing the sorting gate, material names or order.',
     'Ayırma tesisini, malzeme adlarını veya sırasını değiştirmeden önce kalıntı bağlantısını kaldır.',
     'Vor Änderungen an Anlage, Stoffnamen oder Reihenfolge die Reststoffverknüpfung entfernen.'),true);
@@ -110,6 +118,7 @@ function select(s){
   if(preview?.from==='joint'&&current()&&s.view.doc.id===current().doc.id&&s.view.doc.revision===current().doc.revision+1){
     drafts.delete(versionId(current()));joint=null;
   }
+  if(preview?.from==='plant')plants.clear(current());
   if(preview?.from==='tail')tails.clear(current());
   if(preview?.from==='flow')flows.clear(current());
   if(preview?.from==='routes')routes.clear(current());
@@ -166,6 +175,8 @@ function welcome(){
       '20 Jahre Sortierung, Deponievolumen und Sickerwasser in einer synthetischen Stadt vor dem Speichern prüfen.')),
     row(btn('network-example',tr('Explore 100 t/day','100 t/gün örneğini incele','100 t/Tag erkunden'),()=>{
       state=null;return stage({op:'tail-example'});
+    }),btn('compost-example',tr('Follow compost to a buyer','Kompostu alıcıya kadar izle','Kompost bis zur Abnahme verfolgen'),()=>{
+      state=null;return stage({op:'plant-example'});
     })));
   const input=el('input');input.type='file';input.id='city-file';input.accept='.openenviro,.json';
   library.append(ui('label','',tr('Archive V1–V9 or facility profile','V1–V9 arşivi veya tesis profili','Archiv V1–V9 oder Anlagenprofil'),input),
@@ -516,7 +527,7 @@ function review(){
   }
   root.append(title(v.doc.title));
   if(v.flow||prior?.flow)root.append(action);
-  root.append(tails.result(v,prior,false),flows.result(v,prior,false));
+  conversion(v,prior,false);
   if(v.routing)root.append(routes.result(v,prior,false));
   root.append(ui('div','desk-columns',left,right));
 }
@@ -529,6 +540,14 @@ function downloadCity(profile){
 function historyPlan(e){
   return ui('div','desk-changes',tr('Historical study reference. Recalculate this variant.','Geçmiş çalışma kaydı. Bu varyantı yeniden hesapla.','Historische Studie. Variante neu berechnen.'),
     pair(e.plan,number(e.npc)+' EUR'),small(e.binding));
+}
+function conversion(v,prior,approved){
+  root.append(plants.result(v,prior,approved));
+  if(v.plant)root.append(h(tr('Comparison · before composting','Karşılaştırma · kompost öncesi','Vergleich · vor der Kompostierung')),
+    small(tr('The following alternatives share the same input. Compare their costs separately.',
+      'Aşağıdaki seçenekler aynı atığı kullanır. Maliyetlerini ayrı karşılaştır.',
+      'Die folgenden Varianten verwenden denselben Input. Kosten getrennt vergleichen.')));
+  root.append(tails.result(v,prior,approved),flows.result(v,prior,approved));
 }
 function project(){
   const v=current(),entry=key();
@@ -548,7 +567,8 @@ function project(){
   tools.append(btn('archive',tr('Export city V1','Şehri dışa aktar V1','Stadt V1 exportieren'),()=>downloadCity(false)));
   if(v.profile)tools.append(btn('profile',tr('Export profile','Profili dışa aktar','Profil exportieren'),()=>downloadCity(true)));
   if(v.tail)root.append(tools);
-  root.append(tails.result(v,compare,true),flows.result(v,compare,true),routes.result(v,compare,true));
+  conversion(v,compare,true);
+  root.append(routes.result(v,compare,true));
   if(!v.tail)root.append(tools);
   const left=ui('div',''),right=ui('div','',metrics(v,compare));
   if(recent.length>1){
@@ -599,14 +619,14 @@ function project(){
 }
 const lineTools={root,ui,el,btn,pair,box,h,p,small,row,title,number,tr,yr,versionId,current,key,
   stage,apiDesk,message,go:next=>{page=next;draw();},provenance,makeTable};
-const flows=flowUI(lineTools),tails=tailUI(lineTools);
+const flows=flowUI(lineTools),tails=tailUI(lineTools),plants=plantUI(lineTools);
 const routes=routingUI({root,ui,el,btn,pair,box,h,p,small,row,title,number,tr,dt,caption,unit,
   cityKeys,versionId,short,current,key,stage,apiDesk,message,go:next=>{page=next;draw();},provenance,makeTable});
 function draw(scroll=true){
   root.replaceChildren();
   if(page!=='home'&&page!=='preview')root.append(btn('home',tr('All projects','Tüm projeler','Alle Projekte'),home));
   const msg=el('div','','desk-status');msg.id='city-message';msg.setAttribute('role','status');msg.setAttribute('aria-live','polite');root.append(msg);
-  ({home:welcome,edit:editor,joint:jointEditor,routes:routes.editor,flow:flows.editor,tail:tails.editor,preview:review,project})[page]();
+  ({home:welcome,edit:editor,joint:jointEditor,routes:routes.editor,flow:flows.editor,tail:tails.editor,plant:plants.editor,preview:review,project})[page]();
   root.dataset.page=page;
   if(scroll)requestAnimationFrame(()=>{if(!root.hidden){$('deskTitle').focus({preventScroll:true});window.scrollTo(0,0);}});
 }

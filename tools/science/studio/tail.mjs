@@ -6,6 +6,7 @@
 import {calculateCompostMix} from '../../../packages/core/src/compostMix.ts'
 import {calculateLandfillCapacitySchedule} from '../../../packages/core/src/landfillCapacity.ts'
 import {MRF_ELEMENTS} from '../../../packages/core/src/mrf.ts'
+import {replayKernelProject} from '../../../packages/core/src/projectDependency.ts'
 import {number,readRoute} from './routing.mjs'
 import {residualSupply} from './flow.mjs'
 import {waterStudy} from './tail_water.mjs'
@@ -57,7 +58,8 @@ function composition(p){
   const atoms=MRF_ELEMENTS.map(read),bio=read('bio')
   const dryShares=[...atoms,percent-sum(atoms),bio,percent-bio]
   return {water,carbon:dry*atoms[0],nitrogen:dry*atoms[3],carbonFraction:divide(atoms[0],percent),nitrogenFraction:divide(atoms[3],percent),
-    factors:[percent,water,dry].map(v=>divide(v,percent)).concat(dryShares.map(v=>divide(v*dry,percent**2n)))}
+    factors:[percent,water,dry].map(v=>divide(v,percent)).concat(dryShares.map(v=>divide(v*dry,percent**2n))),
+    weights:[percent,water,dry].map(v=>v*percent).concat(dryShares.map(v=>v*dry))}
 }
 
 function classify(year,requests,unit,materials,a){
@@ -91,15 +93,45 @@ function classify(year,requests,unit,materials,a){
   return {reason,moisture,cn,load,taken,rejected,passed:load-taken-rejected,capacity:divide(limit,unit)}
 }
 
-function dispatch(day,line,supply,materials,t,a){
+function allocation(day,supply,materials,t,a){
   const unit=supply.unit*percent
   const fractions=[a.excess,a.reject,a.bypass].map(micro)
-  const requests=supply.rows.map((row,i)=>{
-    row.forEach((x,j)=>assertBalance(divide(x,supply.unit),line.ledger[i][j+1]))
-    return t.allowed[i]?sum(row.map((x,j)=>x*fractions[j])):0n
-  })
+  const requests=supply.rows.map((row,i)=>t.allowed[i]?sum(row.map((x,j)=>x*fractions[j])):0n)
   const direct=supply.rows.map((row,i)=>sum(row)*percent-requests[i])
-  const {reason,moisture,cn,load,taken,rejected,passed,capacity}=classify(day.year,requests,unit,materials,a)
+  const intake=classify(day.year,requests,unit,materials,a)
+  const unmixed=sum(direct),residual=unmixed+intake.load
+  const disposed=(t.fallback==='common'?unmixed:0n)+(t.spill==='common'?intake.passed+intake.rejected:0n)
+  const common=supply.other*percent+disposed
+  const open=supply.open*percent+residual-intake.taken-disposed
+  return {unit,requests,direct,unmixed,residual,disposed,common,open,...intake}
+}
+
+// Rebuild unsimplified rational tonnes on demand for downstream inventory.
+// The public ledger stays JSON-safe. No hidden state survives a recovery.
+export function receiverBasis(doc,routing,flow,tail){
+  const replay=replayKernelProject(doc)
+  check(replay.status==='READY','tailLink:gate')
+  const network=readRoute(routing),a=settings(tail,flow)
+  const supply=residualSupply(doc.parameters.daysInYear.value,flow,network)
+  const materials=flow.parts.map(composition)
+  return replay.annual.map(({year,dailyGenerated:load})=>{
+    const day={year,load}
+    const split=allocation(day,supply(day),materials,tail,a)
+    const {unit,requests,taken,common,open,disposed,residual}=split
+    const denominator=(split.load||1n)*unit*percent**2n
+    const bins=materials[0].weights.map((_,j)=>{
+      const weight=sum(materials.map((m,i)=>m.weights[j]*requests[i]))
+      return [weight*taken,denominator]
+    })
+    return {year,load,bins,common:[common,unit],unresolved:[open,unit],
+      disposed:[disposed,unit],residual:[residual,unit]}
+  })
+}
+
+function dispatch(day,line,supply,materials,t,a){
+  supply.rows.forEach((row,i)=>row.forEach((x,j)=>assertBalance(divide(x,supply.unit),line.ledger[i][j+1])))
+  const {unit,requests,direct,unmixed,residual,disposed,common,open,
+    reason,moisture,cn,load,taken,rejected,passed,capacity}=allocation(day,supply,materials,t,a)
   const bins=Array.from({length:3},()=>Array(12).fill(0))
   const outlets=[t.fallback==='common'?1:2,0,t.spill==='common'?1:2,t.spill==='common'?1:2]
   const parts=requests.map((request,i)=>{
@@ -111,10 +143,6 @@ function dispatch(day,line,supply,materials,t,a){
   })
   // Reconcile each constituent against the upstream residual bins only.
   for(let k=0;k<12;k++)assertBalance(bins[0][k]+bins[1][k]+bins[2][k],line.bins[1][k]+line.bins[2][k])
-  const unmixed=sum(direct),residual=unmixed+load
-  const disposed=(t.fallback==='common'?unmixed:0n)+(t.spill==='common'?passed+rejected:0n)
-  const common=supply.other*percent+disposed
-  const open=supply.open*percent+residual-taken-disposed
   return {unit,common,open,disposed,outputs:{
     reason,moisture,cn,parts,bins,capacity,residual:divide(residual,unit),direct:divide(unmixed,unit),
     requested:divide(load,unit),accepted:divide(taken,unit),refused:divide(rejected,unit),bypass:divide(passed,unit),

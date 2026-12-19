@@ -250,6 +250,64 @@ ASSETS += ['city_format.py', 'network_example.mjs', 'tail.mjs', 'tail_ui.js', 't
  'test_tail_report.py']
 SHOTS += ['tail-editor.png', 'tail-mobile-tr.png', 'tail-results-tr.png', 'tail-water.png']
 
+TESTS += ['test_plant.PlantTests.'+name for name in (
+    'test_accepted_feed_wet_balance_and_whole_city_closure',
+    'test_atom_and_air_units_independent_of_apparent_water_loss',
+    'test_blend_uses_one_oxidation_fraction_on_combined_dry_elements',
+    'test_signed_reaction_water_and_negative_oxygen_rejection',
+    'test_air_power_and_pad_equality_then_real_shortfall',
+    'test_whole_windrows_use_open_days_and_both_end_clearances',
+    'test_added_water_cost_and_no_credit_for_site_water',
+    'test_zero_loss_and_entire_product_screened',
+    'test_all_accessible_solids_lost_leaves_no_gross_product',
+    'test_trace_retained_solids_and_screen_complement_survive_replay',
+    'test_return_leg_and_sale_are_the_only_example_price_changes',
+    'test_storage_carries_to_inclusive_buyer_window_before_overflow',
+    'test_no_buyer_failed_quality_and_zero_capacity_stay_distinct',
+    'test_empty_city_can_release_stock_without_issuing_a_baseline',
+    'test_receiver_refusal_has_no_conversion_or_fictitious_sales',
+    'test_exact_sale_limit_and_one_microtonne_open',
+    'test_incremental_credit_survives_rounding_of_city_total',
+    'test_unresolved_rejects_persist_in_stress_case_after_plant_closes',
+    'test_returned_mass_advances_reserve_warning_and_withholds_full_year',
+    'test_product_returns_can_overload_an_initially_feasible_disposal_site',
+    'test_all_limits_visible_even_when_site_is_full_and_outlet_uncertain',
+    'test_large_windrow_count_keeps_the_last_partial_row',
+    'test_water_exchange_guard_does_not_hide_a_real_trace_addition',
+    'test_preview_cancel_and_stale_ticket_do_not_replace_approved_inputs',
+    'test_receiver_gate_and_price_year_are_pinned_until_removal',
+    'test_invalid_inputs_refused_by_editor_and_decimal_replay',
+    'test_old_copies_restore_without_implied_conversion',
+    'test_v5_redo_survives_restore_and_supports_previous_exports',
+    'test_rehashed_foreign_receiver_in_future_and_derived_fields_rejected',
+    'test_tables_bind_each_year_and_reject_changed_claims_and_source')]
+TESTS += ['test_plant_report.CompostReportTests.'+name for name in (
+    'test_minimum_pickup_and_storage_are_separate',
+    'test_pickup_sizing_brute_force_in_kg',
+    'test_missing_buyer_and_ineligible_years',
+    'test_no_reuse_of_capacity_before_production',
+    'test_break_even_requires_issued_prices_and_sales',
+    'test_multilingual_archive_matches_approved_downloads',
+    'test_non_water_archive_and_escaped_source',
+    'test_extra_missing_corrupt_and_stale_members',
+    'test_stale_study_and_different_recovery_document')]
+CHECKS[-1:-1] = [
+    'Keyboard opens a blank compost editor and invalid moisture, windrow geometry and buyer dates focus the offending field',
+    'Compost and buyer inputs retain labels, decimal commas and quality choice in nine layouts',
+    'Removing a buyer or failing the quality requirement prevents sales and unresolved returns block pricing',
+    'Approved conversion closes wet mass and stock and charges returned material once against the residual baseline',
+    'All compost ledgers expose twenty years in labelled keyboard regions across nine layouts',
+    'Previewing a scenario without a buyer removes sales and cancellation keeps the approved revision',
+    'Insufficient land withholds net cost and undo restores the approved plant and buyer',
+    'Both compost CSVs bind every year to the V5 recovery copy, revision and price year',
+    'The approved compost report downloads as a complete ZIP archive',
+    'Reopening the downloaded V5 copy restores the approved balances before a decision to save',
+    'Redo repeats the land constraint and reversible compost removal preserves the residual plan',
+    'The synthetic compost example previews the same balances and cancellation preserves session copies']
+ASSETS += ['plant.mjs', 'outlet.mjs', 'plant_example.mjs', 'plant_ui.js', 'plant_checks.mjs', 'plant_evidence.py',
+ 'outlet_evidence.py', 'plant_report.py', 'storage_plan.py', 'test_plant.py', 'test_plant_report.py']
+SHOTS += ['plant-editor.png', 'plant-mobile-tr.png', 'plant-results-tr.png', 'plant-blocked.png']
+
 def need(ok,label):
     if not ok:raise ValueError(label)
 def sha(raw):return sha256(raw).hexdigest()
@@ -327,6 +385,41 @@ def downstream_evidence(b, r, parent):
     return dict(**data, hashes=hashes, layouts=18, report=verify_report(report, card, tables, 'en'))
 
 
+def compost_evidence(b, r):
+    from plant_evidence import verify_plant
+    from plant_report import verify_plant_report
+    from city_format import read_history
+    for result, ref in zip(r['plantResults'], r['plantLayout'], strict=True):
+        need(ref['labels'] == 0 and result['language'] == ref['language'] and result['width'] == ref['width']
+             and 0 < result['scrollWidth'] <= result['clientWidth'] <= ref['width']
+             and result['regions'] == 7 and result['rows'] == [20]*7, 'Compost editor or results layout')
+    files = [read(b/('downloads/OpenEnviro_Compost'+suffix)) for suffix in
+             ('.oecity', '_Process.csv', '_Market.csv', '.zip')]
+    card, process, market, report = files
+    hashes = list(map(sha, files))
+    need(hashes == r['plantFiles'], 'Compost downloads')
+    history = read_history(card)
+    parent = read_history(read(b/'downloads/OpenEnviro_Residual.oecity'))['current']
+    active = history['current']
+    expected = dict(version=1, kind='synthetic', source='Synthetic · 2031', gate='A', receiver='Organics 02',
+                    loss='40', moisture='40', screen='10', density='0.5', active='30', cure='20', reduction='50',
+                    support='25', base='4', top='2', height='2', length='50', aisle='3', end='5', land='3000',
+                    oxygen='23.15', airDensity='1.2', factor='2', hours='12', fan='4000', specific='0.4',
+                    storage='100', outlet='common', distance='20', waterRate='2',
+                    buyer=dict(name='Grower 03', source='Synthetic pickup · 2031', start='2031', end='2050',
+                               capacity='2200', price='20', quality=True))
+    copied = dict(parent, doc=dict(parent['doc'], id=active['doc']['id']))
+    need(history['past'][-1] == copied and active['doc']['id'] != parent['doc']['id']
+         and active == dict(copied, doc=dict(copied['doc'], revision=26), plant=expected)
+         and history['future'] == [dict(active, doc=dict(active['doc'], revision=25),
+                                       plant=dict(expected, land='0'))], 'Compost parent, active and redo revisions')
+    a = verify_plant(card, process, 'plant-process')
+    m = verify_plant(card, market, 'plant-market')
+    result = verify_plant_report(report, card, process, market, 'en')
+    need(a['rows'] == m['rows'] == 20 and result['tables'] == 8, 'Compost annual inventory')
+    return dict(process=a, market=m, hashes=hashes, report=result, layouts=18)
+
+
 def verify(out):
     out=Path(out);tests=read(out/'tests.json');n=optimizer_identities(tests,TESTS);b=out/'browser';rr=read(b/'report.json');r=json.loads(rr)
     need(r['schemaVersion']==1 and r['status']=='PASS' and r['scope']=='SCIENTIFIC_STUDIO_LOCAL_REAL_BROWSER' and r['checks']==CHECKS and r['externalRequests']==r['uncaughtExceptions']==0 and bool(r['browser']),'Studio real-browser acceptance')
@@ -345,7 +438,7 @@ def verify(out):
     need(len(r['thermalLayout'])==9,'Thermal responsive inventory')
     for item,(language,width) in zip(r['thermalLayout'],[(l,w) for l in ('en','tr','de') for w in (320,768,1280)],strict=True):
         need(item['language']==language and item['width']==width and 0<item['scrollWidth']<=item['clientWidth']<=width and item['controls']>=14 and item['minHeight']>=44,'Thermal responsive dimensions')
-    for key,minimum in [('conversionLayout',12),('portfolioLayout',25),('accountingLayout',45),('plannerLayout',30),('sizeLayout',24),('financeLayout',40),('cityLayout',20),('capacityLayout',28),('routeLayout',38),('flowLayout',36),('tailLayout',42)]:
+    for key,minimum in [('conversionLayout',12),('portfolioLayout',25),('accountingLayout',45),('plannerLayout',30),('sizeLayout',24),('financeLayout',40),('cityLayout',20),('capacityLayout',28),('routeLayout',38),('flowLayout',36),('tailLayout',42),('plantLayout',33)]:
         need(len(r[key])==9,'Additional responsive inventory '+key)
         for item,(language,width) in zip(r[key],[(l,w) for l in ('en','tr','de') for w in (320,768,1280)],strict=True):
             need(item['language']==language and item['width']==width and 0<item['scrollWidth']<=item['clientWidth']<=width and item['controls']>=minimum and item['minHeight']>=44,'Additional responsive dimensions '+key)
@@ -395,6 +488,7 @@ def verify(out):
          and line['future'][0]['flow']==dict(expected,hours='0'),'Sorter current and redo fixture')
     flow=dict(years=annual,ledger=inventory,hashes=hashes,layouts=18)
     tail=downstream_evidence(b,r,active)
+    plant=compost_evidence(b,r)
     capacity=verify_capacity(*(read(b/('downloads/OpenEnviro_'+name)) for name in
         ('Capacity.openenviro','Capacity.oeprofile.json','Allocations.csv','Capacity.csv')))
     need(r['capacityFiles']==capacity['hashes'],'Capacity file hashes')
@@ -432,4 +526,4 @@ def verify(out):
                            read(b/'downloads/OpenEnviro_Annual_Finance.csv'))
     need(r['financeSha256']==finance['financeSha256'] and r['financeCsvSha256']==finance['csvSha256'],
          'Finance download hashes differ')
-    return dict(status='PASS',scope='READ_ONLY_SCIENTIFIC_STUDIO',tail=tail,flow=flow,routing=routing,routeLayouts=len(r['routeLayout']),routeResults=len(r['routeResults']),capacity=capacity,capacityLayouts=len(r['capacityLayout']),city=city,cityLayouts=len(r['cityLayout']),financeLayouts=len(r['financeLayout']),finance=finance,pythonTests=n,browserTasks=len(CHECKS),layouts=len(r['layout']),decisionLayouts=len(r['decisionLayout']),decision=decision,processLayouts=len(r['processLayout']),process=process,thermalLayouts=len(r['thermalLayout']),thermal=thermal,conversionLayouts=len(r['conversionLayout']),conversion=conversion,portfolioLayouts=len(r['portfolioLayout']),portfolio=joint,accountingLayouts=len(r['accountingLayout']),accounting=accounting,plannerLayouts=len(r['plannerLayout']),planner=planner,sizeLayouts=len(r['sizeLayout']),sizes=sizes,screenshots=len(SHOTS),assetHashes=r['assetHashes'],bundleSha256=r['bundleSha256'],testSha256=sha(tests),browserSha256=sha(rr),scientificAcceptance='NOT_ASSERTED',projectWritten=False)
+    return dict(status='PASS',scope='READ_ONLY_SCIENTIFIC_STUDIO',plant=plant,tail=tail,flow=flow,routing=routing,routeLayouts=len(r['routeLayout']),routeResults=len(r['routeResults']),capacity=capacity,capacityLayouts=len(r['capacityLayout']),city=city,cityLayouts=len(r['cityLayout']),financeLayouts=len(r['financeLayout']),finance=finance,pythonTests=n,browserTasks=len(CHECKS),layouts=len(r['layout']),decisionLayouts=len(r['decisionLayout']),decision=decision,processLayouts=len(r['processLayout']),process=process,thermalLayouts=len(r['thermalLayout']),thermal=thermal,conversionLayouts=len(r['conversionLayout']),conversion=conversion,portfolioLayouts=len(r['portfolioLayout']),portfolio=joint,accountingLayouts=len(r['accountingLayout']),accounting=accounting,plannerLayouts=len(r['plannerLayout']),planner=planner,sizeLayouts=len(r['sizeLayout']),sizes=sizes,screenshots=len(SHOTS),assetHashes=r['assetHashes'],bundleSha256=r['bundleSha256'],testSha256=sha(tests),browserSha256=sha(rr),scientificAcceptance='NOT_ASSERTED',projectWritten=False)

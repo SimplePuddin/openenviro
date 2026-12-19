@@ -218,7 +218,8 @@ def _network(day, doc, r, f, t, n):
 
 def replay_tail(current):
     """Rebuild each annual row with decimal arithmetic from the current input snapshot."""
-    fields(current, 'doc facility routing flow tail')
+    # The upstream comparison remains available when the conversion layer is active.
+    fields(current, 'doc facility routing flow tail plant' if 'plant' in current else 'doc facility routing flow tail')
     doc, r, f, t = (current[k] for k in ('doc', 'routing', 'flow', 'tail'))
     with localcontext() as ctx:
         ctx.prec = 90

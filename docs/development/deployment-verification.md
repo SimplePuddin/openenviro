@@ -31,3 +31,9 @@ The PR42O FIX1 first main UX audit timed out before recording any step while wai
 Keep the eight-file annex and 16,384-byte limit. The input viewer supports OE-CITY/1 through /4 including a residual layer in the undo or redo stack. Check version, field sets, material identities, water shape, untrusted labels and historical capacity comparison on the downloaded page with no requests. Rebuild from the same script and CSP pipeline as PR42P. Calculation, input approval and report generation stay in the local Scientific Studio. The release needs the exact source, signed-in maintainer workflow checks, deployed bytes and private backup evidence as before.
 
 Require the downloaded OE-CITY/4 recovery, annual ledger, component ledger, water table and localized ZIP. Inspect the full records, rederive the three tables independently and rebuild the ZIP locally. Record the SHA-256 of each actual download. Private projects and private evidence stay outside Pages.
+
+### PR42R project history and export checks
+
+Build the offline project viewer from source. Verify OE-CITY/5 summaries and history alongside versions 1–4, including an escaped buyer name, invalid links and a download reopened offline. Keep the 16 KiB viewer limit. The summary is read-only. Scientific replay belongs to the local Studio. The catalog and private project downloads have separate scopes.
+
+Preserve all prior Studio checks. Verify the exact inventory of 251 Studio tests, 111 browser tasks, 180 layout observations and 42 captures. Match both downloaded compost tables and the report members to the approved recovery document. Recompute the complete horizon, including years with withheld prices, before promotion. Keep project data, local evidence and private backups out of the published site.

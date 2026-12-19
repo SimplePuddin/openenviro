@@ -1,14 +1,14 @@
 {
   "schemaVersion": 1,
   "acceptedBaseline": {
-    "commit": "fcb46a3ab2b754cc7360afc071ca0669de9474127971f94f5c1015f572610eb2",
-    "tree": "b5b83a653ea13c94f83f30ae3d305ce0412479c5e6c9396ee6501a38dd9fba26",
-    "sourceCount": 1250,
+    "commit": "fa1244bf6f9135e62eeee7a5ea39553862783d5adbd30bc1049b23e5f79b354f",
+    "tree": "975e60f6c7eae97a0ddc9e62015ce6c1ab561f3d6bf0fc7cfcb078857851323c",
+    "sourceCount": 1263,
     "nativeStatus": "DEPLOYED_VERIFIED",
-    "sourceZipSha256": "ca04a79b2d021842afbe3e85b030272c11b3976d3ff7928fdb28cc775518a7fd",
+    "sourceZipSha256": "c9ad506c307623178ad4987a0e099330b0c510dd6e71228b4445d11719b5881f",
     "ciRuns": {
-      "web": 50189865829,
-      "sdk": 50189865766
+      "web": 50239517840,
+      "sdk": 50239517919
     },
     "typescriptTests": 4033,
     "pythonTests": 448,
@@ -16,18 +16,18 @@
     "connectTools": 27,
     "shell": "cb1af128c2e09347d9a8216bd84c999c",
     "sourceZipScope": "CI_DEVELOPMENT_HANDOFF",
-    "sourceArtifactId": 17179782464,
+    "sourceArtifactId": 17201187368,
     "nativeReceiptPublished": true
   },
   "increment": {
-    "name": "PR42Q / OE-210 residual recovery, disposal capacity and site water",
+    "name": "PR42R / OE-210 compost conversion, storage and buyer limits",
     "status": "CANDIDATE_UNTIL_EXACT_COMMIT_EVIDENCE",
     "scope": [
-      "Trace a selected sorting line to a second receiver, gate calendar, acceptance conditions, priced network, airspace and reserve margins.",
-      "Close optional annual water, COD and treatment accounts independently. Restore OE-CITY/1 through /4 and verify three downloaded tables and a private offline report.",
-      "Require 212 Studio tests, 99 browser tasks, 162 layout observations and 38 screenshots. Native and hosted acceptance, live bytes and backup require fresh evidence."
+      "Follow the accepted secondary receiver through wet and dry conversion, oxygen and air estimates, windrow area and the existing electricity allowance.",
+      "Reconcile buyer eligibility, stock, overflow, disposal, water and cost. Restore OE-CITY/1 through /5. Independently replay both new ledgers and the combined offline report.",
+      "Require 251 Studio tests, 111 browser tasks, 180 layout observations and 42 screenshots. Native and hosted acceptance, live bytes and backup require fresh evidence."
     ],
-    "next": "After acceptance, follow receiver feed into a separately evidenced conversion model and reconcile products, rejects and storage. Preserve ownership and avoid inferring gas yields or water inputs."
+    "next": "After acceptance, evaluate an alternative digestion pathway with a separate gas and digestate ledger. Require declared inputs and exclusive ownership of feed, energy and revenue."
   },
   "scientific": {
     "reference": "OPEN_REFERENCE_DISCREPANCY",

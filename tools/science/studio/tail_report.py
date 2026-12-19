@@ -142,6 +142,11 @@ def _archive(current, lang, files):
                     model='residual-network-v1', scientificAcceptance='NOT_ASSERTED',
                     sha256={name: sha(data) for name, data in files.items()})
     files['manifest.json'] = json.dumps(manifest, sort_keys=True, indent=2).encode('ascii')
+    return stored_archive(files)
+
+
+def stored_archive(files):
+    # Fixed metadata gives identical bytes across supported operating systems.
     out = BytesIO()
     with ZipFile(out, 'w') as archive:
         for name, data in files.items():

@@ -1,4 +1,6 @@
 /** Local city adapter. Only core readers may open a project or issue derived values. */
+import {compostExample} from './plant_example.mjs'
+import {plantStudy} from './plant.mjs'
 import {networkExample} from './network_example.mjs'
 import {tailStudy} from './tail.mjs'
 import {flowStudy} from './flow.mjs'
@@ -86,8 +88,9 @@ async function imported(bytes){
   return {doc:p.base,facility:p.draft,origin:'profile'}
 }
 async function main(q){
+  if(q.op==='plant-example')q={op:'review',...compostExample(q.id)}
   if(q.op==='tail-example')q={op:'review',...networkExample(q.id)}
-  let routing=q.routing??null,flow=q.flow,tail=q.tail
+  let routing=q.routing??null,flow=q.flow,tail=q.tail,plant=q.plant
   let doc,facility=q.facility??null,origin=q.op,previous
   if(q.op==='history'){
     // Check each saved input state with the same readers that own the live editor.
@@ -97,7 +100,8 @@ async function main(q){
       check(replay.status==='READY','history')
       const allocation=item.routing===undefined?null:routeStudy(base,replay,item.routing)
       const line=item.flow===undefined?null:flowStudy(base,item.routing,allocation,item.flow)
-      if(item.tail!==undefined)tailStudy(base,item.routing,allocation,item.flow,line,item.tail)
+      const residual=item.tail===undefined?null:tailStudy(base,item.routing,allocation,item.flow,line,item.tail)
+      if(item.plant!==undefined)plantStudy(base,item.routing,item.flow,item.tail,residual,item.plant)
       if(item.facility!==null){
         const p=parseFacilityProfile({schemaVersion:1,base,draft:item.facility})
         facilityNumbers(p.draft)
@@ -120,7 +124,15 @@ async function main(q){
     if(q.op==='edit'){
       previous=replayKernelProject(doc)
       doc=edited(doc,q.fields,q.note)
+    }else if(q.op==='plant'){
+      check(tail&&q.next!==undefined,'plantLink:receiver')
+      if(q.next===null)check(plant!==undefined,'unchanged')
+      else check(!plant||plant.kind===q.next.kind,'fields')
+      check(JSON.stringify(q.next)!==JSON.stringify(plant),'unchanged')
+      plant=q.next??undefined
+      doc=parseProjectDocument({...doc,revision:doc.revision+1})
     }else if(q.op==='tail'){
+      check(plant===undefined||q.next?.receiver===tail.receiver,'plantLink:receiver')
       check(flow&&q.next!==undefined,'tailLink:gate')
       if(q.next===null)check(tail!==undefined,'unchanged')
       else check(!tail||tail.kind===q.next.kind,'fields')
@@ -145,6 +157,8 @@ async function main(q){
         doc=parseProjectDocument({...doc,revision:doc.revision+1})
       }
       check(q.next&&(!routing||routing.kind===q.next.kind),'fields')
+      // Buyer and water prices use the reviewed routing price year.
+      check(plant===undefined||q.next.priceYear===routing.priceYear,'plantYear:priceYear')
       routing=q.next
     }else if(q.op==='joint'){
       previous=replayKernelProject(doc)
@@ -181,6 +195,10 @@ async function main(q){
   if(tail!==undefined){
     view.tail=tail
     view.tailStudy=tailStudy(doc,routing,view.routeStudy,flow,view.flowStudy,tail)
+  }
+  if(plant!==undefined){
+    view.plant=plant
+    view.plantStudy=plantStudy(doc,routing,flow,tail,view.tailStudy,plant)
   }
   if(facility){
     view.profile=exportFacilityProfile(doc,facility)

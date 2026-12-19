@@ -236,3 +236,7 @@ PR42O FIX1 is accepted on main with CI/CD 50147771411, SDK Readiness 50147771514
 ### PR42Q candidate · Package 03
 
 PR42P is accepted on main with CI/CD 50189865829, SDK Readiness 50189865766 and the matching deployment receipt. [Trace sorting residuals to the site](docs/development/PR42Q_RESIDUALS.md) to review annual acceptance, costs, remaining volume and optional water treatment. Preserve the prior comparison and independently replay the approved inputs. Product yields after delivery, permit compliance and site calibration remain open.
+
+### PR42R candidate · Package 03
+
+PR42Q is accepted on main with CI/CD 50239517840, SDK Readiness 50239517919 and the matching deployment receipt. [Follow the accepted feed through composting](docs/development/PR42R_COMPOST.md) and check what the buyer can actually collect each year. Compare the storage and pickup limits, the disposal load and the annual cost without a buyer. Alternative conversion routes and independently validated field performance remain open.

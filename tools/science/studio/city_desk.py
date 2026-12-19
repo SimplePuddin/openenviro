@@ -32,7 +32,7 @@ def brief(view):
 
 
 def snapshot(view):
-    return {k:view[k] for k in ('doc', 'facility', 'routing', 'flow', 'tail') if k in view}
+    return {k:view[k] for k in ('doc', 'facility', 'routing', 'flow', 'tail', 'plant') if k in view}
 
 
 def pack(book):
@@ -107,7 +107,7 @@ class CityDesk:
         if op=='list':
             fields(q,'op')
             return dict(recent=self.index())
-        if op=='tail-example':
+        if op in ('tail-example','plant-example'):
             fields(q,'op')
             return self.stage(adapter(op=op,id=new_id()))
         if op=='seed':
@@ -186,7 +186,7 @@ class CityDesk:
         if op=='edit':
             fields(q,common+' fields note')
             return self.stage(adapter(op=op,**snapshot(v),fields=q['fields'],note=q['note']), (key,rev))
-        if op in ('flow','tail'):
+        if op in ('flow','tail','plant'):
             fields(q,common+' next')
             need(q['next'] is None or type(q['next']) is dict,'fields')
             view=adapter(op=op,**snapshot(v),next=q['next'])
@@ -223,12 +223,23 @@ class CityDesk:
             evidence=dict(plan=q['plan'],binding=b['studyBinding'],review=b['reviewSha256'],
                           npc=plan['audit']['metrics']['npc'],status='HISTORICAL_REFERENCE')
             return self.stage(adapter(op='fork',id=new_id(),**snapshot(v)),parent=brief(v),evidence=evidence)
+        if op=='plant-report':
+            from plant_report import build_plant_report
+            fields(q,common+' lang')
+            need('plant' in v,'plant')
+            raw=build_plant_report(v,pack(book),q['lang'])
+            return dict(data=base64.b64encode(raw).decode('ascii'),sha256=digest(raw))
         if op=='tail-report':
             from tail_report import build_report
             fields(q,common+' lang')
             raw=build_report(v,pack(book),q['lang'])
             return dict(data=base64.b64encode(raw).decode('ascii'),sha256=digest(raw))
         fields(q,common)
+        if op in ('plant-process','plant-market'):
+            from plant_evidence import export_plant
+            need('plant' in v,'plant')
+            raw=export_plant(v,pack(book),op)
+            return dict(data=base64.b64encode(raw).decode('ascii'),sha256=digest(raw))
         if op in ('tail-ledger','tail-years','tail-water'):
             from tail_evidence import export_tail
             need('tail' in v and (op!='tail-water' or v['tail']['water'] is not None),'tail')

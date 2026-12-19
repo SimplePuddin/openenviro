@@ -4,12 +4,12 @@ from hashlib import sha256
 from bounds import encode, fields, need, parse
 
 HISTORY = 20
-HEADER, ROUTED, SORTED, DOWNSTREAM = (f'OE-CITY/{n}\n'.encode('ascii') for n in range(1, 5))
+HEADER, ROUTED, SORTED, DOWNSTREAM, COMPOST = (f'OE-CITY/{n}\n'.encode('ascii') for n in range(1, 6))
 
 
 def header(states):
     # Undo and redo may still require a layer removed from the current revision.
-    for layer, marker in (('tail', DOWNSTREAM), ('flow', SORTED), ('routing', ROUTED)):
+    for layer, marker in (('plant', COMPOST), ('tail', DOWNSTREAM), ('flow', SORTED), ('routing', ROUTED)):
         if any(layer in item for item in states):
             return marker
     return HEADER
@@ -28,7 +28,8 @@ def read_history(raw):
     need(magic+b'\n' == header(states), 'version')
     revisions = set()
     for item in states:
-        shape = ('doc facility routing flow tail' if 'tail' in item else
+        shape = ('doc facility routing flow tail plant' if 'plant' in item else
+                 'doc facility routing flow tail' if 'tail' in item else
                  'doc facility routing flow' if 'flow' in item else
                  'doc facility routing' if 'routing' in item else 'doc facility')
         fields(item, shape)

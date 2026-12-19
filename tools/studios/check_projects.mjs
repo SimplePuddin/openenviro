@@ -1,3 +1,4 @@
+import {compostExample} from '../science/studio/plant_example.mjs'
 import {networkExample} from '../science/studio/network_example.mjs'
 import {pathToFileURL} from 'node:url'
 /** Actual Annex navigation, privacy, recovery and file transfer in Chromium. */
@@ -157,6 +158,31 @@ export async function checkProjects({evaluate,send,until,viewport,screenshot,pas
   await wait('document.getElementById("notice").dataset.code==="ready"')
   await evaluate('document.getElementById("revision").selectedIndex=1;document.getElementById("revision").dispatchEvent(new Event("change"))')
   assert.ok(await evaluate('document.getElementById("facts").textContent.includes("<i>Receiver</i> · 10 t/d · 500000 m³ · 6 m³/d → synthetic · <i>Receiver</i> · 15 t/d")&&!document.querySelector("#facts i")'))
+  await click('clear')
+  const plant={...compostExample(doc.id).plant,receiver:tail.receiver}
+  plant.buyer.name='<em>Pickup</em>'
+  function treatment(version,plan){
+    const entry={doc,facility,routing,flow,tail}
+    const prior={...entry,doc:base,plant:{...plant,buyer:null}}
+    const current=plan===null?entry:{...entry,plant:plan}
+    const text=serializeProjectJson({current,past:[prior],future:[]}).trimEnd()
+    return Buffer.from('OE-CITY/'+version+'\n'+sha(Buffer.from(text))+'\n'+text)
+  }
+  for(const [v,plan] of [[4,plant],[4,null],[5,{...plant,gate:'B'}],[5,{...plant,receiver:'stale'}],
+    [5,{...plant,area:'2100'}],[5,{...plant,buyer:{...plant.buyer,quality:'true'}}]]){
+    await file('invalid-compost-'+(++rejection)+'.oecity',treatment(v,plan))
+    await wait('document.getElementById("notice").dataset.code==="bad"&&document.getElementById("preview").hidden')
+    await click('clear')
+  }
+  await file('compost.oecity',treatment(5,plant))
+  await wait('document.getElementById("notice").dataset.code==="ready"')
+  await evaluate('document.getElementById("revision").selectedIndex=1;document.getElementById("revision").dispatchEvent(new Event("change"))')
+  assert.ok(await evaluate('document.getElementById("facts").textContent.includes("100 t · — → synthetic · 3000 m² · 100 t · <em>Pickup</em> · 2200 t/a")&&!document.querySelector("#facts em")'))
+  await click('clear')
+  await file('removed-compost.oecity',treatment(5,null))
+  await wait('document.getElementById("notice").dataset.code==="ready"')
+  await evaluate('document.getElementById("revision").selectedIndex=1;document.getElementById("revision").dispatchEvent(new Event("change"))')
+  assert.ok(await evaluate('document.getElementById("facts").textContent.includes("3000 m² · 100 t · — → —")'))
   assert.equal(requests.length,fileStart)
   pass('Downloaded project viewer opens an explicit recovery file without HTTP requests')
   await send('Page.navigate',{url:catalogUrl})

@@ -6,9 +6,9 @@ const labels={
 offline:'Offline HTML|Çevrimdışı HTML|Offline-HTML',
 'project-heading':'Project files|Proje dosyaları|Projektdateien',
 intro:'Compare .oecity revisions.|.oecity sürümlerini karşılaştır.|.oecity-Versionen vergleichen.',
-pick:'1 · Choose .oecity (≤ 1 MiB)|1 · .oecity seç (≤ 1 MiB)|1 · .oecity wählen (≤ 1 MiB)',
+pick:'1 · Open .oecity (≤ 1 MiB)|1 · .oecity seç (≤ 1 MiB)|1 · .oecity wählen (≤ 1 MiB)',
 check:'Preview inputs|Girdileri incele|Eingaben ansehen',
-help:'No upload. Copies are unencrypted and may be lost. Keep originals.|Yükleme yok. Kopyalar şifresizdir, silinebilir. Aslını sakla.|Kein Upload. Kopien unverschlüsselt und löschbar. Original behalten.',
+help:'Local, unencrypted copies can be lost. Keep originals.|Yükleme yok. Kopyalar şifresizdir, silinebilir. Aslını sakla.|Kein Upload. Kopien unverschlüsselt und löschbar. Original behalten.',
 recent:'Browser copies (max 12)|Tarayıcı kopyaları (en çok 12)|Browserkopien (max. 12)',
 refresh:'List copies|Kopyaları listele|Kopien auflisten',
 open:'Open|Aç|Öffnen',remove:'Delete|Sil|Löschen',sure:'Delete the chosen browser copy?|Seçili tarayıcı kopyası silinsin mi?|Gewählte Browserkopie löschen?',
@@ -44,7 +44,8 @@ const show=k=>{$('notice').dataset.code=k;text('notice',k?tr(msg[k]):'')};
 const ok=x=>{if(!x)throw Error()};
 const sum=async b=>Array.from(new Uint8Array(await crypto.subtle.digest('SHA-256',b)),n=>n.toString(16).padStart(2,'0')).join('');
 const fields=(o,s)=>ok(o&&Object.keys(o).sort().join(' ')===s);
-const texts=(o,n)=>ok(Object.values(o).every(x=>typeof x==='string'&&x.length<=n));
+const string=(x,n=Infinity)=>typeof x==='string'&&x.length<=n;
+const texts=(o,n)=>ok(Object.values(o).every(x=>string(x,n)));
 const kind=k=>['declared','synthetic'].includes(k);
 const plant='budget directCapacity directCapital directFixed directKm directVariable discount freight landfill price sortCapacity sortCapital sortFixed sortKm sortVariable years yield';
 async function inspect(bytes){
@@ -71,14 +72,16 @@ fields(data,'current future past');
 const {current,past,future}=data;
 ok(Array.isArray(past)&&Array.isArray(future)&&past.length+future.length<=20);
 const rows=[current,...past.slice().reverse(),...future.slice().reverse()],seen=new Set();
-ok(head==='OE-CITY/'+(rows.some(x=>'tail'in x)?4:rows.some(x=>'flow'in x)?3:rows.some(x=>'routing'in x)?2:1)+'\n'+await sum(body)+'\n');
+const layers=['routing','flow','tail','plant'];
+const level=row=>layers.findLastIndex(k=>k in row)+1;
+ok(head==='OE-CITY/'+(1+Math.max(...rows.map(level)))+'\n'+await sum(body)+'\n');
 for(const row of rows){
 const r=row.routing;
-fields(row,'tail'in row?'doc facility flow routing tail':'flow'in row?'doc facility flow routing':r?'doc facility routing':'doc facility');
+fields(row,['doc','facility',...layers.slice(0,level(row))].sort().join(' '));
 if('flow'in row){
 const f=row.flow;
 fields(f,'availability bypass distance excess fee gate hours kind limit parts purity receiver reject source speed target version');
-ok(r&&f.version===1&&Object.keys(f).every(k=>k==='parts'||k==='version'||typeof f[k]==='string'&&f[k].length<=160));
+ok(r&&f.version===1&&Object.keys(f).every(k=>k==='parts'||k==='version'||string(f[k],160)));
 ok(kind(f.kind)&&/^[A-F]$/.test(f.gate)&&r.sites['ABCDEF'.indexOf(f.gate)].mode==='sort');
 ok(Array.isArray(f.parts)&&f.parts.length>=2&&f.parts.length<=8&&/^[0-7]$/.test(f.target)&&f.parts[f.target]);
 for(const p of f.parts){
@@ -94,9 +97,19 @@ if(water!==null){
 fields(water,'area capacity cod collection days drain evap external fee initial rain recovery removal runoff specific storage tariff transfer');texts(water,32)
 }
 }
-if(r){
+if('plant'in row){
+const {version,kind:k,gate,receiver,buyer,...inputs}=row.plant;
+ok(version===1&&kind(k)&&gate===row.tail.gate&&receiver===row.tail.receiver);
+fields(inputs,'active airDensity aisle base cure density distance end factor fan height hours land length loss moisture outlet oxygen reduction screen source specific storage support top waterRate');texts(inputs,160);
+if(buyer!==null){
+const {quality,...b}=buyer;
+ok(typeof quality==='boolean');
+fields(b,'capacity end name price source start');texts(b,160)
+}
+}
+if('routing'in row){
 fields(r,'capacity days freight kind priceYear rate sites source version');
-ok(r.version===1&&kind(r.kind)&&typeof r.source==='string'&&r.source.trim()&&r.source.length<=160&&['days','freight','priceYear','capacity','rate'].every(k=>typeof r[k]==='string'&&r[k].length<=32)&&Array.isArray(r.sites)&&r.sites.length>=3&&r.sites.length<=6);
+ok(r.version===1&&kind(r.kind)&&string(r.source,160)&&r.source.trim()&&['days','freight','priceYear','capacity','rate'].every(k=>string(r[k],32))&&Array.isArray(r.sites)&&r.sites.length>=3&&r.sites.length<=6);
 for(const a of r.sites){
 fields(a,'capacity days fee km mode onward share yield');
 ok(['sort','transfer','reject','unknown'].includes(a.mode));texts(a,32)
@@ -105,20 +118,21 @@ ok(['sort','transfer','reject','unknown'].includes(a.mode));texts(a,32)
 const d=row.doc;
 fields(d,'id kind location model parameters revision schemaVersion sources title');
 fields(d.location,'city country');fields(d.model,'fingerprint id');
-ok(d.model.id==='city-planning-v1'&&Array.isArray(d.sources)&&typeof d.location.city==='string'&&typeof d.location.country==='string');
-ok(d.kind==='openenviro-project'&&d.schemaVersion===1&&typeof d.title==='string'&&typeof d.id==='string'&&d.id===current.doc.id);
+ok(d.model.id==='city-planning-v1'&&Array.isArray(d.sources)&&string(d.location.city)&&string(d.location.country));
+ok(d.kind==='openenviro-project'&&d.schemaVersion===1&&string(d.title)&&string(d.id)&&d.id===current.doc.id);
 ok(Number.isSafeInteger(d.revision)&&d.revision>0&&d.revision<=current.doc.revision&&!seen.has(d.revision));
 seen.add(d.revision);
 fields(d.parameters,Object.keys(names).sort().join(' '));
 for(const p of Object.values(d.parameters)){
-fields(p,'source sourceId value');ok(Number.isFinite(p.value)&&typeof p.source==='string')
+fields(p,'source sourceId value');ok(Number.isFinite(p.value)&&string(p.source))
 }
 const v=k=>d.parameters[k].value;
-for(const k of ['baseYear','startYear','endYear','designYear'])ok(Number.isInteger(v(k))&&v(k)>0&&v(k)<=9999);
+const period=(x,n)=>ok(Number.isInteger(x)&&x>0&&x<=n);
+for(const k of ['baseYear','startYear','endYear','designYear'])period(v(k),9999);
 for(const k of ['recyclingFraction','compostFractionOfResidual','compostRejectFraction'])ok(v(k)>=0&&v(k)<=1);
-ok(Number.isSafeInteger(v('basePopulation'))&&v('basePopulation')>=0&&v('baseWasteRate')>=0&&Number.isInteger(v('daysInYear'))&&v('daysInYear')>0&&v('daysInYear')<=366);
+ok(Number.isSafeInteger(v('basePopulation'))&&v('basePopulation')>=0&&v('baseWasteRate')>=0);period(v('daysInYear'),366);
 if(row.facility!==null){
-fields(row.facility,'kind raw source');ok(typeof row.facility.source==='string');
+fields(row.facility,'kind raw source');ok(string(row.facility.source));
 fields(row.facility.raw,plant);
 ok(kind(row.facility.kind));texts(row.facility.raw,256)
 }
@@ -153,12 +167,15 @@ const s=make('small');s.textContent=source;v.append(s)
 }
 row.append(label,v);facts.append(row)
 }
-const route=r=>r?r.kind+' · '+r.source+' · '+r.sites.map((s,i)=>'ABCDEF'[i]+' '+s.share+'%').join(' / '):'—';
-if(ref.routing||rows[0].routing)fact(tr('Routing|Dağılım|Verteilung'),route(ref.routing),route(rows[0].routing));
-const line=f=>f?f.kind+' · '+f.gate+' → '+f.receiver+' · '+f.parts.map(c=>c.name+' '+c.share+'%').join(' / '):'—';
-if(ref.flow||rows[0].flow)fact(tr('Sorting line|Ayırma hattı|Sortierlinie'),line(ref.flow),line(rows[0].flow));
-const destination=t=>t?t.kind+' · '+t.receiver+' · '+t.capacity+' t/d · '+t.space+' m³'+(t.water?' · '+t.water.capacity+' m³/d':''):'—';
-if(ref.tail||rows[0].tail)fact(tr('Residuals|Kalıntılar|Reststoffe'),destination(ref.tail),destination(rows[0].tail),rows[0].tail?.source);
+function layer(k,label,render){
+const old=ref[k],now=rows[0][k];
+const value=x=>x?x.kind+' · '+render(x):'—';
+if(old||now)fact(tr(label),value(old),value(now),k==='tail'||k==='plant'?now?.source:null)
+}
+layer('routing','Routing|Dağılım|Verteilung',r=>r.source+' · '+r.sites.map((s,i)=>'ABCDEF'[i]+' '+s.share+'%').join(' / '));
+layer('flow','Sorting line|Ayırma hattı|Sortierlinie',f=>f.gate+' → '+f.receiver+' · '+f.parts.map(c=>c.name+' '+c.share+'%').join(' / '));
+layer('tail','Residuals|Kalıntılar|Reststoffe',t=>t.receiver+' · '+t.capacity+' t/d · '+t.space+' m³'+(t.water?' · '+t.water.capacity+' m³/d':''));
+layer('plant','Compost|Kompost|Kompost',p=>p.land+' m² · '+p.storage+' t · '+(p.buyer?p.buyer.name+' · '+p.buyer.capacity+' t/a'+(p.buyer.quality?'':' · '+tr('On hold|Beklemede|Gesperrt')):'—'));
 const old=ref.facility;
 if(!facility&&!old)return;
 const from=f=>f?f.kind+' · '+f.source:'—';
