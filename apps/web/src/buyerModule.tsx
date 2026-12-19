@@ -2,6 +2,8 @@
 // approved book, tickets, recovery bytes and transaction boundaries.
 import {createRoot} from 'react-dom/client'
 import BuyerImpact from './components/BuyerImpact'
+import Investment from './components/Investment'
+import type { CalculateInvestment } from './investmentContract'
 import FeedSplit from './components/FeedSplit'
 import type { CalculateSplit, SplitLanguage, SplitSite } from './splitContract'
 import type {Impact} from './buyerContract'
@@ -21,6 +23,16 @@ export function mountSplit(node: HTMLElement) {
   return {
     render(data: SplitSite, lang: SplitLanguage, calculate: CalculateSplit) {
       root.render(<FeedSplit key={[data.id, data.revision, data.basis].join('/')} data={data} lang={lang} calculate={calculate} />)
+    },
+    dispose() { root.unmount() },
+  }
+}
+
+export function mountInvestment(node: HTMLElement) {
+  const root = createRoot(node)
+  return {
+    render(data: SplitSite, lang: SplitLanguage, calculate: CalculateInvestment) {
+      root.render(<Investment key={[data.id, data.revision, data.basis].join('/')} data={data} lang={lang} calculate={calculate} />)
     },
     dispose() { root.unmount() },
   }

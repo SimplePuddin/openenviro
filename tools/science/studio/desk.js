@@ -47,7 +47,7 @@ const updates=typeof BroadcastChannel==='function'?new BroadcastChannel('oe-city
 if(updates)updates.onmessage=({data})=>{
   if(linked?.id===data.id&&linked.revision<data.revision){invalidate();linked=null;}
   if(current()?.doc.id!==data.id||current().doc.revision>=data.revision)return;
-  if(page==='project'||page==='impact'||page==='split')home().then(()=>problem(Error('conflict'))).catch(problem);
+  if(page==='project'||page==='impact'||page==='split'||page==='investment')home().then(()=>problem(Error('conflict'))).catch(problem);
   else if(page==='edit'||page==='preview'||page==='joint'||page==='routes'||page==='flow'||page==='tail'||page==='plant')problem(Error('conflict'));
 };
 function save(){
@@ -576,6 +576,9 @@ function project(){
     const split=btn('feed-split',tr('Compare compost and digestion','Kompost ve çürütmeyi karşılaştır',
       'Kompost und Vergärung vergleichen'),openSplit,'');
     split.id='desk-split';tools.prepend(split);
+    const invest=btn('investment',tr('Compare investments','Yatırımları karşılaştır',
+      'Investitionen vergleichen'),()=>openSplit('investment'),'');
+    invest.id='desk-investment';tools.prepend(invest);
   }
   if(integrated&&!v.routing)tools.append(btn('connect-plant',
     tr('Preview synthetic sorting and compost network · 2031–2050','Sentetik ayırma ve kompost ağını önizle · 2031–2050',
@@ -709,41 +712,44 @@ async function decide(op){
   catch(e){select(next);throw e;}
 }
 async function saveImpact(){
-  const split=page==='split';
+  const file=page==='investment'?'OpenEnviro_Investment.oecity':
+    page==='split'?'OpenEnviro_Split.oecity':'OpenEnviro_Impact.oecity';
   const source=impact,copy=await apiDesk({op:'save-copy',...key()});
   const bytes=Uint8Array.from(atob(copy.data),c=>c.charCodeAt(0));
   const hex=Array.from(new Uint8Array(await crypto.subtle.digest('SHA-256',bytes)),b=>b.toString(16).padStart(2,'0')).join('');
   if(hex!==copy.sha256||hex!==source.recovery||source!==impact)throw Error('conflict');
-  const a=el('a');a.href=URL.createObjectURL(new Blob([bytes]));a.download=split?'OpenEnviro_Split.oecity':'OpenEnviro_Impact.oecity';
+  const a=el('a');a.href=URL.createObjectURL(new Blob([bytes]));a.download=file;
   document.body.append(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(a.href),30000);
   message('SHA-256 · '+hex);
 }
-async function openSplit(){
+async function openSplit(target='split'){
   const ref=key();
   await loadModule();
   const d=await apiDesk({op:'split-context',...ref});
   if(page!=='project'||d.id!==ref.id||d.revision!==ref.revision||
      current()?.doc.id!==ref.id||current()?.doc.revision!==ref.revision)throw Error('conflict');
-  impact=d;page='split';draw();
+  impact=d;page=target;draw();
 }
 function splitView(){
+  const study=page,invest=study==='investment';
+  const schema=invest?'oe-investment/1':'oe-feed-split/1';
   const d=impact,wrap=ui('div','desk-compare');
   wrap.id='oe-compare';wrap.dataset.project=d.id;wrap.dataset.revision=d.revision;
   const action=(id,label,fn)=>{
-    const b=btn(id,label,fn);b.id='split-'+id;return b;
+    const b=btn(id,label,fn);b.id=(invest?'invest-':'split-')+id;return b;
   };
   const back=action('back',tr('← Project','← Proje','← Projekt'),async()=>select(await read(current().doc)));
   const save=action('save',tr('Save base project','Temel projeyi kaydet','Basisprojekt speichern'),saveImpact);
   const print=action('print',tr('Print / PDF','Yazdır / PDF','Drucken / PDF'),()=>window.print());
   const calculate=async settings=>{
     const {id,revision,basis}=d;
-    const result=await apiDesk({op:'feed-split',id,revision,basis,settings});
-    if(page!=='split'||impact!==d||current()?.doc.id!==id||current()?.doc.revision!==revision||
-       result.id!==id||result.revision!==revision||result.basis!==basis||result.schema!=='oe-feed-split/1'||
+    const result=await apiDesk({op:invest?'investment':'feed-split',id,revision,basis,settings});
+    if(page!==study||impact!==d||current()?.doc.id!==id||current()?.doc.revision!==revision||
+       result.id!==id||result.revision!==revision||result.basis!==basis||result.schema!==schema||
        result.projectWritten!==false)throw Error('conflict');
     return result;
   };
-  if(!slot){slot=ui('div','');rendering=detached.mountSplit(slot);}
+  if(!slot){slot=ui('div','');rendering=invest?detached.mountInvestment(slot):detached.mountSplit(slot);}
   wrap.append(row(back,save,print),title(d.title),slot);root.append(wrap);
   rendering.render(d,lang,calculate);
 }
@@ -777,11 +783,11 @@ function impactView(){
 }
 
 function draw(scroll=true){
-  if(page!=='impact'&&page!=='split'&&rendering)releaseImpact();
+  if(page!=='impact'&&page!=='split'&&page!=='investment'&&rendering)releaseImpact();
   root.replaceChildren();
-  if(page!=='home'&&page!=='preview'&&page!=='impact'&&page!=='split')root.append(btn('home',tr('All projects','Tüm projeler','Alle Projekte'),home));
+  if(page!=='home'&&page!=='preview'&&page!=='impact'&&page!=='split'&&page!=='investment')root.append(btn('home',tr('All projects','Tüm projeler','Alle Projekte'),home));
   const msg=el('div','','desk-status');msg.id='city-message';msg.setAttribute('role','status');msg.setAttribute('aria-live','polite');root.append(msg);
-  ({split:splitView,impact:impactView,home:welcome,edit:editor,joint:jointEditor,routes:routes.editor,flow:flows.editor,tail:tails.editor,plant:plants.editor,preview:review,project})[page]();
+  ({investment:splitView,split:splitView,impact:impactView,home:welcome,edit:editor,joint:jointEditor,routes:routes.editor,flow:flows.editor,tail:tails.editor,plant:plants.editor,preview:review,project})[page]();
   root.dataset.page=page;
   const doc=(page==='preview'?preview?.view:current())?.doc;
   root.dataset.project=doc?.id||'';root.dataset.revision=doc?.revision||'';

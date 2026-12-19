@@ -104,6 +104,9 @@ class CityDesk:
 
     def request(self, q, workspace):
         op = q.get('op')
+        if op == 'investment':
+            from investment_service import evaluate
+            return evaluate(self, q)
         if op in ('feed-split', 'split-context'):
             from split_service import compare
             return compare(self, q)

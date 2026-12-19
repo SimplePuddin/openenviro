@@ -1,14 +1,14 @@
 {
   "schemaVersion": 1,
   "acceptedBaseline": {
-    "commit": "2cab05e3317b7f3a9e0676b616cf055cb37f2be5f351bfae4b7c556ead70fc86",
-    "tree": "103d149beb6d3bd0f4779afd98be16953511e6f42d4f2131e2e6b307176d0d87",
-    "sourceCount": 1301,
+    "commit": "7dc8aabe58636eaeb8e11a0cbab7dbd45a4f82e12b2dee0b2d1dd76649ae2271",
+    "tree": "3d117b518a2920e8e66e693a078cfd02af8da280ee356e70c51b4170f73701bc",
+    "sourceCount": 1311,
     "nativeStatus": "DEPLOYED_VERIFIED",
-    "sourceZipSha256": "8167cd63cc77d8f1bf1f41f7c03014e56ed31fe1fe361f3e160a7edff27a2283",
+    "sourceZipSha256": "f901a6473cc14ce6be0b5a66c2213cd3a17d51b31c674c23a96ced29c82a18bd",
     "ciRuns": {
-      "web": 50499537954,
-      "sdk": 50499537799
+      "web": 50518572699,
+      "sdk": 50518572750
     },
     "typescriptTests": 4033,
     "pythonTests": 448,
@@ -16,19 +16,19 @@
     "connectTools": 27,
     "shell": "f85ea79a4619a8fa4b3eaf54caed48a4",
     "sourceZipScope": "CI_DEVELOPMENT_HANDOFF",
-    "sourceArtifactId": 17314596371,
+    "sourceArtifactId": 17322580512,
     "nativeReceiptPublished": true
   },
   "increment": {
-    "name": "PR42U / OE-230 exclusive compost and digestion study",
+    "name": "PR42V / OE-240 investment screening for the approved organic feed",
     "status": "CANDIDATE_UNTIL_EXACT_COMMIT_EVIDENCE",
     "scope": [
-      "Compare an approved receiver with an annual split into compost and digestion. Retain baseline inputs, operating days, buyer, storage and airspace history.",
-      "Reconcile wet and dry matter, elements, process water, gas, electricity, heat and digestate destinations. Check reactor and receiving capacity without issuing cost or climate credits.",
-      "Use the local Studio React extension. Save the approved OE-CITY/5 project and a separate oe-feed-split/1 calculation. Recalculate only from matching settings and a current project.",
-      "Retain all earlier gates. Require a fresh split audit, daily Python and TypeScript parity and real browser downloads. Keep public PWA bytes unchanged."
+      "Enumerate five fixed digestion shares from the same accepted intake over a common horizon. Test annual process, outlet, airspace, methane and capital limits before ranking.",
+      "Compare real present net cost, export-price stress and maximum regret with independent cash and physical checks. Keep first violations and withhold prices for every rejected plan.",
+      "Load matching settings into the local Studio, recompute from the active project and preserve original city bytes, earlier models, SDK, archives and the public PWA.",
+      "Require twelve investment audit cases, real downloads and three-language browser checks alongside all existing acceptance gates."
     ],
-    "next": "PR42V. Compare feasible investments on a common annual boundary. Require explicit destination, price, cost and risk assumptions. Keep thermal routing, field validation and the 3.02 methane reference open."
+    "next": "PR42W. Prepare a municipal report that reproduces the comparison from the approved city and separately declared inputs. Show sensitivity, annual balances, provenance, invalid options and missing evidence. Keep thermal routing, field validation and LandGEM 3.02 open."
   },
   "scientific": {
     "reference": "OPEN_REFERENCE_DISCREPANCY",

@@ -2,7 +2,12 @@
 
 ## Unreleased
 
-### PR42U source candidate
+### PR42V source candidate
+
+- [Screen five investments](docs/development/PR42V_INVESTMENT.md) on one approved intake in the local Studio. Review annual amounts and discounted costs under two export prices. Inspect the first year and size of each capacity shortfall.
+- Compare the worst loss relative to the best feasible option in each market. Restore only matching settings and recalculate from the active city. Preserve the earlier studies and public offline assets.
+
+### PR42U accepted
 
 - [Compare exclusive annual compost and digestion flows](docs/development/PR42U_FEED_SPLIT.md) in the integrated local Studio. Check conditional output, storage, airspace, gas and digestate receivers.
 - Save the approved project separately from the read-only scenario. Verify the project basis and recompute loaded settings in both digestion engines.
