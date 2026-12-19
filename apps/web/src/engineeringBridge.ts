@@ -9,15 +9,32 @@ export type EngineeringAdapter<T>={read:()=>Snapshot<T>;prepare:(value:T)=>Engin
 export type EngineeringCommit=LabTransaction<EngineeringTokens>
 export function createEngineeringBridge(){
  let landfill:EngineeringAdapter<LandfillSettings>|null=null,gas:EngineeringAdapter<GasSettings>|null=null
- let landfillToken=''
+ let landfillToken:string|null=null
  const landfillListeners=new Set<()=>void>()
  const adapters=()=>{if(!landfill||!gas)throw new RangeError('Engineering laboratories are not ready.');return {landfill,gas}}
  const tokens=():EngineeringTokens=>{const a=adapters();return {landfill:a.landfill.read().token,gas:a.gas.read().token}}
  const guard=(expected:EngineeringTokens)=>{const current=tokens();if(current.landfill!==expected.landfill||current.gas!==expected.gas)throw new RangeError('Engineering inputs changed. Capture or inspect again.')}
  return {
-  registerLandfill(a:EngineeringAdapter<LandfillSettings>){landfill=a;const next=a.read().token;if(next!==landfillToken){landfillToken=next;for(const listener of landfillListeners)listener()}return()=>{if(landfill===a)landfill=null}},
+  registerLandfill(a:EngineeringAdapter<LandfillSettings>){
+   landfill=a
+   const next=a.read().token
+   if(next!==landfillToken){
+    landfillToken=next
+    for(const listener of landfillListeners)listener()
+   }
+   return()=>{
+    if(landfill!==a)return
+    landfill=null
+    // Ignore an ordinary layout-effect replacement within the same commit.
+    queueMicrotask(()=>{
+     if(landfill||landfillToken===null)return
+     landfillToken=null
+     for(const listener of landfillListeners)listener()
+    })
+   }
+  },
   subscribeLandfill(listener:()=>void){landfillListeners.add(listener);return()=>{landfillListeners.delete(listener)}},
-  getLandfillToken:()=>landfillToken,
+  getLandfillToken:()=>landfill?landfillToken:null,
   landfillSnapshot:()=>landfill?.read()??null,
   registerGas(a:EngineeringAdapter<GasSettings>){gas=a;return()=>{if(gas===a)gas=null}},
   tokens,

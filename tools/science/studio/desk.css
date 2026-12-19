@@ -217,3 +217,13 @@
   #cityDesk #plant-result th:not(:first-child){min-width:112px;max-width:156px;white-space:normal}
 }
 #cityDesk #plant-no-buyer-warning strong{display:block;margin-top:4px}
+#oe-compare{max-width:1160px;margin:auto}
+#oe-compare>.desk-row>strong{padding:.55rem .9rem;border-left:4px solid #168472;background:#d8f1e9;color:#123e36}
+#oe-compare>.desk-row:first-child{justify-content:space-between}
+#oe-compare>.desk-row:first-child small{letter-spacing:.025em}
+#oe-compare button:disabled{opacity:.6}
+@media print{
+  body:has(#oe-compare) header,body:has(#oe-compare) #citySwitcher,#oe-compare button,#city-message{display:none}
+  #oe-compare{max-width:none}#oe-compare table{break-inside:auto}
+  #oe-compare tr{break-inside:avoid}
+}

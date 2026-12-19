@@ -47,7 +47,7 @@ const updates=typeof BroadcastChannel==='function'?new BroadcastChannel('oe-city
 if(updates)updates.onmessage=({data})=>{
   if(linked?.id===data.id&&linked.revision<data.revision){invalidate();linked=null;}
   if(current()?.doc.id!==data.id||current().doc.revision>=data.revision)return;
-  if(page==='project')home().then(()=>problem(Error('conflict'))).catch(problem);
+  if(page==='project'||page==='impact')home().then(()=>problem(Error('conflict'))).catch(problem);
   else if(page==='edit'||page==='preview'||page==='joint'||page==='routes'||page==='flow'||page==='tail'||page==='plant')problem(Error('conflict'));
 };
 function save(){
@@ -78,6 +78,9 @@ function problem(e){
   if(code==='plantLink')return message(tr('Review removal of the compost unit before changing its receiver.',
     'Alıcıyı değiştirmeden önce kompost ünitesini kaldırmayı incele.',
     'Vor dem Wechsel des Abnehmers die Entfernung der Kompostanlage prüfen.'),true);
+  if(code==='buyerHistory')return message(tr('No contract in this project history has the same inputs. Reopen a copy with a buyer.',
+    'Geçmişte aynı girdilere sahip sözleşme yok. Alıcılı proje kopyasını aç.',
+    'Kein Vertrag mit gleichen Eingaben im Verlauf. Kopie mit Abnehmer öffnen.'),true);
   if(code==='plantYear')return message(tr('Remove the compost unit before changing the price year. Review costs and buyer prices in the new year.',
     'Fiyat yılını değiştirmeden önce kompost ünitesini kaldır. Gider ve alıcı fiyatlarını yeni yıl için gözden geçir.',
     'Vor dem Wechsel des Preisjahres die Kompostanlage entfernen und die Preise für das neue Jahr prüfen.'),true);
@@ -165,6 +168,8 @@ function welcome(){
     btn('blank',tr('Start a blank project','Boş proje başlat','Leeres Projekt starten'),()=>begin('blank'))),cover());
   const library=box(h(tr('What would you like to explore?','Neyi incelemek istersin?','Was möchten Sie untersuchen?')),goals,
     p(tr('Choose a synthetic example or use your own data.','Sentetik bir örnek seç veya kendi verini kullan.','Synthetisches Beispiel wählen oder eigene Daten verwenden.')));
+  if(integrated&&typeof BroadcastChannel==='function')library.prepend(btn('web',
+    tr('Open connected Web dashboard ↗','Bağlı Web panosunu aç ↗','Verknüpftes Web öffnen ↗'),openWeb,''));
   const examples=row();
   for(const [k,text] of [['rural',tr('Village','Köy','Dorf')],['small',tr('Town','Kasaba','Kleinstadt')],['medium',tr('City','Şehir','Stadt')],['large',tr('Large city','Büyükşehir','Großstadt')],['metro',tr('Metropolis','Metropol','Metropole')]])
     examples.append(btn(k,text,()=>begin(k)));
@@ -566,6 +571,10 @@ function project(){
   }));
   tools.append(btn('archive',tr('Export city V1','Şehri dışa aktar V1','Stadt V1 exportieren'),()=>downloadCity(false)));
   if(v.profile)tools.append(btn('profile',tr('Export profile','Profili dışa aktar','Profil exportieren'),()=>downloadCity(true)));
+  if(integrated&&v.plant)tools.prepend(btn('impact',tr('Compare buyer withdrawal','Alıcı çekilirse karşılaştır','Abnehmerausfall vergleichen'),openImpact,''));
+  if(integrated&&!v.routing)tools.append(btn('connect-plant',
+    tr('Preview synthetic sorting and compost network · 2031–2050','Sentetik ayırma ve kompost ağını önizle · 2031–2050',
+       'Beispielnetz für Sortierung und Kompost prüfen · 2031–2050'),()=>stage({op:'connect-plant',...entry})));
   if(v.tail)root.append(tools);
   conversion(v,compare,true);
   root.append(routes.result(v,compare,true));
@@ -622,12 +631,122 @@ const lineTools={root,ui,el,btn,pair,box,h,p,small,row,title,number,tr,yr,versio
 const flows=flowUI(lineTools),tails=tailUI(lineTools),plants=plantUI(lineTools);
 const routes=routingUI({root,ui,el,btn,pair,box,h,p,small,row,title,number,tr,dt,caption,unit,
   cityKeys,versionId,short,current,key,stage,apiDesk,message,go:next=>{page=next;draw();},provenance,makeTable});
+// Optional local React views share the authenticated Studio host and CityDesk.
+const integrated=document.documentElement.dataset.engineering==='1';
+let inbox=null, impact=null, detached=null, slot=null, rendering=null;
+function openWeb(){
+  inbox?.close();
+  const pair=crypto.randomUUID().replaceAll('-','');
+  const port=inbox=new BroadcastChannel('oe-import/1/'+pair);
+  port.onmessage=({data})=>{
+    if(!data||data.schema!=='oe-import/1'||typeof data.request!=='string')return;
+    const reply=ok=>port.postMessage({reply:data.request,ok});
+    if(root.hidden||page!=='home'||busy||loading||port!==inbox||
+      !(data.bytes instanceof Uint8Array)||!data.bytes.length||data.bytes.length>1048576)return reply(false);
+    execute(async()=>{
+      try{
+        let body='';
+        for(let i=0;i<data.bytes.length;i+=8192)body+=String.fromCharCode(...data.bytes.subarray(i,i+8192));
+        const result=await apiDesk({op:'import',data:btoa(body)});
+        if(result.parent.id!==data.id||result.parent.revision!==data.revision||page!=='home'||port!==inbox){
+          await apiDesk({op:'cancel',ticket:result.ticket});
+          throw Error('conflict');
+        }
+        state=null;preview={...result,from:'home'};page='preview';draw();reply(true);
+      }catch(e){reply(false);throw e;}
+    });
+  };
+  window.open('/openenviro/?oe='+pair,'_blank','noopener,noreferrer');
+  message(tr('On the web dashboard, compare the city and send its inputs here for review.',
+    'Web panosunda şehri karşılaştır ve incelemek için şehir girdilerini buraya gönder.',
+    'Stadt im Web vergleichen und die Eingaben zur Prüfung hierher senden.'));
+}
+function releaseImpact(){
+  rendering?.dispose();rendering=slot=impact=null;
+}
+async function loadImpact(preview=false){
+  const ref=key();
+  const result=await apiDesk({op:'buyer-impact',...ref,preview});
+  if(result.id!==ref.id||result.revision!==ref.revision||result.schema!=='buyer-impact/1'||
+     result.model!=='compost-receiver-v1'||page!=='project'&&page!=='impact'||current()?.doc.revision!==ref.revision)
+    throw Error('conflict');
+  impact=result;page='impact';draw(false);
+}
+async function openImpact(){
+  if(!detached){
+    const style=el('link');style.rel='stylesheet';style.href='/module/impact.css';
+    const ready=new Promise((resolve,reject)=>{style.onload=resolve;style.onerror=reject;});
+    document.head.append(style);
+    const [mod]=await Promise.all([import('/module/impact.js'),ready]);
+    detached=mod;
+  }
+  await loadImpact();
+  window.scrollTo(0,0);
+}
+async function dropPreview(){
+  if(impact?.ticket)await apiDesk({op:'cancel',ticket:impact.ticket});
+}
+async function closeImpact(){
+  await dropPreview();select(await read(current().doc));
+}
+async function decide(op){
+  const old=impact;
+  const next=await apiDesk(op==='commit'?{op,ticket:old.ticket,confirm:true}:{op,...key()});
+  if(next.view.doc.id!==old.id||next.view.doc.revision!==old.revision+1)throw Error('conflict');
+  state=next;recent=next.recent;compare=null;
+  updates?.postMessage(key());
+  if(linked?.id===old.id){invalidate();linked=null;}
+  if(!current().plant){select(next);return;}
+  try{await loadImpact();}
+  catch(e){select(next);throw e;}
+}
+async function saveImpact(){
+  const source=impact,copy=await apiDesk({op:'save-copy',...key()});
+  const bytes=Uint8Array.from(atob(copy.data),c=>c.charCodeAt(0));
+  const hex=Array.from(new Uint8Array(await crypto.subtle.digest('SHA-256',bytes)),b=>b.toString(16).padStart(2,'0')).join('');
+  if(hex!==copy.sha256||hex!==source.recovery||source!==impact)throw Error('conflict');
+  const a=el('a');a.href=URL.createObjectURL(new Blob([bytes]));a.download='OpenEnviro_Impact.oecity';
+  document.body.append(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(a.href),30000);
+  message('SHA-256 · '+hex);
+}
+function impactView(){
+  const d=impact,wrap=ui('div','desk-compare');
+  wrap.id='oe-compare';wrap.dataset.project=d.id;wrap.dataset.revision=d.revision;wrap.dataset.hasBuyer=d.hasBuyer;
+  const action=(id,text,fn,primary=false)=>{
+    const b=btn(id,text,fn,primary?'':'secondary');b.id='impact-'+id;return b;
+  };
+  const top=row(action('close',tr('← Project','← Proje','← Projekt'),closeImpact),
+    small(d.id+' · r'+d.revision));
+  const currentLabel=d.hasBuyer?tr('Buyer active','Alıcı etkin','Mit Abnehmer'):tr('Buyer removed','Alıcı kaldırıldı','Abnehmer entfernt');
+  const status=d.ticket?tr('Preview only. Removing the buyer changes every year.','Önizleme. Alıcı bütün yıllardan kaldırılacak.','Vorschau. Der Abnehmer entfällt in allen Jahren.'):currentLabel;
+  const notice=el('strong',status);notice.setAttribute('role','status');
+  const bar=row(notice);
+  if(d.ticket){
+    bar.append(action('confirm',tr('Confirm removal','Kaldırmayı onayla','Entfernen bestätigen'),()=>decide('commit'),true),
+      action('cancel',tr('Cancel','İptal','Abbrechen'),async()=>{await dropPreview();await loadImpact();}));
+  }else{
+    if(d.hasBuyer)bar.append(action('withdraw',tr('Remove buyer…','Alıcıyı kaldır…','Abnehmer entfernen…'),()=>loadImpact(true),true));
+    for(const [op,text] of [['undo',tr('Undo','Geri al','Rückgängig')],['redo',tr('Redo','Yinele','Wiederholen')]]){
+      const b=action(op,text,()=>decide(op));b.disabled=!d[op];bar.append(b);
+    }
+    bar.append(action('save',tr('Save project','Projeyi kaydet','Projekt speichern'),saveImpact));
+    const print=action('print',tr('Print / PDF','Yazdır / PDF','Drucken / PDF'),()=>window.print());
+    bar.append(print);
+  }
+  if(!slot){slot=ui('div','');rendering=detached.mount(slot);}
+  wrap.append(top,title(d.title),bar,slot);root.append(wrap);
+  rendering.render(d,lang);
+}
+
 function draw(scroll=true){
+  if(page!=='impact'&&rendering)releaseImpact();
   root.replaceChildren();
-  if(page!=='home'&&page!=='preview')root.append(btn('home',tr('All projects','Tüm projeler','Alle Projekte'),home));
+  if(page!=='home'&&page!=='preview'&&page!=='impact')root.append(btn('home',tr('All projects','Tüm projeler','Alle Projekte'),home));
   const msg=el('div','','desk-status');msg.id='city-message';msg.setAttribute('role','status');msg.setAttribute('aria-live','polite');root.append(msg);
-  ({home:welcome,edit:editor,joint:jointEditor,routes:routes.editor,flow:flows.editor,tail:tails.editor,plant:plants.editor,preview:review,project})[page]();
+  ({impact:impactView,home:welcome,edit:editor,joint:jointEditor,routes:routes.editor,flow:flows.editor,tail:tails.editor,plant:plants.editor,preview:review,project})[page]();
   root.dataset.page=page;
+  const doc=(page==='preview'?preview?.view:current())?.doc;
+  root.dataset.project=doc?.id||'';root.dataset.revision=doc?.revision||'';
   if(scroll)requestAnimationFrame(()=>{if(!root.hidden){$('deskTitle').focus({preventScroll:true});window.scrollTo(0,0);}});
 }
 function show(desk){

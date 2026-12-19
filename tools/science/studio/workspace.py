@@ -279,13 +279,25 @@ class Handler(BaseHTTPRequestHandler):
     def reply(self,status,raw,mime='application/json; charset=utf-8',filename=None):
         self.send_response(status);self.send_header('Content-Type',mime);self.send_header('Content-Length',str(len(raw)))
         self.send_header('Cache-Control','no-store');self.send_header('X-Content-Type-Options','nosniff');self.send_header('X-Frame-Options','DENY');self.send_header('Referrer-Policy','no-referrer')
-        self.send_header('Content-Security-Policy',"default-src 'none'; script-src 'self'; style-src 'self'; connect-src 'self'; img-src 'self' data:; base-uri 'none'; form-action 'none'; frame-ancestors 'none'")
+        if self.path.startswith('/openenviro/'):
+            # Only the sealed web application has a worker and decoded style payloads.
+            self.send_header('Content-Security-Policy', "default-src 'self'; script-src 'self'; connect-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; worker-src 'self' blob:; frame-src 'self' blob:; object-src 'none'; base-uri 'none'; frame-ancestors 'none'")
+        else:self.send_header('Content-Security-Policy',"default-src 'none'; script-src 'self'; style-src 'self'; connect-src 'self'; img-src 'self' data:; base-uri 'none'; form-action 'none'; frame-ancestors 'none'")
         if filename:self.send_header('Content-Disposition','attachment; filename="'+filename+'"')
         self.end_headers();self.wfile.write(raw)
     def host_ok(self):return self.headers.get('Host')==self.server.host
     def do_GET(self):
-        if not self.host_ok() or self.path not in STATIC:return self.reply(404,b'{}')
-        name,mime=STATIC[self.path];self.reply(200,(HERE/name).read_bytes(),mime)
+        if not self.host_ok():return self.reply(404,b'{}')
+        path=self.path.split('?',1)[0]
+        if path in self.server.modules:
+            raw,mime=self.server.modules[path]
+            return self.reply(200,raw,mime)
+        if self.path not in STATIC:return self.reply(404,b'{}')
+        name,mime=STATIC[self.path]
+        raw=(HERE/name).read_bytes()
+        if self.path=='/' and self.server.modules:
+            raw=raw.replace(b'<html lang=', b'<html data-engineering="1" lang=', 1)
+        self.reply(200,raw,mime)
     def do_POST(self):
         token=self.headers.get('X-OpenEnviro-Session','')
         if not self.host_ok() or self.headers.get('Origin')!='http://'+self.server.host or not secrets.compare_digest(token,self.server.token):return self.reply(403,b'{"error":"Local session refused"}')
@@ -324,14 +336,19 @@ class Handler(BaseHTTPRequestHandler):
 
 
 def server(folder):
-    s=HTTPServer(('127.0.0.1',0),Handler);s.host='127.0.0.1:'+str(s.server_port);s.token=secrets.token_urlsafe(32);s.workspace=Workspace(folder);return s
+    s=HTTPServer(('127.0.0.1',0),Handler);s.host='127.0.0.1:'+str(s.server_port);s.token=secrets.token_urlsafe(32);s.workspace=Workspace(folder);s.modules={};return s
 
 
 def main():
     import numpy,scipy
     need(numpy.__version__=='2.3.5' and scipy.__version__=='1.17.0','Use the pinned NumPy/SciPy solver environment')
-    p=argparse.ArgumentParser(description=__doc__);p.add_argument('--no-browser',action='store_true');a=p.parse_args()
+    p=argparse.ArgumentParser(description=__doc__);p.add_argument('--no-browser',action='store_true');p.add_argument('--modules',type=Path);p.add_argument('--module-sha');a=p.parse_args()
+    modules={}
+    if a.modules:
+        from local_module import load
+        modules=load(a.modules,ROOT/'apps/web/dist',a.module_sha)
     with TemporaryDirectory(prefix='oe-science-studio-') as tmp,server(tmp) as s:
+        s.modules=modules
         url='http://'+s.host+'/#'+s.token
         print(url,flush=True)
         if not a.no_browser:webbrowser.open(url)

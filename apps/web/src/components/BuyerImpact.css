@@ -1,0 +1,134 @@
+/* Standalone React result surface. Use a container, since the desk may also have a sidebar. */
+#buyer-impact.oe-impact {
+  --bi-paper:#fff;
+  --bi-ink:#142f39;
+  --bi-muted:#49616a;
+  --bi-line:#ccdbda;
+  --bi-soft:#ecf4f2;
+  --bi-accent:#08665d;
+  --bi-track:#e4ecee;
+  --bi-stock:#496c9f;
+  --bi-sale:#077564;
+  --bi-over:#bd5814;
+  --bi-warn:#843904;
+  --bi-alert:#fff3dd;
+  color:var(--bi-ink);
+  background:var(--bi-paper);
+  font:1rem/1.45 "Segoe UI",system-ui,sans-serif;
+  font-variant-numeric:tabular-nums;
+  container-type:inline-size;
+  min-width:0;
+  overflow-wrap:anywhere;
+  text-align:start;
+  padding:clamp(10px,2.2vw,26px);
+  border-radius:12px;
+}
+@media(prefers-color-scheme:dark) {
+  #buyer-impact.oe-impact {
+    --bi-paper:#152d34;
+    --bi-ink:#eaf7f5;
+    --bi-muted:#bbcfce;
+    --bi-line:#44646b;
+    --bi-soft:#213e43;
+    --bi-accent:#90e0d3;
+    --bi-track:#304950;
+    --bi-stock:#9cbbf6;
+    --bi-sale:#57cbaf;
+    --bi-over:#ffac67;
+    --bi-warn:#ffcea6;
+    --bi-alert:#49311d;
+  }
+}
+#buyer-impact * { box-sizing:border-box; min-width:0 }
+#buyer-impact h2,#buyer-impact h3 { margin:0; font-weight:710; line-height:1.24; letter-spacing:-.025em; text-wrap:balance }
+#buyer-impact h2 { font-size:clamp(21px,3.1cqi,32px) }
+#buyer-impact h3 { font-size:clamp(18px,2.1cqi,22px) }
+#buyer-impact p { color:var(--bi-muted); font-size:.9rem; margin:6px 0 12px; max-width:80ch; line-height:1.55 }
+#buyer-impact dl,#buyer-impact dd,#buyer-impact ol { margin:0; padding:0 }
+#buyer-impact dt { font-size:.9rem }
+#buyer-impact dd { font-size:clamp(18px,2.1cqi,24px); font-weight:690; line-height:1.25; margin-top:3px; letter-spacing:-.02em }
+#buyer-impact .oe-period { display:flex; align-items:end; justify-content:space-between; flex-wrap:wrap; gap:12px; margin-bottom:1rem }
+#buyer-impact .oe-basis { font-size:.86rem; color:var(--bi-accent); font-weight:680; margin-bottom:4px }
+#buyer-impact label { display:flex; align-items:center; flex-wrap:wrap; gap:10px; margin:0; font-size:.95rem; font-weight:620 }
+#buyer-impact #impact-year {
+  width:auto; min-height:46px; margin:0; font:inherit; font-size:1rem;
+  color:var(--bi-ink); background:var(--bi-paper); border:1px solid var(--bi-muted);
+  padding:6px 12px; border-radius:6px; cursor:pointer;
+}
+#buyer-impact :focus-visible { outline:3px solid var(--bi-accent); outline-offset:3px }
+#buyer-impact .oe-balances {
+  border-radius:9px 9px 0 0;
+  color:#fff;
+  background:#103d42;
+  padding:clamp(16px,2.6cqi,30px);
+}
+#buyer-impact .oe-balances dl,#buyer-impact .oe-legs { display:grid; grid-template-columns:1.25fr 1fr 1fr; align-items:center; gap:20px }
+#buyer-impact .oe-balances dt { color:#cde8e5 }
+#buyer-impact .oe-balances dl > div:first-child dd { font-size:clamp(28px,4cqi,44px); color:#acf0d3; letter-spacing:-.032em }
+#buyer-impact .oe-legs { background:var(--bi-soft); padding:16px clamp(16px,2.6cqi,30px); border-radius:0 0 9px 9px }
+#buyer-impact .oe-legs dt { color:var(--bi-muted) }
+#buyer-impact .oe-legs dd { font-size:1.09rem }
+#buyer-impact .oe-caution { max-width:none; background:var(--bi-alert); color:var(--bi-warn); margin:0; padding:12px 16px }
+#buyer-impact .oe-feed { margin:26px 0 }
+#buyer-impact ol { display:grid; grid-template-columns:repeat(4,1fr); gap:6px 32px; list-style:none; padding:10px 0; border-block:1px solid var(--bi-line) }
+#buyer-impact li { position:relative; display:flex; flex-direction:column; justify-content:space-between; gap:2px; padding-block:6px; font-size:.9rem; color:var(--bi-muted) }
+#buyer-impact li strong { color:var(--bi-ink); font-size:1.15rem }
+#buyer-impact li + li::before { content:""; position:absolute; inset-inline-start:-27px; top:42%; border:solid var(--bi-accent); border-width:2px 2px 0 0; transform:rotate(45deg); width:9px; height:9px }
+#buyer-impact .oe-columns { display:grid; grid-template-columns:repeat(2,1fr); gap:22px 4cqi; margin-bottom:12px }
+#buyer-impact .oe-bars,#buyer-impact .oe-states { display:grid; align-content:center; gap:10px; margin:12px 0 2px; min-height:112px; font-size:.91rem }
+#buyer-impact .oe-bars > div > div { display:flex; justify-content:space-between; gap:10px; align-items:baseline }
+#buyer-impact .oe-bars svg { display:block; width:100%; height:16px; margin-top:4px; border-radius:3px }
+#buyer-impact .oe-track { fill:var(--bi-track) }
+#buyer-impact .oe-closing { fill:var(--bi-stock); background:var(--bi-stock) }
+#buyer-impact .oe-sold { fill:var(--bi-sale); background:var(--bi-sale) }
+#buyer-impact .oe-overflow { fill:var(--bi-over); background:var(--bi-over) }
+#buyer-impact .oe-states > div { display:flex; justify-content:space-between; align-items:center; padding:10px; gap:6px; flex-wrap:wrap; background:var(--bi-soft); color:var(--bi-accent); border-inline-start:3px solid }
+#buyer-impact .oe-states dd { margin:0; font-size:.9rem }
+#buyer-impact .oe-states [data-warning="true"] { color:var(--bi-warn); background:var(--bi-alert) }
+#buyer-impact table { width:100%; table-layout:fixed; border-collapse:collapse; text-align:right; color:var(--bi-ink); font-size:.89rem; line-height:1.45 }
+#buyer-impact caption { padding:14px 0 6px; text-align:left; color:var(--bi-accent); font-weight:680 }
+#buyer-impact th,#buyer-impact td { white-space:normal; padding:9px 3px; border:0; border-bottom:1px solid var(--bi-line); vertical-align:middle; background:none; color:inherit }
+#buyer-impact th:first-child { width:42%; padding-left:0; text-align:left }
+#buyer-impact td { font-weight:630 }
+#buyer-impact thead th { color:var(--bi-muted); font-size:.84rem; font-weight:620; text-align:right }
+#buyer-impact tbody th { font-weight:450 }
+#buyer-impact th span { color:var(--bi-muted) }
+#buyer-impact i { display:inline-block; width:.62rem; height:.62rem; margin-right:6px; border-radius:2px }
+#buyer-impact details { color:var(--bi-ink); border-top:1px solid var(--bi-line); margin:0; padding:0 }
+#buyer-impact summary { cursor:pointer; color:var(--bi-accent); font-weight:650; padding:14px 0; font-size:1rem; min-height:46px }
+#buyer-impact summary:hover { text-decoration:underline }
+#buyer-impact .oe-years { overflow:auto; max-height:440px; margin-bottom:16px }
+#buyer-impact .oe-years table { table-layout:auto; min-width:700px }
+#buyer-impact .oe-years td,#buyer-impact .oe-years th { padding:10px 8px }
+#buyer-impact .oe-years thead th { position:sticky; top:0; z-index:2; background:var(--bi-soft) }
+#buyer-impact .oe-years th:first-child { position:sticky; width:4.8rem; left:0; background:var(--bi-soft) }
+#buyer-impact .oe-years tbody td { white-space:nowrap }
+#buyer-impact .oe-years [aria-current] { color:var(--bi-accent); background:var(--bi-soft) }
+@container (max-width:790px) {
+  #buyer-impact .oe-columns { grid-template-columns:1fr }
+  #buyer-impact .oe-states { min-height:0 }
+}
+@container (max-width:600px) {
+  #buyer-impact .oe-balances dl { grid-template-columns:1fr 1fr; gap:16px 10px }
+  #buyer-impact .oe-balances dl > div:first-child { grid-column:1 / -1 }
+  #buyer-impact .oe-legs { grid-template-columns:1fr; gap:8px }
+  #buyer-impact .oe-legs > div { display:flex; justify-content:space-between; gap:8px; align-items:baseline; flex-wrap:wrap }
+  #buyer-impact .oe-legs dd { font-size:1rem }
+  #buyer-impact ol { grid-template-columns:1fr; padding-left:18px; gap:2px }
+  #buyer-impact li { flex-direction:row; align-items:baseline; gap:4px 8px; flex-wrap:wrap; justify-content:space-between; padding-block:5px }
+  #buyer-impact li strong { font-size:1rem }
+  #buyer-impact li + li::before { inset-inline-start:-17px; top:35%; transform:rotate(135deg); width:6px; height:6px }
+}
+@container (max-width:420px) {
+  #buyer-impact .oe-balances dl { grid-template-columns:1fr; gap:9px }
+  #buyer-impact .oe-balances dl > div:not(:first-child) { display:flex; align-items:baseline; gap:3px 6px; flex-wrap:wrap; justify-content:space-between }
+  #buyer-impact .oe-balances dd { font-size:1rem }
+  #buyer-impact .oe-period label { width:100%; justify-content:space-between }
+  #buyer-impact table,#buyer-impact thead th { font-size:.83rem }
+  #buyer-impact th:first-child { width:34% }
+}
+@media(forced-colors:active) {
+  #buyer-impact .oe-bars { display:none }
+  #buyer-impact i { display:none }
+  #buyer-impact .oe-balances { border:1px solid }
+}

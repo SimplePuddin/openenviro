@@ -1,0 +1,136 @@
+# APEX V2 capability register
+
+The end-to-end task is to take one municipality from population and waste projections through collection, treatment and disposal to an investment choice. A reviewer should be able to trace each tonne, euro and environmental impact back to a dated input, change one assumption and reproduce the report.
+
+## How to read this register
+
+The inventory describes the [accepted PR42R source](https://github.com/SimplePuddin/openenviro/commit/a05168fbbbdb37dcbac86c7a0d4ab1095eb9a67107a660a05468745a125b7052). PR42S is a candidate. Check the [current checkpoint](checkpoint.json), [implementation queue](implementation-queue.json), exact push runs and [acceptance procedure](handoff.md) before advancing a status. The [roadmap](../../ROADMAP.md) retains prior decisions. A new candidate can change several rows. Record the evidence, remaining boundary and next observable task for each change.
+
+| Status | Evidence required |
+| --- | --- |
+| Verified | The named operation passed for a specific version and scope. |
+| Integration open | An implementation exists. Connecting it to the shared workflow remains open. |
+| Partial | Some requirements have working examples. The row identifies the missing coverage. |
+| Scientific review | A method or reference comparison awaits independent verification. |
+| Planned | The intended capability has no accepted implementation in this scope. |
+| External decision | Progress depends on consent, rights, external access or a maintainer decision. |
+
+Statuses apply to the capability in each row. A passed software check establishes only its tested behavior. Keep adoption, field calibration, market demand and comparative claims separate. Avoid completion percentages across tasks of different scope.
+
+## Priority sequence
+
+| Increment | User task | Evidence needed to advance |
+| --- | --- | --- |
+| PR42S | [Compare a compost buyer's withdrawal](PR42S_WORKSPACE.md). | Use the same city, year and process inputs. Explain physical destinations and costs, approve or cancel, undo, redo and replay after recovery. Prove older model outputs still agree. |
+| PR42T | Audit a scientific result. | Record equation, units, version, source, domain and uncertainty. Reconcile independent examples with both engines. Preserve the previous method when a verified change needs migration. |
+| PR42U | Connect a second treatment pathway. | Compare compost with anaerobic digestion on exclusive feed. Close digestate, methane, energy and water ledgers. Reconcile collection, sorting, thermal products, residues and capacity on an annual calendar. |
+| PR42V | Select a defensible investment. | Compare cost, environmental impacts, recovery and risk on the same scope. Check a small optimum exhaustively and report rejected plans and their violated constraints. |
+| PR42W | Defend the choice to a municipality or reviewer. | Rebuild the tables and charts from approved inputs on another machine. Preserve missing values, provenance, assumptions and limits in each format. |
+
+The sequence sets priorities, without fixing release counts. Keep interface design, assistive access, reproducibility and independent checks in each increment. PR42W leaves the wider comparison, education, assistant, data and external release work below in scope.
+
+## Original work packages
+
+Each numbered group keeps its original identity even when several increments contribute to it. The links identify code or an existing reproducible procedure. Paths under [core](../../packages/core/src), [Studio](../../tools/science/studio) and [annual study](../../tools/science/study) are relative to those directories.
+
+| Package and task | Status | Present capability and next boundary |
+| --- | --- | --- |
+| 01 · Sales and investment | Verified | [Finance](PR42K_FINANCE.md) ranks fixed physical schedules under base, stressed and absent buyers. `portfolio_finance.py` covers dated capital, operation, renewal, revenue, NPV, payback and bounded IRR. Preserve the gross schedule and ambiguous-return warnings. |
+| 01 · Investment and dispatch together | Integration open | Link quantities eligible after internal use to schedules, quality, currency basis, lifecycle costs and retirement. Verify a price-driven ranking reversal, zero discount, unavailable IRR and unsold management cost. Exclude unsupported credits. |
+| 02 · City and recovery | Verified | [City revisions](PR42L_CITY.md), [recovery](PR42M_RECOVERY.md) and the [web owner](project-owner.md) support bounded review and restoration. V1–V9 archives retain their own scopes. OE-CITY/1–5 contains workspace inputs and history. Keep original archives. |
+| 02 · Shared editing | Integration open | Extend `projectOwner.ts`, `projectDependency.ts`, [locked checkpoints](project-checkpoint-locks.md) and `city_desk.py`. Preserve neutral entry, guided and expert drafts, source and unit checks, explicit consent and historical results. Check changes of city, year and revision during computation. Refuse stale writes and preserve the last valid project. |
+| 03 · Material and product routing | Verified | [Routing](PR42O_ROUTING.md), [sorting](PR42P_SORTING.md), [residuals](PR42Q_RESIDUALS.md) and [compost](PR42R_COMPOST.md) follow one characterized line through an eligible receiver and optional buyer. Check opening stock, pickup, overflow, returns and unassigned outlets once. |
+| 03 · Facility network | Integration open | Reuse [material routing](../models/connected-material-network.md), fleet, transfer, [biological](PR42E_BIOLOGICAL_PROCESS_REVIEW.md), [thermal](PR42F_THERMAL_PROCESS_REVIEW.md) and [portfolio](PR42G_JOINT_PORTFOLIO.md) calculations. Connect screens, optical and manual separation, baling, purity, mixing, splitting, bypass and recycle. Refuse duplicate assignments and unbounded cycles. |
+| 03 · Process balances | Partial | Extend digestion through total and volatile solids, reactor load, residence time, heat loss, gas leakage and digestate fate. Separate theoretical methane, usable heat and net electricity. Reconcile incineration, pyrolysis and gasification by feed quality, auxiliary input, ash, gas cleaning, products and fossil or biogenic carbon. |
+| 04 · Landfill and water | Partial | `landfillPhases.ts`, `leachate.ts`, `tail_water.mjs` and `physical.py` provide distinct calculations. Connect active and closed cell areas, liners, cover, drainage, monthly water and pollutant loads, treatment residuals, gas cohorts, collection, flare, oxidation, energy and aftercare. Check dry periods, seasonal cases, full capacity and closure. |
+| 04 · External reference | Scientific review | The [age audit](../models/landgem-age-audit.md) explains the mathematical effect of a tenth-year shift. The [published example](../models/landgem-reference.md) still differs by −0.50399% in aggregate. Verify workbook version, units, defaults and complete annual traces before changing LandGEM conventions. Evaluate HELP and WARM separately. |
+| 05 · Inventory and impacts | Partial | [Portfolio accounting](PR42H_PORTFOLIO_ACCOUNTING.md) screens declared climate terms. Add the functional unit, system boundary, allocation, cutoff, elementary flows, licensed background inventory and method-specific factors for LCI and LCIA. Compare fixed and region/year-specific factors. Disclose missing coverage. Reconcile contributions by process and substance. |
+| 05 · Process library | Planned | Map each of the [fourteen reference processes](competitive-capability.md#comparison-scope) to a supported path or gap. Add user-defined mixtures and conditional routes. Reproduce a permitted digestion case and test inventory exchange. |
+| 06 · Planning | Verified | [Commissioning](PR42I_PORTFOLIO_PLANNER.md) and [size alternatives](PR42J_FACILITY_SIZES.md) use declared limits and annual allocation. Preserve the independent checks of feasible and infeasible cases. |
+| 06 · Uncertainty and research | Partial | Extend finite stresses in `risk.py` to bounded, correlated and seeded sampling with identical samples across engines. Show rejections, convergence, cancellation and P10/P50/P90. Keep unknown probabilities unweighted. Add bounded goal search, Pareto options, robust or stochastic decisions and held-out regret. Preregister hypotheses, identifiability and measurement-value studies, including negative results. |
+| 07 · Tools | Verified | [Connect](../../packages/connect/README.md) exposes 27 read-only tools through local CLI and MCP. Preserve tool schemas, direct replay and installed Windows and Linux checks. |
+| 07 · Engineering assistant | Integration open | [Intent, planning and provider components](../../tools/intelligence) need a demonstrated client workflow. Request missing units and sources, propose scenarios and show differences. Tie each number to a deterministic tool result. Require approval, reject stale proposals and allow undo. Keep explanations of optimization, cited help and drafted reports distinguishable from user inputs. Test offline fallback, timeouts and false references in all three languages. |
+| 07 · External services | External decision | Verify provider and client interoperability with consent. Show outgoing data first, keep credentials outside the browser and obtain separate authorization for costs, hosting or publication. |
+| 08 · International data and transport | Partial | [Geography checks](../../tools/science/study/places.py), population CSV/XLSX, municipal observations and fleet models provide starting points. Verify rights and periods for World Bank, Eurostat, OECD, TÜİK and municipal data. Preview mappings, units and errors before importing a copy. Keep language, region, units and currency independent. |
+| 08 · Siting and road networks | Planned | Validate coordinate systems, GeoJSON, exclusions, slope, buffers and missing layers. Distinguish straight-line distance from road access, shifts and service time. Demonstrate a road closure changing the solution, then reconcile fuel, cost and emissions. Preserve map-free operation. |
+| 09 · Geometry and decisions | Partial | Extend [Geometry Studio](../../apps/web/src/components/GeometryStudio.tsx) and the [report tools](../../packages/core/src/engineeringReport.ts) to terrain resolution, elevation datum, missing cells, scaled sections, 3D and accessible 2D views. Verify area, volume and DXF scale independently. Add navigable Sankey and trend views for mass, energy, water, climate and money. |
+| 09 · Reporting | Integration open | Connect annual evidence to executive, academic, technical, feasibility and scenario reports. Cross-check HTML, printable PDF, CSV, XLSX and replay files against one revision, including equations, financial plots and infeasible alternatives. |
+| 10 · Academy | Partial | Extend `academyCatalog.ts`, `challengeFeedback.ts` and `academyProgress.ts` with searchable offline lessons, authoring, preview, seeded variants, private answer keys and transferable local progress. Distinguish unit mistakes from conceptual errors. |
+| 10 · Field usability | External decision | Run the consent-based pilot below. Keep automated observations separate from participant outcomes and institutional endorsement. |
+| 11 · External acceptance | Scientific review | Apply [A00–A11](competitive-capability.md) to matched, permitted cases. Record model and data rights, reproducibility, accessibility, security and independent findings. Keep unresolved claims open. |
+| 12 · Migration and publication | External decision | Preserve prior rights, authorship, attribution, storage, archives, links and package identities. Rehearse clean install, upgrade and rollback. Require separate decisions on name, licensing, web, npm, PyPI, DOI, journal submission and stable status. Maintain security reporting and support guidance. |
+
+## Optional offline modules
+
+### Capacity baseline and ownership
+
+The React application in `apps/web` is the primary workspace. Keep the existing city owner, local Studio revision history, shared engine contracts and SDK entry points. A Studio review must bind the project ID, revision, input digest, model version, price basis and applicable year before presenting a result for approval. A late response cannot replace a newer revision. A disconnected engine should leave user inputs recoverable and mark any previous calculation historical.
+
+The [PR42R production run](https://github.com/SimplePuddin/openenviro/actions/runs/50421200584) measured 559,450 startup bytes, 255,897 startup gzip bytes and a 198,659-byte largest JS file. The PWA used 1,188,611 of 1,200,000 offline bytes. The [relative capacity check](../../tools/development/capacity_gate.py) also requires at least 10,000 bytes saved against 1,199,407. This leaves 796 bytes of effective growth under that check, compared with 11,389 under the hard limit. The [hosted annex](../../tools/studios/hosted_catalog.py) used 1,079,960 of 1,081,344 bytes.
+
+The [shell builder](../../apps/web/build/openenviroPwa.ts) includes deferred chunks. Moving a module behind a click changes load timing. Count the entire output when measuring savings. Preserve existing offline operations and measure the shell, annex and each additional download separately. Keep the limits until a measured change receives explicit approval.
+
+### Design for future downloadable modules
+
+The local Studio integration is a separate scope from a general browser module store. The following is a proposed installation contract. Require actual browser evidence before marking any step available.
+
+1. **Discover compatible modules.** Pin a versioned catalog digest in the trusted distribution. Each allowed module declares its identifier, version, compatible shell and engine versions, locale, required dependencies, permissions, licence, total bytes and per-file path, media type, size and SHA-256. Resolve only approved, versioned assets. Reject unsupported combinations before download. A checksum alone cannot establish authorship.
+2. **Choose the download.** Show the purpose, source, offline limits and additional disk use, including dependencies. Request explicit installation. Estimate storage with `navigator.storage.estimate()` where available. Allow room for the staged version and previous working copy. Treat quota estimates as advisory and report unavailable storage clearly.
+3. **Stage the files.** Keep each module version in a separate Cache Storage namespace keyed by ID and manifest digest. Use a single writer. Check every response against the manifest and reject redirects, unexpected paths, duplicates and mismatched bytes. Cache public assets only. Keep project data, private calculation results and credentials out of the asset cache.
+4. **Activate the module.** After a complete readback, switch the active pointer in one IndexedDB transaction. Resolve all dependencies from the same approved version set. Recheck compatibility and integrity before opening. Pin existing sessions to their opened versions. New requests use the verified active set.
+5. **Update and recover.** Show changes and cost before staging an upgrade. On interruption, quota failure, eviction or corruption, keep the previous compatible version available or report the module unavailable. Offer retry, rollback and explicit removal. Protect open sessions, shared dependencies, user files and the base PWA during cleanup.
+
+Acceptance requires a clean offline start with no modules, an offline reopen after opt-in, a failed update with intact prior data, a shell upgrade with an incompatible module, a second open tab and deliberate removal. Test all paths with network access disabled after the intended download.
+
+## Pilot protocol
+
+Recruit consenting first-time students and practicing engineers separately. Use the synthetic compost example. Ask participants to find the affected facility, remove its buyer, explain where the product goes, identify the sources of the annual cost increase, undo, save and reopen. Avoid giving them the expected result. Ask experts also to distinguish a reserve warning from a missing cost in a physically full year.
+
+Score completion without help, actions, repeated field entries, mistakes, time, recovery and whether the participant located the source. The reviewer key for 2031 is 100 t stored, 2,525 t returned including screen rejects and EUR 92,400 extra, comprising EUR 44,000 in lost sales and EUR 48,400 in added haulage and disposal. Record first attempts separately from repeats. Targets are at most three actions to reach the example, five minutes for the basic task and at least 90% successful completion. Report sample size, experience and assistance. These are targets awaiting human evidence. Collect only consented, anonymized observations.
+
+## Benchmark decisions
+
+| Program | Status | Decisive evidence |
+| --- | --- | --- |
+| A00 · Comparison register | Partial | Pin source, versions, rights, reference results and tolerances before runs. |
+| A01 · Process graph | Partial | Close material, elemental, water and energy ledgers through a convergent recycle. |
+| A02 · Time and location | Planned | Reconcile static and dynamic impact contributions on the same inventory. |
+| A03 · Annual infrastructure | Partial | Vary feed, capacities, prices and energy across commissioning and retirement. |
+| A04 · Resilient decisions | Partial | Compare a small exhaustive oracle to held-out feasibility, tradeoffs and regret. |
+| A05 · Research | Planned | Register hypotheses and test how a measurement changes plan selection. |
+| A06 · Geography | Partial | Check routing constraints and site coordinates against a known network. |
+| A07 · Global sources | Partial | Trace every local and regional value to its period and permitted use. |
+| A08 · Assistant | Integration open | Observe real tool calls, review, approval and undo under explicit permissions. |
+| A09 · Decisions and learning | External decision | Run novice and practitioner tasks with consent and accessibility review. |
+| A10 · Performance | Partial | Repeat equal workloads on matched hardware at equal accuracy. Record size, memory, latency and failures. |
+| A11 · Independent comparison | Scientific review | Reproduce held-out reference results with unedited inputs and record reviewer qualifications and reservations. |
+
+Use the [comparison protocol and target tools](competitive-capability.md). Separate failures, untested cases, inaccessible inputs and exclusions. Compare speed and usability only under matched conditions. For the decision-loss target, subtract the cheapest feasible cost under realized conditions from the selected plan's cost. Report absolute loss when the comparator's loss is zero. Count infeasible choices separately.
+
+A cross-package demonstration should start from a city of 250,000 people over 30 years. Ask for missing waste data. Compare at least two facilities, buyer limits, landfill life and transport. Change a price, inspect its source, undo, export and repeat on another machine. Keep access rights, user evidence and scientific acceptance visible even when engineering checks pass.
+
+## Technical backlog ownership
+
+[Original identifiers](technical-backlog.md) remain stable. The following map assigns each of the 140 items to one lead package. A range applies within the linked group. Package status above is scoped to the named capability and does not close every related item.
+
+| Group | Item range and lead |
+| --- | --- |
+| [B00](technical-backlog.md#b00) | 01–03,06 historical · 04–05 every delivery |
+| [F01](technical-backlog.md#f01) | 01,03,05–10 P02 · 02 P07 · 04 P03 |
+| [F02](technical-backlog.md#f02) | 01–04,06 P02 · 05,07–09 P08 |
+| [F03](technical-backlog.md#f03) | 01–10 P02 |
+| [F04](technical-backlog.md#f04) | 01–05,07–08,10–11 P02 · 06,09,12 P10 |
+| [F05](technical-backlog.md#f05) | 01–06 P02 · 07–08 P07 |
+| [F06](technical-backlog.md#f06) | 01–12 P07 |
+| [E01](technical-backlog.md#e01) | 01–05 P04 |
+| [E02](technical-backlog.md#e02) | 01–03 P03 |
+| [E03](technical-backlog.md#e03) | 01–04 P03 |
+| [E04](technical-backlog.md#e04) | 01–04 P03 |
+| [E05](technical-backlog.md#e05) | 01–03 P04 |
+| [E06](technical-backlog.md#e06) | 01 P03 |
+| [F08](technical-backlog.md#f08) | 01–03 P01 · 04–09 P06 · 10 P09 |
+| [F09](technical-backlog.md#f09) | 01–06,10 P08 · 07–09 P09 |
+| [F10](technical-backlog.md#f10) | 01–08 P10 |
+| [F11](technical-backlog.md#f11) | 01,05,07 P02 · 02–04,06 P09 · 08 P11 |
+| [F12](technical-backlog.md#f12) | 01 P05 · 02–06 P11 · 07–10 P12 |
+| [R00](technical-backlog.md#r00) | 01–07 P12 |

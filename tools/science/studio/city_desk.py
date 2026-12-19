@@ -104,6 +104,9 @@ class CityDesk:
 
     def request(self, q, workspace):
         op = q.get('op')
+        if op=='buyer-impact':
+            from buyer_impact import impact
+            return impact(self,q)
         if op=='list':
             fields(q,'op')
             return dict(recent=self.index())
@@ -183,6 +186,12 @@ class CityDesk:
         book = self.current(key,rev)
         v = book['current']
         common = 'op id revision'
+        if op=='connect-plant':
+            fields(q,common)
+            need(not any(k in v for k in ('routing','flow','tail','plant')), 'conflict')
+            template=adapter(op='plant-example',id=new_id())
+            merged=dict(snapshot(v),**{k:template[k] for k in ('routing','flow','tail','plant')})
+            return self.stage(adapter(op='restore',revision=rev+1,**merged), (key,rev))
         if op=='edit':
             fields(q,common+' fields note')
             return self.stage(adapter(op=op,**snapshot(v),fields=q['fields'],note=q['note']), (key,rev))

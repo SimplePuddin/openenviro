@@ -1,14 +1,14 @@
 {
   "schemaVersion": 1,
   "acceptedBaseline": {
-    "commit": "fa1244bf6f9135e62eeee7a5ea39553862783d5adbd30bc1049b23e5f79b354f",
-    "tree": "975e60f6c7eae97a0ddc9e62015ce6c1ab561f3d6bf0fc7cfcb078857851323c",
-    "sourceCount": 1263,
+    "commit": "a05168fbbbdb37dcbac86c7a0d4ab1095eb9a67107a660a05468745a125b7052",
+    "tree": "f6f554eb20a4d3aec920aa86eae8f254c45bebe288e5257d87464773f9a74cf7",
+    "sourceCount": 1275,
     "nativeStatus": "DEPLOYED_VERIFIED",
-    "sourceZipSha256": "c9ad506c307623178ad4987a0e099330b0c510dd6e71228b4445d11719b5881f",
+    "sourceZipSha256": "59256171ca404bb8a0ce7066b50c839f707d99b53b790a76786e7c2fe03167c2",
     "ciRuns": {
-      "web": 50239517840,
-      "sdk": 50239517919
+      "web": 50421200584,
+      "sdk": 50421200642
     },
     "typescriptTests": 4033,
     "pythonTests": 448,
@@ -16,18 +16,18 @@
     "connectTools": 27,
     "shell": "cb1af128c2e09347d9a8216bd84c999c",
     "sourceZipScope": "CI_DEVELOPMENT_HANDOFF",
-    "sourceArtifactId": 17201187368,
+    "sourceArtifactId": 17282091140,
     "nativeReceiptPublished": true
   },
   "increment": {
-    "name": "PR42R / OE-210 compost conversion, storage and buyer limits",
+    "name": "PR42S / OE-210 integrated city and compost buyer workspace",
     "status": "CANDIDATE_UNTIL_EXACT_COMMIT_EVIDENCE",
     "scope": [
-      "Follow the accepted secondary receiver through wet and dry conversion, oxygen and air estimates, windrow area and the existing electricity allowance.",
-      "Reconcile buyer eligibility, stock, overflow, disposal, water and cost. Restore OE-CITY/1 through /5. Independently replay both new ledgers and the combined offline report.",
-      "Require 251 Studio tests, 111 browser tasks, 180 layout observations and 42 screenshots. Native and hosted acceptance, live bytes and backup require fresh evidence."
+      "Compare applied city revisions in the PWA. Pair the exact local build with Studio and approve a city and a separate synthetic facility template without moving files by hand.",
+      "Trace buyer withdrawal through storage, disposal, reserve and costs. Reconcile both scenarios for every year and support approval, undo, redo and recovery with the existing project owner.",
+      "Keep all previous checks. Require bridge lifecycle tests, a matched local module, both new browser flows and independent accounting. Windows, hosted CI, live bytes, synchronization and backup require fresh evidence."
     ],
-    "next": "After acceptance, evaluate an alternative digestion pathway with a separate gas and digestate ledger. Require declared inputs and exclusive ownership of feed, energy and revenue."
+    "next": "PR42T scientific methods and references. Verify the official LandGEM workbook independently before changing equations. Preserve compatibility and report unresolved evidence."
   },
   "scientific": {
     "reference": "OPEN_REFERENCE_DISCREPANCY",
