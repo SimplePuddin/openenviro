@@ -66,6 +66,80 @@ def verify_thermal_transport(lines):
     need(selections[1]['selection']['sha256']!=downloads[0]['sha256'], 'Corrupt thermal input must be byte-distinct')
 
 
+def verify_project_transport(lines):
+    """Match downloads and selections in order, including the original after offline reload."""
+    transfers = []
+    for line in lines:
+        for kind in ('DOWNLOAD', 'SELECTION'):
+            prefix = 'PROJECT '+kind+' RECEIPT:'
+            if line.startswith(prefix):
+                need(line.startswith(prefix+' '), 'Malformed project receipt')
+                row = json.loads(line[len(prefix)+1:], object_pairs_hook=unique_object)
+                need(isinstance(row, dict), 'Project receipt is not an object')
+                transfers.append((kind, row))
+    positions = iter(transfers)
+    guids, originals = set(), {}
+    archive = 'openenviro-project.openenviro'
+
+    def take(kind, phase):
+        actual, item = next(positions, (None, None))
+        need(actual == kind and item.get('phase') == phase, 'Missing or reordered project transfer '+phase)
+        need(type(item.get('bytes')) is int and item['bytes'] > 0 and isinstance(item.get('sha256'), str)
+             and re.fullmatch('[0-9a-f]{64}', item['sha256']), 'Invalid project byte record')
+        return item
+
+    def download(phase):
+        item = take('DOWNLOAD', phase)
+        need(set(item) == {'phase','guid','filename','state','received','total','bytes','sha256'}
+             and item['filename'] == archive and item['state'] == 'completed' and item['bytes'] > 22
+             and type(item['received']) is int and item['received'] == item['bytes']
+             and type(item['total']) is int and item['total'] in (0, item['bytes']), 'Incomplete project download')
+        guid = item['guid']
+        need(isinstance(guid, str) and guid and guid not in guids, 'Missing or repeated project GUID')
+        guids.add(guid)
+        originals[phase] = (item['bytes'], item['sha256'])
+
+    def select(name, source=None):
+        item = take('SELECTION', name)
+        need(set(item) == {'phase','attempts','bytes','sha256'}, 'Malformed project selection')
+        attempts = item['attempts']
+        need(isinstance(attempts, list) and 1 <= len(attempts) <= 3, 'Missing or excessive project probes')
+        for probe in attempts[:-1]:
+            need(isinstance(probe, dict) and probe.get('ok') is False and probe == {'ok':False,'error':'NotReadableError'},
+                 'Only an unreadable project probe may be repeated')
+        last = attempts[-1]
+        need(isinstance(last, dict) and last.get('ok') is True and type(last.get('bytes')) is int
+             and last == {'ok':True,'bytes':item['bytes'],'sha256':item['sha256']}, 'Project probe byte mismatch')
+        signature = (item['bytes'], item['sha256'])
+        if source:
+            need(signature == originals[source], 'Wrong original project selected')
+        return signature
+
+    download('oe-pr37e-base')
+    proposal = select('change.oeproposal')
+    need(select('change.oeproposal') == proposal, 'Proposal changed before approval')
+    download('oe-pr37e-applied')
+    need(select('change.oeproposal') == proposal, 'Proposal changed before stale check')
+    download('oe-pr36b-precision')
+    select('legacy-lost.openenviro')
+    download('oe-pr06-missing')
+    select(archive, 'oe-pr06-missing')
+    download('oe-pr06-completed')
+    select(archive, 'oe-pr36b-precision')
+    download('oe-pr06-online')
+    select(archive, 'oe-pr06-online')
+    false = select('false-results.openenviro')
+    future = select('future.openenviro')
+    need(len({false, future, originals['oe-pr06-online']}) == 3, 'Indistinct archive rejection fixtures')
+    select(archive, 'oe-pr06-online')
+    download('oe-pr06-imported')
+    select(archive, 'oe-pr06-online')
+    download('oe-pr06-offline-resume')
+    select(archive, 'oe-pr06-online')
+    download('oe-pr06-offline-applied')
+    need(next(positions, None) is None, 'Extra project transfer')
+
+
 def verify_browser_gate_log(log, *, expected_shell=None, max_lanes=3, max_seconds=None):
     from evidence import browser_count
     need(type(max_lanes) is int and 1 <= max_lanes <= 3, 'Invalid browser lane limit')
@@ -73,6 +147,7 @@ def verify_browser_gate_log(log, *, expected_shell=None, max_lanes=3, max_second
     lines = log.replace('\r\n', '\n').split('\n')
     need(not any('ACCESSIBILITY AUDIT WARNING:' in line for line in lines), 'Browser warning outside summary')
     verify_thermal_transport(lines)
+    verify_project_transport(lines)
     records = [line[6:] for line in lines if line.startswith('PASS: ')]
     need(len(records) == len(set(records)) == 248 and name_digest(records) == IDENTITY, 'Browser identity inventory differs')
     prefix = 'BROWSER LANE RECEIPT: '

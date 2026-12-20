@@ -64,3 +64,9 @@
   #investment #ra-answer :is(th,td):nth-child(2) {text-align:left}
 }
 @media print {#investment #report-assistant {display:none}}
+
+#report-assistant #ra-limits {margin-top:14px;padding:12px;background:var(--iv-soft);border-radius:8px}
+#ra-limits .ra-tools {align-items:end;gap:12px}
+#ra-limits label {display:grid;gap:6px;flex:1 1 12rem;min-width:0}
+#investment #ra-limits :is(input,select) {margin:0;width:100%;min-width:0;min-height:44px}
+#ra-answer td {overflow-wrap:anywhere}

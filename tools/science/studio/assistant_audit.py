@@ -319,11 +319,13 @@ def audit():
         edge[name+'GapEUR'] = rated['gapEUR']
     need(edge == dict(tieGapEUR=0, singleGapEUR=None), 'Zero and absent margin confused')
     evidence['X17'] = edge
+    from capacity_checks import check_limits
+    capacity = check_limits(desk, dict(base, settings=PRESET.copy()))
 
     unchanged()
     need(set(evidence) == set(CHECKS), 'Incomplete assistant checks')
     return dict(schemaVersion=1, scope='REPORT_ASSISTANT', status='PASS', cases=len(CHECKS),
-                checks=CHECKS, signature=original['signature'], evidence=evidence, externalAcceptance='NOT_ASSERTED')
+                checks=CHECKS, capacity=capacity, signature=original['signature'], evidence=evidence, externalAcceptance='NOT_ASSERTED')
 
 
 if __name__ == '__main__':

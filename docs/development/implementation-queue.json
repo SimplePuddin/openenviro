@@ -1,6 +1,6 @@
 {
   "schemaVersion": 1,
-  "reviewScope": "PR42X_CANDIDATE_SOURCE",
+  "reviewScope": "PR42Y_CANDIDATE_SOURCE",
   "items": [
     {
       "id": "OE-100",
@@ -110,13 +110,23 @@
     },
     {
       "id": "OE-260",
-      "status": "CANDIDATE",
+      "status": "DEPLOYED_VERIFIED",
       "dependsOn": [
         "OE-250"
       ],
-      "scope": "PR42X. Explain a municipal investment decision, follow its sources and review a price change inside the local investment editor. See PR42X_ASSISTANT.md.",
+      "scope": "PR42X FIX1 deployed. Explain a municipal investment decision, follow its sources and review a price change inside the local investment editor. See PR42X_ASSISTANT.md.",
       "findings": [],
       "acceptance": "Retain the existing 17 assistant cases and all earlier release gates. Require 10 local grammar cases, 13 independent audit cases, explicit copy-bound consent and 12 assistant browser tasks across nine layouts. Verify the exact draft history, city bytes and late responses. Keep unchanged public assets, native evidence, exact CI and live acceptance."
+    },
+    {
+      "id": "OE-270",
+      "status": "CANDIDATE",
+      "dependsOn": [
+        "OE-260"
+      ],
+      "scope": "PR42Y. Diagnose the first operating limits and compare a single capacity change in the local assistant. See PR42Y_LIMITS.md.",
+      "findings": [],
+      "acceptance": "Preserve prior gates. Verify equality, exclusions, tied constraints, unit ambiguity, immutable city bytes and mixed draft history. Require fresh assistant evidence, exact native and CI receipts, live assets, local sync and private backup."
     }
   ]
 }

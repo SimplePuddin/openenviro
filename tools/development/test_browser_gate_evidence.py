@@ -22,9 +22,44 @@ def thermal_receipts():
     return [('THERMAL DOWNLOAD RECEIPT: ',a),('THERMAL SELECTION RECEIPT: ',sel('valid',100,'a'*64,None,None)),('THERMAL SELECTION RECEIPT: ',sel('corrupt',100,'c'*64,'Replay numerical mismatch: /mass/inputKgPerDay','READY')),('THERMAL DOWNLOAD RECEIPT: ',b)]
 
 
-def log(r=None,names=None,thermal=None):
+def project_receipts():
+    result = []
+    def download(phase, index):
+        result.append(('PROJECT DOWNLOAD RECEIPT: ',
+                       dict(phase='oe-'+phase, guid='g'+str(index), filename='openenviro-project.openenviro',
+                            state='completed', received=100, total=100, bytes=100, sha256=f'{index:064x}')))
+    def select(index, name='openenviro-project.openenviro'):
+        stamp = f'{index:064x}'
+        result.append(('PROJECT SELECTION RECEIPT: ',
+                       dict(phase=name, bytes=100, sha256=stamp, attempts=[dict(ok=True, bytes=100, sha256=stamp)])))
+    download('pr37e-base', 1)
+    select(10, 'change.oeproposal')
+    select(10, 'change.oeproposal')
+    download('pr37e-applied', 2)
+    select(10, 'change.oeproposal')
+    download('pr36b-precision', 3)
+    select(11, 'legacy-lost.openenviro')
+    download('pr06-missing', 4)
+    select(4)
+    download('pr06-completed', 5)
+    select(3)
+    download('pr06-online', 6)
+    select(6)
+    select(12, 'false-results.openenviro')
+    select(13, 'future.openenviro')
+    select(6)
+    download('pr06-imported', 7)
+    select(6)
+    download('pr06-offline-resume', 8)
+    select(6)
+    download('pr06-offline-applied', 9)
+    return result
+
+
+def log(r=None,names=None,thermal=None,project=None):
+    project=project_receipts() if project is None else project
     thermal=thermal_receipts() if thermal is None else thermal
-    return '\n'.join([prefix+json.dumps(row) for prefix,row in thermal]+['PASS: '+name for name in (NAMES if names is None else names)]+['BROWSER LANE RECEIPT: '+json.dumps(receipt() if r is None else r),'OPENENVIRO BROWSER GATE PASS: 248 checks; 0 responsive audit warning(s).',''])
+    return '\n'.join([prefix+json.dumps(row) for prefix,row in thermal+project]+['PASS: '+name for name in (NAMES if names is None else names)]+['BROWSER LANE RECEIPT: '+json.dumps(receipt() if r is None else r),'OPENENVIRO BROWSER GATE PASS: 248 checks; 0 responsive audit warning(s).',''])
 
 
 class TestBrowserEvidence(unittest.TestCase):
@@ -63,5 +98,29 @@ class TestBrowserEvidence(unittest.TestCase):
         with self.assertRaises(ValueError):verify_browser_gate_log(log(thermal=changed))
         changed[1][1]['selection']['attempts'][0]['error']='NotReadableError'
         self.assertEqual(verify_browser_gate_log(log(thermal=changed)),receipt())
+
+    def test_project_transport_requires_every_transfer_in_order(self):
+        p=project_receipts()
+        for invalid in (p[:-1], p+[p[0]], [], p[:7]+p[8:9]+p[7:8]+p[9:]):
+            with self.assertRaises(ValueError):verify_browser_gate_log(log(project=invalid))
+        for i,key,value in [(7,'received',101),(7,'state','inProgress'),(7,'guid','g1'),(8,'sha256','0'*64)]:
+            q=copy.deepcopy(p)
+            q[i][1][key]=value
+            with self.assertRaises(ValueError):verify_browser_gate_log(log(project=q))
+
+    def test_project_browser_probes_are_bounded_and_source_specific(self):
+        rows=project_receipts()
+        attempts=rows[8][1]['attempts']
+        attempts.insert(0,dict(ok=False,error='NotReadableError'))
+        self.assertEqual(verify_browser_gate_log(log(project=rows)),receipt())
+        attempts[0]['error']='SecurityError'
+        with self.assertRaises(ValueError):verify_browser_gate_log(log(project=rows))
+        attempts[0]['error']='NotReadableError'
+        attempts[:0]=[attempts[0]]*2
+        with self.assertRaises(ValueError):verify_browser_gate_log(log(project=rows))
+        for i in (8,19):
+            rows=project_receipts()
+            rows[i]=rows[10]
+            with self.assertRaises(ValueError):verify_browser_gate_log(log(project=rows))
 
 if __name__=='__main__':unittest.main()

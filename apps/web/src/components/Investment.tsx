@@ -7,8 +7,10 @@ import Municipal, { type MunicipalApi } from './Municipal'
 import './investment.css'
 
 type Props = { data: SplitSite; lang: SplitLanguage; calculate: CalculateInvestment; municipal: MunicipalApi }
-type PriceTrail = { past: string[]; future: string[] }
-type Change = { stress: string; trail: PriceTrail; answer?: Answer }
+type Edit = { field: InvestmentField; value: string }
+type Trail = { past: Edit[]; future: Edit[]; last?: InvestmentField }
+type Labels = Record<InvestmentField, [string, string]>
+type Change = Edit & { trail: Trail; answer?: Answer }
 type Mode = 'empty' | 'preset' | 'edited' | 'file' | 'verified'
 type Row = [string, number, string?]
 const words = (lang: SplitLanguage) => (en: string, tr: string, de: string) => ({ en, tr, de })[lang]
@@ -26,8 +28,8 @@ export default function Investment({ data, lang, calculate, municipal }: Props) 
   const t = words(lang)
   const [raw, edit] = useState<Partial<InvestmentSettings>>({})
   const [mode, origin] = useState<Mode>('empty')
-  // Only export-price assumptions, scoped to this calculated draft. No saved studies or chat.
-  const [trail, remember] = useState<PriceTrail>({ past: [], future: [] })
+  // Only individual reviewed assumptions, scoped to this calculated draft. No saved studies or chat.
+  const [trail, remember] = useState<Trail>({ past: [], future: [] })
   const [checked, validate] = useState(false)
   const [busy, wait] = useState(false)
   const [report, show] = useState<InvestmentReport>()
@@ -39,7 +41,7 @@ export default function Investment({ data, lang, calculate, municipal }: Props) 
   const parsed = Object.fromEntries(keys.map(k => [k, parseSetting(k, raw[k] ?? '', bounds[k])]))
   const ready = keys.filter(k => parsed[k] !== null).length
   const annual = t('t/year', 't/yıl', 't/Jahr')
-  const labels: Record<InvestmentField, [string, string]> = {
+  const labels: Labels = {
     horizon: [t('Study length', 'İnceleme süresi', 'Zeitraum'), t('years', 'yıl', 'Jahre')],
     rate: [t('Real discount rate', 'Reel iskonto oranı', 'Realer Diskontsatz'), '%'],
     budget: [t('Investment budget', 'Yatırım bütçesi', 'Investitionsbudget'), '€'],
@@ -139,9 +141,9 @@ export default function Investment({ data, lang, calculate, municipal }: Props) 
     try {
       const settings = { ...parsed } as InvestmentSettings
       if (change) {
-        if (!report || parseSetting('stress', change.stress, 100) !== change.stress ||
+        if (!report || parseSetting(change.field, change.value, bounds[change.field]) !== change.value ||
           keys.some(k => report.settings[k] !== settings[k])) throw Error('conflict')
-        settings.stress = change.stress
+        settings[change.field] = change.value
       }
       const result = change?.answer ? await municipal.confirm(change.answer) : await calculate(settings)
       if (task !== pending.current) return
@@ -153,9 +155,9 @@ export default function Investment({ data, lang, calculate, municipal }: Props) 
       if (change) {
         if (result.recovery !== report?.recovery) throw Error('conflict')
         // Commit atomically only after the original solver returns the requested context.
-        edit({ ...raw, stress: change.stress })
+        edit({ ...raw, [change.field]: change.value })
         origin('edited')
-        remember(change.trail)
+        remember({ ...change.trail, last: change.field })
       }
       show(result)
     } catch (reason) {
@@ -255,13 +257,13 @@ export default function Investment({ data, lang, calculate, municipal }: Props) 
       </div>
       {error && <div id="invest-error" role="alert">{errors[error] ?? t('Calculation failed. Check the project and settings.', 'Hesaplanamadı. Projeyi ve ayarları kontrol et.', 'Berechnung fehlgeschlagen. Projekt und Eingaben prüfen.')}</div>}
     </form>
-    {report && <Results lang={lang} report={report} focus={restoredFocus} municipal={municipal} trail={trail} change={run} busy={busy}/>}
+    {report && <Results labels={labels} lang={lang} report={report} focus={restoredFocus} municipal={municipal} trail={trail} change={run} busy={busy}/>}
   </section>
 }
 
-function Results({ report, lang, focus, municipal, change, trail, busy }: {
+function Results({ labels, report, lang, focus, municipal, change, trail, busy }: {
   report: InvestmentReport; lang: SplitLanguage; focus?: number; municipal: MunicipalApi
-  change: (c: Change) => void; trail: PriceTrail; busy: boolean
+  labels: Labels; change: (c: Change) => void; trail: Trail; busy: boolean
 }) {
   const { winners, plans, firstYear, endYear, lastYear } = report
   const t = words(lang)
@@ -273,9 +275,11 @@ function Results({ report, lang, focus, municipal, change, trail, busy }: {
     region.current?.scrollIntoView({ block: 'start' })
   }, [])
   const { past, future } = trail
-  const { stress } = report.settings
+  const { settings } = report
+  const context = JSON.stringify(settings)
+  const current = (field: InvestmentField) => ({ field, value: settings[field] })
   const previous = past.at(-1)
-  const nextCut = future.at(-1)
+  const nextEdit = future.at(-1)
   function jump(target: number, when?: number) {
     choose(target)
     if (when != null) move(when)
@@ -387,19 +391,21 @@ function Results({ report, lang, focus, municipal, change, trail, busy }: {
     <p>{t('Real EUR', 'Sabit avro', 'Reale Euro')} {firstYear} · {t('Present costs include the investment. Bars compare worst extra costs from zero. Exclusions show the first breach and excess for each limit.',
       'Bugünkü maliyetlere yatırım dahildir. Çubuklar en yüksek ek maliyetleri sıfırdan başlayarak karşılaştırır. Elenenlerde her sınırın ilk aşımı ve miktarı gösterilir.',
       'Barwerte enthalten die Investition. Balken vergleichen maximale Mehrkosten ab null. Ausschlüsse nennen die erste Überschreitung je Grenze und ihren Umfang.')}</p>
-    <ReportAssistant key={[stress, share, year].join('/')} report={report} lang={lang} focus={share} year={year}
+    <ReportAssistant key={[context, share, year].join('/')} labels={labels} last={trail.last} report={report} lang={lang} focus={share} year={year}
       busy={busy} jump={jump} ask={question => municipal.ask(report, share, year, lang, question)}
       apply={answer => {
         const { context: c, preview } = answer
         if (preview && share === c.focus && year === c.year && c.lang === lang) {
-          change({ stress: preview.stress, answer, trail: { past: [...past.slice(-19), stress], future: [] } })
+          const update = 'stress' in preview ? { field: 'stress' as const, value: preview.stress } : preview
+          change({ field: update.field, value: update.value, answer,
+            trail: { past: [...past.slice(-19), current(update.field)], future: [] } })
         }
       }}
-      undo={previous === undefined ? undefined : () => change({ stress: previous,
-        trail: { past: past.slice(0, -1), future: [...future, stress] } })}
-      redo={nextCut === undefined ? undefined : () => change({ stress: nextCut,
-        trail: { past: [...past, stress], future: future.slice(0, -1) } })}/>
-    <Municipal key={share + lang + stress} focus={share} report={report} lang={lang} api={municipal}/>
+      undo={previous === undefined ? undefined : () => change({ ...previous,
+        trail: { past: past.slice(0, -1), future: [...future, current(previous.field)] } })}
+      redo={nextEdit === undefined ? undefined : () => change({ ...nextEdit,
+        trail: { past: [...past, current(nextEdit.field)], future: future.slice(0, -1) } })}/>
+    <Municipal key={share + lang + context} focus={share} report={report} lang={lang} api={municipal}/>
     <details>
       <summary>{total} · {period}</summary>
       <div className="iv-scroll" role="region" aria-label={total} tabIndex={0}>

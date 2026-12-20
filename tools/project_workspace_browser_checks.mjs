@@ -1,8 +1,9 @@
 /** PR06 actual shared-project files, explicit commits, revision history and cached use. */
 import assert from 'node:assert/strict'
 import {createHash,randomUUID} from 'node:crypto'
+import {downloadProject,pickProject} from './project_archive_transport.mjs'
 import {mkdir,readFile,writeFile} from 'node:fs/promises'
-import {join,resolve} from 'node:path'
+import {join,resolve,basename} from 'node:path'
 import {fileURLToPath} from 'node:url'
 import {encodeProjectArchive,inspectProjectArchive} from '../packages/core/src/projectArchive.ts'
 import {decodeProjectZip,encodeProjectZip,projectJsonBytes,readProjectJson,projectSha256} from '../packages/core/src/projectArchiveFormat.ts'
@@ -50,21 +51,24 @@ const active=cdp=>cdp.eval(`({name:document.querySelector('.oe-library-active st
 const project=cdp=>cdp.eval(`(()=>{const p=document.querySelector(${lit(root)});if(!p)return null;const preview=p.querySelector('[data-oe-project-preview]'),incoming=p.querySelector('[data-oe-project-import-preview]');return {revision:Number(p.getAttribute('data-oe-project-revision')??p.querySelector('[data-oe-project-revision]')?.getAttribute('data-oe-project-revision')),status:preview?.dataset.oeProjectPreview,dirty:p.dataset.oeProjectDirty,fields:Object.fromEntries([...p.querySelectorAll('[data-oe-project-field]')].map(e=>[e.dataset.oeProjectField,e.value])),sources:Object.fromEntries([...p.querySelectorAll('[data-oe-project-source]')].map(e=>[e.dataset.oeProjectSource,e.textContent.trim()])),results:Object.fromEntries([...p.querySelectorAll('[data-oe-project-result]')].map(e=>[e.dataset.oeProjectResult,Number(e.dataset.value)])),applyDisabled:p.querySelector('[data-oe-project-apply]')?.disabled,exportDisabled:p.querySelector('[data-oe-project-export]')?.disabled,error:p.querySelector('[data-oe-project-error]')?.textContent??null,incoming:incoming?{status:incoming.dataset.oeProjectImportPreview,integrity:incoming.dataset.integrity,resultStatus:incoming.dataset.resultStatus,liveStatus:incoming.dataset.liveStatus,id:incoming.dataset.projectId,revision:Number(incoming.dataset.projectRevision)}:null}})()`)
 const close=(a,b,label='number')=>assert.ok(Number.isFinite(a)&&Math.abs(a-b)<=1e-7+1e-10*Math.max(Math.abs(a),Math.abs(b)),`${label}: ${a} != ${b}`)
 const confirmClick=(cdp,selector,choice)=>cdp.eval(`(()=>{const old=window.confirm;try{window.confirm=()=>${choice};const e=document.querySelector(${lit(selector)});if(!e||e.disabled)throw Error('Unavailable PR06 confirm action');e.click();return true}finally{window.confirm=old}})()`)
+// The same approved online file is selected again after the offline reload.
+const originalDownloads=new Map()
 async function pick(cdp,path){
- await cdp.send('DOM.enable');const tree=await cdp.send('DOM.getDocument')
- const found=await cdp.send('DOM.querySelector',{nodeId:tree.root.nodeId,selector:'[data-oe-project-import-file]'})
- assert.ok(found.nodeId,'Real project file input');await cdp.send('DOM.setFileInputFiles',{nodeId:found.nodeId,files:[path]})
+ const original=originalDownloads.get(path)
+ if(basename(path)===archiveFilename)
+  assert.ok(original,'Missing original project download')
+ await pickProject(cdp,path,original??await readFile(path))
 }
-async function downloads(cdp,dir){await mkdir(dir,{recursive:true});try{await cdp.send('Browser.setDownloadBehavior',{behavior:'allow',downloadPath:dir})}catch{await cdp.send('Page.setDownloadBehavior',{behavior:'allow',downloadPath:dir})}}
 async function open(cdp,until){
  if(!await cdp.eval(`!!document.querySelector(${lit(root)})?.getClientRects().length`))await click(cdp,'[data-oe-project-open]')
  await until(()=>cdp.eval(`document.querySelector(${lit(root)})?.dataset.oeProjectWorkspace==='READY'&&!!document.querySelector(${lit(root)})?.getClientRects().length`),'lazy shared project workspace ready')
 }
 async function waitProject(cdp,until,status='READY') {return until(async()=>{const p=await project(cdp);return p?.status===status?p:false},'shared project preview '+status)}
 async function downloaded(cdp,until,dir,expectedStatus='READY'){
- await downloads(cdp,dir);await click(cdp,'[data-oe-project-export]')
- const bytes=await until(async()=>{const b=await readFile(join(dir,archiveFilename));return b.length>22&&b.readUInt32LE(b.length-22)===0x06054b50?b:false},'actual .openenviro browser download')
- return {bytes,inspection:await verifyArchiveBytes(bytes,expectedStatus),path:join(dir,archiveFilename)}
+ const {bytes,path}=await downloadProject(cdp,dir,()=>click(cdp,'[data-oe-project-export]'))
+ const inspection=await verifyArchiveBytes(bytes,expectedStatus)
+ originalDownloads.set(path,Buffer.from(bytes))
+ return {bytes,inspection,path}
 }
 
 /** Independent digest verification over the exact downloaded UTF-8 member bytes. */
@@ -107,7 +111,20 @@ function matchesSummary(actual,document){const expected=independentSharedSummary
 const withoutCheckpoint=raw=>Object.fromEntries(Object.entries(JSON.parse(raw)).filter(([key])=>key!==checkpointKey))
 async function edit(cdp,setInput,until,key,text){const id=['title','city','country'].includes(key)?'oe-project-identity-'+key:'oe-project-'+key;await setInput(id,text);await until(async()=>await value(cdp,id)===text,'project draft '+key+' = '+text)}
 async function shut(cdp,until){await click(cdp,'[data-oe-project-close]');await until(()=>cdp.eval(`!document.querySelector(${lit(root)})?.getClientRects().length`),'project workspace closed')}
-async function incoming(cdp,until){return until(async()=>{const p=await project(cdp);return p?.incoming?.integrity==='CHECKED'&&p.incoming.resultStatus==='REPRODUCED'?p.incoming:false},'archive file independently inspected')}
+async function incoming(cdp,until){
+ let last
+ try{
+  const state=await until(async()=>{
+   const p=await project(cdp)
+   last={error:p?.error,integrity:p?.incoming?.integrity,result:p?.incoming?.resultStatus}
+   return p?.error||(p?.incoming?.integrity==='CHECKED'&&p.incoming.resultStatus==='REPRODUCED')?p:false
+  },'archive file independently inspected')
+  assert.equal(state.error,null,'Editor rejected the selected archive')
+  return state.incoming
+ }catch(error){
+  throw Error(error.message+' · project import '+JSON.stringify(last),{cause:error})
+ }
+}
 async function checkIncomingParameters(cdp,document){
  await cdp.eval(`(()=>{const d=document.querySelector('[data-oe-project-import-details]');if(!d)throw Error('Missing incoming parameter review');d.open=true;return true})()`)
  const rows=await cdp.eval(`([...document.querySelectorAll('[data-oe-project-import-parameter]')].map(e=>({key:e.dataset.oeProjectImportParameter,value:e.dataset.value==='null'?null:Number(e.dataset.value),source:e.dataset.source,label:e.querySelector('dt')?.textContent,valueText:e.querySelector('dd')?.textContent})))`)
