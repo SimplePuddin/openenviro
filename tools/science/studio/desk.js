@@ -751,7 +751,35 @@ function splitView(){
   };
   if(!slot){slot=ui('div','');rendering=invest?detached.mountInvestment(slot):detached.mountSplit(slot);}
   wrap.append(row(back,save,print),title(d.title),slot);root.append(wrap);
-  rendering.render(d,lang,calculate);
+  if(!invest){rendering.render(d,lang,calculate);return;}
+  const project={id:d.id,revision:d.revision,basis:d.basis};
+  const check=()=>{
+    if(page!==study||impact!==d||current()?.doc.id!==d.id||current()?.doc.revision!==d.revision)
+      throw Error('conflict');
+  };
+  rendering.render(d,lang,calculate,{
+    async save(settings,focus,language,kind,consent){
+      check();
+      const query={...project,settings,focus,lang:language};
+      const result=await api('municipal-download',{query,kind,consent},true);
+      check();
+      if(!result.size||result.size>24*1024*1024)throw Error('package');
+      return result;
+    },
+    async read(file){
+      if(!file.size||file.size>24*1024*1024)throw Error('package');
+      const bytes=new Uint8Array(await file.arrayBuffer());
+      // A multiple of three permits concatenating independent base64 blocks.
+      const parts=[];
+      for(let i=0;i<bytes.length;i+=24576)parts.push(btoa(String.fromCharCode(...bytes.subarray(i,i+24576))));
+      check();
+      const r=await api('municipal-restore',{project,archive:parts.join('')});
+      check();
+      if(r.id!==d.id||r.revision!==d.revision||r.basis!==d.basis||![0,25,50,75,100].includes(r.focus)||
+         !/^[a-f0-9]{64}$/.test(r.signature))throw Error('package');
+      return r;
+    }
+  });
 }
 function impactView(){
   const d=impact,wrap=ui('div','desk-compare');

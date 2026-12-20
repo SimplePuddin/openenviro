@@ -1,6 +1,6 @@
 {
   "schemaVersion": 1,
-  "reviewScope": "PR42V_CANDIDATE_SOURCE",
+  "reviewScope": "PR42W_CANDIDATE_SOURCE",
   "items": [
     {
       "id": "OE-100",
@@ -90,13 +90,23 @@
     },
     {
       "id": "OE-240",
-      "status": "CANDIDATE",
+      "status": "DEPLOYED_VERIFIED",
       "dependsOn": [
         "OE-230"
       ],
-      "scope": "PR42V. Rank five fixed organic feed splits by present net cost, export price stress and worst regret. Trace rejected plans to physical limits, years and the capital budget.",
+      "scope": "PR42V deployed. Rank five fixed organic feed splits by present net cost, export price stress and worst regret. Trace rejected plans to physical limits, years and the capital budget.",
       "findings": [],
       "acceptance": "Twelve independent replay cases, all five alternatives, a ranking reversal, zero discount, outlet limits, no feasible plan, capacity and budget edges, real browser downloads, restored project, three locales, unchanged public bytes and all prior gates. Require exact native, CI and deployment evidence."
+    },
+    {
+      "id": "OE-250",
+      "status": "CANDIDATE",
+      "dependsOn": [
+        "OE-240"
+      ],
+      "scope": "PR42W. Export the five-plan study with a selected annual ledger, uncertainty around the export-price cut, limitations and verifiable local replay.",
+      "findings": [],
+      "acceptance": "Twelve independent municipal cases and twelve browser tasks. Reconcile all plans, annual values, process flows and price changes. Verify HTML, print, XLSX, CSV and private ZIP recovery with matching project inputs. Reject changed evidence. Retain all earlier gates and require native, CI and deployment evidence."
     }
   ]
 }

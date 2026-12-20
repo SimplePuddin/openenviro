@@ -2,6 +2,7 @@
 // approved book, tickets, recovery bytes and transaction boundaries.
 import {createRoot} from 'react-dom/client'
 import BuyerImpact from './components/BuyerImpact'
+import type { MunicipalApi } from './components/Municipal'
 import Investment from './components/Investment'
 import type { CalculateInvestment } from './investmentContract'
 import FeedSplit from './components/FeedSplit'
@@ -31,8 +32,8 @@ export function mountSplit(node: HTMLElement) {
 export function mountInvestment(node: HTMLElement) {
   const root = createRoot(node)
   return {
-    render(data: SplitSite, lang: SplitLanguage, calculate: CalculateInvestment) {
-      root.render(<Investment key={[data.id, data.revision, data.basis].join('/')} data={data} lang={lang} calculate={calculate} />)
+    render(data: SplitSite, lang: SplitLanguage, calculate: CalculateInvestment, municipal: MunicipalApi) {
+      root.render(<Investment municipal={municipal} key={[data.id, data.revision, data.basis].join('/')} data={data} lang={lang} calculate={calculate} />)
     },
     dispose() { root.unmount() },
   }

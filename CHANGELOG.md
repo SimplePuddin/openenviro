@@ -2,7 +2,12 @@
 
 ## Unreleased
 
-### PR42V source candidate
+### PR42W source candidate
+
+- [Prepare a municipal investment report](docs/development/PR42W_MUNICIPAL.md) in the local Scientific Studio. Compare five plans and inspect a selected share in Turkish, English or German. Follow annual mass, energy and cost, the export price and reasons for rejection.
+- Print the standalone HTML report or export annual CSV and an Excel workbook. With consent, save a private ZIP and verify its contents by recomputing the study on a separate copy.
+
+### PR42V accepted
 
 - [Screen five investments](docs/development/PR42V_INVESTMENT.md) on one approved intake in the local Studio. Review annual amounts and discounted costs under two export prices. Inspect the first year and size of each capacity shortfall.
 - Compare the worst loss relative to the best feasible option in each market. Restore only matching settings and recalculate from the active city. Preserve the earlier studies and public offline assets.

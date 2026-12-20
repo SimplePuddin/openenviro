@@ -119,6 +119,12 @@ def _rank(plans):
 
 
 def evaluate(desk, q):
+    return solve(desk, q)[0]
+
+
+def solve(desk, q, focus=None):
+    """Expose the matching annual ledger to read-only reports in the same solve."""
+    ledger = None
     fields(q, 'op id revision basis settings')
     book = desk.current(q['id'], q['revision'])
     view = book['current']
@@ -141,6 +147,8 @@ def evaluate(desk, q):
             rows = [_annual(y, y['generated']*val(gate['share'])/100, b, p, a, cfg)
                     for y, b, p, a in zip(feed, base, compost, ad['years'], strict=True)]
             need([r['year'] for r in rows] == info['years'][:count], 'invalidFeed')
+            if share == focus:
+                ledger = rows
             plans.append(_screen(share, rows, terms))
         winners = _rank(plans)
     info.update(schema='oe-investment/1', scenario='SYNTHETIC_SCREENING', projectWritten=False,
@@ -157,4 +165,4 @@ def evaluate(desk, q):
                                  includes='PROCESS_WATER_HEAT_SIDE_TREATMENT_IN_PROCESS_RATE',
                                  excludes='UPSTREAM_FIXED_FLOWS_TAX_FINANCING_TERMINAL_CREDITS_AND_LCA',
                                  externalAcceptance='NOT_ASSERTED'))
-    return info
+    return info, ledger

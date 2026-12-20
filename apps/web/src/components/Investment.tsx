@@ -2,10 +2,11 @@ import { useEffect, useRef, useState } from 'react'
 import type { SplitLanguage, SplitSite } from '../splitContract'
 import type { CalculateInvestment, Criterion, InvestmentField, InvestmentReport, InvestmentSettings, Plan } from '../investmentContract'
 import { example, limits, loadSettings, parseSetting } from '../investmentContract'
+import Municipal, { type MunicipalApi } from './Municipal'
 import './investment.css'
 
-type Props = { data: SplitSite; lang: SplitLanguage; calculate: CalculateInvestment }
-type Mode = 'empty' | 'preset' | 'edited' | 'file'
+type Props = { data: SplitSite; lang: SplitLanguage; calculate: CalculateInvestment; municipal: MunicipalApi }
+type Mode = 'empty' | 'preset' | 'edited' | 'file' | 'verified'
 type Row = [string, number, string?]
 const words = (lang: SplitLanguage) => (en: string, tr: string, de: string) => ({ en, tr, de })[lang]
 const inputId = (key: InvestmentField) => 'invest-' + (key === 'stress' ? 'stressCut' : key)
@@ -18,7 +19,7 @@ function download(report: InvestmentReport) {
   setTimeout(() => URL.revokeObjectURL(link.href), 1000)
 }
 
-export default function Investment({ data, lang, calculate }: Props) {
+export default function Investment({ data, lang, calculate, municipal }: Props) {
   const t = words(lang)
   const [raw, edit] = useState<Partial<InvestmentSettings>>({})
   const [mode, origin] = useState<Mode>('empty')
@@ -27,6 +28,7 @@ export default function Investment({ data, lang, calculate }: Props) {
   const [report, show] = useState<InvestmentReport>()
   const [error, fail] = useState('')
   const pending = useRef(0)
+  const [restoredFocus, setFocus] = useState<number>()
   const bounds = limits(data)
   const keys = Object.keys(bounds) as InvestmentField[]
   const parsed = Object.fromEntries(keys.map(k => [k, parseSetting(k, raw[k] ?? '', bounds[k])]))
@@ -61,10 +63,12 @@ export default function Investment({ data, lang, calculate }: Props) {
     empty: t('Start with the synthetic example or fill in every field.', 'Sentetik örneği yükle veya tüm alanları doldur.', 'Synthetisches Beispiel laden oder alle Felder ausfüllen.'),
     preset: t('Synthetic assumptions loaded.', 'Sentetik varsayımlar yüklendi.', 'Synthetische Annahmen geladen.'),
     file: t('Settings restored. Calculate again.', 'Ayarlar alındı. Yeniden hesapla.', 'Einstellungen geladen. Neu berechnen.'),
+    verified: t('Package verified. Recalculate to view the selected plan.', 'Paket doğrulandı. Seçilen planı görmek için yeniden hesapla.', 'Paket geprüft. Zur Anzeige der Variante neu berechnen.'),
     edited: t('Draft changed. Recalculate.', 'Taslak değişti. Yeniden hesapla.', 'Entwurf geändert. Neu berechnen.'),
   }
   const errors: Record<string, string> = {
     input: t('Check the marked values. Use up to six decimals without grouping.', 'İşaretli değerleri kontrol et. Binlik ayırıcı kullanmadan en çok altı ondalık basamak gir.', 'Markierte Werte prüfen. Bis zu sechs Nachkommastellen ohne Tausendertrennzeichen.'),
+    package: t('This ZIP could not be reproduced. Check the original city and report version.', 'ZIP içeriği yeniden üretilemedi. Özgün şehri ve rapor sürümünü kontrol et.', 'ZIP nicht reproduzierbar. Ursprüngliche Stadt und Berichtsversion prüfen.'),
     record: t('Choose a valid investment report up to 4 MiB.', 'En çok 4 MiB boyutunda geçerli bir yatırım raporu seç.', 'Gültigen Investitionsbericht bis 4 MiB wählen.'),
     basis: t('Project inputs differ. Open the matching city first.', 'Proje girdileri farklı. Önce eşleşen şehri aç.', 'Projektdaten weichen ab. Zuerst das passende Projekt öffnen.'),
     conflict: t('Reopen the current project revision.', 'Güncel proje sürümünü yeniden aç.', 'Aktuellen Projektstand erneut öffnen.'),
@@ -80,22 +84,28 @@ export default function Investment({ data, lang, calculate }: Props) {
     return ++pending.current
   }
 
-  function fill(settings: InvestmentSettings, source: Mode) {
+  function fill(settings: InvestmentSettings, source: Mode, focus?: number) {
+    setFocus(focus)
     invalidate()
     edit(Object.fromEntries(keys.map(k => [k, lang === 'en' ? settings[k] : settings[k].replace('.', ',')])))
     origin(source)
     validate(false)
   }
 
-  async function restore(file: File) {
+  async function restore(file: File, archive = false) {
     const task = invalidate()
     wait(true)
     try {
+      if (archive) {
+        const saved = await municipal.read(file)
+        if (task === pending.current) fill(saved.settings, 'verified', saved.focus)
+        return
+      }
       const settings = await loadSettings(file, data)
       if (task === pending.current) fill(settings, 'file')
     } catch (reason) {
       if (task !== pending.current) return
-      fail(reason instanceof Error && reason.message === 'basis' ? 'basis' : 'record')
+      fail(reason instanceof Error && reason.message === 'basis' ? 'basis' : archive ? 'package' : 'record')
       wait(false)
     }
   }
@@ -138,6 +148,7 @@ export default function Investment({ data, lang, calculate }: Props) {
       <input id={id} name={k} autoComplete="off" type="text" required maxLength={32} inputMode={k === 'horizon' ? 'numeric' : 'decimal'}
         aria-invalid={invalid} aria-describedby={id + '-help'} value={raw[k] ?? ''} onChange={event => {
           invalidate()
+          setFocus(undefined)
           origin('edited')
           edit({ ...raw, [k]: event.currentTarget.value })
         }}/>
@@ -167,7 +178,17 @@ export default function Investment({ data, lang, calculate }: Props) {
             if (file) void restore(file)
           }}/>
         </label>
+        <label htmlFor="municipal-file">{t('Verify a report ZIP', 'Rapor ZIP’ini doğrula', 'Berichts-ZIP prüfen')}
+          <input type="file" id="municipal-file" accept=".zip,application/zip" aria-describedby="municipal-help" onChange={e => {
+            const file = e.currentTarget.files?.[0]
+            e.currentTarget.value = ''
+            if (file) void restore(file, true)
+          }}/>
+        </label>
       </div>
+      <small id="municipal-help">{t('Open the matching project.oecity first. ZIP files up to 24 MiB are checked locally. Only settings and the selected share transfer.',
+        'Önce eşleşen project.oecity dosyasını aç. En çok 24 MiB boyutundaki ZIP yerel olarak doğrulanır. Yalnız ayarlar ve seçilen pay alınır.',
+        'Zuerst die passende project.oecity öffnen. ZIP bis 24 MiB lokal prüfen. Nur Einstellungen und Anteil werden übernommen.')}</small>
       <small id="invest-file-help">{t('Only settings from matching project inputs can be reused.', 'Yalnız proje girdileri eşleşen raporların ayarları alınır.', 'Nur Einstellungen mit passenden Projektdaten werden übernommen.')}</small>
       <div className="iv-row" id="invest-source" role="status" data-mode={mode}>
         <span>{report ? t('Calculated', 'Hesaplandı', 'Berechnet') + ' · r' + data.revision : notes[mode]}</span>
@@ -199,14 +220,14 @@ export default function Investment({ data, lang, calculate }: Props) {
       </div>
       {error && <div id="invest-error" role="alert">{errors[error] ?? t('Calculation failed. Check the project and settings.', 'Hesaplanamadı. Projeyi ve ayarları kontrol et.', 'Berechnung fehlgeschlagen. Projekt und Eingaben prüfen.')}</div>}
     </form>
-    {report && <Results lang={lang} report={report}/>}
+    {report && <Results lang={lang} report={report} focus={restoredFocus} municipal={municipal}/>}
   </section>
 }
 
-function Results({ report, lang }: { report: InvestmentReport; lang: SplitLanguage }) {
+function Results({ report, lang, focus, municipal }: { report: InvestmentReport; lang: SplitLanguage; focus?: number; municipal: MunicipalApi }) {
   const { winners, plans, firstYear, endYear, lastYear } = report
   const t = words(lang)
-  const [share, choose] = useState(winners.regret ?? 0)
+  const [share, choose] = useState(focus ?? winners.regret ?? 0)
   const [year, move] = useState(firstYear)
   const region = useRef<HTMLDivElement>(null)
   useEffect(() => {
@@ -314,6 +335,7 @@ function Results({ report, lang }: { report: InvestmentReport; lang: SplitLangua
     <p>{t('Real EUR', 'Sabit avro', 'Reale Euro')} {firstYear} · {t('Present costs include the investment. Bars compare worst extra costs from zero. Exclusions show the first breach and excess for each limit.',
       'Bugünkü maliyetlere yatırım dahildir. Çubuklar en yüksek ek maliyetleri sıfırdan başlayarak karşılaştırır. Elenenlerde her sınırın ilk aşımı ve miktarı gösterilir.',
       'Barwerte enthalten die Investition. Balken vergleichen maximale Mehrkosten ab null. Ausschlüsse nennen die erste Überschreitung je Grenze und ihren Umfang.')}</p>
+    <Municipal key={share + lang} focus={share} report={report} lang={lang} api={municipal}/>
     <details>
       <summary>{total} · {period}</summary>
       <div className="iv-scroll" role="region" aria-label={total} tabIndex={0}>

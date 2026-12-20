@@ -16,11 +16,11 @@ OpenEnviro is a research and education platform for transparent environmental en
 
 ## Current baseline and direction
 
-[PR42U](https://github.com/SimplePuddin/openenviro/commit/7dc8aabe58636eaeb8e11a0cbab7dbd45a4f82e12b2dee0b2d1dd76649ae2271) is the accepted parent for PR42V. [CI/CD](https://github.com/SimplePuddin/openenviro/actions/runs/50518572699), [SDK Readiness](https://github.com/SimplePuddin/openenviro/actions/runs/50518572750) and the [native deployment receipt](https://github.com/SimplePuddin/openenviro/blob/validation/receipts/7dc8aabe58636eaeb8e11a0cbab7dbd45a4f82e12b2dee0b2d1dd76649ae2271.json) share this revision. Its [treatment comparison](docs/development/PR42U_FEED_SPLIT.md) allocates the same organic intake once.
+[PR42V](https://github.com/SimplePuddin/openenviro/commit/0370de397545be0ebbd74b6052145cc576d68ffc25cc1aab1dedd761bfdbd196) is the accepted parent for PR42W. [CI/CD](https://github.com/SimplePuddin/openenviro/actions/runs/50544850381), [SDK Readiness](https://github.com/SimplePuddin/openenviro/actions/runs/50544850363) and the [native deployment receipt](https://github.com/SimplePuddin/openenviro/blob/validation/receipts/0370de397545be0ebbd74b6052145cc576d68ffc25cc1aab1dedd761bfdbd196.json) share this revision. Its [investment study](docs/development/PR42V_INVESTMENT.md) compares cost and regret for five feasible or rejected options.
 
-**PR42V candidate.** [Compare investments](docs/development/PR42V_INVESTMENT.md) for five fixed shares on the same receiver calendar. Trace cost differences, methane releases, sold compost and disposal. Compare export prices and worst regret. A blocked plan receives no ranking.
+**PR42W candidate.** [Prepare a municipal report](docs/development/PR42W_MUNICIPAL.md) in the local Scientific Studio. Examine the decision margin, process flows, annual differences, equations and sources. Export printable HTML, Excel and CSV. Rebuild the outputs from an approved city and explicit assumptions on a private copy.
 
-**Next priorities.** PR42W consolidates reproducible municipal reporting and usability. Keep joint thermal routing, side-stream treatment, longer-term valuation, external review and LandGEM 3.02 open. The [APEX V2 capability register](docs/development/APEX_V2.md) maps these priorities to all twelve work packages, comparison objectives and later decisions. Design, accessibility, scientific evidence and capacity checks apply throughout.
+**Proposed next step.** Connect a local question and explanation view to actual report rows and show why a choice changes. Keep joint thermal routing, side-stream treatment, longer-term valuation, external review and LandGEM 3.02 open. The [APEX V2 capability register](docs/development/APEX_V2.md) maps these priorities to all twelve work packages, comparison objectives and later decisions. Design, accessibility, scientific evidence and capacity checks apply throughout.
 
 ## Development history
 

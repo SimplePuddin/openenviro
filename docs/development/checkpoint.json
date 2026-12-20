@@ -1,14 +1,14 @@
 {
   "schemaVersion": 1,
   "acceptedBaseline": {
-    "commit": "7dc8aabe58636eaeb8e11a0cbab7dbd45a4f82e12b2dee0b2d1dd76649ae2271",
-    "tree": "3d117b518a2920e8e66e693a078cfd02af8da280ee356e70c51b4170f73701bc",
-    "sourceCount": 1311,
+    "commit": "0370de397545be0ebbd74b6052145cc576d68ffc25cc1aab1dedd761bfdbd196",
+    "tree": "6b03e67802e3ad4d077cbfe19587d8057596a35c7331b799276b87350b0ce243",
+    "sourceCount": 1319,
     "nativeStatus": "DEPLOYED_VERIFIED",
-    "sourceZipSha256": "f901a6473cc14ce6be0b5a66c2213cd3a17d51b31c674c23a96ced29c82a18bd",
+    "sourceZipSha256": "2f7694b13d8866c7b2727abb17ad7bd8ab6c23cd559511ef539ede437f50e7cc",
     "ciRuns": {
-      "web": 50518572699,
-      "sdk": 50518572750
+      "web": 50544850381,
+      "sdk": 50544850363
     },
     "typescriptTests": 4033,
     "pythonTests": 448,
@@ -16,19 +16,19 @@
     "connectTools": 27,
     "shell": "f85ea79a4619a8fa4b3eaf54caed48a4",
     "sourceZipScope": "CI_DEVELOPMENT_HANDOFF",
-    "sourceArtifactId": 17322580512,
+    "sourceArtifactId": 17332313302,
     "nativeReceiptPublished": true
   },
   "increment": {
-    "name": "PR42V / OE-240 investment screening for the approved organic feed",
+    "name": "PR42W / OE-250 reproducible municipal investment reports",
     "status": "CANDIDATE_UNTIL_EXACT_COMMIT_EVIDENCE",
     "scope": [
-      "Enumerate five fixed digestion shares from the same accepted intake over a common horizon. Test annual process, outlet, airspace, methane and capital limits before ranking.",
-      "Compare real present net cost, export-price stress and maximum regret with independent cash and physical checks. Keep first violations and withhold prices for every rejected plan.",
-      "Load matching settings into the local Studio, recompute from the active project and preserve original city bytes, earlier models, SDK, archives and the public PWA.",
-      "Require twelve investment audit cases, real downloads and three-language browser checks alongside all existing acceptance gates."
+      "Compare five fixed digestion shares for an approved city. Link executive, financial, annual and methods sections to the same study. Preserve missing prices and rejected plans.",
+      "Show the selected process flows, mass and energy balances, annual differences and the change in maximum regret around the assumed price cut.",
+      "Export offline HTML with A4 print styles, an eight-sheet workbook and annual CSV. Require consent to include private project history in a separate replay ZIP.",
+      "Rebuild the study and compare all six members in an isolated project before restoring settings. Check the matching active project and require twelve audit and twelve browser cases alongside prior gates."
     ],
-    "next": "PR42W. Prepare a municipal report that reproduces the comparison from the approved city and separately declared inputs. Show sensitivity, annual balances, provenance, invalid options and missing evidence. Keep thermal routing, field validation and LandGEM 3.02 open."
+    "next": "Proposed PR42X. Explain a decision in the local Studio with questions tied to report rows, units, evidence and sensitivity. Keep approval explicit. Joint thermal routing, field validation and LandGEM 3.02 remain open."
   },
   "scientific": {
     "reference": "OPEN_REFERENCE_DISCREPANCY",

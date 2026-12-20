@@ -137,3 +137,15 @@
   #investment :is(th,td){font-size:8pt;padding:4px}
   #investment :is(tr,.iv-winners,fieldset,dl>div){break-inside:avoid}
 }
+
+#investment #municipal-actions{margin:24px 0;padding:clamp(12px,2.5cqi,24px);background:var(--iv-soft);border-radius:10px;border-left:4px solid var(--iv-accent)}
+#investment #municipal-actions .iv-row{margin:0 0 8px}
+#investment #municipal-actions .iv-actions{margin:12px 0;gap:10px}
+#investment .mr-private{display:flex;flex-wrap:wrap;gap:6px 18px;align-items:center;border-top:1px solid var(--iv-line);padding-top:10px;margin:14px 0 4px}
+#investment .mr-private label{display:flex;flex:1 1 22rem;align-items:center;gap:12px;cursor:pointer;line-height:1.5}
+#investment #municipal-consent{width:22px;flex:none;margin:0;accent-color:var(--iv-accent)}
+#investment #municipal-zip{background:var(--iv-paper);color:var(--iv-accent);border:1px solid var(--iv-accent)}
+#investment #municipal-zip:disabled{cursor:not-allowed}
+#investment #municipal-file{font-size:.85rem}
+#investment #municipal-error{color:var(--iv-warn);font-weight:600}
+@media print{#investment #municipal-actions,#investment #municipal-help{display:none}}

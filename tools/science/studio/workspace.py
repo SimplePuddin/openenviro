@@ -337,11 +337,18 @@ class Handler(BaseHTTPRequestHandler):
             need(self.headers.get('Content-Type')=='application/json' and not self.headers.get('Transfer-Encoding'),'JSON request required')
             length=int(self.headers.get('Content-Length','0'));need(0<length<=MAX_REQUEST,'Request size')
             if self.path=='/api/desk':need(length<=1500000,'City request size')
-            data=parse(self.rfile.read(length),MAX_REQUEST) if self.path not in ('/api/desk','/api/open','/api/reopen','/api/decision-restore','/api/process-restore') else transport_json(self.rfile.read(length))
+            data=parse(self.rfile.read(length),MAX_REQUEST) if self.path not in ('/api/desk','/api/municipal-restore','/api/open','/api/reopen','/api/decision-restore','/api/process-restore') else transport_json(self.rfile.read(length))
             w=self.server.workspace
             need(type(data) is dict,'Object required')
             if self.path=='/api/desk':
                 r=w.desk.request(data,w)
+            elif self.path=='/api/municipal-download':
+                from municipal_service import download
+                return self.reply(200,*download(w.desk, data))
+            elif self.path=='/api/municipal-restore':
+                from municipal_service import MAX_PACKAGE, restore
+                need(set(data)=={'project','archive'}, 'package')
+                r=restore(w.desk, data['project'], decode(data['archive'], MAX_PACKAGE))
             elif self.path=='/api/open':
                 need(set(data)=={'profile','archive'},'Open request');r=w.opened(decode(data['profile'],PROFILE_MAX),decode(data['archive'],1048576) if data['archive'] is not None else None)
             elif self.path=='/api/example':need(not data,'Example request');r=w.example()
