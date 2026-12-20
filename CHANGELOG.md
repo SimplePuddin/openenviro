@@ -2,7 +2,12 @@
 
 ## Unreleased
 
-### PR42W source candidate
+### PR42X source candidate
+
+- [Ask about the investment report](docs/development/PR42X_ASSISTANT.md) in the local Studio. Inspect the cost margin, rejected shares, annual flows and input sources in three languages.
+- Compare a new export price cut before changing the draft. Approve, undo or redo with a fresh calculation. Keep questions out of downloads and the approved project.
+
+### PR42W FIX1 accepted
 
 - [Prepare a municipal investment report](docs/development/PR42W_MUNICIPAL.md) in the local Scientific Studio. Compare five plans and inspect a selected share in Turkish, English or German. Follow annual mass, energy and cost, the export price and reasons for rejection.
 - Print the standalone HTML report or export annual CSV and an Excel workbook. With consent, save a private ZIP and verify its contents by recomputing the study on a separate copy.

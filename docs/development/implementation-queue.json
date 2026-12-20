@@ -1,6 +1,6 @@
 {
   "schemaVersion": 1,
-  "reviewScope": "PR42W_CANDIDATE_SOURCE",
+  "reviewScope": "PR42X_CANDIDATE_SOURCE",
   "items": [
     {
       "id": "OE-100",
@@ -100,13 +100,23 @@
     },
     {
       "id": "OE-250",
-      "status": "CANDIDATE",
+      "status": "DEPLOYED_VERIFIED",
       "dependsOn": [
         "OE-240"
       ],
-      "scope": "PR42W. Export the five-plan study with a selected annual ledger, uncertainty around the export-price cut, limitations and verifiable local replay.",
+      "scope": "PR42W FIX1 deployed. Export the five-plan study with a selected annual ledger, uncertainty around the export-price cut, limitations and verifiable local replay.",
       "findings": [],
       "acceptance": "Twelve independent municipal cases and twelve browser tasks. Reconcile all plans, annual values, process flows and price changes. Verify HTML, print, XLSX, CSV and private ZIP recovery with matching project inputs. Reject changed evidence. Retain all earlier gates and require native, CI and deployment evidence."
+    },
+    {
+      "id": "OE-260",
+      "status": "CANDIDATE",
+      "dependsOn": [
+        "OE-250"
+      ],
+      "scope": "PR42X. Explain a municipal investment decision, follow its sources and review a price change inside the local investment editor. See PR42X_ASSISTANT.md.",
+      "findings": [],
+      "acceptance": "Retain the existing 17 assistant cases and all earlier release gates. Require 10 local grammar cases, 13 independent audit cases, explicit copy-bound consent and 12 assistant browser tasks across nine layouts. Verify the exact draft history, city bytes and late responses. Keep unchanged public assets, native evidence, exact CI and live acceptance."
     }
   ]
 }

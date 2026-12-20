@@ -1,9 +1,12 @@
 import { useEffect, useRef, useState } from 'react'
+import type { Answer } from './ReportAssistant'
 import type { InvestmentReport, InvestmentSettings } from '../investmentContract'
 import type { SplitLanguage } from '../splitContract'
 
 type Kind = 'html' | 'xlsx' | 'csv' | 'zip'
 export interface MunicipalApi {
+  ask: (report: InvestmentReport, focus: number, year: number, lang: SplitLanguage, question: string) => Promise<Answer>
+  confirm: (answer: Answer) => Promise<InvestmentReport>
   save: (settings: InvestmentSettings, focus: number, lang: SplitLanguage, kind: Kind, consent: boolean) => Promise<Blob>
   read: (file: File) => Promise<{settings: InvestmentSettings; focus: number; signature: string}>
 }

@@ -2,10 +2,13 @@ import { useEffect, useRef, useState } from 'react'
 import type { SplitLanguage, SplitSite } from '../splitContract'
 import type { CalculateInvestment, Criterion, InvestmentField, InvestmentReport, InvestmentSettings, Plan } from '../investmentContract'
 import { example, limits, loadSettings, parseSetting } from '../investmentContract'
+import ReportAssistant, { type Answer } from './ReportAssistant'
 import Municipal, { type MunicipalApi } from './Municipal'
 import './investment.css'
 
 type Props = { data: SplitSite; lang: SplitLanguage; calculate: CalculateInvestment; municipal: MunicipalApi }
+type PriceTrail = { past: string[]; future: string[] }
+type Change = { stress: string; trail: PriceTrail; answer?: Answer }
 type Mode = 'empty' | 'preset' | 'edited' | 'file' | 'verified'
 type Row = [string, number, string?]
 const words = (lang: SplitLanguage) => (en: string, tr: string, de: string) => ({ en, tr, de })[lang]
@@ -23,6 +26,8 @@ export default function Investment({ data, lang, calculate, municipal }: Props) 
   const t = words(lang)
   const [raw, edit] = useState<Partial<InvestmentSettings>>({})
   const [mode, origin] = useState<Mode>('empty')
+  // Only export-price assumptions, scoped to this calculated draft. No saved studies or chat.
+  const [trail, remember] = useState<PriceTrail>({ past: [], future: [] })
   const [checked, validate] = useState(false)
   const [busy, wait] = useState(false)
   const [report, show] = useState<InvestmentReport>()
@@ -79,6 +84,7 @@ export default function Investment({ data, lang, calculate, municipal }: Props) 
 
   function invalidate() {
     show(undefined)
+    remember({ past: [], future: [] })
     wait(false)
     fail('')
     return ++pending.current
@@ -110,30 +116,52 @@ export default function Investment({ data, lang, calculate, municipal }: Props) 
     }
   }
 
-  async function run() {
-    const task = invalidate()
+  function guide() {
+    const k = keys.find(k => parsed[k] === null)
+    const input = document.getElementById(k ? inputId(k) : 'invest-calculate')
+    const more = input?.closest('details')
+    if (more) more.open = true
+    input?.focus()
+  }
+
+  async function run(change?: Change) {
+    if (busy) return
+    const task = change ? ++pending.current : invalidate()
+    fail('')
     validate(true)
     const invalid = keys.find(k => parsed[k] === null)
     if (invalid) {
       fail('input')
-      const input = document.getElementById(inputId(invalid))
-      const more = input?.closest('details')
-      if (more) more.open = true
-      input?.focus()
+      guide()
       return
     }
     wait(true)
     try {
-      const result = await calculate(parsed as InvestmentSettings)
+      const settings = { ...parsed } as InvestmentSettings
+      if (change) {
+        if (!report || parseSetting('stress', change.stress, 100) !== change.stress ||
+          keys.some(k => report.settings[k] !== settings[k])) throw Error('conflict')
+        settings.stress = change.stress
+      }
+      const result = change?.answer ? await municipal.confirm(change.answer) : await calculate(settings)
       if (task !== pending.current) return
       if (result.schema !== 'oe-investment/1' || result.id !== data.id || result.revision !== data.revision ||
           result.basis !== data.basis || result.projectWritten !== false || result.scenario !== 'SYNTHETIC_SCREENING' ||
-          result.endYear !== data.years[Number(parsed.horizon) - 1] || keys.some(k => result.settings[k] !== parsed[k]) ||
+          result.endYear !== data.years[Number(parsed.horizon) - 1] || keys.some(k => result.settings[k] !== settings[k]) ||
           result.plans.length !== 5 || result.plans.some((p, i) => p.share !== i * 25 ||
             p.years.length !== Number(parsed.horizon) || p.years.some((y, j) => y.year !== data.years[j]))) throw Error('conflict')
+      if (change) {
+        if (result.recovery !== report?.recovery) throw Error('conflict')
+        // Commit atomically only after the original solver returns the requested context.
+        edit({ ...raw, stress: change.stress })
+        origin('edited')
+        remember(change.trail)
+      }
       show(result)
     } catch (reason) {
-      if (task === pending.current) fail(reason instanceof Error ? reason.message.split(':')[0] || 'failed' : 'failed')
+      if (task !== pending.current) return
+      if (change) invalidate()
+      fail(reason instanceof Error ? reason.message.split(':')[0] || 'failed' : 'failed')
     } finally {
       if (task === pending.current) wait(false)
     }
@@ -146,7 +174,8 @@ export default function Investment({ data, lang, calculate, municipal }: Props) 
     return <div key={k}>
       <label htmlFor={id}>{label} <span>· {unit}</span></label>
       <input id={id} name={k} autoComplete="off" type="text" required maxLength={32} inputMode={k === 'horizon' ? 'numeric' : 'decimal'}
-        aria-invalid={invalid} aria-describedby={id + '-help'} value={raw[k] ?? ''} onChange={event => {
+        aria-invalid={invalid} aria-describedby={id + '-help'} value={parsed[k] === null ? raw[k] ?? '' :
+          lang === 'en' ? parsed[k] : parsed[k].replace('.', ',')} onChange={event => {
           invalidate()
           setFocus(undefined)
           origin('edited')
@@ -168,6 +197,12 @@ export default function Investment({ data, lang, calculate, municipal }: Props) 
       'Fünf Anteile von 0 % bis 100 % für die Vergärung prüfen. Der Rest wird kompostiert. Wie verändern sinkende Stromerlöse die Kosten?')}</p>
     <small>{data.kind === 'synthetic' ? t('Synthetic feed', 'Sentetik besleme', 'Synthetischer Zulauf') :
       t('Declared feed', 'Beyan edilen besleme', 'Angegebener Zulauf')} · <bdi>{data.source}</bdi></small>
+    {!report && !busy && <div className="iv-actions" id="ra-empty">
+      <button type="button" id="ra-start" onClick={guide}>{t('Explain the decision', 'Kararı açıkla', 'Entscheidung erklären')}</button>
+      <span>{t('Calculate a report for the approved city first. Go to the next required field.',
+        'Önce onaylı şehir için raporu hesapla. Sıradaki gerekli alana git.',
+        'Zuerst für die freigegebene Stadt rechnen. Zum nächsten Pflichtfeld springen.')}</span>
+    </div>}
     <form noValidate onSubmit={e => { e.preventDefault(); void run() }}>
       <div className="iv-load">
         <button type="button" id="invest-preset" onClick={() => fill(example(data), 'preset')}>{t('Load synthetic example', 'Sentetik örneği yükle', 'Synthetisches Beispiel laden')}</button>
@@ -220,11 +255,14 @@ export default function Investment({ data, lang, calculate, municipal }: Props) 
       </div>
       {error && <div id="invest-error" role="alert">{errors[error] ?? t('Calculation failed. Check the project and settings.', 'Hesaplanamadı. Projeyi ve ayarları kontrol et.', 'Berechnung fehlgeschlagen. Projekt und Eingaben prüfen.')}</div>}
     </form>
-    {report && <Results lang={lang} report={report} focus={restoredFocus} municipal={municipal}/>}
+    {report && <Results lang={lang} report={report} focus={restoredFocus} municipal={municipal} trail={trail} change={run} busy={busy}/>}
   </section>
 }
 
-function Results({ report, lang, focus, municipal }: { report: InvestmentReport; lang: SplitLanguage; focus?: number; municipal: MunicipalApi }) {
+function Results({ report, lang, focus, municipal, change, trail, busy }: {
+  report: InvestmentReport; lang: SplitLanguage; focus?: number; municipal: MunicipalApi
+  change: (c: Change) => void; trail: PriceTrail; busy: boolean
+}) {
   const { winners, plans, firstYear, endYear, lastYear } = report
   const t = words(lang)
   const [share, choose] = useState(focus ?? winners.regret ?? 0)
@@ -234,6 +272,20 @@ function Results({ report, lang, focus, municipal }: { report: InvestmentReport;
     region.current?.focus({ preventScroll: true })
     region.current?.scrollIntoView({ block: 'start' })
   }, [])
+  const { past, future } = trail
+  const { stress } = report.settings
+  const previous = past.at(-1)
+  const nextCut = future.at(-1)
+  function jump(target: number, when?: number) {
+    choose(target)
+    if (when != null) move(when)
+    requestAnimationFrame(() => {
+      const selector = when == null ? '#invest-plans [data-share="' + target + '"] button' : '#invest-detail'
+      const node = region.current?.querySelector<HTMLElement>(selector)
+      node?.focus()
+      node?.scrollIntoView({ block: 'center' })
+    })
+  }
   const selected = plans.find(p => p.share === share) ?? plans[0]
   const y = selected.years.find(row => row.year === year) ?? selected.years[0]
   const c = y.costs
@@ -319,7 +371,7 @@ function Results({ report, lang, focus, municipal }: { report: InvestmentReport;
         data-regret={p.regret ?? 'none'} aria-current={p.share === share ? 'true' : undefined}>
         <th scope="row">
           <button type="button" aria-controls="invest-detail" aria-pressed={p.share === share}
-            aria-label={digestion + ' ' + pct(p.share)} onClick={() => choose(p.share)}>{pct(p.share)}</button>
+            aria-label={digestion + ' ' + pct(p.share)} disabled={busy} onClick={() => choose(p.share)}>{pct(p.share)}</button>
           <span className="iv-print">{pct(p.share)}</span>
         </th>
         <td data-label={initial}>{euro(p.capex)}</td>
@@ -335,7 +387,19 @@ function Results({ report, lang, focus, municipal }: { report: InvestmentReport;
     <p>{t('Real EUR', 'Sabit avro', 'Reale Euro')} {firstYear} · {t('Present costs include the investment. Bars compare worst extra costs from zero. Exclusions show the first breach and excess for each limit.',
       'Bugünkü maliyetlere yatırım dahildir. Çubuklar en yüksek ek maliyetleri sıfırdan başlayarak karşılaştırır. Elenenlerde her sınırın ilk aşımı ve miktarı gösterilir.',
       'Barwerte enthalten die Investition. Balken vergleichen maximale Mehrkosten ab null. Ausschlüsse nennen die erste Überschreitung je Grenze und ihren Umfang.')}</p>
-    <Municipal key={share + lang} focus={share} report={report} lang={lang} api={municipal}/>
+    <ReportAssistant key={[stress, share, year].join('/')} report={report} lang={lang} focus={share} year={year}
+      busy={busy} jump={jump} ask={question => municipal.ask(report, share, year, lang, question)}
+      apply={answer => {
+        const { context: c, preview } = answer
+        if (preview && share === c.focus && year === c.year && c.lang === lang) {
+          change({ stress: preview.stress, answer, trail: { past: [...past.slice(-19), stress], future: [] } })
+        }
+      }}
+      undo={previous === undefined ? undefined : () => change({ stress: previous,
+        trail: { past: past.slice(0, -1), future: [...future, stress] } })}
+      redo={nextCut === undefined ? undefined : () => change({ stress: nextCut,
+        trail: { past: [...past, stress], future: future.slice(0, -1) } })}/>
+    <Municipal key={share + lang + stress} focus={share} report={report} lang={lang} api={municipal}/>
     <details>
       <summary>{total} · {period}</summary>
       <div className="iv-scroll" role="region" aria-label={total} tabIndex={0}>
@@ -352,11 +416,11 @@ function Results({ report, lang, focus, municipal }: { report: InvestmentReport;
         'Elenen seçeneklerin akışları koşulludur. Eksi elektrik değeri alımı gösterir. Metan yalnız çürütmeyi kapsar.',
         'Ausgeschlossene Varianten zeigen bedingte Ströme. Negativer Strom steht für Bezug. Methan umfasst nur die Vergärung.')}</p>
     </details>
-    <div id="invest-detail" data-share={share} data-year={y.year}>
+    <div id="invest-detail" tabIndex={-1} data-share={share} data-year={y.year}>
       <div className="iv-row">
         <h3 aria-live="polite">{digestion} · {pct(share)} · {y.year}</h3>
         <label htmlFor="invest-year">{t('Year', 'Yıl', 'Jahr')}
-          <select id="invest-year" value={y.year} onChange={event => move(Number(event.currentTarget.value))}>
+          <select disabled={busy} id="invest-year" value={y.year} onChange={event => move(Number(event.currentTarget.value))}>
             {selected.years.map(row => <option key={row.year} value={row.year}>{row.year}</option>)}
           </select>
         </label>

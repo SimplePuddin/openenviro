@@ -337,11 +337,18 @@ class Handler(BaseHTTPRequestHandler):
             need(self.headers.get('Content-Type')=='application/json' and not self.headers.get('Transfer-Encoding'),'JSON request required')
             length=int(self.headers.get('Content-Length','0'));need(0<length<=MAX_REQUEST,'Request size')
             if self.path=='/api/desk':need(length<=1500000,'City request size')
+            if self.path in ('/api/report-answer','/api/report-apply'):need(length<=16384,'Report request size')
             data=parse(self.rfile.read(length),MAX_REQUEST) if self.path not in ('/api/desk','/api/municipal-restore','/api/open','/api/reopen','/api/decision-restore','/api/process-restore') else transport_json(self.rfile.read(length))
             w=self.server.workspace
             need(type(data) is dict,'Object required')
             if self.path=='/api/desk':
                 r=w.desk.request(data,w)
+            elif self.path=='/api/report-answer':
+                from report_review import explain
+                r=explain(w.desk, data)
+            elif self.path=='/api/report-apply':
+                from report_review import review
+                r=review(w.desk, data)
             elif self.path=='/api/municipal-download':
                 from municipal_service import download
                 return self.reply(200,*download(w.desk, data))

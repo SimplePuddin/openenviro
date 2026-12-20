@@ -1,0 +1,66 @@
+/* Scoped to the local investment workspace, including its high-contrast tokens. */
+#investment #report-assistant {
+  margin-block:24px;
+  padding-block:20px;
+  border-block:2px solid var(--iv-line);
+}
+#investment #report-assistant .iv-row {margin:0 0 14px}
+#report-assistant .ra-history {background:var(--iv-soft);padding:10px 14px;border-radius:8px}
+#report-assistant #ra-result {flex:1 1 24rem;scroll-margin-block:120px;font-weight:500;color:var(--iv-ink)}
+#report-assistant #ra-result strong {font-size:1.08rem;color:var(--iv-accent);white-space:nowrap}
+#report-assistant #ra-result:focus {outline:2px solid var(--iv-accent);outline-offset:4px}
+#report-assistant :is(.ra-tools,.ra-input,li) {
+  display:flex;
+  align-items:center;
+  flex-wrap:wrap;
+  gap:8px;
+}
+#report-assistant .ra-tools {gap:6px}
+#investment #report-assistant :is(.ra-tools button,#ra-cancel,li button) {
+  color:var(--iv-accent);
+  border:1px solid var(--iv-line);
+  background:var(--iv-paper);
+  font-size:.89rem;
+  padding:8px 12px;
+}
+#investment #report-assistant :is(.ra-tools button,#ra-cancel,li button):hover {
+  background:var(--iv-soft);
+  border-color:var(--iv-accent);
+}
+#report-assistant form {margin-top:16px;max-width:54rem}
+#report-assistant .ra-input {margin-block:6px}
+#investment #ra-question {flex:1 1 14rem;margin:0;padding-inline:12px}
+#investment #ra-ask {min-width:min(100%,6rem)}
+#investment #ra-ask:disabled {cursor:default}
+#investment #ra-answer {margin-top:20px}
+#ra-answer [role=status] {
+  border-inline-start:4px solid var(--iv-accent);
+  padding-inline-start:14px;
+  max-width:86ch;
+}
+#investment #ra-answer h4 {font-size:1.15rem;color:var(--iv-accent)}
+#investment #ra-answer p {margin:6px 0 14px;color:var(--iv-ink);font-size:1rem;text-wrap:pretty}
+#investment #ra-answer[data-kind=range] [role=status],
+#investment #ra-answer[data-kind=clarify] [role=status] {border-color:var(--iv-warn)}
+#investment #ra-answer[data-kind=range] h4,
+#investment #ra-answer[data-kind=clarify] h4 {color:var(--iv-warn)}
+#investment #ra-answer table {max-width:54rem;margin-block:12px;table-layout:fixed}
+#investment #ra-answer thead th:first-child {width:42%}
+#investment #ra-answer td:last-child {color:var(--iv-accent);font-weight:700;background:var(--iv-soft)}
+#investment #ra-answer .iv-actions {margin-bottom:0;gap:10px}
+#ra-evidence ul {list-style:none;padding:0;margin:0}
+#ra-evidence li {padding-block:10px;border-top:1px solid var(--iv-line);font-size:.94rem}
+#ra-evidence li div {flex:1 1 22rem}
+#ra-evidence li strong {margin-inline-start:6px}
+#ra-evidence code {display:block;color:var(--iv-muted);font-size:.82rem;overflow-wrap:anywhere;margin-block:4px}
+#ra-evidence>code {margin-block:12px}
+@container(max-width:450px){
+  #investment #report-assistant :is(.ra-input,.ra-tools) button {width:100%}
+  #investment #report-assistant .ra-tools {width:100%}
+  #investment #ra-answer :is(thead,tbody) {display:block}
+  #investment #ra-answer tr {display:grid;grid-template-columns:repeat(2,minmax(0,1fr))}
+  #investment #ra-answer thead th:first-child {position:absolute;clip-path:inset(50%);width:1px;height:1px}
+  #investment #ra-answer tbody th {grid-column:1/-1;border:0;padding-top:12px}
+  #investment #ra-answer :is(th,td):nth-child(2) {text-align:left}
+}
+@media print {#investment #report-assistant {display:none}}

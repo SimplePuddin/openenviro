@@ -170,6 +170,10 @@ function welcome(){
     p(tr('Choose a synthetic example or use your own data.','Sentetik bir örnek seç veya kendi verini kullan.','Synthetisches Beispiel wählen oder eigene Daten verwenden.')));
   if(integrated&&typeof BroadcastChannel==='function')library.prepend(btn('web',
     tr('Open connected Web dashboard ↗','Bağlı Web panosunu aç ↗','Verknüpftes Web öffnen ↗'),openWeb,''));
+  if(integrated)library.append(small(tr(
+    'To ask about an investment, approve a city with a compost receiver, compare investments and calculate the report.',
+    'Yatırım hakkında soru sormak için kompost alıcısı olan bir şehri onayla, yatırımları karşılaştır ve raporu hesapla.',
+    'Für Fragen zur Investition eine Stadt mit Kompostabnehmer freigeben, Investitionen vergleichen und Bericht berechnen.')));
   const examples=row();
   for(const [k,text] of [['rural',tr('Village','Köy','Dorf')],['small',tr('Town','Kasaba','Kleinstadt')],['medium',tr('City','Şehir','Stadt')],['large',tr('Large city','Büyükşehir','Großstadt')],['metro',tr('Metropolis','Metropol','Metropole')]])
     examples.append(btn(k,text,()=>begin(k)));
@@ -730,7 +734,9 @@ async function openSplit(target='split'){
      current()?.doc.id!==ref.id||current()?.doc.revision!==ref.revision)throw Error('conflict');
   impact=d;page=target;draw();
 }
+let investmentView=0;
 function splitView(){
+  const generation=++investmentView;
   const study=page,invest=study==='investment';
   const schema=invest?'oe-investment/1':'oe-feed-split/1';
   const d=impact,wrap=ui('div','desk-compare');
@@ -757,7 +763,40 @@ function splitView(){
     if(page!==study||impact!==d||current()?.doc.id!==d.id||current()?.doc.revision!==d.revision)
       throw Error('conflict');
   };
+  // Keep the question only while its reply is reachable in this view.
+  // A matching numerical signature alone cannot authorize a different copy.
+  const issued=new WeakMap(),stamp=/^[a-f0-9]{64}$/;
+  const active=language=>{check();if(language!==lang||investmentView!==generation)throw Error('conflict');};
   rendering.render(d,lang,calculate,{
+    async ask(report,focus,year,language,question){
+      active(language);
+      if(report.id!==d.id||report.revision!==d.revision||report.basis!==d.basis||report.recovery!==d.recovery)
+        throw Error('conflict');
+      const settings=report.settings;
+      const query={...project,recovery:report.recovery,settings,focus,year,lang:language,question};
+      const result=await api('report-answer',query);
+      active(language);
+      const {context:c,preview:p}=result;
+      if(result.schema!=='oe-report-answer/1'||!stamp.test(result.signature)||!Array.isArray(result.rows)||
+         !c||Object.keys(query).some(k=>k!=='question'&&k!=='settings'&&query[k]!==c[k])||
+         Object.keys(settings).length!==Object.keys(c.settings).length||
+         Object.keys(settings).some(k=>settings[k]!==c.settings[k])||
+         (p&&(result.kind!=='preview'||!stamp.test(result.binding)||!stamp.test(p.signature)||!Array.isArray(p.comparison))))
+        throw Error('conflict');
+      if(p)issued.set(result,{query,signature:result.signature,proposed:p.signature,binding:result.binding});
+      return result;
+    },
+    async confirm(answer){
+      const proof=issued.get(answer);
+      if(!proof||answer.signature!==proof.signature||answer.preview?.signature!==proof.proposed)
+        throw Error('conflict');
+      issued.delete(answer);
+      active(proof.query.lang);
+      const result=await api('report-apply',{...proof,confirm:true});
+      active(proof.query.lang);
+      if(result.recovery!==d.recovery||result.winners.regret!==answer.preview.winner)throw Error('conflict');
+      return result;
+    },
     async save(settings,focus,language,kind,consent){
       check();
       const query={...project,settings,focus,lang:language};

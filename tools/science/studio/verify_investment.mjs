@@ -3,7 +3,7 @@ import assert from 'node:assert/strict'
 import {spawn} from 'node:child_process'
 import {createHash} from 'node:crypto'
 import {existsSync} from 'node:fs'
-import {mkdir,readFile,readdir,rename,unlink,writeFile} from 'node:fs/promises'
+import {mkdir,mkdtemp,readFile,readdir,unlink,writeFile} from 'node:fs/promises'
 import {isAbsolute,join,resolve} from 'node:path'
 import {setTimeout as pause} from 'node:timers/promises'
 import {launchStudioBrowser} from './studio_startup.mjs'
@@ -196,7 +196,6 @@ try{
   }
 
   for(const domain of ['Page','DOM','Network','Runtime'])await send(domain+'.enable')
-  await send('Page.setDownloadBehavior',{behavior:'allow',downloadPath:downloads})
   await width(1280)
   const nav=await send('Page.navigate',{url})
   assert.ok(!nav.errorText,nav.errorText)
@@ -260,17 +259,22 @@ try{
     await send('DOM.setFileInputFiles',{nodeId,files:[path]})
   }
   async function download(id,original,name){
-    const src=join(downloads,original),dest=join(downloads,name)
-    assert.ok(!existsSync(src)&&!existsSync(dest))
+    // Repeated exports have the same browser filename. Accept only this click's file.
+    const inbox=await mkdtemp(join(out,'incoming-'))
+    const src=join(inbox,original),dest=join(downloads,name)
+    assert.ok(!existsSync(dest),'Evidence already exists: '+name)
+    await send('Page.setDownloadBehavior',{behavior:'allow',downloadPath:inbox})
+    assert.ok(!existsSync(src),'Unexpected file before click: '+original)
     await click(id)
-    // Chromium presents the final name only after the download has completed.
-    // A Windows scanner can briefly retain a handle after the rename.
-    await wait(async()=>{
-      try{await rename(src,dest);return true}
+    // Chromium publishes the final name after completion. Windows can briefly lock it.
+    const bytes=await wait(async()=>{
+      try{return await readFile(src)}
       catch(error){if(['ENOENT','EBUSY','EPERM','EACCES'].includes(error.code))return false;throw error}
     },'browser download '+original)
-    const bytes=await readFile(dest)
     assert.ok(bytes.length>0&&bytes.length<=4*1024*1024)
+    // Never replace evidence, even if the destination appeared after the preflight.
+    await writeFile(dest,bytes,{flag:'wx'})
+    assert.deepEqual(await readFile(dest),bytes)
     files['downloads/'+name]=hash(bytes)
     return bytes
   }
