@@ -2,7 +2,12 @@
 
 ## Unreleased
 
-### PR42Y FIX1 source candidate
+### PR42Z source candidate
+
+- [Compare a second digestate outlet](docs/development/PR42Z_OUTLET.md) for cake or liquid. Review remaining tonnes, capacity, fee differences, exclusions and the effect on five plans.
+- Save an independent local comparison and reopen the assumptions on the same study. Use the existing literal compactor for the standalone Studio module.
+
+### PR42Y FIX1 accepted
 
 - Verify completion and matching bytes before the browser opens a shared project file. Keep all 248 web checks. A transient read can only repeat during the separate file probe. The editor inspects each requested import once.
 

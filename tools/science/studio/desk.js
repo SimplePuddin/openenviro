@@ -768,6 +768,25 @@ function splitView(){
   const issued=new WeakMap(),stamp=/^[a-f0-9]{64}$/;
   const active=language=>{check();if(language!==lang||investmentView!==generation)throw Error('conflict');};
   rendering.render(d,lang,calculate,{
+    async secondary(report,focus,language,outlet){
+      active(language);
+      if(report.id!==d.id||report.revision!==d.revision||report.basis!==d.basis||report.recovery!==d.recovery)
+        throw Error('conflict');
+      const query={...project,recovery:d.recovery,settings:report.settings,focus,outlet};
+      const result=await apiDesk({op:'secondary-outlet',...query});
+      active(language);
+      const same=(a,b)=>b&&Object.keys(a).length===Object.keys(b).length&&Object.keys(a).every(k=>a[k]===b[k]);
+      if(result.schema!=='oe-secondary-outlet/1'||result.projectWritten!==false||
+         result.scenario!=='SYNTHETIC_SCREENING'||result.externalAcceptance!=='NOT_ASSERTED'||
+         !['id','revision','basis','recovery','focus'].every(k=>result[k]===query[k])||
+         !same(report.settings,result.settings)||!same(outlet,result.outlet)||!same(report.winners,result.before)||
+         result.firstYear!==report.firstYear||result.endYear!==report.endYear||
+         !Array.isArray(result.plans)||result.plans.length!==5||
+         !result.plans.every((p,i)=>p.share===report.plans[i].share&&p.wasFeasible===report.plans[i].feasible)||
+         !Array.isArray(result.years)||result.years.length!==report.endYear-report.firstYear+1)
+        throw Error('conflict');
+      return result;
+    },
     async ask(report,focus,year,language,question){
       active(language);
       if(report.id!==d.id||report.revision!==d.revision||report.basis!==d.basis||report.recovery!==d.recovery)

@@ -1,14 +1,14 @@
 {
   "schemaVersion": 1,
   "acceptedBaseline": {
-    "commit": "2f8391b1e5f1b2cd148f5db08c8f33fc6da1e09d6419f41b06b2f81369874342",
-    "tree": "2858131b2366419045ee4865d8edbe5568aa534c99a960fd89055bc0ae74da0e",
-    "sourceCount": 1337,
+    "commit": "d90dcef27a3e6f9126640ee265e61af84b9a23baf6bc47bd58be96cd2d2d9d57",
+    "tree": "3564c9fa4e33cef51c072e87f85c3f3b0616726014f306811786958180401678",
+    "sourceCount": 1342,
     "nativeStatus": "DEPLOYED_VERIFIED",
-    "sourceZipSha256": "b321d7439610eda6bda2db0bfe94469567bca8056f6d9e35c41bd14157f5cafd",
+    "sourceZipSha256": "b7b0c1acc7f374d680b2b72ce2c883221a5a841e8cb9ee79e87535321f93950e",
     "ciRuns": {
-      "web": 50665402940,
-      "sdk": 50665402805
+      "web": 50676554708,
+      "sdk": 50676554709
     },
     "typescriptTests": 4033,
     "pythonTests": 448,
@@ -16,20 +16,19 @@
     "connectTools": 27,
     "shell": "f85ea79a4619a8fa4b3eaf54caed48a4",
     "sourceZipScope": "CI_DEVELOPMENT_HANDOFF",
-    "sourceArtifactId": 17382300805,
+    "sourceArtifactId": 17386602762,
     "nativeReceiptPublished": true
   },
   "increment": {
-    "name": "PR42Y FIX1 / OE-270 single-limit investment comparison",
+    "name": "PR42Z / OE-280 additional digestate outlet",
     "status": "CANDIDATE_UNTIL_EXACT_COMMIT_EVIDENCE",
     "scope": [
-      "Trace the first full use and operating breaches by share and year. Separate simultaneous limits from the initial budget.",
-      "Review a single change to intake, working volume, either digestate receiver, the side outlet or methane emissions in the local Studio.",
-      "Keep the approved city intact and recompute the five plans on approval, undo and redo. Preserve mixed price and limit history within the draft.",
-      "Verify the intake arithmetic, exclusions, consent and three-language editor in addition to previous checks.",
-      "Require completed project downloads and matching browser-read bytes before each import. Preserve the single application action, rejection checks and exact browser inventory."
+      "Trace excess wet cake or liquid from the primary receiver to a second named facility, treatment method and declared cost source.",
+      "Quantify unserved tonnes, reprice only transferred mass and recalculate eligibility, both present costs and worst regret across five mutually exclusive plans.",
+      "Compare in the local investment view, retain the original city and municipal study, and reopen only inputs for explicit recalculation.",
+      "Use the existing literal compactor for the local module, preserve production bytes and verify the full module and annual values in three languages."
     ],
-    "next": "Proposed PR42Z. Compare a downstream outlet constraint with a documented treatment destination and cost basis, keeping unverified quantities explicit. Retain joint thermal routing, lifecycle, external evidence and LandGEM reconciliation in APEX_V2.md."
+    "next": "Proposed OE-290. Compare a delivered quote with a separately documented gate fee and haulage distance, keeping all-in rates exclusive. Retain joint thermal routing, lifecycle, external evidence and LandGEM reconciliation in APEX_V2.md."
   },
   "scientific": {
     "reference": "OPEN_REFERENCE_DISCREPANCY",

@@ -16,11 +16,11 @@ OpenEnviro is a research and education platform for transparent environmental en
 
 ## Current baseline and direction
 
-[PR42X FIX1](https://github.com/SimplePuddin/openenviro/commit/2f8391b1e5f1b2cd148f5db08c8f33fc6da1e09d6419f41b06b2f81369874342) is the accepted parent for PR42Y. Its [CI/CD](https://github.com/SimplePuddin/openenviro/actions/runs/50665402940), [SDK Readiness](https://github.com/SimplePuddin/openenviro/actions/runs/50665402805) and [native receipt](https://github.com/SimplePuddin/openenviro/blob/validation/receipts/2f8391b1e5f1b2cd148f5db08c8f33fc6da1e09d6419f41b06b2f81369874342.json) identify the same revision. The [local assistant](docs/development/PR42X_ASSISTANT.md) explains a municipal investment choice and reviews a price change.
+[PR42Y FIX1](https://github.com/SimplePuddin/openenviro/commit/d90dcef27a3e6f9126640ee265e61af84b9a23baf6bc47bd58be96cd2d2d9d57) is the accepted parent for PR42Z. Its [CI/CD](https://github.com/SimplePuddin/openenviro/actions/runs/50676554708), [SDK Readiness](https://github.com/SimplePuddin/openenviro/actions/runs/50676554709) and [native receipt](https://github.com/SimplePuddin/openenviro/blob/validation/receipts/d90dcef27a3e6f9126640ee265e61af84b9a23baf6bc47bd58be96cd2d2d9d57.json) identify the same revision. The [operating limit comparison](docs/development/PR42Y_LIMITS.md) and browser file read checks are accepted.
 
-**PR42Y FIX1 candidate.** [Find the first operating limits](docs/development/PR42Y_LIMITS.md) and compare one change across all five plans. Review before approval and recompute the draft on undo and redo. Require matching browser download and file selection evidence for shared project archives, including offline reopening.
+**PR42Z candidate.** [Compare a second digestate outlet](docs/development/PR42Z_OUTLET.md). Track the mass that needs a destination, the part covered by a declared quote and its effect on eligibility and cost. Reopen inputs for a fresh calculation.
 
-**Proposed next step.** Trace an outlet constraint to a documented downstream treatment destination and its cost assumptions. Keep joint thermal routing, side-stream treatment, longer-term valuation, external review and LandGEM 3.02 open. The [APEX V2 register](docs/development/APEX_V2.md) retains all twelve packages, the comparison program and the original technical backlog.
+**Proposed next step.** Compare a delivered quote with separate freight and gate charges without charging transport twice. Keep joint thermal routing, side-stream treatment, longer-term valuation, external review and LandGEM 3.02 open. The [APEX V2 register](docs/development/APEX_V2.md) retains all twelve packages, the comparison program and the original technical backlog.
 
 ## Development history
 

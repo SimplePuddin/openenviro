@@ -1,6 +1,6 @@
 {
   "schemaVersion": 1,
-  "reviewScope": "PR42Y_CANDIDATE_SOURCE",
+  "reviewScope": "PR42Z_CANDIDATE_SOURCE",
   "items": [
     {
       "id": "OE-100",
@@ -120,13 +120,23 @@
     },
     {
       "id": "OE-270",
-      "status": "CANDIDATE",
+      "status": "DEPLOYED_VERIFIED",
       "dependsOn": [
         "OE-260"
       ],
-      "scope": "PR42Y. Diagnose the first operating limits and compare a single capacity change in the local assistant. See PR42Y_LIMITS.md.",
+      "scope": "PR42Y FIX1 deployed. Diagnose the first operating limits and compare a single capacity change in the local assistant. See PR42Y_LIMITS.md.",
       "findings": [],
       "acceptance": "Preserve prior gates. Verify equality, exclusions, tied constraints, unit ambiguity, immutable city bytes and mixed draft history. Require fresh assistant evidence, exact native and CI receipts, live assets, local sync and private backup."
+    },
+    {
+      "id": "OE-280",
+      "status": "CANDIDATE",
+      "dependsOn": [
+        "OE-270"
+      ],
+      "scope": "PR42Z. Compare one additional wet digestate outlet in the local investment view. See PR42Z_OUTLET.md.",
+      "findings": [],
+      "acceptance": "Retain prior gates. Require 12 independent cases, 62 refused requests, 11 browser checks and nine layouts. Verify both streams, annual transfers, replacement fees, restored inputs, exclusions and unchanged city bytes. Require native checks, CI, live assets, sync and private backup."
     }
   ]
 }

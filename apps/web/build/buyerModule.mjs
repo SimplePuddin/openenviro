@@ -6,6 +6,7 @@ import {readFile,writeFile,mkdir,statfs,realpath,rename,mkdtemp,rmdir} from 'nod
 import {dirname,join,resolve,relative,isAbsolute} from 'node:path'
 import {fileURLToPath} from 'node:url'
 import {strict as assert} from 'node:assert'
+import {poolPropertyLiterals} from './compactPropertyLiterals.mjs'
 const web=dirname(dirname(fileURLToPath(import.meta.url)))
 const target=resolve(process.argv[2]),dir=await realpath(dirname(target))
 const rel=relative(resolve(web,'../..'),dir)
@@ -26,6 +27,21 @@ const out=join(tmp,'v1')
 await mkdir(out)
 await build({
   root:web,configFile:false,publicDir:false,mode:'production',
+  // Share repeated strings and property keys after minification. The local
+  // module is self-contained, so the literal table needs no chunk loader.
+  plugins:[{
+    name:'oe-local-studio-literals',
+    generateBundle({format},bundle){
+      const chunks=Object.values(bundle).filter(item=>item.type==='chunk')
+      assert.equal(format,'es')
+      assert.equal(chunks.length,1,'Expected one local Studio module')
+      const [chunk]=chunks
+      assert.equal(chunk.fileName,'impact.js')
+      assert.equal(chunk.imports.length+chunk.dynamicImports.length,0,'Local Studio module must be standalone')
+      const pooled=poolPropertyLiterals(chunk.code,chunk.fileName)
+      if(pooled)chunk.code=pooled.code
+    },
+  }],
   define:{'process.env.NODE_ENV':JSON.stringify('production')},
   build:{outDir:out,emptyOutDir:false,target:'es2023',minify:true,rolldownOptions:{output:{minify:true}},
     lib:{entry:join(web,'src/buyerModule.tsx'),formats:['es'],fileName:'impact',cssFileName:'impact'}}

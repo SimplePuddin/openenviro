@@ -5,6 +5,7 @@ import { example, limits, loadSettings, parseSetting } from '../investmentContra
 import ReportAssistant, { type Answer } from './ReportAssistant'
 import Municipal, { type MunicipalApi } from './Municipal'
 import './investment.css'
+import SecondaryOutlet from './SecondaryOutlet'
 
 type Props = { data: SplitSite; lang: SplitLanguage; calculate: CalculateInvestment; municipal: MunicipalApi }
 type Edit = { field: InvestmentField; value: string }
@@ -405,6 +406,8 @@ function Results({ labels, report, lang, focus, municipal, change, trail, busy }
         trail: { past: past.slice(0, -1), future: [...future, current(previous.field)] } })}
       redo={nextEdit === undefined ? undefined : () => change({ ...nextEdit,
         trail: { past: [...past, current(nextEdit.field)], future: future.slice(0, -1) } })}/>
+    <SecondaryOutlet key={[report.recovery, context, share, lang].join('/')} report={report} focus={share} lang={lang}
+      busy={busy} compare={municipal.secondary} reason={reason} names={names}/>
     <Municipal key={share + lang + context} focus={share} report={report} lang={lang} api={municipal}/>
     <details>
       <summary>{total} · {period}</summary>

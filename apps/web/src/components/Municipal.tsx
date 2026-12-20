@@ -4,7 +4,10 @@ import type { InvestmentReport, InvestmentSettings } from '../investmentContract
 import type { SplitLanguage } from '../splitContract'
 
 type Kind = 'html' | 'xlsx' | 'csv' | 'zip'
+import type { SecondaryQuery } from './SecondaryOutlet'
+
 export interface MunicipalApi {
+  secondary: SecondaryQuery
   ask: (report: InvestmentReport, focus: number, year: number, lang: SplitLanguage, question: string) => Promise<Answer>
   confirm: (answer: Answer) => Promise<InvestmentReport>
   save: (settings: InvestmentSettings, focus: number, lang: SplitLanguage, kind: Kind, consent: boolean) => Promise<Blob>
