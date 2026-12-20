@@ -1,4 +1,4 @@
-"""Recheck the displayed price proposal against both signed studies. Never edit the desk."""
+"""Recheck the displayed single-field proposal against both signed studies. Never edit the desk."""
 from decimal import Decimal
 import hmac
 import secrets
@@ -34,14 +34,18 @@ def review(desk, data):
     need(type(q) is dict and type(token) is str and token.isascii() and
          hmac.compare_digest(token, _binding(q, data['signature'], data['proposed'])), 'conflict')
     intent = parse_question(q.get('question'), q.get('lang'))
-    need(intent.get('kind') == 'preview', 'proposal')
+    need(intent.get('kind') in ('preview', 'capacityTrial'), 'proposal')
     query, original = _checked(desk, q)
-    need(original['signature'] == data['signature'] and original['study']['winners']['regret'] is not None,
-         'conflict')
+    need(original['signature'] == data['signature'], 'conflict')
     # The question is parsed again. No client-supplied replacement values or
     # rankings enter the solver. The host returns a study, never an edit ticket.
-    need(Decimal(intent['stress']) != Decimal(query['settings']['stress']), 'proposal')
-    settings = dict(query['settings'], stress=intent['stress'])
+    if intent['kind'] == 'preview':
+        need(original['study']['winners']['regret'] is not None, 'conflict')
+        key, value = 'stress', intent['stress']
+    else:
+        key, value = intent['field'], intent['value']
+    need(Decimal(value) != Decimal(query['settings'][key]), 'proposal')
+    settings = {**query['settings'], key:value}
     proposal = build(desk, dict(query, settings=settings))
     need(proposal['signature'] == data['proposed'] and proposal['study']['recovery'] == q['recovery'],
          'conflict')

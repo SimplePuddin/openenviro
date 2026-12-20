@@ -1,5 +1,5 @@
 import { useEffect, useEffectEvent, useRef, useState } from 'react'
-import type { InvestmentReport, InvestmentSettings } from '../investmentContract'
+import type { InvestmentField, InvestmentReport, InvestmentSettings } from '../investmentContract'
 import type { SplitLanguage } from '../splitContract'
 import './reportAssistant.css'
 
@@ -12,12 +12,15 @@ export type Answer = {
   signature: string; kind: string; title: string; summary: string; note: string
   rows: { label: string; value: string; path: string; share?: number; year?: number }[]
   preview?: {
-    stress: string; signature: string; winner: number | null
+    signature: string; winner: number | null
     comparison: { label: string; before: string; after: string }[]
-  }
+  } & ({ stress: string } | { field: InvestmentField; value: string })
 }
 
+const limits = ['capacity', 'reactor', 'cakeLimit', 'liquidLimit', 'sideLimit', 'methaneCap'] as const
+
 type Props = {
+  labels: Record<InvestmentField, [string, string]>; last?: InvestmentField
   lang: SplitLanguage; report: InvestmentReport; focus: number; year: number
   ask: (question: string) => Promise<Answer>
   jump: (share: number, year?: number) => void
@@ -36,6 +39,11 @@ export default function ReportAssistant(props: Props) {
   const [question, edit] = useState('')
   const [request, submit] = useState(0)
   const winner = report.winners.regret
+  const { labels, last = 'stress' } = props
+  const [field, choose] = useState<InvestmentField>('capacity')
+  const [value, setValue] = useState('')
+  const [label, unit] = labels[field]
+  const local = (k: InvestmentField) => report.settings[k].replace('.', lang === 'en' ? '.' : ',')
   useEffect(() => {
     // Replaced approval controls lose focus. Leave focus on other active controls alone.
     if (document.activeElement === document.body) result.current?.focus()
@@ -46,6 +54,7 @@ export default function ReportAssistant(props: Props) {
   const examples = [
     ['decision', t('Which plan wins?', 'Hangi seçenek önde?', 'Welche Variante gewinnt?')],
     ['constraint', t('Which limits apply?', 'Hangi sınırlar aşıldı?', 'Welche Grenzen gelten?')],
+    ['capacity', t('Which capacity binds first?', 'İlk hangi kapasite sınırına ulaşılır?', 'Welche Kapazität bindet zuerst?')],
     ['annual', t('How much went to digestion?', 'Çürütmeye ne kadar gitti?', 'Wie viel ging zur Vergärung?')],
     ['source', t('What are the sources?', 'Kaynaklar neler?', 'Welche Quellen?')],
     ['preview', t('What if the export price drops by ' + next + '%?', 'Elektrik satış fiyatı %' + next + ' düşerse?',
@@ -69,8 +78,7 @@ export default function ReportAssistant(props: Props) {
     {(undo || redo) && <div className="iv-row ra-history">
       <div role="status" tabIndex={-1} id="ra-result" ref={result}>
         {t('Recalculated', 'Yeniden hesaplandı', 'Neu berechnet')} ·{' '}
-        {t('Export price drop', 'Satış fiyatı düşüşü', 'Verkaufspreissenkung')}{' '}
-        <strong>{pct(lang, cut.toLocaleString(lang, { maximumFractionDigits: 6 }))}</strong> ·{' '}
+        {labels[last][0]} <strong>{local(last)} {labels[last][1]}</strong> ·{' '}
         {t('Lowest maximum extra cost', 'En düşük azami ek maliyet', 'Kleinste max. Mehrkosten')}{' '}
         <strong>{winner === null ? '—' : pct(lang, winner)}</strong>
       </div>
@@ -81,6 +89,26 @@ export default function ReportAssistant(props: Props) {
     </div>}
     <div className="ra-tools">{examples.map(([kind, value]) =>
       <button type="button" key={kind} id={'ra-' + kind} disabled={busy} onClick={() => send(value)}>{value}</button>)}</div>
+    <details id="ra-limits">
+      <summary>{t('Compare a new limit', 'Yeni sınırı karşılaştır', 'Neue Grenze vergleichen')}</summary>
+      <form className="ra-tools" onSubmit={e => {
+        e.preventDefault()
+        send(label + ' = ' + value.trim() + ' ' + unit + '?')
+      }}>
+        <label>{t('Limit', 'Sınır', 'Grenze')}
+          <select id="ra-field" value={field} disabled={busy} onChange={e => {
+            choose(e.target.value as InvestmentField)
+            setValue('')
+            submit(0)
+          }}>{limits.map(k => <option key={k} value={k}>{labels[k][0]}</option>)}</select>
+        </label>
+        <label>{t('New value', 'Yeni değer', 'Neuer Wert')} · {unit}
+          <input id="ra-value" inputMode="decimal" autoComplete="off" maxLength={20} value={value}
+            placeholder={local(field)} disabled={busy} onChange={e => { setValue(e.target.value); submit(0) }}/>
+        </label>
+        <button type="submit" id="ra-compare" disabled={busy || !value.trim()}>{t('Compare', 'Karşılaştır', 'Vergleichen')}</button>
+      </form>
+    </details>
     <form onSubmit={e => { e.preventDefault(); send(question) }}>
       <label htmlFor="ra-question">{t('Ask about this report', 'Bu raporla ilgili soru sor', 'Frage zu diesem Bericht')}</label>
       <div className="ra-input">

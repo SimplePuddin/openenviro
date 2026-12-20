@@ -60,6 +60,10 @@ def parse_question(question, lang):
     text = re.sub('[ \u00a0\u202f]+', ' ', text).strip(' ').removesuffix('?').removesuffix('.').strip(' ')
     if re.search(_PRIVATE, text):
         return dict(kind='privacy')
+    from report_capacity import parse
+    capacity = parse(text)
+    if capacity is not None:
+        return capacity
     if re.fullmatch(r'(?:what|which) (?:limits|constraints) apply', text):
         return dict(kind='constraint')
     if not re.fullmatch(r"[a-zäöüçğış0-9 %.,'/-]+", text) or re.search(_COMMAND, text, re.I):

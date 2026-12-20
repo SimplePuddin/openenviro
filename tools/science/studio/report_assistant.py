@@ -358,6 +358,9 @@ def answer(desk, q):
     explanation = _Explanation(report, q['year'])
     t, kind = explanation.t, intent['kind']
     plan = explanation.plans[intent.get('share', q['focus'])]
+    if kind in ('capacity', 'capacityTrial', 'capacityRange'):
+        from report_capacity import respond
+        return respond(explanation, desk, query, intent)
     if kind == 'annual':
         return explanation.annual(plan, intent.get('year', q['year']))
     if kind == 'constraint':

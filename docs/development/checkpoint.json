@@ -1,14 +1,14 @@
 {
   "schemaVersion": 1,
   "acceptedBaseline": {
-    "commit": "4686c2894201b35d72105d69c1cccf4a2f1740daa7948d0d4151263b80fdb919",
-    "tree": "2734acfaa500085c899dd46d2e05d29ec0a47a87e5e2dca55d4ca63f0f4b024a",
-    "sourceCount": 1327,
+    "commit": "2f8391b1e5f1b2cd148f5db08c8f33fc6da1e09d6419f41b06b2f81369874342",
+    "tree": "2858131b2366419045ee4865d8edbe5568aa534c99a960fd89055bc0ae74da0e",
+    "sourceCount": 1337,
     "nativeStatus": "DEPLOYED_VERIFIED",
-    "sourceZipSha256": "7b01605f657bdb44df542bdc72a2b961ce88b858af9d651c7cd767b023159170",
+    "sourceZipSha256": "b321d7439610eda6bda2db0bfe94469567bca8056f6d9e35c41bd14157f5cafd",
     "ciRuns": {
-      "web": 50562277073,
-      "sdk": 50562277105
+      "web": 50665402940,
+      "sdk": 50665402805
     },
     "typescriptTests": 4033,
     "pythonTests": 448,
@@ -16,19 +16,19 @@
     "connectTools": 27,
     "shell": "f85ea79a4619a8fa4b3eaf54caed48a4",
     "sourceZipScope": "CI_DEVELOPMENT_HANDOFF",
-    "sourceArtifactId": 17339439209,
+    "sourceArtifactId": 17382300805,
     "nativeReceiptPublished": true
   },
   "increment": {
-    "name": "PR42X / OE-260 local engineering assistant for investment reports",
+    "name": "PR42Y / OE-270 single-limit investment comparison",
     "status": "CANDIDATE_UNTIL_EXACT_COMMIT_EVIDENCE",
     "scope": [
-      "Ask about the decision, capacity and budget violations, annual flows or provenance in an approved local study. Inspect the supporting rows in English, Turkish or German.",
-      "Compare a precise change in the export price cut with the current result using the existing municipal solver. Withhold unavailable costs and margins.",
-      "Bind each question to the full project and study context. Require explicit approval for the investment draft and recompute on apply, undo and redo. Keep city history and report exports unchanged.",
-      "Add independent annual repricing, request and consent boundaries, local language checks and real browser tasks to all prior gates. Keep remote services disabled."
+      "Trace the first full use and operating breaches by share and year. Separate simultaneous limits from the initial budget.",
+      "Review a single change to intake, working volume, either digestate receiver, the side outlet or methane emissions in the local Studio.",
+      "Keep the approved city intact and recompute the five plans on approval, undo and redo. Preserve mixed price and limit history within the draft.",
+      "Verify the intake arithmetic, exclusions, consent and three-language editor in addition to previous checks."
     ],
-    "next": "Proposed PR42Y. Diagnose which capacity binds first and let users compare a single capacity change against the current investment study with explicit approval. Retain joint thermal routing, downstream treatment, lifecycle, external evidence and LandGEM reconciliation in APEX_V2.md."
+    "next": "Proposed PR42Z. Compare a downstream outlet constraint with a documented treatment destination and cost basis, keeping unverified quantities explicit. Retain joint thermal routing, lifecycle, external evidence and LandGEM reconciliation in APEX_V2.md."
   },
   "scientific": {
     "reference": "OPEN_REFERENCE_DISCREPANCY",

@@ -472,8 +472,76 @@ try{
   assert.deepEqual(await draft(),inputs)
   pass('late-answer-discarded')
 
+  const limits=[]
+  for(const language of ['en','de','tr']){
+    await locale(language)
+    await press('#ra-capacity')
+    await answer('capacity',language)
+    if(!await page(()=>document.getElementById('ra-limits').open))await press('#ra-limits summary')
+    await wait(()=>page(()=>document.getElementById('ra-limits').open),'open limit editor')
+    await choose('#ra-field','capacity')
+    await edit('#ra-value','3')
+    await press('#ra-compare')
+    const trial=await answer('preview',language)
+    assert.deepEqual(trial.table[0],['15','3'])
+    assert.match(trial.status,/2031.*225 t/)
+    assert.equal(trial.table[4][1],'—')
+    assert.match(await openEvidence(),/3 × 300 = 900 t/)
+    assert.equal(approved.length,1)
+    for(const w of [320,768,1280]){
+      await width(w)
+      const measured=await page(()=>{
+        const root=document.documentElement, panel=document.getElementById('report-assistant')
+        const elements=['ra-field','ra-value','ra-compare','ra-apply'].map(id=>document.getElementById(id))
+        return {width:innerWidth,language:panel.closest('[lang]').lang,
+          overflow:Math.max(root.scrollWidth-root.clientWidth,panel.scrollWidth-panel.clientWidth),
+          labelled:elements.slice(0,2).every(e=>!!e.labels?.[0]?.innerText.trim()),
+          height:Math.min(...elements.map(e=>e.getBoundingClientRect().height))}
+      })
+      assert.ok(measured.overflow<=1&&measured.labelled&&measured.height>=44,JSON.stringify(measured))
+      limits.push(measured)
+    }
+    if(language!=='tr')await press('#ra-cancel')
+  }
+  assert.deepEqual(await draft(),inputs)
+  pass('capacity-preview-three-locales')
+  await press('#ra-apply')
+  async function changed(capacity,stress,winner){
+    await wait(()=>page(([v,c,k])=>document.getElementById('invest-capacity')?.value===v&&
+      document.getElementById('invest-stressCut')?.value===c&&
+      document.getElementById('invest-regret')?.dataset.share===k&&
+      !document.getElementById('invest-calculate').disabled,[capacity,stress,winner]),'reviewed limit '+capacity+' / '+stress)
+    assert.deepEqual(await draft(),{...inputs,capacity,stress})
+  }
+  await changed('3','80','0')
+  assert.equal(approved.length,2)
+  assert.deepEqual(approved[1].query,submissions.at(-1))
+  await press('#ra-capacity')
+  assert.match((await answer('capacity')).status,/2031.*225 t/)
+  assert.match(await openEvidence(),/adCapacity.*225/)
+  await ask('Çürütücü girişi = 3,75 t/gün?','preview')
+  assert.match((await answer('preview')).status,/Tam kapasite/)
+  await press('#ra-cancel')
+  await changed('3','80','0')
+  pass('capacity-equality-and-cancel')
+  await press('#ra-preview')
+  await answer('preview')
+  await press('#ra-apply')
+  await changed('3','80,1','0')
+  await press('#ra-undo')
+  await changed('3','80','0')
+  await press('#ra-undo')
+  await changed('15','80','25')
+  await press('#ra-redo')
+  await changed('3','80','0')
+  await press('#ra-redo')
+  await changed('3','80,1','0')
+  assert.equal(approved.length,3)
+  assert.ok(before.equals(await city('capacity.oecity')))
+  pass('mixed-history-recomputed')
+
   assert.deepEqual([...new Set(Object.values(files))],[recovery])
-  assert.equal(Object.keys(files).length,3)
+  assert.equal(Object.keys(files).length,4)
   assert.ok(submissions.every(q=>q.recovery===recovery&&q.id===project&&q.basis===basis&&q.revision===1))
   assert.equal(await page(()=>[localStorage,sessionStorage].some(store=>Object.values(store)
     .some(x=>x.includes('80,0686')||x.includes('Projeyi bir servise gönder')))),false)
@@ -482,7 +550,7 @@ try{
   assert.deepEqual(external,[])
   assert.deepEqual(exceptions,[])
   pass('no-external-requests-or-exceptions')
-  await save('report.json',{schemaVersion:1,status:'PASS',scope:'ASSISTANT_BROWSER',checks,layout,
+  await save('report.json',{schemaVersion:1,status:'PASS',scope:'ASSISTANT_BROWSER',checks,layout,limits,
     project,revision,basis,signature,recovery,screenshots,files,history,browser:version.product,transport:browser.transport,
     externalRequests:external.length,uncaughtExceptions:exceptions.length,humanParticipants:0})
 }catch(error){

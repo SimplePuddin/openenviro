@@ -2,7 +2,14 @@
 
 ## Unreleased
 
-### PR42X source candidate
+### PR42Y source candidate
+
+- [Inspect operating limits](docs/development/PR42Y_LIMITS.md) for a selected share. Distinguish full use, tied breaches and the initial budget.
+- Compare one of six limits before approval. Recalculate all five plans and undo or redo capacity and price changes in the same draft.
+
+### PR42X FIX1 accepted
+
+- Isolate browser downloads by click and preserve existing investment evidence.
 
 - [Ask about the investment report](docs/development/PR42X_ASSISTANT.md) in the local Studio. Inspect the cost margin, rejected shares, annual flows and input sources in three languages.
 - Compare a new export price cut before changing the draft. Approve, undo or redo with a fresh calculation. Keep questions out of downloads and the approved project.
