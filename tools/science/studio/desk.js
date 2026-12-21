@@ -1,3 +1,4 @@
+import {mountNeeds} from './needs_ui.js';
 import {plantUI} from './plant_ui.js';
 import {tailUI} from './tail_ui.js';
 import {flowUI} from './flow_ui.js';
@@ -830,6 +831,50 @@ function splitView(){
          ![r.deltaMin,r.deltaMax].every(v=>shares.includes(focus)?Number.isFinite(v):v===null)||
          r.deltaMin>r.deltaMax)throw Error('conflict');
       return r;
+    },
+    needs(node,baseline,language,labels,reason){
+      const {quotes:{delivered,freight},ranges}=baseline;
+      const {id,revision,basis,recovery,settings,focus,outlet,firstYear,endYear}=delivered;
+      const same=(a,b)=>JSON.stringify(a)===JSON.stringify(b);
+      const validMass=x=>Number.isFinite(x)&&x>=0;
+      const validYear=x=>x===null||(Number.isInteger(x)&&x>=firstYear&&x<=endYear);
+      // Only the active study's inputs cross the bridge. Both sets of
+      // invoices and all annual flows are recomputed by the host.
+      return mountNeeds(node,baseline,language,labels,reason,async review=>{
+        active(language);
+        if(!node.isConnected||id!==d.id||revision!==d.revision||basis!==d.basis||recovery!==d.recovery)
+          throw Error('conflict');
+        const r=await apiDesk({op:'outlet-needs',id,revision,basis,recovery,settings,focus,outlet,
+          freight,ranges,review});
+        active(language);
+        const gap=x=>review===null?x===null:validMass(x);
+        if(!node.isConnected||r.schema!=='oe-outlet-needs/1'||r.projectWritten!==false||
+           r.externalAcceptance!=='NOT_ASSERTED'||!same(r.baseline,baseline)||
+           !Array.isArray(r.plans)||r.plans.length!==delivered.plans.length||
+           !r.plans.every((p,i)=>p.share===delivered.plans[i].share&&validMass(p.required)&&
+             validMass(p.extra)&&gap(p.remaining)&&validYear(p.firstYear)&&validYear(p.peakYear)&&
+             validYear(p.firstRemaining)&&(p.minimum===null||typeof p.minimum==='string')&&
+             Array.isArray(p.years)&&p.years.length===endYear-firstYear+1&&
+             p.years.every((y,j)=>y.year===firstYear+j&&validMass(y.generated)&&
+               validMass(y.required)&&validMass(y.shortfall)&&gap(y.remaining))&&
+             p.shortYears===p.years.filter(y=>y.shortfall>0).length))
+          throw Error('conflict');
+        if(review===null){
+          if(r.review!==null||r.proposed!==null)throw Error('conflict');
+        }else{
+          const next=r.proposed,offer=next?.quotes,study=offer?.delivered;
+          if(r.review?.capacity!==review.capacity||r.review.source!==review.source||
+             next?.schema!==baseline.schema||next.projectWritten!==false||next.externalAcceptance!=='NOT_ASSERTED'||
+             !same(next.ranges,ranges)||!same(offer?.freight,freight)||study?.id!==id||
+             study.revision!==revision||study.basis!==basis||study.recovery!==recovery||study.focus!==focus||
+             !same(study.settings,settings)||!same(study.outlet,{...outlet,capacity:review.capacity})||
+             study.plans.length!==r.plans.length||!study.plans.every((p,i)=>p.share===r.plans[i].share&&
+               p.feasible===(p.violations.length===0)&&p.feasible===offer.plans[i].feasible&&
+               (r.plans[i].remaining>0)===p.violations.some(v=>v.code===outlet.stream)))
+            throw Error('conflict');
+        }
+        return r;
+      });
     },
     async ask(report,focus,year,language,question){
       active(language);

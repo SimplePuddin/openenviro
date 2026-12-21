@@ -107,12 +107,12 @@ def _axis(eligible, low, high, offset=0, rate=1):
     return dict(low=exact[0], high=exact[-1], switches=changes)
 
 
-def analyze(desk, q):
+def analyze(desk, q, *, annual=None):
     """Recompute the paired quote and extract all sensitivities in the same solve."""
     prices, distances, gate, rate = _inputs(q)
     request = {k: v for k, v in q.items() if k != 'ranges'}
     request['op'] = 'outlet-quotes'
-    quotes, terms, traces = _evaluate(desk, request, with_traces=True)
+    quotes, terms, traces = _evaluate(desk, request, with_traces=True, annual=annual)
     coefficients = {share: _coefficients(terms, trace) for share, trace in traces.items()}
     eligible = {plan['share']: coefficients[plan['share']]
                 for plan in quotes['delivered']['plans'] if plan['feasible']}

@@ -1,14 +1,14 @@
 {
   "schemaVersion": 1,
   "acceptedBaseline": {
-    "commit": "e9b257e35e7327dc4d002dcd66cfe7a4111fc3a14049670de96998f8409b8145",
-    "tree": "98b0d39637e90b15bc4b296d1f2bc24e2335b71ad8f695bd7ef466053d11d88b",
-    "sourceCount": 1357,
+    "commit": "ef9710bd2c07a00ad90a7ba6dbfd5cd8e4dfa8013c1b98c1b0a125e0c321646a",
+    "tree": "314f8a0e9926613c2012ccc7f68c599ddda08d2479eef234c92bdd794dfd604d",
+    "sourceCount": 1363,
     "nativeStatus": "DEPLOYED_VERIFIED",
-    "sourceZipSha256": "48d81b4d494c28c5cf88918c974ca00caa036a9fb69fc413d4e0aad327e4670c",
+    "sourceZipSha256": "6da4e2c913a9aee2ee0fdaea6aa316d664e6d9c1e14ffe10a2f0ae586bbdbe18",
     "ciRuns": {
-      "web": 50767575564,
-      "sdk": 50767575571
+      "web": 50878213515,
+      "sdk": 50878213551
     },
     "typescriptTests": 4033,
     "pythonTests": 448,
@@ -16,19 +16,19 @@
     "connectTools": 27,
     "shell": "f85ea79a4619a8fa4b3eaf54caed48a4",
     "sourceZipScope": "CI_DEVELOPMENT_HANDOFF",
-    "sourceArtifactId": 17423422325,
+    "sourceArtifactId": 17471837222,
     "nativeReceiptPublished": true
   },
   "increment": {
-    "name": "PR43B / OE-300 outlet price and distance sensitivity",
+    "name": "PR43C / OE-310 second outlet capacity review",
     "status": "CANDIDATE_UNTIL_EXACT_COMMIT_EVIDENCE",
     "scope": [
-      "Explore independent user-declared bounds for delivered prices and loaded distances at the same receiving facility. Record the source and date.",
-      "Separate unit-price equality from changes in the least-cost and minimax-regret plans. Include interior changes, ties, constant prices, idle outlets and infeasible shares.",
-      "Trace the present cost bounds to annual diverted wet mass. Export a private study and reopen only its inputs with the original city, share and investment settings.",
-      "Keep the existing thermal, investment, municipal, assistant and quote checks. Require fresh range arithmetic and isolated browser download evidence."
+      "Compute peak annual need, first shortfall, number of affected years and the smallest admissible limit for each digestion share. Keep solid and liquid streams separate.",
+      "Review a sourced annual limit at the same destination. Recompute both quotes and all price and distance thresholds without editing the approved project.",
+      "Keep budget and other constraints in force. Allow input-only file replay for matching studies and invalidate late responses.",
+      "Preserve earlier gates. Check annual mass independently and verify export completion, replay and city byte identity in a real browser."
     ],
-    "next": "Proposed PR43C. Derive the smallest additional annual capacity needed by each plan and show its first shortfall year. Compare a reviewed change against the existing quote ranges. Preserve unrelated exclusions."
+    "next": "Proposed PR43D. Compare a dated offer for additional capacity with the cost of the best feasible alternative. Keep recurring reservation fees separate from charges per tonne. Show the break-even annual commitment and the assumptions behind it."
   },
   "scientific": {
     "reference": "OPEN_REFERENCE_DISCREPANCY",

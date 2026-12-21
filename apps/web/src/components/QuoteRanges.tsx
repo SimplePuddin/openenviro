@@ -4,6 +4,7 @@ import type { Criterion, Plan } from '../investmentContract'
 import type { SplitLanguage } from '../splitContract'
 import type { QuoteAnswer } from './OutletQuotes'
 import './quoteRanges.css'
+import './outletNeeds.css'
 
 type Axis = {
   low: QuoteAnswer['winners']
@@ -20,7 +21,12 @@ export type RangeAnswer = {
   price: Axis; distance: Axis
 }
 export type RangeQuery = (quotes: QuoteAnswer, lang: SplitLanguage, ranges: Ranges) => Promise<RangeAnswer>
+// The local Studio owns the read-only capacity tool. Its lifetime is bound
+// to a single issued range result, including its approved project copy.
+export type NeedsMount = (node: HTMLElement, result: RangeAnswer, lang: SplitLanguage,
+  labels: Record<Criterion, string>, reason: (v: Plan['violations'][number]) => string) => () => void
 type Props = {
+  needs: NeedsMount
   quotes: QuoteAnswer; lang: SplitLanguage; labels: Record<Criterion, string>; busy: boolean
   calculate: RangeQuery; initial?: Ranges; download: (r: RangeAnswer) => void
   reason: (v: Plan['violations'][number]) => string
@@ -30,7 +36,7 @@ const words = (lang: SplitLanguage) => (en: string, tr: string, de: string) => (
 const blank = { priceMin: '', priceMax: '', kmMin: '', kmMax: '', source: '' }
 
 export default function QuoteRanges(props: Props) {
-  const { lang, quotes, busy, initial } = props
+  const { lang, quotes, busy, initial, needs, labels, reason } = props
   const t = words(lang)
   const [raw, set] = useState(() => {
     const copy = { ...(initial ?? blank) }
@@ -41,6 +47,10 @@ export default function QuoteRanges(props: Props) {
   const [waiting, wait] = useState(false)
   const [result, show] = useState<RangeAnswer>()
   const tick = useRef(0)
+  const host = useRef<HTMLDivElement>(null)
+  useEffect(() => {
+    if (result && host.current) return needs(host.current, result, lang, labels, reason)
+  }, [result, needs, lang, labels, reason])
   useEffect(() => () => { tick.current++ }, [])
   function reset(next: Ranges) {
     tick.current++
@@ -100,7 +110,7 @@ export default function QuoteRanges(props: Props) {
         : error === 'source' ? names.source + ' · ' + t('Required, up to 100 characters.', 'Zorunlu, en fazla 100 karakter.', 'Erforderlich, bis 100 Zeichen.')
           : <>{names[error]} · {t('Up to six decimals.', 'En fazla altı ondalık.', 'Bis sechs Nachkommastellen.')} 0 ≤ min ≤ max · ≤ 100 000 km · ≤ 1 000 000 €/t</>}</p>}
     </form>
-    {result && <Comparison {...props} answer={result}/>}
+    {result && <><Comparison {...props} answer={result}/><div ref={host}/></>}
   </details>
 }
 

@@ -4,11 +4,12 @@ import type { InvestmentReport, InvestmentSettings } from '../investmentContract
 import type { SplitLanguage } from '../splitContract'
 
 import type { SecondaryQuery } from './SecondaryOutlet'
-import type { RangeQuery } from './QuoteRanges'
+import type { NeedsMount, RangeQuery } from './QuoteRanges'
 import type { QuoteQuery } from './OutletQuotes'
 
 type Kind = 'html' | 'xlsx' | 'csv' | 'zip'
 export interface MunicipalApi {
+  needs: NeedsMount
   ranges: RangeQuery
   quotes: QuoteQuery
   secondary: SecondaryQuery

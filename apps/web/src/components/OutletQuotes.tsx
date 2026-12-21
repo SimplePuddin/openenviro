@@ -1,7 +1,7 @@
 import { useEffect, useRef, useState } from 'react'
 import type { Criterion, Plan } from '../investmentContract'
 import type { SplitLanguage } from '../splitContract'
-import QuoteRanges, { type RangeAnswer, type RangeQuery } from './QuoteRanges'
+import QuoteRanges, { type RangeAnswer, type RangeQuery, type NeedsMount } from './QuoteRanges'
 import { type Ranges, emptyQuote, invalidQuote, quoteKeys, type Freight } from '../quoteInputs'
 import type { Answer } from './SecondaryOutlet'
 import './outletQuotes.css'
@@ -15,7 +15,7 @@ export type QuoteAnswer = {
 }
 export type QuoteQuery = (delivered: Answer, lang: SplitLanguage, freight: Freight) => Promise<QuoteAnswer>
 type Props = { delivered: Answer; lang: SplitLanguage; busy: boolean; calculate: QuoteQuery; initial?: Freight
-  limits?: Ranges; ranges: RangeQuery; reason: (v: Plan['violations'][number]) => string
+  limits?: Ranges; ranges: RangeQuery; needs: NeedsMount; reason: (v: Plan['violations'][number]) => string
   download: (result: QuoteAnswer | RangeAnswer) => void; labels: Record<Criterion, string> }
 const words = (lang: SplitLanguage) => (en: string, tr: string, de: string) => ({ en, tr, de })[lang]
 
@@ -99,7 +99,7 @@ export default function OutletQuotes(props: Props) {
     {answer && <>
       <Comparison {...props} result={answer}/>
       <QuoteRanges quotes={answer} lang={lang} busy={busy} labels={props.labels} reason={props.reason}
-        calculate={props.ranges} initial={limits} download={props.download}/>
+        calculate={props.ranges} needs={props.needs} initial={limits} download={props.download}/>
     </>}
   </details>
 }

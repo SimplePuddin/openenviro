@@ -1,0 +1,41 @@
+#investment #on-panel{border-top:2px solid var(--iv-line);margin:18px 0}
+#investment #on-panel>summary{font-size:1.08rem;padding-block:16px}
+#investment #on-panel h4{margin:18px 0 6px}
+#on-panel .on-lead{padding:clamp(12px,2cqi,20px);border-left:4px solid var(--iv-accent);border-radius:8px;background:var(--iv-soft)}
+#on-panel .on-lead strong{display:block;color:var(--iv-ink);font-size:clamp(1.1rem,3cqi,1.6rem);margin:4px 0}
+#on-panel .on-legend,#on-panel .on-figures,#on-panel .on-row{display:flex;gap:4px 18px;flex-wrap:wrap;align-items:center;font-size:.89rem}
+#on-panel .on-row{justify-content:space-between}
+#on-panel .on-row strong{font-size:1.09rem;color:var(--iv-accent)}
+#on-panel .on-figures,#on-panel .on-legend{margin-block:6px;color:var(--iv-muted)}
+#on-panel .on-plan{margin-top:14px;padding-bottom:2px;border-bottom:1px solid var(--iv-line)}
+#on-panel .on-plan[aria-current=true]{border-inline-start:3px solid var(--iv-accent);padding-inline-start:4px;margin-inline-start:-7px}
+#investment #on-panel .on-plan details{margin:0;border:0}
+#investment #on-panel .on-plan summary{font-size:.88rem}
+#investment #on-panel .on-plan button,#investment #on-clear{color:var(--iv-accent);background:var(--iv-paper);border-color:currentColor;padding:8px 12px}
+#investment #on-panel :is(.on-plan button,#on-clear):hover{background:var(--iv-soft)}
+#investment #on-panel .on-warn{color:var(--iv-warn)}
+#investment #on-panel .on-good{color:var(--iv-accent);font-weight:650}
+#investment #on-panel .on-plan svg{margin:7px 0;width:100%;height:10px;display:block;background:var(--iv-soft);border-radius:3px}
+#on-panel .on-legend i{display:inline-block;width:11px;height:11px;margin-right:6px;border-radius:2px}
+#on-panel .on-covered{background:#238473;fill:#238473}
+#on-panel .on-gap{background:#d47d23;fill:#d47d23}
+#investment #on-panel form{display:block;background:var(--iv-soft);padding:clamp(12px,2cqi,22px);margin-block:18px 12px;border-radius:10px}
+#investment #on-panel form h4{margin-top:0}
+#investment #on-file{font-size:.85rem;white-space:normal;overflow:hidden}
+#investment #on-file::file-selector-button{min-height:44px;max-width:100%;white-space:normal;cursor:pointer}
+#on-status{font-size:.92rem;color:var(--iv-accent);margin-bottom:10px}
+#on-panel .on-pair,#on-panel .on-fields{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px 18px}
+#on-panel .on-fields{align-items:end}
+#on-panel .on-pair{margin-top:12px}
+#on-panel .on-side{border-top:2px solid var(--iv-line);padding-top:14px;font-size:.92rem}
+#on-panel .on-side[data-scenario=proposed]{border-color:var(--iv-accent)}
+#on-panel .on-cost{color:var(--iv-accent);font-weight:650;font-size:1.12rem;text-wrap:balance;margin:6px 0 14px}
+#investment #on-panel .on-side dl{margin:6px 0 14px}
+#on-panel .on-side b{color:var(--iv-ink)}
+@container(max-width:740px){
+ #on-panel .on-pair,#on-panel .on-fields{grid-template-columns:1fr}
+}
+@container(max-width:440px){
+ #on-panel .on-row button{width:100%}
+}
+@media(forced-colors:active){#investment #on-panel .on-plan svg,#on-panel .on-legend{display:none}}

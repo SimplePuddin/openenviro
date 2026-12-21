@@ -58,6 +58,7 @@ STATIC = {'/plant_ui.js': ('plant_ui.js', 'text/javascript; charset=utf-8'),
           '/tail_ui.js': ('tail_ui.js', 'text/javascript; charset=utf-8'),
           '/flow_ui.js': ('flow_ui.js', 'text/javascript; charset=utf-8'),
           '/route_ui.js': ('route_ui.js', 'text/javascript; charset=utf-8'),
+          '/needs_ui.js': ('needs_ui.js', 'text/javascript; charset=utf-8'),
           '/desk.js': ('desk.js', 'text/javascript; charset=utf-8'),
           '/desk.css': ('desk.css', 'text/css; charset=utf-8'),
           '/finance.js': ('finance.js', 'text/javascript; charset=utf-8'), '/': ('index.html', 'text/html; charset=utf-8'), '/studio.css': ('studio.css', 'text/css; charset=utf-8'), '/studio.js': ('studio.js', 'text/javascript; charset=utf-8')}

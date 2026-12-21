@@ -149,7 +149,7 @@ def compare_quotes(desk, q):
     return _evaluate(desk, q)
 
 
-def _evaluate(desk, q, *, with_traces=False):
+def _evaluate(desk, q, *, with_traces=False, annual=None):
     need(type(q['focus']) is int and q['focus'] in SHARES, 'report')
     stream, capacity, price = _spec(q['outlet'])
     current = desk.current(q['id'], q['revision'])
@@ -171,6 +171,9 @@ def _evaluate(desk, q, *, with_traces=False):
         split_plans, split_years = [], None
         traces = {}
         for plan in study['plans']:
+            if annual is not None:
+                # Keep each plan's production before either receiver takes material.
+                annual[plan['share']] = [(y['year'], D(str(y[stream]))) for y in plan['years']]
             trace = [] if tariff else None
             item, ledger = _compare(plan, terms, stream, limit, capacity, price, trace)
             plans.append(item)

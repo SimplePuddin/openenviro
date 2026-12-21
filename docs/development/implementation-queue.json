@@ -1,6 +1,6 @@
 {
   "schemaVersion": 1,
-  "reviewScope": "PR43B_CANDIDATE_SOURCE",
+  "reviewScope": "PR43C_CANDIDATE_SOURCE",
   "items": [
     {
       "id": "OE-100",
@@ -150,13 +150,23 @@
     },
     {
       "id": "OE-300",
-      "status": "CANDIDATE",
+      "status": "DEPLOYED_VERIFIED",
       "dependsOn": [
         "OE-290"
       ],
-      "scope": "PR43B. Find quote equality and plan changes over documented price and distance intervals in the local Studio. See PR43B_RANGES.md.",
+      "scope": "PR43B deployed. Find quote equality and plan changes over documented price and distance intervals in the local Studio. See PR43B_RANGES.md.",
       "findings": [],
       "acceptance": "Retain previous gates. Require 22 independent cases, 108 refusals, 12 range browser tasks in three languages, nine layouts and five verified downloads. Check exact switch coordinates, annual repricing, capacity exclusions, stale responses, input-only replay and unchanged city bytes. Require exact native and hosted acceptance, local sync and private backup."
+    },
+    {
+      "id": "OE-310",
+      "status": "CANDIDATE",
+      "dependsOn": [
+        "OE-300"
+      ],
+      "scope": "PR43C. Review annual outlet capacity needs and the effect of a proposed limit on feasibility and quote thresholds. See PR43C_NEEDS.md.",
+      "findings": [],
+      "acceptance": "Keep previous gates. Require 22 independent scenarios, 97 invalid or stale requests refused, 13 browser checks, nine keyboard layouts, five retained downloads and no external requests. Check peak and first deficit years separately, upward rounding, revised prices, other exclusions, input-only replay and unchanged project history. Confirm native, candidate and main CI, deployment, synchronization and private backup."
     }
   ]
 }

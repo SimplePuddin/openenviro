@@ -16,11 +16,11 @@ OpenEnviro is a research and education platform for transparent environmental en
 
 ## Current baseline and direction
 
-[PR43A FIX3](https://github.com/SimplePuddin/openenviro/commit/e9b257e35e7327dc4d002dcd66cfe7a4111fc3a14049670de96998f8409b8145) is the accepted parent for PR43B. Its [CI/CD](https://github.com/SimplePuddin/openenviro/actions/runs/50767575564), [SDK Readiness](https://github.com/SimplePuddin/openenviro/actions/runs/50767575571) and [native receipt](https://github.com/SimplePuddin/openenviro/blob/validation/receipts/e9b257e35e7327dc4d002dcd66cfe7a4111fc3a14049670de96998f8409b8145.json) cover the same revision. Keep the [two price bases](docs/development/PR43A_QUOTES.md) and [browser download protections](docs/development/windows-browser-downloads.md).
+[PR43B](https://github.com/SimplePuddin/openenviro/commit/ef9710bd2c07a00ad90a7ba6dbfd5cd8e4dfa8013c1b98c1b0a125e0c321646a) is the accepted parent for PR43C. Its [CI/CD](https://github.com/SimplePuddin/openenviro/actions/runs/50878213515), [SDK Readiness](https://github.com/SimplePuddin/openenviro/actions/runs/50878213551) and [native receipt](https://github.com/SimplePuddin/openenviro/blob/validation/receipts/ef9710bd2c07a00ad90a7ba6dbfd5cd8e4dfa8013c1b98c1b0a125e0c321646a.json) cover the same revision. Retain [price and distance sensitivity](docs/development/PR43B_RANGES.md) and [download checks](docs/development/windows-browser-downloads.md).
 
-**PR43B candidate.** [Explore outlet price and distance ranges](docs/development/PR43B_RANGES.md). Locate unit-price equality, inspect bounds on discounted cost and see where a different eligible plan leads in each electricity market or on worst regret.
+**PR43C candidate.** [Review second outlet capacity](docs/development/PR43C_NEEDS.md) for five digestion shares. Check when the current limit first fails, inspect the peak and review a new limit against both tariffs. Keep the project and its history unchanged.
 
-**Proposed next step.** Derive the smallest additional annual capacity needed by each plan and show its first shortfall year. Compare a reviewed change against the existing quote ranges. Preserve unrelated exclusions. Keep joint thermal routing, side-stream treatment, longer-term valuation, external review and LandGEM 3.02 open. The [APEX V2 register](docs/development/APEX_V2.md) retains all twelve packages, the comparison program and the original technical backlog.
+**Proposed next step.** Compare a dated offer for additional capacity with the cost of the best feasible alternative. Keep recurring reservation fees separate from charges per tonne. Show the break-even annual commitment and the assumptions behind it. Keep joint thermal routing, side-stream treatment, longer-term valuation, external review and LandGEM 3.02 open. The [APEX V2 register](docs/development/APEX_V2.md) retains all twelve packages, the comparison program and the original technical backlog.
 
 ## Development history
 

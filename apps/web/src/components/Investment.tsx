@@ -407,7 +407,7 @@ function Results({ labels, report, lang, focus, municipal, change, trail, busy }
       redo={nextEdit === undefined ? undefined : () => change({ ...nextEdit,
         trail: { past: [...past, current(nextEdit.field)], future: future.slice(0, -1) } })}/>
     <SecondaryOutlet key={[report.recovery, context, share, lang].join('/')} report={report} focus={share} lang={lang}
-      busy={busy} compare={municipal.secondary} quotes={municipal.quotes} ranges={municipal.ranges} reason={reason} names={names}/>
+      busy={busy} compare={municipal.secondary} quotes={municipal.quotes} ranges={municipal.ranges} needs={municipal.needs} reason={reason} names={names}/>
     <Municipal key={share + lang + context} focus={share} report={report} lang={lang} api={municipal}/>
     <details>
       <summary>{total} · {period}</summary>

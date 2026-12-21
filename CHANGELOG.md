@@ -2,7 +2,12 @@
 
 ## Unreleased
 
-### PR43B source candidate
+### PR43C source candidate
+
+- [Check the capacity needed at a second facility](docs/development/PR43C_NEEDS.md). Inspect each year, identify the first shortfall and compare annual limits across all five digestion shares.
+- Try a dated proposal and check eligibility and price thresholds again. Save a private comparison or reopen its inputs on the original study.
+
+### PR43B accepted
 
 - [Explore price and distance sensitivity](docs/development/PR43B_RANGES.md). See which offer costs less, how much the choice matters and where the leading plan changes.
 - Save a private range comparison and reload the declared inputs for a new calculation on the same city. Existing single and paired quotes still open.

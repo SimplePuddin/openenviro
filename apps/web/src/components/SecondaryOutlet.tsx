@@ -1,7 +1,7 @@
 import { useEffect, useRef, useState } from 'react'
 import { parseSetting, type Criterion, type InvestmentReport, type Plan } from '../investmentContract'
 import type { SplitLanguage } from '../splitContract'
-import type { RangeAnswer, RangeQuery } from './QuoteRanges'
+import type { RangeAnswer, RangeQuery, NeedsMount } from './QuoteRanges'
 import { invalidQuote, invalidRanges, type Ranges, type Freight } from '../quoteInputs'
 import OutletQuotes, { type QuoteQuery, type QuoteAnswer } from './OutletQuotes'
 import './secondaryOutlet.css'
@@ -15,7 +15,7 @@ export type Answer = Pick<InvestmentReport, 'firstYear' | 'endYear' | 'winners' 
   focus: number; outlet: Inputs; before: InvestmentReport['winners']; plans: Screen[]; years: Ledger[]
 }
 export type SecondaryQuery = (report: InvestmentReport, focus: number, lang: SplitLanguage, outlet: Inputs) => Promise<Answer>
-type Props = { report: InvestmentReport; focus: number; lang: SplitLanguage; busy: boolean; compare: SecondaryQuery; quotes: QuoteQuery; ranges: RangeQuery
+type Props = { report: InvestmentReport; focus: number; lang: SplitLanguage; busy: boolean; compare: SecondaryQuery; quotes: QuoteQuery; ranges: RangeQuery; needs: NeedsMount
   reason: (v: Plan['violations'][number]) => string; names: Record<Criterion, string> }
 const initial: Inputs = { stream: 'cake', destination: '', treatment: '', source: '', capacity: '', price: '' }
 const fields = ['destination', 'treatment', 'source', 'capacity', 'price'] as const
@@ -190,7 +190,7 @@ function Worksheet(props: Props) {
     {result && <>
       <Summary {...props} answer={result}/>
       <OutletQuotes delivered={result} lang={lang} labels={props.names} busy={busy}
-        ranges={props.ranges} reason={props.reason} limits={limits} initial={tariff} calculate={props.quotes} download={save}/>
+        ranges={props.ranges} needs={props.needs} reason={props.reason} limits={limits} initial={tariff} calculate={props.quotes} download={save}/>
     </>}
     <p>{t('Local screening only. Facility, treatment and rates are unverified declarations. No changes to the city or municipal report.',
       'Yerel ön değerlendirme. Tesis, yöntem ve ücret beyana dayanır. Şehir ve belediye raporu değişmez.',
