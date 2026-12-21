@@ -3,17 +3,20 @@ import assert from 'node:assert/strict'
 import {spawn} from 'node:child_process'
 import {createHash} from 'node:crypto'
 import {existsSync} from 'node:fs'
-import {mkdir,readFile,readdir,rename,unlink,writeFile} from 'node:fs/promises'
+import {mkdir,readdir,unlink,writeFile} from 'node:fs/promises'
 import {isAbsolute,join,resolve} from 'node:path'
 import {setTimeout as pause} from 'node:timers/promises'
+import {studioDownloads} from './studio_downloads.mjs'
 import {launchStudioBrowser} from './studio_startup.mjs'
 
 const [py,arg,modules,...rest]=process.argv.slice(2)
 assert.ok(py&&arg&&modules&&isAbsolute(modules)&&!rest.length,'Usage: verify_split.mjs PYTHON NEW_EVIDENCE_DIR ABSOLUTE_MODULE_DIR')
-const out=resolve(arg),downloads=join(out,'downloads')
+const out=resolve(arg)
 await mkdir(out,{recursive:true})
 assert.deepEqual(await readdir(out),[],'New evidence directory required')
-await mkdir(downloads)
+const transfers=await studioDownloads(out,downloadPath=>
+  browser.send('Page.setDownloadBehavior',{behavior:'allow',downloadPath}))
+const {downloads}=transfers
 const env=process.env
 const candidates=[env.OPENENVIRO_BROWSER,...[env.ProgramFiles,env['ProgramFiles(x86)'],env.ProgramW6432,env.LOCALAPPDATA]
   .filter(Boolean).flatMap(p=>[join(p,'Google','Chrome','Application','chrome.exe'),join(p,'Microsoft','Edge','Application','msedge.exe')]),
@@ -26,11 +29,14 @@ const checks=[],layout=[],external=[],exceptions=[],screenshots={},files={}
 const pass=label=>{checks.push(label);console.log('FEED SPLIT PASS:',label)}
 const save=(name,doc)=>writeFile(join(out,name),JSON.stringify(doc,null,2)+'\n')
 let browser,host,stdout='',stderr='',hostError
+function checkSession(){
+  if(hostError||host.exitCode!==null)throw Error('Scientific host stopped. '+(hostError||stderr))
+  if(exceptions.length||external.length)throw Error('Browser exception or external request')
+}
 async function wait(probe,label,timeout=30000){
   const stop=Date.now()+timeout
   while(Date.now()<stop){
-    if(hostError||host.exitCode!==null)throw Error('Scientific host stopped. '+(hostError||stderr))
-    if(exceptions.length||external.length)throw Error('Browser exception or external request')
+    checkSession()
     const value=await probe()
     if(value)return value
     await pause(70)
@@ -112,7 +118,9 @@ try{
   host.stderr.on('data',x=>stderr=(stderr+x).slice(-4000))
   const url=await wait(()=>stdout.match(/http:\/\/127\.0\.0\.1:\d+\/#[-_A-Za-z0-9]{43}/)?.[0],'loopback host')
   const origin=new URL(url).origin
-  browser=await launchStudioBrowser(executable,out,({method,params})=>{
+  browser=await launchStudioBrowser(executable,out,event=>{
+    transfers.observe(event)
+    const {method,params}=event
     if(method==='Runtime.exceptionThrown')exceptions.push(params.exceptionDetails.exception?.description??params.exceptionDetails.text)
     const target=method==='Network.requestWillBeSent'?params.request.url:method==='Network.webSocketCreated'?params.url:''
     if(/^(https?|wss?):/i.test(target)&&new URL(target).origin!==origin)external.push(new URL(target).origin)
@@ -157,7 +165,6 @@ try{
   }
 
   for(const domain of ['Page','DOM','Network','Runtime'])await send(domain+'.enable')
-  await send('Page.setDownloadBehavior',{behavior:'allow',downloadPath:downloads})
   await width(1280)
   const nav=await send('Page.navigate',{url})
   assert.ok(!nav.errorText,nav.errorText)
@@ -221,16 +228,7 @@ try{
     await send('DOM.setFileInputFiles',{nodeId,files:[path]})
   }
   async function download(id,original,name){
-    const src=join(downloads,original),dest=join(downloads,name)
-    assert.ok(!existsSync(src)&&!existsSync(dest))
-    await click(id)
-    // Chromium presents the final name only after the download has completed.
-    // A Windows scanner can briefly retain a handle after the rename.
-    await wait(async()=>{
-      try{await rename(src,dest);return true}
-      catch(error){if(['ENOENT','EBUSY','EPERM','EACCES'].includes(error.code))return false;throw error}
-    },'browser download '+original)
-    const bytes=await readFile(dest)
+    const bytes=await transfers.capture(()=>click(id),original,name,{timeout:30000,check:checkSession})
     assert.ok(bytes.length>0&&bytes.length<=4*1024*1024)
     files['downloads/'+name]=hash(bytes)
     return bytes
@@ -397,13 +395,13 @@ try{
   assert.deepEqual(external,[])
   assert.deepEqual(exceptions,[])
   pass('no-external-requests-or-exceptions')
-  await save('report.json',{schemaVersion:1,status:'PASS',scope:'REACT_FEED_SPLIT_BROWSER',checks,layout,
+  await save('report.json',{downloads:await transfers.finish(),schemaVersion:1,status:'PASS',scope:'REACT_FEED_SPLIT_BROWSER',checks,layout,
     project,reopened,revision:1,basis:base.basis,screenshots,files,browser:version.product,
     externalRequests:external.length,uncaughtExceptions:exceptions.length,humanParticipants:0})
 }catch(e){
   const screen=browser&&await browser.send('Page.captureScreenshot',{format:'png'}).catch(()=>null)
   if(screen?.data)await writeFile(join(out,'failure.png'),Buffer.from(screen.data,'base64'))
-  await save('failure.json',{status:'FAIL',checks,message:e.message,external,exceptions})
+  await save('failure.json',{downloads:transfers.diagnostics(),status:'FAIL',checks,message:e.message,external,exceptions})
   throw e
 }finally{
   if(browser)await browser.close()

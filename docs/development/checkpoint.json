@@ -1,14 +1,14 @@
 {
   "schemaVersion": 1,
   "acceptedBaseline": {
-    "commit": "d90dcef27a3e6f9126640ee265e61af84b9a23baf6bc47bd58be96cd2d2d9d57",
-    "tree": "3564c9fa4e33cef51c072e87f85c3f3b0616726014f306811786958180401678",
-    "sourceCount": 1342,
+    "commit": "d1fe67b2ade1c2bf7e5f2e80e2800a7d0081a3996afe5984c4f0b913ed9b66c5",
+    "tree": "fab89397107fca55e9fa7fa962b54f166a362a20d3a468545b7738cdfa6cbece",
+    "sourceCount": 1348,
     "nativeStatus": "DEPLOYED_VERIFIED",
-    "sourceZipSha256": "b7b0c1acc7f374d680b2b72ce2c883221a5a841e8cb9ee79e87535321f93950e",
+    "sourceZipSha256": "d4eb33f24f243819b36f6dcf0e552877b567ff7073b412aba29bdfe2740b3180",
     "ciRuns": {
-      "web": 50676554708,
-      "sdk": 50676554709
+      "web": 50690454002,
+      "sdk": 50690453989
     },
     "typescriptTests": 4033,
     "pythonTests": 448,
@@ -16,19 +16,22 @@
     "connectTools": 27,
     "shell": "f85ea79a4619a8fa4b3eaf54caed48a4",
     "sourceZipScope": "CI_DEVELOPMENT_HANDOFF",
-    "sourceArtifactId": 17386602762,
+    "sourceArtifactId": 17392510650,
     "nativeReceiptPublished": true
   },
   "increment": {
-    "name": "PR42Z / OE-280 additional digestate outlet",
+    "name": "PR43A / OE-290 delivered and itemised outlet quotes FIX3",
     "status": "CANDIDATE_UNTIL_EXACT_COMMIT_EVIDENCE",
     "scope": [
-      "Trace excess wet cake or liquid from the primary receiver to a second named facility, treatment method and declared cost source.",
-      "Quantify unserved tonnes, reprice only transferred mass and recalculate eligibility, both present costs and worst regret across five mutually exclusive plans.",
-      "Compare in the local investment view, retain the original city and municipal study, and reopen only inputs for explicit recalculation.",
-      "Use the existing literal compactor for the local module, preserve production bytes and verify the full module and annual values in three languages."
+      "Compare a delivered price against a separate gate fee and one loaded haul for the same annual secondary tonnage.",
+      "Show price equality distance and zero-rate cases, annual tonne-kilometres, replacement charges and present cost differences.",
+      "Recalculate five plan rankings under each pricing basis and preserve exclusions. Keep the original outlet study and approved city unchanged.",
+      "Save the private comparison and reopen inputs for deliberate recalculation in English, Turkish and German. Retain single-offer replay.",
+      "Bind all 35 Scientific Studio exports to individual Chromium completion events and matching file bytes before parsing. Verify each receipt and original file again during detached replay.",
+      "Isolate each export in a new browser directory. Defend the retained inventory against stale files and unclaimed browser events. Record the Windows regression cases for future maintainers.",
+      "Verify each split, investment, municipal, assistant and impact export with a fresh directory and its own download receipt."
     ],
-    "next": "Proposed OE-290. Compare a delivered quote with a separately documented gate fee and haulage distance, keeping all-in rates exclusive. Retain joint thermal routing, lifecycle, external evidence and LandGEM reconciliation in APEX_V2.md."
+    "next": "Proposed OE-300. Compare the sensitivity of a selected route to a documented range of delivered prices and distances, with switching thresholds and explicit limits. Keep thermal integration, lifecycle, external evidence and LandGEM reconciliation open in APEX_V2.md."
   },
   "scientific": {
     "reference": "OPEN_REFERENCE_DISCREPANCY",

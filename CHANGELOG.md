@@ -2,7 +2,17 @@
 
 ## Unreleased
 
-### PR42Z source candidate
+### PR43A FIX3 source candidate
+
+- Give every feed split export a fresh directory and verify its completion and retained bytes. Apply the same checks to investment, municipal, assistant and impact exports.
+
+- [Isolate every Studio export](docs/development/windows-browser-downloads.md) in a fresh browser directory. Keep unrelated files separate from verified evidence.
+
+- Wait for Chromium to finish each Scientific Studio export before reading it. Keep a separate completion record for each file, including the five process exports with a shared name.
+- [Compare two quotes for the same outlet](docs/development/PR43A_QUOTES.md). Enter the gate fee, loaded distance, freight rate and source. See the break-even distance, annual charges and changes to the five plans.
+- Save a private comparison and reload just the assumptions. Retain the original single-offer workflow.
+
+### PR42Z accepted
 
 - [Compare a second digestate outlet](docs/development/PR42Z_OUTLET.md) for cake or liquid. Review remaining tonnes, capacity, fee differences, exclusions and the effect on five plans.
 - Save an independent local comparison and reopen the assumptions on the same study. Use the existing literal compactor for the standalone Studio module.

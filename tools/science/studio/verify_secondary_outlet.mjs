@@ -9,6 +9,7 @@ import {isAbsolute,join,resolve} from 'node:path'
 import {setTimeout as pause} from 'node:timers/promises'
 import {downloadTracker,completedDownload,verifyReadableSelection} from '../../studios/download_sync.mjs'
 import {launchStudioBrowser} from './studio_startup.mjs'
+import {checkQuotes} from './quote_browser_checks.mjs'
 
 const [py,arg,modules,...rest]=process.argv.slice(2)
 assert.ok(py&&arg&&modules&&isAbsolute(modules)&&!rest.length,
@@ -53,7 +54,8 @@ try{
   const origin=new URL(url).origin
 
   const tracker=downloadTracker(),submitted=[],solves=[],finished=new Set()
-  let hold=false,held
+  const quotes=[],evidence={files:{},downloads:[],selections:[]}
+  let hold=false,holdQuote=false,held
   browser=await launchStudioBrowser(executable,out,({method,params:p})=>{
     tracker.observe({method,params:p})
     if(method==='Runtime.exceptionThrown')exceptions.push(p.exceptionDetails.exception?.description??p.exceptionDetails.text)
@@ -74,8 +76,10 @@ try{
     const comparison=query?.op==='secondary-outlet'
     if(comparison)submitted.push(query)
     if(query?.op==='investment')solves.push(query)
-    const intercept=comparison&&hold
-    if(intercept)hold=false
+    const quote=query?.op==='outlet-quotes'
+    if(quote)quotes.push(query)
+    const intercept=(comparison&&hold)||(quote&&holdQuote)
+    if(intercept){hold=false;holdQuote=false}
     browser.send(refuse?'Fetch.failRequest':'Fetch.continueRequest',refuse?{requestId,errorReason:'BlockedByClient'}:
       intercept?{requestId,interceptResponse:true}:{requestId}).catch(e=>exceptions.push(e.message))
   })
@@ -130,47 +134,50 @@ try{
     await wait(()=>page(v=>innerWidth===v,w),'viewport '+w)
     await frames()
   }
-  async function shot(language){
+  async function shot(language,quote=false){
+    const panel=quote?'fq-panel':'so-panel'
     // Keep the original scrollbar geometry. A beyond-viewport capture can
     // change wrapping and crop the first rows of a narrow panel.
-    const {width:w,height}=await page(()=>({width:innerWidth,
-      height:Math.ceil(document.getElementById('so-panel').getBoundingClientRect().height)+40}))
+    const {width:w,height}=await page(id=>({width:innerWidth,
+      height:Math.ceil(document.getElementById(id).getBoundingClientRect().height)+40}),panel)
     await send('Emulation.setDeviceMetricsOverride',{width:w,height,deviceScaleFactor:1,mobile:false})
     await frames()
-    await page(()=>{
-      const r=document.getElementById('so-panel').getBoundingClientRect()
+    await page(id=>{
+      const r=document.getElementById(id).getBoundingClientRect()
       scrollTo({top:r.top+scrollY-20,behavior:'instant'})
-    })
+    },panel)
     await frames()
-    assert.ok(await page(()=>{
-      const r=document.getElementById('so-panel').getBoundingClientRect()
+    assert.ok(await page(id=>{
+      const r=document.getElementById(id).getBoundingClientRect()
       return r.top>=0&&r.bottom<=innerHeight
-    }),'entire outlet visible')
-    const name='outlet-'+language+'.png'
+    },panel),'entire panel visible')
+    const name=(quote?'quote-':'outlet-')+language+'.png'
     const bytes=Buffer.from((await send('Page.captureScreenshot',{format:'png'})).data,'base64')
     assert.equal(bytes.readUInt32BE(0),0x89504e47)
     assert.equal(bytes.readUInt32BE(16),w)
-    await writeFile(join(out,name),bytes,{flag:'wx'})
-    screenshots[name]=hash(bytes)
+    await writeFile(join(out,quote?'quotes':'',name),bytes,{flag:'wx'})
+    const captures=quote?evidence.files:screenshots
+    captures[name]=hash(bytes)
     await width(w)
   }
   // Separate inboxes prevent a previous download from satisfying this check.
-  async function download(selector,expected,name){
+  async function download(selector,expected,name,quote=false){
     const dir=await mkdtemp(join(out,'incoming-')),path=join(dir,expected)
     await send('Page.setDownloadBehavior',{behavior:'allow',downloadPath:dir})
     await press(selector)
     const {bytes,receipt}=await completedDownload(tracker,expected,path,{timeout:30000})
-    const file='downloads/'+name
+    const file=quote?name:'downloads/'+name
     assert.ok(bytes.length<=4*1024*1024)
-    await writeFile(join(out,file),bytes,{flag:'wx'})
-    receipts.push({file,...receipt})
-    files[file]=hash(bytes)
+    await writeFile(join(out,quote?'quotes':'',file),bytes,{flag:'wx'})
+    const target=quote?evidence:{downloads:receipts,files}
+    target.downloads.push({file,...receipt})
+    target.files[file]=hash(bytes)
     return {bytes,path}
   }
   const city=name=>download('#invest-save','OpenEnviro_Investment.oecity',name)
   const report=name=>download('#so-export','OpenEnviro_Outlet.json',name)
 
-  async function restore({path,bytes},label){
+  async function restore({path,bytes},label,records=selections){
     await wait(()=>ready('#so-restore'),'file restore input')
     // Only the detached probe may retry a transient Windows metadata change.
     // The editor gets the original path once, with the same browser-read bytes.
@@ -194,7 +201,7 @@ try{
           return reply.result.value
         },
       })
-      selections.push({label,...receipt})
+      records.push({label,...receipt})
     }finally{await send('Runtime.releaseObject',{objectId})}
     const {root}=await send('DOM.getDocument')
     const {nodeId}=await send('DOM.querySelector',{nodeId:root.nodeId,selector:'#so-restore'})
@@ -418,7 +425,7 @@ try{
   await absent()
   const capped={...cake,capacity:'50'}
   await run(capped)
-  verify(await report('unserved.json'),capped)
+  const unservedReport=verify(await report('unserved.json'),capped)
   pass('unserved-exclusion')
 
   async function importOnly(file,label){
@@ -471,9 +478,24 @@ try{
   assert.equal(solves[1].settings.liquidLimit,'550')
   await fill(liquid)
   await run(liquid)
-  verify(await report('liquid.json'),liquid)
+  const liquidReport=verify(await report('liquid.json'),liquid)
   pass('liquid-cost-replacement')
 
+  const record=await checkQuotes({dir:join(out,'quotes'),evidence,quotes,solves,hash,cake,original,liquidReport,unservedReport,
+    page,wait,ready,frames,press,edit,expand,value,load,fill,run,selectShare,locale,width,focus,key,near,
+    shot:()=>shot('tr',true),
+    download:name=>download('#fq-export','OpenEnviro_Quotes.json',name,true),
+    restore:(file,label)=>restore(file,label,evidence.selections),
+    delay:()=>{held=null;holdQuote=true},
+    release:async()=>{
+      await wait(()=>held,'real quote response delayed')
+      assert.equal(held.status,200)
+      await selectShare(0)
+      await send('Fetch.continueRequest',{requestId:held.requestId})
+      await wait(()=>finished.has(held.networkId),'late quote delivery')
+      await frames()
+    },
+  })
   assert.ok(before.bytes.equals((await city('after.oecity')).bytes))
   tracker.finish()
   assert.equal(receipts.length,6)
@@ -486,6 +508,11 @@ try{
   assert.deepEqual(external,[])
   assert.deepEqual(exceptions,[])
   pass('no-external-requests-or-exceptions')
+  assert.equal(new Set([...receipts,...evidence.downloads].map(r=>r.guid)).size,10)
+  console.log('QUOTE PASS: private-and-read-only')
+  record.checks.push('private-and-read-only')
+  await save('quotes/report.json',{schemaVersion:1,status:'PASS',scope:'OUTLET_QUOTES_BROWSER',
+    project,revision,basis,recovery,...record,...evidence})
   await save('report.json',{schemaVersion:1,status:'PASS',scope:'SECONDARY_OUTLET_BROWSER',checks,layout,
     project,revision,basis,recovery,screenshots,files,downloads:receipts,selections,browser:version.product,
     transport:browser.transport,externalRequests:external.length,uncaughtExceptions:exceptions.length,humanParticipants:0})

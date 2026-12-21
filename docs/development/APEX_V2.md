@@ -4,7 +4,7 @@ The end-to-end task is to take one municipality from population and waste projec
 
 ## How to read this register
 
-The inventory describes the [accepted PR42Y FIX1 source](https://github.com/SimplePuddin/openenviro/commit/d90dcef27a3e6f9126640ee265e61af84b9a23baf6bc47bd58be96cd2d2d9d57). PR42Z is a candidate. Check the [current checkpoint](checkpoint.json), [implementation queue](implementation-queue.json), exact push runs and [acceptance procedure](handoff.md) before advancing a status. The [roadmap](../../ROADMAP.md) retains prior decisions. A new candidate can change several rows. Record the evidence, remaining boundary and next observable task for each change.
+The inventory describes the [accepted PR42Z source](https://github.com/SimplePuddin/openenviro/commit/d1fe67b2ade1c2bf7e5f2e80e2800a7d0081a3996afe5984c4f0b913ed9b66c5). PR43A is a candidate. Check the [current checkpoint](checkpoint.json), [implementation queue](implementation-queue.json), exact push runs and [acceptance procedure](handoff.md) before advancing a status. The [roadmap](../../ROADMAP.md) retains prior decisions. A new candidate can change several rows. Record the evidence, remaining boundary and next observable task for each change.
 
 | Status | Evidence required |
 | --- | --- |
@@ -29,6 +29,7 @@ Statuses apply to the capability in each row. A passed software check establishe
 | PR42X | [Question a municipal investment decision](PR42X_ASSISTANT.md). | Trace report values and limitations to the approved calculation. Compare an export price change in three languages. Verify review, cancellation, recomputation and undo even for identical-looking projects. |
 | PR42Y | [Compare a capacity limit](PR42Y_LIMITS.md). | Trace the first full use and tied violations. Review one limit on the approved feed. Check explicit consent, undo, redo, exclusions and unchanged city bytes. |
 | PR42Z | [Compare a second outlet](PR42Z_OUTLET.md). | Preserve the primary destination and reprice only overflow. Check conditional amounts, annual limits, source, treatment, present costs, unresolved tonnes and read-only replay. |
+| PR43A | [Compare two freight price bases](PR43A_QUOTES.md). | Keep receiving capacity and wet mass fixed. Check the price crossing, annual gate and freight charges, ranks, conditional exclusions and private replay. |
 
 The sequence sets priorities, without fixing release counts. Keep interface design, assistive access, reproducibility and independent checks in each increment. PR42W leaves the wider comparison, education, assistant, data and external release work below in scope.
 

@@ -3,17 +3,20 @@ import assert from 'node:assert/strict'
 import {spawn} from 'node:child_process'
 import {createHash} from 'node:crypto'
 import {existsSync} from 'node:fs'
-import {mkdir,readFile,readdir,writeFile} from 'node:fs/promises'
+import {mkdir,readdir,writeFile} from 'node:fs/promises'
 import {isAbsolute,join,resolve} from 'node:path'
 import {setTimeout as pause} from 'node:timers/promises'
+import {studioDownloads} from './studio_downloads.mjs'
 import {launchStudioBrowser} from './studio_startup.mjs'
 
 const [py,arg,modules,...rest]=process.argv.slice(2)
 assert.ok(py&&arg&&modules&&isAbsolute(modules)&&!rest.length,'Usage: verify_impact.mjs PYTHON NEW_EVIDENCE_DIR ABSOLUTE_MODULE_DIR')
-const out=resolve(arg),downloads=join(out,'downloads')
+const out=resolve(arg)
 await mkdir(out,{recursive:true})
 assert.deepEqual(await readdir(out),[],'New evidence directory required')
-await mkdir(downloads)
+const transfers=await studioDownloads(out,downloadPath=>
+  browser.send('Page.setDownloadBehavior',{behavior:'allow',downloadPath}))
+const {downloads}=transfers
 const env=process.env
 const candidates=[env.OPENENVIRO_BROWSER,...[env.ProgramFiles,env['ProgramFiles(x86)'],env.ProgramW6432,env.LOCALAPPDATA]
   .filter(Boolean).flatMap(p=>[join(p,'Google','Chrome','Application','chrome.exe'),join(p,'Microsoft','Edge','Application','msedge.exe')]),
@@ -26,11 +29,14 @@ const checks=[],layout=[],external=[],exceptions=[],screenshots={},years=[]
 const pass=label=>{checks.push(label);console.log('BUYER IMPACT PASS:',label)}
 const save=(name,doc)=>writeFile(join(out,name),JSON.stringify(doc,null,2)+'\n')
 let browser,host,stdout='',stderr='',hostError
+function checkSession(){
+  if(hostError||host.exitCode!==null)throw Error('Scientific host stopped. '+(hostError||stderr))
+  if(exceptions.length||external.length)throw Error('Browser exception or external request')
+}
 async function wait(probe,label,timeout=30000){
   const stop=Date.now()+timeout
   while(Date.now()<stop){
-    if(hostError||host.exitCode!==null)throw Error('Scientific host stopped. '+(hostError||stderr))
-    if(exceptions.length||external.length)throw Error('Browser exception or external request')
+    checkSession()
     const value=await probe()
     if(value)return value
     await pause(70)
@@ -85,7 +91,9 @@ try{
   host.stderr.on('data',x=>stderr=(stderr+x).slice(-4000))
   const url=await wait(()=>stdout.match(/http:\/\/127\.0\.0\.1:\d+\/#[-_A-Za-z0-9]{43}/)?.[0],'loopback host')
   const origin=new URL(url).origin
-  browser=await launchStudioBrowser(executable,out,({method,params})=>{
+  browser=await launchStudioBrowser(executable,out,event=>{
+    transfers.observe(event)
+    const {method,params}=event
     if(method==='Runtime.exceptionThrown')exceptions.push(params.exceptionDetails.exception?.description??params.exceptionDetails.text)
     const target=method==='Network.requestWillBeSent'?params.request.url:method==='Network.webSocketCreated'?params.url:''
     if(/^(https?|wss?):/i.test(target)&&new URL(target).origin!==origin)external.push(new URL(target).origin)
@@ -163,7 +171,6 @@ try{
   }
 
   for(const domain of ['Page','DOM','Network','Runtime'])await send(domain+'.enable')
-  await send('Page.setDownloadBehavior',{behavior:'allow',downloadPath:downloads})
   await width(1280)
   const nav=await send('Page.navigate',{url})
   assert.ok(!nav.errorText,nav.errorText)
@@ -242,14 +249,9 @@ try{
   assert.equal(await identity(4,false),project)
   assert.deepEqual(await readYear(2031),years[0])
   pass('Undo and redo preserve identity and recalculate the two states')
-  await click('impact-save')
   const path=join(downloads,'OpenEnviro_Impact.oecity')
-  const raw=await wait(async()=>{
-    if(!existsSync(path))return false
-    const data=await readFile(path)
-    await pause(100)
-    return data.length>0&&data.equals(await readFile(path))&&data
-  },'recovery download')
+  const raw=await transfers.capture(()=>click('impact-save'),'OpenEnviro_Impact.oecity',
+    'OpenEnviro_Impact.oecity',{timeout:30000,check:checkSession})
   checkHistory(raw,project)
   const recoverySha256=hash(raw)
   pass('The browser download contains the approved OE-CITY/5 inputs and exact history')
@@ -274,11 +276,11 @@ try{
   assert.deepEqual(exceptions,[])
   assert.deepEqual(external,[])
   pass('No external requests or runtime exceptions')
-  await save('report.json',{schemaVersion:1,status:'PASS',scope:'REACT_BUYER_IMPACT_BROWSER',checks,layout,
+  await save('report.json',{downloads:await transfers.finish(),schemaVersion:1,status:'PASS',scope:'REACT_BUYER_IMPACT_BROWSER',checks,layout,
     years,project,reopened,revision:4,recoverySha256,screenshots,browser:version.product,
     externalRequests:external.length,uncaughtExceptions:exceptions.length})
 }catch(e){
-  await save('failure.json',{status:'FAIL',checks,message:e.message,external,exceptions})
+  await save('failure.json',{downloads:transfers.diagnostics(),status:'FAIL',checks,message:e.message,external,exceptions})
   throw e
 }finally{
   if(browser)await browser.close()

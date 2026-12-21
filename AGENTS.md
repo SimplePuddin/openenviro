@@ -11,6 +11,8 @@ Start with [the roadmap](ROADMAP.md), [the current checkpoint](docs/development/
 
 Read [evidence continuity](docs/development/evidence-continuity.md) and the [ordered implementation queue](docs/development/implementation-queue.json). Review inventory changes explicitly, never regenerate acceptance expectations from a failed run.
 
+Before changing a browser export or handling an import failure, read [Windows browser download incidents and regression checks](docs/development/windows-browser-downloads.md). Add reproducible incidents there and keep private evidence outside the public repository.
+
 ## Licensing and provenance
 
 The project is public and the official application is free to use. Follow [the interim rights notice](LICENSE) and [licensing procedure](docs/development/licensing.md). Preserve all prior MIT grants and third-party notices; do not issue a blanket MIT grant for new protected material. Document external contributions and applicable permissions. Do not publish new registry artifacts or select the final license without authorization.

@@ -5,12 +5,10 @@ import {checkFlow} from './flow_checks.mjs'
 import {checkRoutes} from './route_checks.mjs'
 import assert from 'node:assert/strict'
 import {join} from 'node:path'
-import {readFile,rename} from 'node:fs/promises'
-import {existsSync} from 'node:fs'
 import {inspectProjectArchive} from '../../../packages/core/src/projectArchive.ts'
 import {parseFacilityProfile} from '../../../apps/web/src/studioFacility.ts'
 
-export async function checkCity({click,input,evaljs,until,pass,screenshot,viewport,choose,downloads,hash,fixture,send}){
+export async function checkCity({capture,click,input,evaljs,until,pass,screenshot,viewport,choose,downloads,hash,fixture,send}){
   const layout=[]
   const ready=async(page,condition='true')=>until(()=>evaljs(
     "document.getElementById('cityDesk').dataset.page==='"+page+"'&&document.getElementById('cityDesk').getAttribute('aria-busy')==='false'&&("+condition+")"),page)
@@ -69,19 +67,7 @@ export async function checkCity({click,input,evaljs,until,pass,screenshot,viewpo
   await go('teach','preview');await go('approve','project')
   await screenshot('city-results.png')
   await go('fork','preview');await go('cancel','project')
-  const download=async(id,name)=>{
-    const path=join(downloads,name)
-    await go(id,'project')
-    let previous
-    // Chromium can reserve an empty final filename before writing the download.
-    return until(async()=>{
-      if(!existsSync(path)||existsSync(path+'.crdownload'))return false
-      const data=await readFile(path)
-      if(data.length&&previous?.equals(data))return data
-      previous=data
-      return false
-    },'complete city file '+name)
-  }
+  const download=(id,name,file)=>capture(()=>go(id,'project'),name,file)
   const archive=await download('archive','OpenEnviro_City.openenviro')
   const profile=await download('profile','OpenEnviro_City.oeprofile.json')
   const a=await inspectProjectArchive(new Uint8Array(archive))
@@ -188,14 +174,7 @@ export async function checkCity({click,input,evaljs,until,pass,screenshot,viewpo
   pass('A shared revision displays every design split and the first year of excess demand')
   const splits=await download('splits-csv','OpenEnviro_Allocations.csv')
   const years=await download('years-csv','OpenEnviro_Capacity.csv')
-  const second=async(id,ext)=>{
-    const name='OpenEnviro_City.'+ext,tmp=join(downloads,'first-'+name)
-    await rename(join(downloads,name),tmp)
-    const data=await download(id,name)
-    await rename(join(downloads,name),join(downloads,'OpenEnviro_Capacity.'+ext))
-    await rename(tmp,join(downloads,name))
-    return data
-  }
+  const second=(id,ext)=>download(id,'OpenEnviro_City.'+ext,'OpenEnviro_Capacity.'+ext)
   const updated=await second('profile','oeprofile.json')
   const cityNew=await second('archive','openenviro')
   const profileNew=parseFacilityProfile(JSON.parse(updated))

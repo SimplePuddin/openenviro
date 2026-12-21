@@ -3,10 +3,12 @@ import type { Answer } from './ReportAssistant'
 import type { InvestmentReport, InvestmentSettings } from '../investmentContract'
 import type { SplitLanguage } from '../splitContract'
 
-type Kind = 'html' | 'xlsx' | 'csv' | 'zip'
 import type { SecondaryQuery } from './SecondaryOutlet'
+import type { QuoteQuery } from './OutletQuotes'
 
+type Kind = 'html' | 'xlsx' | 'csv' | 'zip'
 export interface MunicipalApi {
+  quotes: QuoteQuery
   secondary: SecondaryQuery
   ask: (report: InvestmentReport, focus: number, year: number, lang: SplitLanguage, question: string) => Promise<Answer>
   confirm: (answer: Answer) => Promise<InvestmentReport>

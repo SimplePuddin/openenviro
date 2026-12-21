@@ -130,6 +130,7 @@ CHECKS[-1:-1] = [
     'Both CSV downloads and the exported profile refer to the same reviewed city revision',
     'Undo and redo recalculate facility bottlenecks and city totals together']
 TESTS += ['test_city.CityTests.test_startup_guard']
+ASSETS += ['studio_downloads.mjs','../../studios/download_sync.mjs']
 ASSETS += ['capacity.mjs','studio_startup.mjs','startup_checks.mjs']
 SHOTS += ['capacity-editor.png','capacity-results.png','capacity-mobile-tr.png']
 
@@ -306,7 +307,7 @@ CHECKS[-1:-1] = [
     'The synthetic compost example previews the same balances and cancellation preserves session copies']
 ASSETS += ['plant.mjs', 'outlet.mjs', 'plant_example.mjs', 'plant_ui.js', 'plant_checks.mjs', 'plant_evidence.py',
  'outlet_evidence.py', 'plant_report.py', 'storage_plan.py', 'test_plant.py', 'test_plant_report.py']
-ASSETS += ['test_buyer_impact.py', 'buyer_impact.py', 'local_module.py', 'split_ad.py', 'split_ad.mjs', 'split_service.py', 'split_audit.py', 'verify_split.mjs', 'investment_service.py', 'investment_audit.py', 'verify_investment.mjs', 'municipal_service.py', 'municipal_html.py', 'municipal_tables.py', 'municipal_audit.py', 'verify_municipal.mjs', 'report_capacity.py', 'capacity_checks.py', 'report_intent.py', 'report_intent_checks.py', 'report_assistant.py', 'report_review.py', 'assistant_audit.py', 'verify_assistant.mjs', 'secondary_outlet.py', 'secondary_outlet_audit.py', 'verify_secondary_outlet.mjs']
+ASSETS += ['test_buyer_impact.py', 'buyer_impact.py', 'local_module.py', 'split_ad.py', 'split_ad.mjs', 'split_service.py', 'split_audit.py', 'verify_split.mjs', 'investment_service.py', 'investment_audit.py', 'verify_investment.mjs', 'municipal_service.py', 'municipal_html.py', 'municipal_tables.py', 'municipal_audit.py', 'verify_municipal.mjs', 'report_capacity.py', 'capacity_checks.py', 'report_intent.py', 'report_intent_checks.py', 'report_assistant.py', 'report_review.py', 'assistant_audit.py', 'verify_assistant.mjs', 'secondary_outlet.py', 'secondary_outlet_audit.py', 'verify_secondary_outlet.mjs', 'outlet_quotes_audit.py', 'quote_browser_checks.mjs']
 TESTS += ['test_buyer_impact.BuyerImpactTests.'+name for name in ['test_exact_annual_cost_bridge', 'test_approved_recovery_and_undo_redo', 'test_preview_cancel_and_stale_conflict', 'test_changed_source_and_invalid_history', 'test_calendar_storage_and_rollover', 'test_cost_withheld_but_mass_visible', 'test_tiny_credit_survives_rounding', 'test_reject_tampered_results_and_requests']]
 SHOTS += ['plant-editor.png', 'plant-mobile-tr.png', 'plant-results-tr.png', 'plant-blocked.png']
 
@@ -422,9 +423,56 @@ def compost_evidence(b, r):
     return dict(process=a, market=m, hashes=hashes, report=result, layouts=18)
 
 
+# The saved name is separate from Chromium's suggested name. Several exports
+# share a filename but must retain different GUIDs and independent raw bytes.
+STUDIO_FILES = [
+    'OpenEnviro_Study.zip', 'decision-feasible.json', 'decision-infeasible.json',
+    'process-compost.json', 'process-ad.json', 'process-wte.json',
+    'process-pyrolysis.json', 'process-gasification.json', 'OpenEnviro_Portfolio.json',
+    'OpenEnviro_Portfolio_Accounting.json', 'OpenEnviro_Portfolio_Planner.json',
+    'OpenEnviro_Portfolio_Sizes.json', 'OpenEnviro_Portfolio_Finance.json',
+    'OpenEnviro_Annual_Finance.csv', 'OpenEnviro_City.openenviro',
+    'OpenEnviro_City.oeprofile.json', 'OpenEnviro_City.oecity',
+    'OpenEnviro_Allocations.csv', 'OpenEnviro_Capacity.csv',
+    'OpenEnviro_Capacity.oeprofile.json', 'OpenEnviro_Capacity.openenviro',
+    'OpenEnviro_Routing.oecity', 'OpenEnviro_Routing.csv',
+    'OpenEnviro_Flow.oecity', 'OpenEnviro_Flow_Years.csv', 'OpenEnviro_Flow_Ledger.csv',
+    'OpenEnviro_Residual.oecity', 'OpenEnviro_Residual_Years.csv',
+    'OpenEnviro_Residual_Ledger.csv', 'OpenEnviro_Residual_Water.csv', 'OpenEnviro_Residual.zip',
+    'OpenEnviro_Compost.oecity', 'OpenEnviro_Compost_Process.csv',
+    'OpenEnviro_Compost_Market.csv', 'OpenEnviro_Compost.zip',
+]
+
+
+def verify_downloads(browser, entries):
+    folder = browser/'downloads'
+    need(folder.is_dir() and not folder.is_symlink() and
+         {f.name for f in folder.iterdir()} == set(STUDIO_FILES), 'Studio download inventory')
+    need(isinstance(entries, list) and len(entries) == len(STUDIO_FILES), 'Studio download count')
+    seen = set()
+    for file, row in zip(STUDIO_FILES, entries, strict=True):
+        name = file
+        if file.startswith('decision-'):
+            name = 'OpenEnviro_Decision.json'
+        elif file.startswith('process-'):
+            name = 'OpenEnviro_Process.json'
+        elif file in ('OpenEnviro_Capacity.oeprofile.json', 'OpenEnviro_Capacity.openenviro'):
+            name = file.replace('Capacity', 'City')
+        raw = read(folder/file)
+        guid = row['guid']
+        need(isinstance(guid, str) and guid.strip() and guid not in seen and
+             all(type(row[k]) is int for k in ('received', 'total', 'bytes')) and
+             row['total'] in (0, len(raw)) and row == dict(guid=guid, file=file, filename=name,
+                 state='completed', received=len(raw), total=row['total'], bytes=len(raw), sha256=sha(raw)),
+             'Studio download completion or bytes differ for '+file)
+        seen.add(guid)
+    return len(seen)
+
+
 def verify(out):
     out=Path(out);tests=read(out/'tests.json');n=optimizer_identities(tests,TESTS);b=out/'browser';rr=read(b/'report.json');r=json.loads(rr)
     need(r['schemaVersion']==1 and r['status']=='PASS' and r['scope']=='SCIENTIFIC_STUDIO_LOCAL_REAL_BROWSER' and r['checks']==CHECKS and r['externalRequests']==r['uncaughtExceptions']==0 and bool(r['browser']),'Studio real-browser acceptance')
+    completed = verify_downloads(b, r['downloads'])
     need(r['assetHashes']=={k:sha(read(HERE/k)) for k in ASSETS},'Studio source hashes')
     need(r['screenshots']=={k:sha(read(b/k)) for k in SHOTS},'Studio screenshot hashes')
     for k in SHOTS:need(read(b/k)[:8]==b'\x89PNG\r\n\x1a\n','PNG screenshot')
@@ -528,4 +576,4 @@ def verify(out):
                            read(b/'downloads/OpenEnviro_Annual_Finance.csv'))
     need(r['financeSha256']==finance['financeSha256'] and r['financeCsvSha256']==finance['csvSha256'],
          'Finance download hashes differ')
-    return dict(status='PASS',scope='READ_ONLY_SCIENTIFIC_STUDIO',plant=plant,tail=tail,flow=flow,routing=routing,routeLayouts=len(r['routeLayout']),routeResults=len(r['routeResults']),capacity=capacity,capacityLayouts=len(r['capacityLayout']),city=city,cityLayouts=len(r['cityLayout']),financeLayouts=len(r['financeLayout']),finance=finance,pythonTests=n,browserTasks=len(CHECKS),layouts=len(r['layout']),decisionLayouts=len(r['decisionLayout']),decision=decision,processLayouts=len(r['processLayout']),process=process,thermalLayouts=len(r['thermalLayout']),thermal=thermal,conversionLayouts=len(r['conversionLayout']),conversion=conversion,portfolioLayouts=len(r['portfolioLayout']),portfolio=joint,accountingLayouts=len(r['accountingLayout']),accounting=accounting,plannerLayouts=len(r['plannerLayout']),planner=planner,sizeLayouts=len(r['sizeLayout']),sizes=sizes,screenshots=len(SHOTS),assetHashes=r['assetHashes'],bundleSha256=r['bundleSha256'],testSha256=sha(tests),browserSha256=sha(rr),scientificAcceptance='NOT_ASSERTED',projectWritten=False)
+    return dict(status='PASS',scope='READ_ONLY_SCIENTIFIC_STUDIO',completedDownloads=completed,plant=plant,tail=tail,flow=flow,routing=routing,routeLayouts=len(r['routeLayout']),routeResults=len(r['routeResults']),capacity=capacity,capacityLayouts=len(r['capacityLayout']),city=city,cityLayouts=len(r['cityLayout']),financeLayouts=len(r['financeLayout']),finance=finance,pythonTests=n,browserTasks=len(CHECKS),layouts=len(r['layout']),decisionLayouts=len(r['decisionLayout']),decision=decision,processLayouts=len(r['processLayout']),process=process,thermalLayouts=len(r['thermalLayout']),thermal=thermal,conversionLayouts=len(r['conversionLayout']),conversion=conversion,portfolioLayouts=len(r['portfolioLayout']),portfolio=joint,accountingLayouts=len(r['accountingLayout']),accounting=accounting,plannerLayouts=len(r['plannerLayout']),planner=planner,sizeLayouts=len(r['sizeLayout']),sizes=sizes,screenshots=len(SHOTS),assetHashes=r['assetHashes'],bundleSha256=r['bundleSha256'],testSha256=sha(tests),browserSha256=sha(rr),scientificAcceptance='NOT_ASSERTED',projectWritten=False)

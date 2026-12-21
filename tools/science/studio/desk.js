@@ -787,6 +787,23 @@ function splitView(){
         throw Error('conflict');
       return result;
     },
+    async quotes(delivered,language,freight){
+      active(language);
+      const {id,revision,basis,recovery,focus,settings,outlet}=delivered;
+      if(id!==d.id||revision!==d.revision||basis!==d.basis||recovery!==d.recovery)
+        throw Error('conflict');
+      const r=await apiDesk({op:'outlet-quotes',id,revision,basis,recovery,settings,focus,outlet,freight});
+      active(language);
+      // Both objects come from the same local solver with its canonical output order.
+      if(r.schema!=='oe-outlet-quotes/1'||r.projectWritten!==false||r.externalAcceptance!=='NOT_ASSERTED'||
+         JSON.stringify(r.delivered)!==JSON.stringify(delivered)||!r.freight||
+         Object.keys(r.freight).length!==4||Object.keys(freight).some(k=>freight[k]!==r.freight[k])||
+         !Array.isArray(r.plans)||r.plans.length!==5||
+         !r.plans.every((p,i)=>p.share===delivered.plans[i].share&&p.feasible===delivered.plans[i].feasible)||
+         !Array.isArray(r.years)||r.years.length!==delivered.years.length||
+         !r.years.every((y,i)=>y.year===delivered.years[i].year))throw Error('conflict');
+      return r;
+    },
     async ask(report,focus,year,language,question){
       active(language);
       if(report.id!==d.id||report.revision!==d.revision||report.basis!==d.basis||report.recovery!==d.recovery)

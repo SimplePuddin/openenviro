@@ -4,18 +4,21 @@ import assert from 'node:assert/strict'
 import {spawn} from 'node:child_process'
 import {createHash} from 'node:crypto'
 import {existsSync} from 'node:fs'
-import {mkdir,mkdtemp,readFile,readdir,rename,writeFile} from 'node:fs/promises'
+import {mkdir,readdir,writeFile} from 'node:fs/promises'
 import {isAbsolute,join,resolve} from 'node:path'
 import {setTimeout as pause} from 'node:timers/promises'
+import {studioDownloads} from './studio_downloads.mjs'
 import {launchStudioBrowser} from './studio_startup.mjs'
 
 const [py,arg,modules,...rest]=process.argv.slice(2)
 assert.ok(py&&arg&&modules&&isAbsolute(modules)&&!rest.length,
   'Usage: verify_assistant.mjs PYTHON NEW_EVIDENCE_DIR ABSOLUTE_MODULE_DIR')
-const out=resolve(arg),downloads=join(out,'downloads')
+const out=resolve(arg)
 await mkdir(out,{recursive:true})
 assert.deepEqual(await readdir(out),[],'New evidence directory required')
-await mkdir(downloads)
+const transfers=await studioDownloads(out,downloadPath=>
+  browser.send('Page.setDownloadBehavior',{behavior:'allow',downloadPath}))
+const {downloads}=transfers
 const env=process.env
 const candidates=[env.OPENENVIRO_BROWSER,...[env.ProgramFiles,env['ProgramFiles(x86)'],env.ProgramW6432,env.LOCALAPPDATA]
   .filter(Boolean).flatMap(p=>[join(p,'Google','Chrome','Application','chrome.exe'),join(p,'Microsoft','Edge','Application','msedge.exe')]),
@@ -33,12 +36,15 @@ const questions={
   de:'Was, wenn der Stromverkaufspreis um 80,1 % fällt?',
 }
 let browser,host,stdout='',stderr='',hostError
+function checkSession(){
+  if(hostError||host.exitCode!==null)throw Error('Scientific host stopped. '+(hostError||stderr))
+  if(exceptions.length||external.length)throw Error('Browser exception or external request')
+}
 async function wait(probe,label,timeout=90000){
   const stop=Date.now()+timeout
   let notice=Date.now()+4000
   while(Date.now()<stop){
-    if(hostError||host.exitCode!==null)throw Error('Scientific host stopped. '+(hostError||stderr))
-    if(exceptions.length||external.length)throw Error('Browser exception or external request')
+    checkSession()
     const value=await probe()
     if(value)return value
     if(Date.now()>notice){console.log('Waiting for',label);notice+=15000}
@@ -57,7 +63,9 @@ try{
   const origin=new URL(url).origin
   const submissions=[],solves=[],approved=[],finished=new Set()
   let hold=false,held
-  browser=await launchStudioBrowser(executable,out,({method,params:p})=>{
+  browser=await launchStudioBrowser(executable,out,event=>{
+    transfers.observe(event)
+    const {method,params:p}=event
     if(method==='Runtime.exceptionThrown')exceptions.push(p.exceptionDetails.exception?.description??p.exceptionDetails.text)
     if(method==='Network.loadingFinished')finished.add(p.requestId)
     if(method==='Network.requestWillBeSent'||method==='Network.webSocketCreated'){
@@ -161,16 +169,7 @@ try{
     await width(w)
   }
   async function city(name){
-    const inbox=await mkdtemp(join(out,'incoming-'))
-    const src=join(inbox,'OpenEnviro_Investment.oecity'),dest=join(downloads,name)
-    assert.ok(!existsSync(dest)&&!existsSync(src))
-    await send('Page.setDownloadBehavior',{behavior:'allow',downloadPath:inbox})
-    await press('#invest-save')
-    await wait(async()=>{
-      try{await rename(src,dest);return true}
-      catch(error){if(['ENOENT','EBUSY','EPERM','EACCES'].includes(error.code))return false;throw error}
-    },'download '+name)
-    const raw=await readFile(dest)
+    const raw=await transfers.capture(()=>press('#invest-save'),'OpenEnviro_Investment.oecity',name,{timeout:90000,check:checkSession})
     assert.ok(raw.length>0&&raw.length<=1048576)
     files['downloads/'+name]=hash(raw)
     return raw
@@ -550,13 +549,13 @@ try{
   assert.deepEqual(external,[])
   assert.deepEqual(exceptions,[])
   pass('no-external-requests-or-exceptions')
-  await save('report.json',{schemaVersion:1,status:'PASS',scope:'ASSISTANT_BROWSER',checks,layout,limits,
+  await save('report.json',{downloads:await transfers.finish(),schemaVersion:1,status:'PASS',scope:'ASSISTANT_BROWSER',checks,layout,limits,
     project,revision,basis,signature,recovery,screenshots,files,history,browser:version.product,transport:browser.transport,
     externalRequests:external.length,uncaughtExceptions:exceptions.length,humanParticipants:0})
 }catch(error){
   const screen=browser&&await browser.send('Page.captureScreenshot',{format:'png'}).catch(()=>null)
   if(screen?.data)await writeFile(join(out,'failure.png'),Buffer.from(screen.data,'base64'))
-  await save('failure.json',{status:'FAIL',checks,message:error.message,external,exceptions})
+  await save('failure.json',{downloads:transfers.diagnostics(),status:'FAIL',checks,message:error.message,external,exceptions})
   throw error
 }finally{
   if(browser)await browser.close()

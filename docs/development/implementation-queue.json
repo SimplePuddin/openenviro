@@ -1,6 +1,6 @@
 {
   "schemaVersion": 1,
-  "reviewScope": "PR42Z_CANDIDATE_SOURCE",
+  "reviewScope": "PR43A_CANDIDATE_SOURCE",
   "items": [
     {
       "id": "OE-100",
@@ -130,13 +130,23 @@
     },
     {
       "id": "OE-280",
-      "status": "CANDIDATE",
+      "status": "DEPLOYED_VERIFIED",
       "dependsOn": [
         "OE-270"
       ],
-      "scope": "PR42Z. Compare one additional wet digestate outlet in the local investment view. See PR42Z_OUTLET.md.",
+      "scope": "PR42Z deployed. Compare one additional wet digestate outlet in the local investment view. See PR42Z_OUTLET.md.",
       "findings": [],
       "acceptance": "Retain prior gates. Require 12 independent cases, 62 refused requests, 11 browser checks and nine layouts. Verify both streams, annual transfers, replacement fees, restored inputs, exclusions and unchanged city bytes. Require native checks, CI, live assets, sync and private backup."
+    },
+    {
+      "id": "OE-290",
+      "status": "CANDIDATE",
+      "dependsOn": [
+        "OE-280"
+      ],
+      "scope": "PR43A. Compare delivered and itemised overflow treatment quotes for the same receiver. See PR43A_QUOTES.md.",
+      "findings": [],
+      "acceptance": "Retain prior gates. Require 19 independent quote cases, 78 refusals and 11 additional browser checks including nine keyboard layouts. Reconcile every annual fee and tonne-kilometre. Check crossing, exclusion, ranking, delayed responses and input-only restore. Require native checks, CI, live assets, local sync and private backup."
     }
   ]
 }

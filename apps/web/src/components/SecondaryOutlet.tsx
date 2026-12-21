@@ -1,6 +1,8 @@
 import { useEffect, useRef, useState } from 'react'
 import { parseSetting, type Criterion, type InvestmentReport, type Plan } from '../investmentContract'
 import type { SplitLanguage } from '../splitContract'
+import { invalidQuote, type Freight } from '../quoteInputs'
+import OutletQuotes, { type QuoteQuery, type QuoteAnswer } from './OutletQuotes'
 import './secondaryOutlet.css'
 
 type Stream = 'cake' | 'liquid'
@@ -8,11 +10,11 @@ type Inputs = { stream: Stream; destination: string; treatment: string; source: 
 type Flow = { generated: number; primary: number; secondary: number; unserved: number; pvAdjustment: number }
 type Screen = Flow & Pick<Plan, 'share' | 'feasible' | 'violations' | Criterion> & { wasFeasible: boolean }
 type Ledger = Flow & { year: number; charge: number; adjustment: number }
-type Answer = Pick<InvestmentReport, 'firstYear' | 'endYear' | 'winners'> & {
+export type Answer = Pick<InvestmentReport, 'firstYear' | 'endYear' | 'winners' | 'settings' | 'id' | 'revision' | 'basis' | 'recovery'> & {
   focus: number; outlet: Inputs; before: InvestmentReport['winners']; plans: Screen[]; years: Ledger[]
 }
 export type SecondaryQuery = (report: InvestmentReport, focus: number, lang: SplitLanguage, outlet: Inputs) => Promise<Answer>
-type Props = { report: InvestmentReport; focus: number; lang: SplitLanguage; busy: boolean; compare: SecondaryQuery
+type Props = { report: InvestmentReport; focus: number; lang: SplitLanguage; busy: boolean; compare: SecondaryQuery; quotes: QuoteQuery
   reason: (v: Plan['violations'][number]) => string; names: Record<Criterion, string> }
 const initial: Inputs = { stream: 'cake', destination: '', treatment: '', source: '', capacity: '', price: '' }
 const fields = ['destination', 'treatment', 'source', 'capacity', 'price'] as const
@@ -31,9 +33,12 @@ function invalid(raw: Inputs, primary: string) {
 }
 
 // Read only the assumptions. No monetary value, annual mass or ranking travels back to the solver.
-async function recipe(file: File, report: InvestmentReport, focus: number): Promise<Inputs> {
+async function recipe(file: File, report: InvestmentReport, focus: number): Promise<{ outlet: Inputs; freight?: Freight }> {
   if (!file.size || file.size > 1024 * 1024) throw Error('file')
-  const r = JSON.parse(await file.text())
+  const saved = JSON.parse(await file.text())
+  const paired = saved?.schema === 'oe-outlet-quotes/1'
+  const r = paired ? saved.delivered : saved
+  if (paired && (!saved.freight || Object.keys(saved.freight).length !== 4 || invalidQuote(saved.freight))) throw Error('tariff')
   if (r?.schema !== 'oe-secondary-outlet/1' || r.focus !== focus || r.id !== report.id ||
     r.revision !== report.revision || r.basis !== report.basis || r.recovery !== report.recovery || !r.settings ||
     Object.keys(r.settings).length !== Object.keys(report.settings).length ||
@@ -43,13 +48,13 @@ async function recipe(file: File, report: InvestmentReport, focus: number): Prom
     !fields.every(k => typeof a[k] === 'string' && a[k].trim() === a[k]) ||
     invalid(a, report.settings[a.stream === 'cake' ? 'cakeLimit' : 'liquidLimit']) ||
     a.capacity.includes(',') || a.price.includes(',')) throw Error('inputs')
-  return a
+  return { outlet: a, freight: paired ? saved.freight : undefined }
 }
 
-function save(result: Answer) {
+function save(result: Answer | QuoteAnswer) {
   const a = document.createElement('a')
   a.href = URL.createObjectURL(new Blob([JSON.stringify(result, null, 2)], { type: 'application/json' }))
-  a.download = 'OpenEnviro_Outlet.json'
+  a.download = 'delivered' in result ? 'OpenEnviro_Quotes.json' : 'OpenEnviro_Outlet.json'
   document.body.append(a)
   a.click()
   a.remove()
@@ -69,6 +74,7 @@ function Worksheet(props: Props) {
   const { lang, report, focus, busy, compare } = props
   const t = words(lang)
   const [raw, edit] = useState(initial)
+  const [tariff, seed] = useState<Freight>()
   const [problem, warn] = useState('')
   const [restored, mark] = useState(false)
   const [result, show] = useState<Answer>()
@@ -85,6 +91,7 @@ function Worksheet(props: Props) {
   const origin = report.settings[raw.stream === 'cake' ? 'cakeLimit' : 'liquidLimit']
   const local = (v: string) => lang === 'en' ? v : v.replace('.', ',')
   function reset(next: Inputs) {
+    seed(undefined)
     nonce.current++
     edit(next)
     mark(false)
@@ -105,9 +112,10 @@ function Worksheet(props: Props) {
     wait(true)
     try {
       if (file) {
-        const restored = await recipe(file, report, focus)
+        const { outlet: restored, freight } = await recipe(file, report, focus)
         if (task !== nonce.current) return
         edit({ ...restored, capacity: local(restored.capacity), price: local(restored.price) })
+        seed(freight)
         mark(true)
       } else {
         const answer = await compare(report, focus, lang, {
@@ -115,6 +123,7 @@ function Worksheet(props: Props) {
           capacity: raw.capacity.trim().replace(',', '.'), price: raw.price.trim().replace(',', '.'),
         })
         if (task !== nonce.current) return
+        if (restored) seed(tariff)
         show(answer)
       }
     } catch {
@@ -167,7 +176,12 @@ function Worksheet(props: Props) {
       <div role="status">{pending ? t('Checking…', 'Hesaplanıyor…', 'Prüfung läuft…') : restored
         ? t('Inputs only. Compare to recalculate.', 'Yalnızca girdiler yüklendi. Yeniden hesaplamak için karşılaştır.', 'Eingaben geladen. Zum Neuberechnen vergleichen.') : ''}</div>
     </form>
-    {result && <Summary {...props} answer={result}/>}
+    {restored && tariff && <p>{t('Recalculate the outlet, then review the separate fee inputs below.', 'Önce tesisi yeniden hesapla, ardından aşağıdaki ayrı ücretleri incele.', 'Zuerst die Abnahme neu berechnen, dann die Einzelpreise unten prüfen.')}</p>}
+    {result && <>
+      <Summary {...props} answer={result}/>
+      <OutletQuotes delivered={result} lang={lang} labels={props.names} busy={busy}
+        initial={tariff} calculate={props.quotes} download={save}/>
+    </>}
     <p>{t('Local screening only. Facility, treatment and rates are unverified declarations. No changes to the city or municipal report.',
       'Yerel ön değerlendirme. Tesis, yöntem ve ücret beyana dayanır. Şehir ve belediye raporu değişmez.',
       'Lokale Vorprüfung mit ungeprüften Angaben zu Anlage, Verfahren und Preis. Stadt und Gemeindebericht bleiben unverändert.')}</p>

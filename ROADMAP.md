@@ -16,11 +16,11 @@ OpenEnviro is a research and education platform for transparent environmental en
 
 ## Current baseline and direction
 
-[PR42Y FIX1](https://github.com/SimplePuddin/openenviro/commit/d90dcef27a3e6f9126640ee265e61af84b9a23baf6bc47bd58be96cd2d2d9d57) is the accepted parent for PR42Z. Its [CI/CD](https://github.com/SimplePuddin/openenviro/actions/runs/50676554708), [SDK Readiness](https://github.com/SimplePuddin/openenviro/actions/runs/50676554709) and [native receipt](https://github.com/SimplePuddin/openenviro/blob/validation/receipts/d90dcef27a3e6f9126640ee265e61af84b9a23baf6bc47bd58be96cd2d2d9d57.json) identify the same revision. The [operating limit comparison](docs/development/PR42Y_LIMITS.md) and browser file read checks are accepted.
+[PR42Z](https://github.com/SimplePuddin/openenviro/commit/d1fe67b2ade1c2bf7e5f2e80e2800a7d0081a3996afe5984c4f0b913ed9b66c5) is the accepted parent for PR43A. Its [CI/CD](https://github.com/SimplePuddin/openenviro/actions/runs/50690454002), [SDK Readiness](https://github.com/SimplePuddin/openenviro/actions/runs/50690453989) and [native receipt](https://github.com/SimplePuddin/openenviro/blob/validation/receipts/d1fe67b2ade1c2bf7e5f2e80e2800a7d0081a3996afe5984c4f0b913ed9b66c5.json) identify the same revision. The [second outlet comparison](docs/development/PR42Z_OUTLET.md) is accepted.
 
-**PR42Z candidate.** [Compare a second digestate outlet](docs/development/PR42Z_OUTLET.md). Track the mass that needs a destination, the part covered by a declared quote and its effect on eligibility and cost. Reopen inputs for a fresh calculation.
+**PR43A FIX3 candidate.** The separate feed split, investment, municipal, assistant and impact checks now record each download independently. [Compare delivered and itemised prices](docs/development/PR43A_QUOTES.md). Track the same dispatched tonnes, compare the cost of each price basis and see how the rankings change. The browser gate now verifies completion and byte counts for all 35 Studio downloads before replay. See [Windows download incidents and prevention](docs/development/windows-browser-downloads.md) for directory isolation, identity and replay rules.
 
-**Proposed next step.** Compare a delivered quote with separate freight and gate charges without charging transport twice. Keep joint thermal routing, side-stream treatment, longer-term valuation, external review and LandGEM 3.02 open. The [APEX V2 register](docs/development/APEX_V2.md) retains all twelve packages, the comparison program and the original technical backlog.
+**Proposed next step.** Identify switching thresholds over a declared range of freight distances and prices. Keep joint thermal routing, side-stream treatment, longer-term valuation, external review and LandGEM 3.02 open. The [APEX V2 register](docs/development/APEX_V2.md) retains all twelve packages, the comparison program and the original technical backlog.
 
 ## Development history
 
