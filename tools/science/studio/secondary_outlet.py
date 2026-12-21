@@ -149,7 +149,7 @@ def compare_quotes(desk, q):
     return _evaluate(desk, q)
 
 
-def _evaluate(desk, q):
+def _evaluate(desk, q, *, with_traces=False):
     need(type(q['focus']) is int and q['focus'] in SHARES, 'report')
     stream, capacity, price = _spec(q['outlet'])
     current = desk.current(q['id'], q['revision'])
@@ -169,6 +169,7 @@ def _evaluate(desk, q):
         need(study['recovery'] == q['recovery'], 'conflict')
         plans, years = [], None
         split_plans, split_years = [], None
+        traces = {}
         for plan in study['plans']:
             trace = [] if tariff else None
             item, ledger = _compare(plan, terms, stream, limit, capacity, price, trace)
@@ -176,6 +177,9 @@ def _evaluate(desk, q):
             if item['share'] == q['focus']:
                 years = ledger
             if tariff:
+                if with_traces:
+                    # Retain the solver's annual cash and dispatch before JSON rounding.
+                    traces[plan['share']] = (D(str(plan['volume'])) * terms['capital'], trace)
                 split, rows = _split_price(plan, terms, item['feasible'], trace, price, tariff)
                 split_plans.append(split)
                 if item['share'] == q['focus']:
@@ -192,6 +196,7 @@ def _evaluate(desk, q):
                      plans=plans, years=years)
     if not tariff:
         return delivered
-    return dict(schema='oe-outlet-quotes/1', delivered=delivered, freight=q['freight'].copy(),
-                winners=split_winners, plans=split_plans, years=split_years,
-                projectWritten=False, externalAcceptance='NOT_ASSERTED', **comparison)
+    quote = dict(schema='oe-outlet-quotes/1', delivered=delivered, freight=q['freight'].copy(),
+                 winners=split_winners, plans=split_plans, years=split_years,
+                 projectWritten=False, externalAcceptance='NOT_ASSERTED', **comparison)
+    return (quote, terms, traces) if with_traces else quote

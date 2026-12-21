@@ -2,7 +2,12 @@
 
 ## Unreleased
 
-### PR43A FIX3 source candidate
+### PR43B source candidate
+
+- [Explore price and distance sensitivity](docs/development/PR43B_RANGES.md). See which offer costs less, how much the choice matters and where the leading plan changes.
+- Save a private range comparison and reload the declared inputs for a new calculation on the same city. Existing single and paired quotes still open.
+
+### PR43A FIX3 accepted
 
 - Give every feed split export a fresh directory and verify its completion and retained bytes. Apply the same checks to investment, municipal, assistant and impact exports.
 

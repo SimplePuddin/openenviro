@@ -104,6 +104,9 @@ class CityDesk:
 
     def request(self, q, workspace):
         op = q.get('op')
+        if op == 'outlet-ranges':
+            from quote_ranges import analyze
+            return analyze(self, q)
         if op == 'outlet-quotes':
             from secondary_outlet import compare_quotes
             return compare_quotes(self, q)

@@ -20,3 +20,21 @@ export function invalidQuote(raw: Freight): keyof Freight | undefined {
   }
   if (micro(raw.gate) * 1000000n + micro(raw.km) * micro(raw.rate) > 1000000000000000000n) return 'rate'
 }
+
+export const rangeKeys = ['priceMin', 'priceMax', 'kmMin', 'kmMax', 'source'] as const
+export type Ranges = Record<typeof rangeKeys[number], string>
+
+// Accept a point interval as a deliberate choice. A missing endpoint has no default.
+// The upper haul must obey the same exact combined-rate check as the point quote.
+export function invalidRanges(raw: Ranges, freight: Freight): keyof Ranges | undefined {
+  if (!raw || typeof raw !== 'object' || Object.keys(raw).length !== rangeKeys.length) return 'source'
+  for (const k of rangeKeys) {
+    const v = raw[k]
+    if (typeof v !== 'string' || v !== v.trim()) return k
+    if (k === 'source') {
+      if (invalidQuote({ ...freight, source: v })) return k
+    } else if (parseSetting('digestate', v, k.startsWith('km') ? 1e5 : 1e6) !== v) return k
+  }
+  if (micro(raw.priceMin) > micro(raw.priceMax)) return 'priceMax'
+  if (micro(raw.kmMin) > micro(raw.kmMax) || invalidQuote({ ...freight, km: raw.kmMax })) return 'kmMax'
+}

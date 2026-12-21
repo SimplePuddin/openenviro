@@ -1,6 +1,6 @@
 {
   "schemaVersion": 1,
-  "reviewScope": "PR43A_CANDIDATE_SOURCE",
+  "reviewScope": "PR43B_CANDIDATE_SOURCE",
   "items": [
     {
       "id": "OE-100",
@@ -140,13 +140,23 @@
     },
     {
       "id": "OE-290",
-      "status": "CANDIDATE",
+      "status": "DEPLOYED_VERIFIED",
       "dependsOn": [
         "OE-280"
       ],
-      "scope": "PR43A. Compare delivered and itemised overflow treatment quotes for the same receiver. See PR43A_QUOTES.md.",
+      "scope": "PR43A FIX3 deployed. Compare delivered and itemised overflow treatment quotes for the same receiver. See PR43A_QUOTES.md and windows-browser-downloads.md.",
       "findings": [],
       "acceptance": "Retain prior gates. Require 19 independent quote cases, 78 refusals and 11 additional browser checks including nine keyboard layouts. Reconcile every annual fee and tonne-kilometre. Check crossing, exclusion, ranking, delayed responses and input-only restore. Require native checks, CI, live assets, local sync and private backup."
+    },
+    {
+      "id": "OE-300",
+      "status": "CANDIDATE",
+      "dependsOn": [
+        "OE-290"
+      ],
+      "scope": "PR43B. Find quote equality and plan changes over documented price and distance intervals in the local Studio. See PR43B_RANGES.md.",
+      "findings": [],
+      "acceptance": "Retain previous gates. Require 22 independent cases, 108 refusals, 12 range browser tasks in three languages, nine layouts and five verified downloads. Check exact switch coordinates, annual repricing, capacity exclusions, stale responses, input-only replay and unchanged city bytes. Require exact native and hosted acceptance, local sync and private backup."
     }
   ]
 }

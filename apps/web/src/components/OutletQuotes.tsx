@@ -1,7 +1,8 @@
 import { useEffect, useRef, useState } from 'react'
 import type { Criterion, Plan } from '../investmentContract'
 import type { SplitLanguage } from '../splitContract'
-import { emptyQuote, invalidQuote, quoteKeys, type Freight } from '../quoteInputs'
+import QuoteRanges, { type RangeAnswer, type RangeQuery } from './QuoteRanges'
+import { type Ranges, emptyQuote, invalidQuote, quoteKeys, type Freight } from '../quoteInputs'
 import type { Answer } from './SecondaryOutlet'
 import './outletQuotes.css'
 
@@ -14,12 +15,14 @@ export type QuoteAnswer = {
 }
 export type QuoteQuery = (delivered: Answer, lang: SplitLanguage, freight: Freight) => Promise<QuoteAnswer>
 type Props = { delivered: Answer; lang: SplitLanguage; busy: boolean; calculate: QuoteQuery; initial?: Freight
-  download: (result: QuoteAnswer) => void; labels: Record<Criterion, string> }
+  limits?: Ranges; ranges: RangeQuery; reason: (v: Plan['violations'][number]) => string
+  download: (result: QuoteAnswer | RangeAnswer) => void; labels: Record<Criterion, string> }
 const words = (lang: SplitLanguage) => (en: string, tr: string, de: string) => ({ en, tr, de })[lang]
 
 export default function OutletQuotes(props: Props) {
   const { delivered, lang, initial, calculate, busy } = props
   const t = words(lang)
+  const [limits, restore] = useState(props.limits)
   const [raw, set] = useState<Freight>(() => {
     if (!initial || lang === 'en') return initial ?? emptyQuote
     const decimal = (v: string) => v.replace('.', ',')
@@ -36,7 +39,8 @@ export default function OutletQuotes(props: Props) {
     rate: t('Haulage', 'Taşıma', 'Transport') + ' · €/(t·km)',
     source: t('Tariff source and date', 'Tarife kaynağı ve tarih', 'Tarifquelle und Datum'),
   }
-  function edit(next: Freight) {
+  function edit(next: Freight, keep = false) {
+    if (!keep) restore(undefined)
     generation.current++
     wait(false)
     reject(undefined)
@@ -47,7 +51,7 @@ export default function OutletQuotes(props: Props) {
     if (waiting || busy) return
     const number = (s: string) => s.trim().replace(',', '.')
     const freight = { gate: number(raw.gate), km: number(raw.km), rate: number(raw.rate), source: raw.source.trim() }
-    edit(raw)
+    edit(raw, true)
     const key = invalidQuote(freight)
     if (key) {
       reject(key)
@@ -92,7 +96,11 @@ export default function OutletQuotes(props: Props) {
             'Sıfır veya pozitif bir değer gir. En çok altı ondalık kullan. Mesafe, tarife ve toplam sınırlarını kontrol et.',
             'Ab null mit bis zu sechs Nachkommastellen. Grenzen für Strecke, Tarif und Summe beachten.')} ≤ 100 000 km · ≤ 1 000 000 €/(t·km) · ≤ 1 000 000 €/t</>}</p>}
     </form>
-    {answer && <Comparison {...props} result={answer}/>}
+    {answer && <>
+      <Comparison {...props} result={answer}/>
+      <QuoteRanges quotes={answer} lang={lang} busy={busy} labels={props.labels} reason={props.reason}
+        calculate={props.ranges} initial={limits} download={props.download}/>
+    </>}
   </details>
 }
 

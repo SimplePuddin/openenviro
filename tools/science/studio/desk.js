@@ -804,6 +804,33 @@ function splitView(){
          !r.years.every((y,i)=>y.year===delivered.years[i].year))throw Error('conflict');
       return r;
     },
+    async ranges(quotes,language,ranges){
+      active(language);
+      const {id,revision,basis,recovery,focus,settings,outlet}=quotes.delivered;
+      if(id!==d.id||revision!==d.revision||basis!==d.basis||recovery!==d.recovery)
+        throw Error('conflict');
+      // Submit only declared inputs. The host must reconstruct the same study and both quotes.
+      const r=await apiDesk({op:'outlet-ranges',id,revision,basis,recovery,settings,focus,outlet,
+        freight:quotes.freight,ranges});
+      active(language);
+      const shares=quotes.delivered.plans.filter(p=>p.feasible).map(p=>p.share);
+      const metrics=['base','stress','regret'];
+      const valid=row=>row&&metrics.every(k=>shares.length?shares.includes(row[k]):row[k]===null);
+      const axis=a=>a&&valid(a.low)&&valid(a.high)&&Array.isArray(a.switches)&&
+        a.switches.every(s=>metrics.includes(s.criterion)&&Number.isFinite(s.at)&&typeof s.exact==='string'&&
+          shares.includes(s.atWinner)&&[s.before,s.after].every(x=>x===null||shares.includes(x)));
+      if(r.schema!=='oe-outlet-ranges/1'||r.projectWritten!==false||r.externalAcceptance!=='NOT_ASSERTED'||
+         JSON.stringify(r.quotes)!==JSON.stringify(quotes)||!r.ranges||Object.keys(r.ranges).length!==5||
+         Object.keys(ranges).some(k=>r.ranges[k]!==ranges[k])||!axis(r.price)||!axis(r.distance)||
+         !['delivered','split','mixed','tie','none','excluded'].includes(r.preferred)||
+         (r.preferred==='excluded')===shares.includes(focus)||
+         ![r.discountedWetT,r.splitMin,r.splitMax].every(v=>Number.isFinite(v)&&v>=0)||
+         r.splitMin>r.splitMax||typeof r.touchesTie!=='boolean'||
+         ![r.equalityMinKm,r.equalityMaxKm].every(v=>r.touchesTie?Number.isFinite(v):v===null)||
+         ![r.deltaMin,r.deltaMax].every(v=>shares.includes(focus)?Number.isFinite(v):v===null)||
+         r.deltaMin>r.deltaMax)throw Error('conflict');
+      return r;
+    },
     async ask(report,focus,year,language,question){
       active(language);
       if(report.id!==d.id||report.revision!==d.revision||report.basis!==d.basis||report.recovery!==d.recovery)
