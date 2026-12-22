@@ -71,3 +71,17 @@ OPENENVIRO_CONNECT_MCP_ENTRY=packages/connect/src/mcp.mjs NODE_OPTIONS="--import
 These examples use a POSIX shell. The MCP command points to the source entry. It passes the network guard through `NODE_OPTIONS` so the child processes inherit it. Setting only a command-line `--import` on the parent can produce a separate guard mismatch in case 30. On Windows, use the release runner, which configures the source and installed environments in `tools/connect/verify.py`.
 
 Then run the complete release checks, including the production browser and the separately installed Connect tarball. Compare the first failure in each log. Keep the stopped candidate and its evidence. Require fresh results on the replacement commit before promotion.
+
+## Academy backup validation on Windows
+
+The PR43E FIX1 candidate passed both hosted workflows, including [Windows Connect](https://github.com/SimplePuddin/openenviro/actions/runs/51024868932/job/157533817001). The local run had already preserved three scenario records and imported three copies. It later stopped at `backup validation and confirmation` in `verifyAcademy`, before promotion. Keep the two imports separate when reviewing a failure.
+
+The original check parsed a downloaded backup in Node, reset the disposable history, selected a file and waited for a confirmation button. A failed browser read shows an alert instead. In a separate Chromium experiment, making the application's file read reject produced the same timeout in the old check. The original Windows log did not contain the alert or a browser file read result. Its exact cause remains unknown.
+
+- Use a fresh profile and a new directory. Subscribe before the export. Check the completed download, its byte count and both attempts against the stored history. Verify the actual file in a detached browser input **before reset**. Only a transient `NotReadableError` on this detached input permits another probe, with a maximum of three attempts.
+- Confirm reset explicitly. Wait for empty history, no reset prompt and an enabled input. Observe the actual change event without consuming it. Check the filename, length and SHA-256 against the original bytes. Stop on a read error, stale view, early write or disabled confirmation. Never resubmit the application's file to get past an error.
+- Require two attempts before reset, zero after reset, zero while the restore is awaiting confirmation, then the two original attempts after one confirmation. Verify the same records after offline reload. The city library must remain unchanged.
+- Check the first failure and the last observed state in the private browser log. Require both `ACADEMY DOWNLOAD RECEIPT` and `ACADEMY RESTORE RECEIPT` before accepting the Academy check. Keep the separate scenario receipts and all 248 browser checks.
+- The ten other workspace selectors use a detached read before the application receives each file. This verifies transport only. Readable but damaged archives must still reach the editor and fail its original validation.
+
+Run `node --test --test-reporter=tap tools/academy_backup_transport.test.mjs` and `python -B -m unittest discover -s tools/development -p test_browser_gate_evidence.py` from the FIX2 checkout. Exercise both serial and parallel production browser runs. A passing hosted candidate still needs the full Windows checks before promotion and live verification.
