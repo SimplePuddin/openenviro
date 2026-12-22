@@ -1,5 +1,7 @@
 # Diagnosing Windows browser downloads
 
+If the last stage was `MAIN_FAST_FORWARD_PUSHED`, follow [post-promotion recovery](post-promotion-recovery.md) before starting another installation. Check which job failed and preserve the first private backup.
+
 Use this guide when a Studio export stops a release. Keep the failed candidate, original browser files, private backup and failure report. Do not rerun a previous installer to obtain a different outcome. Diagnose the failed step before changing the test. A later passing step identifies progress through that step only.
 
 ## What happened and how to test it
