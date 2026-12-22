@@ -1,6 +1,6 @@
 {
   "schemaVersion": 1,
-  "reviewScope": "PR43D_CANDIDATE_SOURCE",
+  "reviewScope": "PR43E_CANDIDATE_SOURCE",
   "items": [
     {
       "id": "OE-100",
@@ -170,13 +170,23 @@
     },
     {
       "id": "OE-320",
-      "status": "CANDIDATE",
+      "status": "DEPLOYED_VERIFIED",
       "dependsOn": [
         "OE-310"
       ],
-      "scope": "PR43D. Compare annual reservation fees for additional capacity. See PR43D_RESERVATION.md.",
+      "scope": "PR43D deployed. Compare annual reservation fees for additional capacity. See PR43D_RESERVATION.md.",
       "findings": [],
       "acceptance": "Retain all earlier gates. Verify 20 scenarios and 155 rejected requests. Check cent crossings, exclusions, five downloads, delayed responses and input-only replay in three languages and nine layouts. Require independent invoice checks, same-commit CI, deployment, local synchronization and private backup."
+    },
+    {
+      "id": "OE-330",
+      "status": "CANDIDATE",
+      "dependsOn": [
+        "OE-320"
+      ],
+      "scope": "PR43E. Compare reservation dates, annual instalments and prepayment. See PR43E_TERM.md.",
+      "findings": [],
+      "acceptance": "Retain all earlier gates. Verify 30 cases and 249 rejected requests. Check both uncovered periods, fees, exclusions, cent boundaries, a time-zero payment, five downloads, late responses and inputs-only replay in three languages and nine layouts. Require exact revision CI, deployment, local synchronization and private backup."
     }
   ]
 }
