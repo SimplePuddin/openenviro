@@ -240,3 +240,8 @@
 #investment #ot-panel .ot-picker:focus-within{outline:3px solid var(--iv-accent);outline-offset:2px}
 #investment #ot-panel .ot-picker:has([aria-invalid=true]){color:var(--iv-warn);border-style:solid}
 #investment #ot-panel #ot-file{position:absolute;inset:0;width:100%;height:100%;opacity:0;cursor:pointer;margin:0}
+#investment #oy-panel{margin-block:22px 8px;border-block-start:2px solid var(--iv-accent);overflow-wrap:anywhere}
+#investment #oy-panel .on-side{border-top-color:var(--iv-accent)}
+#investment #oy-panel .on-cost{font-variant-numeric:tabular-nums;margin-block:5px}
+#investment #oy-ledger [data-share]{margin-top:8px}
+#investment #oy-panel #oy-status:empty{display:none}

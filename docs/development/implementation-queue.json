@@ -1,6 +1,6 @@
 {
   "schemaVersion": 1,
-  "reviewScope": "PR43E_CANDIDATE_SOURCE",
+  "reviewScope": "PR43F_CANDIDATE_SOURCE",
   "items": [
     {
       "id": "OE-100",
@@ -180,13 +180,23 @@
     },
     {
       "id": "OE-330",
-      "status": "CANDIDATE",
+      "status": "DEPLOYED_VERIFIED",
       "dependsOn": [
         "OE-320"
       ],
-      "scope": "PR43E FIX2. Verify Academy backup, consent and offline replay. Compare reservation dates, annual instalments and prepayment. See PR43E_TERM.md.",
+      "scope": "PR43E FIX2 deployed. Verify Academy backup, consent and offline replay. Compare reservation dates, annual instalments and prepayment. See PR43E_TERM.md.",
       "findings": [],
       "acceptance": "Retain all earlier gates. Verify 30 cases and 249 rejected requests. Check both uncovered periods, fees, exclusions, cent boundaries, a time-zero payment, five downloads, late responses and inputs-only replay in three languages and nine layouts. Require exact revision CI, deployment, local synchronization and private backup. Require a verified single scenario library import with six distinct records and the original MCP EOF deadline for both immediate and running calls."
+    },
+    {
+      "id": "OE-340",
+      "status": "CANDIDATE",
+      "dependsOn": [
+        "OE-330"
+      ],
+      "scope": "PR43F. Compare all starts for one fixed reservation duration and price pair. See PR43F_TIMING.md.",
+      "findings": [],
+      "acceptance": "Retain all earlier checks. Verify 23 timing scenarios and 252 refusals. Check exact ties, benchmark, exclusions, unused capacity, explicit replay and five verified downloads in three languages and nine layouts. Require exact-commit CI, Pages, native acceptance, local sync and private backup."
     }
   ]
 }

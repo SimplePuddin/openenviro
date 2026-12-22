@@ -1,14 +1,14 @@
 {
   "schemaVersion": 1,
   "acceptedBaseline": {
-    "commit": "6d07e14e10cf0057f536214fbe52859b2169660803490b3a62d414df408a6ab2",
-    "tree": "bca8c15828a00fdcfe593e3531180da67c648d3dfe0bc1d03d83362c28d8a299",
-    "sourceCount": 1374,
+    "commit": "7a24e8f3684db45170af41dfbcd42f83a2e3e3d7c74516553ea46263ec0c7d83",
+    "tree": "d286284939228a4ee3007263ceb7531c953cb74f3c99f8bd42c03692721b9e65",
+    "sourceCount": 1385,
     "nativeStatus": "DEPLOYED_VERIFIED",
-    "sourceZipSha256": "45eacf9959caaf8d5f111681c75142358d0d9a0390a573363750e75859c52ab8",
+    "sourceZipSha256": "530a8487cb2f9156fc4a61070ef7edf1384c4c5de96fb92334c312b9057ef960",
     "ciRuns": {
-      "web": 50975211382,
-      "sdk": 50975211379
+      "web": 51117978439,
+      "sdk": 51117978561
     },
     "typescriptTests": 4033,
     "pythonTests": 448,
@@ -16,20 +16,18 @@
     "connectTools": 27,
     "shell": "f85ea79a4619a8fa4b3eaf54caed48a4",
     "sourceZipScope": "CI_DEVELOPMENT_HANDOFF",
-    "sourceArtifactId": 17512173383,
+    "sourceArtifactId": 17571268560,
     "nativeReceiptPublished": true
   },
   "increment": {
-    "name": "PR43E FIX2 / OE-330 outlet reservation periods and prepayment",
+    "name": "PR43F / OE-340 outlet reservation start years",
     "status": "CANDIDATE_UNTIL_EXACT_COMMIT_EVIDENCE",
     "scope": [
-      "Restore the original annual limit before and after a sourced reservation period. Explain capacity gaps and other exclusions for every fixed share.",
-      "Compare current, full annual, selected annual and upfront options in real EUR under both electricity cases. Show annual factors, paid idle years, ties and safe cent limits.",
-      "Reopen only the terms on the same approved study and full offer. Check fresh consent and computation, stale replies, downloads and nine keyboard layouts.",
-      "Verify one real scenario backup import and all six saved identities. Check prompt MCP termination during dispatch and synchronous work on both source and installed packages.",
-      "Verify the original Academy file and one confirmed restore, including offline identity. Probe each workspace file before the real browser selection."
+      "On explicit request, price every complete start for the entered duration and both fees. Retain exact ties by payment type in both electricity scenarios.",
+      "Show current or full annual reference cost, idle years and unused extra tonnes. Explain each excluded share, including the first gap and other constraints.",
+      "Reopen only the original inputs on the same approved study. Recompute both comparisons, reject stale replies and keep all earlier release checks."
     ],
-    "next": "Proposed PR43F. Compare feasible start years for a fixed term length and price. Show the cheapest timing, tied years, unused capacity and exclusions under both electricity scenarios."
+    "next": "Proposed PR43G. Compare the same contract, start, tariff and fixed share across both electricity prices. Show the worst regret against each scenario optimum, all ties and a feasible no-purchase comparison."
   },
   "scientific": {
     "reference": "OPEN_REFERENCE_DISCREPANCY",

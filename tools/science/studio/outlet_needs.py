@@ -47,7 +47,7 @@ def _plan(share, annual, primary, ceiling, current, proposed):
                 firstRemaining=first_remaining, years=years)
 
 
-def analyze(desk, q, *, pricing=None):
+def analyze(desk, q, *, pricing=None, quantities=None):
     """Replay the approved inputs. Only the second annual limit may change."""
     fields(q, 'op id revision basis recovery settings focus outlet freight ranges review')
     need(q['op'] == 'outlet-needs', 'report')
@@ -73,6 +73,8 @@ def analyze(desk, q, *, pricing=None):
         proposed = ranges(desk, dict(request, outlet=outlet), annual=replay, pricing=pricing)
         need(annual == replay, 'conflict')
 
+    if quantities is not None:
+        quantities.update(annual)  # Original Decimal flows for the start-year scan.
     with localcontext() as ctx:
         ctx.prec = 90
         primary = D(q['settings'][limit_key])

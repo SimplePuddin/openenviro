@@ -2,7 +2,12 @@
 
 ## Unreleased
 
-### PR43E FIX2 source candidate
+### PR43F source candidate
+
+- [Compare all start years](docs/development/PR43F_TIMING.md) for a fixed-duration outlet reservation. Inspect dates with equal present costs, unused extra tonnes, uncovered years and the savings or extra cost under each electricity scenario.
+- Save the scan locally and reopen only its inputs on the same study. Both calculations require a fresh request.
+
+### PR43E FIX2 accepted
 
 - Verify the saved Academy attempts before reset, require one confirmed restore and compare both attempts offline. Surface browser read failures and probe ten other workspace file inputs before selection.
 

@@ -60,14 +60,14 @@ def _compare(current, expanded, prices, market, fee, factor):
     return result
 
 
-def prepare(desk, q):
+def prepare(desk, q, *, quantities=None):
     fields(q, 'op id revision basis recovery settings focus outlet freight ranges review offer')
     need(q['op'] == 'outlet-reservation', 'report')
     fee = _offer(q['offer'])
     fields(q['review'], 'capacity source')
     inputs = {k: v for k, v in q.items() if k not in ('op', 'offer')}
     collected = []
-    study = needs(desk, dict(inputs, op='outlet-needs'), pricing=collected)
+    study = needs(desk, dict(inputs, op='outlet-needs'), pricing=collected, quantities=quantities)
     d = study['baseline']['quotes']['delivered']
     increment = F(q['review']['capacity']) - F(d['outlet']['capacity'])
     need(increment > 0, 'input:capacity')

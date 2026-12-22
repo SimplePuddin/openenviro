@@ -375,7 +375,7 @@ export function mountNeeds(node, baseline, lang, labels, reason, request, reserv
         'Özel girdiler içerir. Yeniden açıldığında yalnızca öneri girdileri yüklenir.',
         'Enthält private Eingaben. Nur die Vorschlagsdaten werden erneut geladen.'))))
     if (millionths(answer.review.capacity) > millionths(d.outlet.capacity)) {
-      area.append(reservationPanel(answer,reserve,{element,t,n,money,pct,labels,lang,validSource,local,wet}))
+      area.append(reservationPanel(answer,reserve,{element,t,n,money,pct,labels,lang,validSource,local,wet,reason}))
     }
     return area
   }
