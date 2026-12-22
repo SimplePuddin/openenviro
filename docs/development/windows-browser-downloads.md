@@ -41,3 +41,33 @@ The unified gate alone does not run the separate split, investment, municipal, a
 The [PR43A FIX3 native receipt](https://github.com/SimplePuddin/openenviro/blob/validation/receipts/e9b257e35e7327dc4d002dcd66cfe7a4111fc3a14049670de96998f8409b8145.json) matches the repaired source tree. The [PR43B](https://github.com/SimplePuddin/openenviro/blob/validation/receipts/ef9710bd2c07a00ad90a7ba6dbfd5cd8e4dfa8013c1b98c1b0a125e0c321646a.json) and [PR43C](https://github.com/SimplePuddin/openenviro/blob/validation/receipts/dbbb2690ff8d16b520345ef69c7bc15e2f6e850bf3ea3a2950f8788cca6213cd.json) receipts also record successful deployments. The original combined assertion cannot tell us which file existed. Keep both collision cases in the regression suite.
 
 For municipal exports, check the nine browser download events and their original files. Verify the separate PDF returned by `Page.printToPDF` through its header, end marker, page count and retained digest. A PDF returned as bytes does not emit a download event. Check that the final directory contains exactly the nine downloads and that PDF.
+
+## Scenario library import and unrelated worker output
+
+The PR43E Windows browser run timed out at `library count 6` after creating and exporting three saved scenarios. A JSON read by Node had matched the saved records. The old test immediately assigned the file to the input and waited for a count. It did not capture browser readability, the change event or an application error. The original cause remains unknown.
+
+- Find the first `OPENENVIRO BROWSER GATE FAILED` line in the raw browser log and inspect the stack above it. Browser tasks can finish after another task fails. A later thermal receipt with the deliberately altered mass and a numerical rejection is expected.
+- Subscribe before the backup click. Require one completed download in its own directory and compare the actual byte count, digest and original three records. Restore the previous download location for the next export.
+- The scenario manager clears its input and imports immediately. Probe the original file in a detached input first. Only a transient `NotReadableError` can trigger a new selection there, with three attempts in total. Assign the path to the application once. Observe the file in capture phase without consuming the change event. A failed application import must stop the run.
+- Require a matching length and SHA-256 across the download, probe and actual change event. Check that the three originals are intact, the three copies retain their scenarios, all six IDs differ and the offline reload preserves the records. A count alone cannot demonstrate a correct import.
+- Regressions include a stalled count, a cancelled download, a changed file, a busy or stale view, a duplicate event and six incorrect records. Run the scenario library transport tests, the browser evidence unit tests and the full production browser gate. Retain all 248 check identities.
+
+## A separate Connect failure on Windows
+
+The [installed MCP suite](https://github.com/SimplePuddin/openenviro/actions/runs/50996864454/job/157440314377) passed 42 of 43 cases. Case 34 missed its three-second deadline after stdin closed. The source run and both Ubuntu runs passed. The failed artifact cannot establish exactly when the worker started or what delayed exit.
+
+On disconnect, signal cancellation before awaiting SDK teardown. Include queued dispatches and active computations, let concurrent shutdown paths await the same worker termination, then drain the child output before testing for a late response. Test both immediate EOF and EOF after a controlled worker enters its synchronous loop. Require a normal process exit within three seconds and no response for the cancelled request in each run. Keep the original timeout and require all 43 source and installed tests. Preserve diagnostics for both failures separately. A successful hosted check cannot replace a failed local check.
+
+### Reproduce the FIX1 checks
+
+Use a PR43E FIX1 checkout with the pinned dependencies and Node 24. This documentation branch also preserves notes for older checkouts. The changes await full Windows and hosted verification.
+
+```sh
+node --test --test-reporter=tap tools/project_archive_transport.test.mjs tools/scenario_library_transport.test.mjs
+python -B -m unittest discover -s tools/development -p test_browser_gate_evidence.py
+OPENENVIRO_CONNECT_MCP_ENTRY=packages/connect/src/mcp.mjs NODE_OPTIONS="--import=$(node -p 'require("node:url").pathToFileURL("tools/connect/deny_net.mjs").href')" node --test --test-reporter=tap packages/connect/tests/mcp.test.mjs
+```
+
+These examples use a POSIX shell. The MCP command points to the source entry. It passes the network guard through `NODE_OPTIONS` so the child processes inherit it. Setting only a command-line `--import` on the parent can produce a separate guard mismatch in case 30. On Windows, use the release runner, which configures the source and installed environments in `tools/connect/verify.py`.
+
+Then run the complete release checks, including the production browser and the separately installed Connect tarball. Compare the first failure in each log. Keep the stopped candidate and its evidence. Require fresh results on the replacement commit before promotion.
