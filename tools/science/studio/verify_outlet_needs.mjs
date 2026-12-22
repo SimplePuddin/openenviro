@@ -12,11 +12,12 @@ import {studioDownloads} from './studio_downloads.mjs'
 import {launchStudioBrowser} from './studio_startup.mjs'
 
 const [py,arg,modules,...rest]=process.argv.slice(2)
+const regret=rest.length===1&&rest[0]==='--regret'
 const timing=rest.length===1&&rest[0]==='--timing'
-const term=timing||rest.length===1&&rest[0]==='--term'
+const term=regret||timing||rest.length===1&&rest[0]==='--term'
 const reservation=term||rest.length===1&&rest[0]==='--reservation'
 assert.ok(py&&arg&&modules&&isAbsolute(modules)&&(!rest.length||reservation),
-  'Usage: verify_outlet_needs.mjs PYTHON NEW_EVIDENCE_DIR ABSOLUTE_MODULE_DIR [--reservation|--term|--timing]')
+  'Usage: verify_outlet_needs.mjs PYTHON NEW_EVIDENCE_DIR ABSOLUTE_MODULE_DIR [--reservation|--term|--timing|--regret]')
 const out=resolve(arg)
 await mkdir(out,{recursive:true})
 assert.deepEqual(await readdir(out),[],'New evidence directory required')
@@ -32,7 +33,7 @@ const executable=candidates.find(p=>p&&existsSync(p))
 assert.ok(executable,'No Chromium/Chrome/Edge found')
 const hash=x=>createHash('sha256').update(x).digest('hex')
 const checks=[],layout=[],external=[],exceptions=[],screenshots={},files={},selections=[]
-const pass=label=>{checks.push(label);console.log(timing?'TIMING BROWSER PASS:':term?'TERM BROWSER PASS:':reservation?'RESERVATION BROWSER PASS:':'NEEDS PASS:',label)}
+const pass=label=>{checks.push(label);console.log(regret?'REGRET BROWSER PASS:':timing?'TIMING BROWSER PASS:':term?'TERM BROWSER PASS:':reservation?'RESERVATION BROWSER PASS:':'NEEDS PASS:',label)}
 const save=(name,doc)=>writeFile(join(out,name),JSON.stringify(doc,null,2)+'\n',{flag:'wx'})
 let browser,host,stdout='',stderr='',hostError
 function checkSession(){
@@ -81,8 +82,8 @@ try{
     }
     const q=request.url===origin+'/api/desk'?JSON.parse(request.postData):null
     if(q?.op==='investment')solves.push(q)
-    if(['outlet-timing','outlet-term','outlet-reservation','outlet-needs','outlet-ranges','outlet-quotes','secondary-outlet'].includes(q?.op))requests.push(q)
-    const intercept=hold&&q?.op===(timing?'outlet-timing':term?'outlet-term':reservation?'outlet-reservation':'outlet-needs')
+    if(['outlet-regret','outlet-timing','outlet-term','outlet-reservation','outlet-needs','outlet-ranges','outlet-quotes','secondary-outlet'].includes(q?.op))requests.push(q)
+    const intercept=hold&&q?.op===(regret?'outlet-regret':timing?'outlet-timing':term?'outlet-term':reservation?'outlet-reservation':'outlet-needs')
     if(intercept)hold=false
     browser.send(refuse?'Fetch.failRequest':'Fetch.continueRequest',refuse?{requestId,errorReason:'BlockedByClient'}:
       intercept?{requestId,interceptResponse:true}:{requestId}).catch(e=>exceptions.push(e.message))
@@ -139,7 +140,7 @@ try{
     await frames()
   }
   async function shot(language){
-    const target=timing?'oy-panel':term?'ot-panel':reservation?'or-panel':'on-panel'
+    const target=regret?'og-panel':timing?'oy-panel':term?'ot-panel':reservation?'or-panel':'on-panel'
     // Keep the original scrollbar geometry. A beyond-viewport capture can
     // change wrapping and crop the first rows of a narrow panel.
     const {width:w,height}=await page(id=>({width:innerWidth,
@@ -155,7 +156,7 @@ try{
       const r=document.getElementById(id).getBoundingClientRect()
       return r.top>=0&&r.bottom<=innerHeight
     },target),'entire panel visible')
-    const name=(timing?'timing-':term?'term-':reservation?'reservation-':'needs-')+language+'.png'
+    const name=(regret?'regret-':timing?'timing-':term?'term-':reservation?'reservation-':'needs-')+language+'.png'
     const bytes=Buffer.from((await send('Page.captureScreenshot',{format:'png'})).data,'base64')
     assert.equal(bytes.readUInt32BE(0),0x89504e47)
     assert.equal(bytes.readUInt32BE(16),w)
@@ -455,7 +456,8 @@ try{
     return result
   }
   if(reservation){
-    const verifier=timing?(await import('./verify_timing.mjs')).verifyTiming:
+    const verifier=regret?(await import('./verify_regret.mjs')).verifyRegret:
+      timing?(await import('./verify_timing.mjs')).verifyTiming:
       term?(await import('./verify_term.mjs')).verifyTerm:
       (await import('./verify_reservation.mjs')).verifyReservation
     await verifier({diagnose,compare,requests,solves,cake,freight,ranges,review,local,absent,press,edit,
@@ -639,7 +641,7 @@ try{
   assert.deepEqual(external,[])
   assert.deepEqual(exceptions,[])
   pass('no-external-requests-or-exceptions')
-  await save('report.json',{schemaVersion:1,status:'PASS',scope:timing?'TIMING_BROWSER':term?'TERM_BROWSER':reservation?'RESERVATION_BROWSER':'OUTLET_NEEDS_BROWSER',checks,layout,
+  await save('report.json',{schemaVersion:1,status:'PASS',scope:regret?'REGRET_BROWSER':timing?'TIMING_BROWSER':term?'TERM_BROWSER':reservation?'RESERVATION_BROWSER':'OUTLET_NEEDS_BROWSER',checks,layout,
     project,revision,basis,recovery,screenshots,files,downloads:receipts,selections,browser:version.product,
     transport:browser.transport,externalRequests:external.length,uncaughtExceptions:exceptions.length,humanParticipants:0})
 }catch(error){

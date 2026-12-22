@@ -104,6 +104,9 @@ class CityDesk:
 
     def request(self, q, workspace):
         op = q.get('op')
+        if op == 'outlet-regret':
+            from reservation_regret import analyze
+            return analyze(self, q)
         if op == 'outlet-timing':
             from reservation_timing import analyze
             return analyze(self, q)

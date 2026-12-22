@@ -1,6 +1,6 @@
 {
   "schemaVersion": 1,
-  "reviewScope": "PR43F_CANDIDATE_SOURCE",
+  "reviewScope": "PR43G_CANDIDATE_SOURCE",
   "items": [
     {
       "id": "OE-100",
@@ -190,13 +190,23 @@
     },
     {
       "id": "OE-340",
-      "status": "CANDIDATE",
+      "status": "DEPLOYED_VERIFIED",
       "dependsOn": [
         "OE-330"
       ],
-      "scope": "PR43F. Compare all starts for one fixed reservation duration and price pair. See PR43F_TIMING.md.",
+      "scope": "PR43F deployed. Compare all starts for one fixed reservation duration and price pair. See PR43F_TIMING.md.",
       "findings": [],
       "acceptance": "Retain all earlier checks. Verify 23 timing scenarios and 252 refusals. Check exact ties, benchmark, exclusions, unused capacity, explicit replay and five verified downloads in three languages and nine layouts. Require exact-commit CI, Pages, native acceptance, local sync and private backup."
+    },
+    {
+      "id": "OE-350",
+      "status": "CANDIDATE",
+      "dependsOn": [
+        "OE-340"
+      ],
+      "scope": "PR43G. Compare fixed outlet decisions by worst extra cost across both electricity prices. See PR43G_REGRET.md.",
+      "findings": [],
+      "acceptance": "Retain earlier checks. Verify 24 approved study scenarios, four controlled invoice checks and 256 refused requests. Check exact ties, both reference minima, the non-purchase comparison, delayed responses, five downloads and fresh input replay across nine layouts. Require exact-commit CI, Pages, native evidence, local sync and private backup."
     }
   ]
 }

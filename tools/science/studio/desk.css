@@ -245,3 +245,9 @@
 #investment #oy-panel .on-cost{font-variant-numeric:tabular-nums;margin-block:5px}
 #investment #oy-ledger [data-share]{margin-top:8px}
 #investment #oy-panel #oy-status:empty{display:none}
+#investment #og-panel{border-block-start:2px solid var(--iv-accent);margin-block:22px 8px;overflow-wrap:anywhere;font-variant-numeric:tabular-nums}
+#investment #og-panel .og-choice{margin-top:7px;font-weight:600}
+#investment #og-panel .og-case{margin-block:10px;padding:8px 10px;background:var(--iv-soft);border-radius:6px}
+#investment #og-panel .on-side{border-color:var(--iv-accent)}
+#investment #og-panel #og-winners .on-plan{margin-top:0}
+#investment #og-status:empty{display:none}

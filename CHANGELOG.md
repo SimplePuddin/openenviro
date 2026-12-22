@@ -2,7 +2,12 @@
 
 ## Unreleased
 
-### PR43F source candidate
+### PR43G source candidate
+
+- [Compare fixed outlet plans](docs/development/PR43G_REGRET.md) before the electricity price is known. See what each choice costs above the lowest feasible cost at each price, and compare the best plans with and without a reservation.
+- Keep all equally good plans and dates. Reopen private inputs and recalculate on the same approved study.
+
+### PR43F accepted
 
 - [Compare all start years](docs/development/PR43F_TIMING.md) for a fixed-duration outlet reservation. Inspect dates with equal present costs, unused extra tonnes, uncovered years and the savings or extra cost under each electricity scenario.
 - Save the scan locally and reopen only its inputs on the same study. Both calculations require a fresh request.

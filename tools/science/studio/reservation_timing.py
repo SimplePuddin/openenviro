@@ -68,9 +68,10 @@ def _rank(windows, current, full, prices, mode, full_fee, fees):
                 starts=best, winners=winners, minimum=None if lowest is None else _amount(lowest))
 
 
-def analyze(desk, q):
+def prepare_windows(desk, q, operation):
+    """Build the approved study once. Retain exact charges for either comparison."""
     fields(q, 'op id revision basis recovery settings focus outlet freight ranges review offer term')
-    need(q['op'] == 'outlet-timing', 'report')
+    need(q['op'] == operation, 'report')
     start, end, annual, upfront = _terms(q['term'])
     inputs = {k: v for k, v in q.items() if k not in ('op', 'term')}
     flows = {}
@@ -102,7 +103,14 @@ def analyze(desk, q):
         windows.append(dict(start=first+i, end=first+i+length-1, annualPV=_amount(present),
                             plans=list(plans), markets={}))
     need(len(windows) == last-first-length+2, 'conflict')
-    markets = {mode: _rank(windows, current, full, prices, mode, fee*cumulative[-1], fees)
+    return inputs, first, last, length, extra, windows, current, full, prices, fee*cumulative[-1], fees
+
+
+def analyze(desk, q):
+    (inputs, first, last, length, extra, windows, current, full, prices, full_fee,
+     fees) = prepare_windows(desk, q, 'outlet-timing')
+    upfront = fees[0]['upfront']
+    markets = {mode: _rank(windows, current, full, prices, mode, full_fee, fees)
                for mode in ('base', 'stress')}
     return dict(schema='oe-outlet-timing/1', inputs=inputs, term=q['term'].copy(),
                 firstYear=first, endYear=last, length=length, extra=_amount(extra),

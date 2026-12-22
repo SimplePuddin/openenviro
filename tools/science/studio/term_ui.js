@@ -1,3 +1,4 @@
+import {regretPanel} from './regret_ui.js'
 import {timingPanel} from './timing_ui.js'
 
 // This comparison depends on the annual offer. Removing its parent also
@@ -136,7 +137,7 @@ export function termPanel(study,request,ui) {
       const doc = JSON.parse(await selected.text())
       if(!active(seq)) return
       const v = doc?.term
-      if(![schema,'oe-outlet-timing/1'].includes(doc?.schema) || !same(doc.inputs,inputs) || !v || Object.keys(v).length!==6 || invalid(v)) throw Error('inputs')
+      if(![schema,'oe-outlet-timing/1','oe-outlet-regret/1'].includes(doc?.schema) || !same(doc.inputs,inputs) || !v || Object.keys(v).length!==6 || invalid(v)) throw Error('inputs')
       for(const [k,input] of Object.entries(fields)) input.value = ['annual','upfront'].includes(k)?local(v[k]):v[k]
       status.textContent = t('Inputs loaded. Review and compare again.','Girdiler açıldı. İncele ve yeniden karşılaştır.',
         'Eingaben geladen. Prüfen und erneut vergleichen.')
@@ -272,7 +273,7 @@ export function termPanel(study,request,ui) {
       el('small','',t('Includes private inputs. Reopen under the same full-term offer and recalculate.',
         'Özel girdileri içerir. Tüm döneme ait aynı teklifle aç ve yeniden hesapla.',
         'Enthält private Eingaben. Mit demselben Gesamtangebot öffnen und neu berechnen.')))
-    result.append(timingPanel(r,request,{...ui,save,row}))
+    result.append(timingPanel(r,request,{...ui,save,row}), regretPanel(r,request,{...ui,save,row}))
     return result
   }
   return box
