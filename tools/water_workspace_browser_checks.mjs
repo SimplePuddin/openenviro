@@ -1,4 +1,5 @@
 /** PR12 actual water UI, transparent source selection and complete guarded V6 application. */
+import {selectWorkspaceFile} from './workspace_file_transport.mjs'
 import assert from 'node:assert/strict'
 import {createHash} from 'node:crypto'
 import {mkdir,readFile,writeFile} from 'node:fs/promises'
@@ -28,7 +29,7 @@ async function open(cdp,until){if(!await cdp.eval('!!document.querySelector('+li
 async function shut(cdp,until){if(await cdp.eval('!!document.querySelector('+lit(root)+')?.getClientRects().length'))await click(cdp,'[data-oe-engineering-close]');await until(()=>cdp.eval('!document.querySelector('+lit(root)+')?.getClientRects().length'),'water archive closed')}
 async function ready(cdp,until,imported=false){return until(async()=>{const r=await review(cdp);return r.status==='READY'&&(!imported||r.integrity==='CHECKED'&&r.imported==='true')?r:false},'water '+(imported?'inspection':'capture')+' ready')}
 async function live(cdp,until,expected='READY'){return until(async()=>await status(cdp)===expected,'water live '+expected)}
-async function pick(cdp,path){await cdp.send('DOM.enable');const tree=await cdp.send('DOM.getDocument'),found=await cdp.send('DOM.querySelector',{nodeId:tree.root.nodeId,selector:'[data-oe-engineering-import-file]'});assert.ok(found.nodeId);await cdp.send('DOM.setFileInputFiles',{nodeId:found.nodeId,files:[path]})}
+async function pick(cdp,path){await cdp.send('DOM.enable');const tree=await cdp.send('DOM.getDocument'),found=await cdp.send('DOM.querySelector',{nodeId:tree.root.nodeId,selector:'[data-oe-engineering-import-file]'});assert.ok(found.nodeId);await selectWorkspaceFile(cdp,path,()=>cdp.send('DOM.setFileInputFiles',{nodeId:found.nodeId,files:[path]}))}
 async function downloadPath(cdp,dir){await mkdir(dir,{recursive:true});try{await cdp.send('Browser.setDownloadBehavior',{behavior:'allow',downloadPath:dir})}catch{await cdp.send('Page.setDownloadBehavior',{behavior:'allow',downloadPath:dir})}}
 async function downloaded(cdp,until,dir){await downloadPath(cdp,dir);await click(cdp,'[data-oe-engineering-export]');const bytes=await until(async()=>{const b=await readFile(join(dir,filename));return b.length>22&&b.readUInt32LE(b.length-22)===0x06054b50?b:false},'actual V6 download');return {bytes,path:join(dir,filename),inspection:await verifyWaterArchiveBytes(bytes)}}
 async function capture(cdp,until){await open(cdp,until);await click(cdp,'[data-oe-water-capture]');await ready(cdp,until)}

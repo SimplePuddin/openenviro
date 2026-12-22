@@ -1,4 +1,5 @@
 /** PR09 real independent route controls, explicit flow bindings and guarded application. */
+import {selectWorkspaceFile} from './workspace_file_transport.mjs'
 import assert from 'node:assert/strict'
 import {createHash} from 'node:crypto'
 import {mkdir,readFile,writeFile} from 'node:fs/promises'
@@ -31,7 +32,7 @@ async function open(cdp,until){if(!await cdp.eval(`!!document.querySelector(${li
 async function shut(cdp,until){await click(cdp,'[data-oe-engineering-close]');await until(()=>cdp.eval(`!document.querySelector(${lit(root)})?.getClientRects().length`),'transport dialog closed')}
 async function ready(cdp,until,imported=false){return until(async()=>{const r=await review(cdp);return r.status==='READY'&&(!imported||r.integrity==='CHECKED'&&r.imported==='true')?r:false},'transport '+(imported?'inspection':'capture')+' ready')}
 async function conflict(cdp,until){return until(async()=>{const r=await review(cdp);return r.error?r:false},'transport stale transaction rejected')}
-async function pick(cdp,path){await cdp.send('DOM.enable');const tree=await cdp.send('DOM.getDocument'),found=await cdp.send('DOM.querySelector',{nodeId:tree.root.nodeId,selector:'[data-oe-engineering-import-file]'});assert.ok(found.nodeId,'Actual transport file input');await cdp.send('DOM.setFileInputFiles',{nodeId:found.nodeId,files:[path]})}
+async function pick(cdp,path){await cdp.send('DOM.enable');const tree=await cdp.send('DOM.getDocument'),found=await cdp.send('DOM.querySelector',{nodeId:tree.root.nodeId,selector:'[data-oe-engineering-import-file]'});assert.ok(found.nodeId,'Actual transport file input');await selectWorkspaceFile(cdp,path,()=>cdp.send('DOM.setFileInputFiles',{nodeId:found.nodeId,files:[path]}))}
 async function confirmed(cdp,choice){return cdp.eval(`(()=>{let calls=0;const old=window.confirm;try{window.confirm=()=>{calls++;return ${choice}};const e=document.querySelector('[data-oe-engineering-apply]');if(!e||e.disabled)throw Error('Unavailable PR09 application');e.click();return calls}finally{window.confirm=old}})()`)}
 async function downloaded(cdp,until,dir){await mkdir(dir,{recursive:true});try{await cdp.send('Browser.setDownloadBehavior',{behavior:'allow',downloadPath:dir})}catch{await cdp.send('Page.setDownloadBehavior',{behavior:'allow',downloadPath:dir})}await click(cdp,'[data-oe-engineering-export]');const bytes=await until(async()=>{const b=await readFile(join(dir,filename));return b.length>22&&b.readUInt32LE(b.length-22)===0x06054b50?b:false},'actual transport archive download');return {bytes,path:join(dir,filename),inspection:await verifyTransportArchiveBytes(bytes)}}
 function flat(value,prefix=''){if(value===null||typeof value!=='object')return [[prefix,value]];return Object.entries(value).flatMap(([k,v])=>flat(v,prefix?prefix+'.'+k:k))}

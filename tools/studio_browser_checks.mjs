@@ -3,6 +3,7 @@ import assert from 'node:assert/strict'
 import {createHash} from 'node:crypto'
 import {mkdir,readdir,readFile,writeFile} from 'node:fs/promises'
 import {join,resolve} from 'node:path'
+import {downloadLibrary,importLibrary} from './scenario_library_transport.mjs'
 const libraryKey='openenviro.city-scenarios.v1'
 const literal=JSON.stringify
 export async function verifyStudio({cdp,viewport,language,setInput,until,pass,delay,profile}){
@@ -62,12 +63,10 @@ export async function verifyStudio({cdp,viewport,language,setInput,until,pass,de
   await selectRecord(initial.id);await click('load');await until(()=>cdp.eval(`Math.abs(Number(document.getElementById('city-recycling').value)-Number(${literal(originalRate)}))<1e-8`),'load saved inputs')
   assert.equal(await getActive(),baselineActive)
   await click('duplicate');const three=await waitCount(3);const duplicate=three.records.find(r=>![initial.id,alternative.id].includes(r.id));assert.deepEqual(duplicate.scenario,initial.scenario)
-  await click('backup');const backupFile=join(downloads,'openenviro-scenario-library.json')
-  const backup=await until(async()=>{const b=JSON.parse(await readFile(backupFile,'utf8'));return b.records?.length===3?b:false},'actual library JSON backup')
-  assert.deepEqual(backup,three)
-  await cdp.send('DOM.enable');const tree=await cdp.send('DOM.getDocument');const input=await cdp.send('DOM.querySelector',{nodeId:tree.root.nodeId,selector:'#oe-library-import'});assert.ok(input.nodeId)
-  await cdp.send('DOM.setFileInputFiles',{nodeId:input.nodeId,files:[backupFile]})
-  const six=await waitCount(6);assert.deepEqual(six.records.slice(0,3),three.records);assert.equal(new Set(six.records.map(r=>r.id)).size,6)
+  const backup=await downloadLibrary(cdp,join(profile,'oe-library-backup'),downloads,()=>click('backup'))
+  assert.deepEqual(JSON.parse(backup.bytes.toString('utf8')),three)
+  const six=await importLibrary({cdp,until,store,three,backup})
+  assert.deepEqual(six.records.slice(0,3),three.records);assert.equal(new Set(six.records.map(r=>r.id)).size,6)
   assert.deepEqual(six.records.slice(3).map(r=>r.scenario),three.records.map(r=>r.scenario))
   pass('Load, duplicate, actual backup download and file import preserve original records')
   // Simulate a storage notification from another tab; the underlying transactional write guard remains in core.

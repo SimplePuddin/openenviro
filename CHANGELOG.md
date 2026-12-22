@@ -2,7 +2,17 @@
 
 ## Unreleased
 
-### PR43D source candidate
+### PR43E FIX2 source candidate
+
+- Verify the saved Academy attempts before reset, require one confirmed restore and compare both attempts offline. Surface browser read failures and probe ten other workspace file inputs before selection.
+
+- Verify the actual scenario backup and its single import before checking six saved records. Record the download and selected bytes separately.
+- Cancel queued and running MCP work as soon as the connection closes. Exercise both timings with the original three-second deadline. See the [incident guide](docs/development/windows-browser-downloads.md).
+
+- [Compare outlet reservation periods](docs/development/PR43E_TERM.md) and see which years still lack capacity for a fixed plan.
+- Compare annual payments and one upfront price with the current and full-term alternatives. Reopen saved terms on the same study for a fresh calculation.
+
+### PR43D accepted
 
 - [Compare the cost of reserving extra capacity](docs/development/PR43D_RESERVATION.md). See the largest annual payment that still covers its cost in each electricity scenario.
 - Compare both tariffs with the best feasible current plan. Inspect year-end payments and reopen a dated offer for fresh calculation on the same study.

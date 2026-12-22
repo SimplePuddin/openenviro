@@ -15,6 +15,10 @@ export const MCP_LIMITS = Object.freeze({
 });
 
 export function createMcpServer() {
+  return serverForConnection();
+}
+
+function serverForConnection(connection) {
   const tools = listTools();
   const registry = new Map(tools.map((tool) => [tool.name, tool]));
   const validator = new AjvJsonSchemaValidator();
@@ -41,7 +45,10 @@ export function createMcpServer() {
     try {
       // The facade validates the advertised input schema and returns its shared
       // MISSING_INPUT/INVALID envelope. Protocol syntax remains SDK-validated.
-      const result = await runToolBounded(name, args, { signal: context.mcpReq.signal });
+      // A queued SDK handler may start after the transport has seen EOF.
+      const requestSignal = context.mcpReq.signal;
+      const signal = connection ? AbortSignal.any([connection, requestSignal]) : requestSignal;
+      const result = await runToolBounded(name, args, { signal });
       return completed(result);
     } catch (error) {
       if (error instanceof ProtocolError) throw error;
@@ -55,15 +62,16 @@ export function createMcpServer() {
 }
 
 export function startMcpStdio() {
+  const lifetime = new AbortController();
   class OwnedStdioTransport extends StdioServerTransport {
     pendingRequests = new Set();
     messagesThisTurn = 0;
     budgetReset = null;
-    ended = false;
+    closing = null;
     async start() {
       const deliver = this.onmessage;
       this.onmessage = (message) => {
-        if (this.ended) return;
+        if (lifetime.signal.aborted) return;
         if (!this.budgetReset) this.budgetReset = setImmediate(() => { this.messagesThisTurn = 0; this.budgetReset = null; });
         const request = Object.hasOwn(message, 'id') && typeof message.method === 'string';
         if (++this.messagesThisTurn > MCP_LIMITS.messagesPerTurn || (request && (this.pendingRequests.size >= MCP_LIMITS.outstandingRequests || this.pendingRequests.has(message.id)))) {
@@ -78,29 +86,39 @@ export function startMcpStdio() {
       await super.start();
     }
     async send(message) {
+      if (lifetime.signal.aborted) return;
       if (Object.hasOwn(message, 'result') || Object.hasOwn(message, 'error')) this.pendingRequests.delete(message.id);
       await super.send(message);
     }
-    async close() {
-      this.ended = true;
+    close() {
+      // Stop dispatch and cancel computations before waiting on SDK teardown.
+      lifetime.abort();
+      return this.closing ??= this.release();
+    }
+    async release() {
       if (this.budgetReset) clearImmediate(this.budgetReset);
       this.budgetReset = null;
       this.pendingRequests.clear();
-      await super.close();
-      // This executable owns stdin. Release the pipe after overflow/EOF as well
-      // as explicit shutdown; a paused pipe can otherwise keep the process alive.
-      process.stdin.destroy();
-      await closeToolWorkers();
+      try {
+        await super.close();
+      } finally {
+        process.stdin.destroy();
+        await closeToolWorkers();
+      }
     }
   }
   const transport = new OwnedStdioTransport(process.stdin, process.stdout, { maxBufferSize: MCP_LIMITS.frameBytes });
-  const handle = serveStdio(createMcpServer, {
+  const handle = serveStdio(() => serverForConnection(lifetime.signal), {
     transport,
     legacy: 'serve',
     maxSubscriptions: 0,
     onerror: () => { process.stderr.write('OpenEnviro MCP: invalid transport message or closed connection.\n'); },
   });
-  const shutdown = () => { void handle.close().finally(closeToolWorkers); };
+  let stopping;
+  const shutdown = () => {
+    lifetime.abort();
+    stopping ??= handle.close().finally(() => transport.close());
+  };
   process.stdin.once('end', shutdown);
   process.stdin.once('close', shutdown);
   process.once('SIGTERM', shutdown);

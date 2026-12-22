@@ -1,4 +1,5 @@
 /** Real production browser acceptance for read-only transfer, current workbook and offline direct links. */
+import {selectWorkspaceFile} from './workspace_file_transport.mjs'
 import assert from 'node:assert/strict'
 import {mkdir,readFile,writeFile} from 'node:fs/promises'
 import {join} from 'node:path'
@@ -20,7 +21,7 @@ function checkWorkbook(bytes,record){
  const w=parts.get('xl/workbook.xml'),summary=parts.get('xl/worksheets/sheet1.xml'),annual=parts.get('xl/worksheets/sheet3.xml');assert.ok(w&&summary&&annual)
  assert.ok(w.includes('name="Scope and limitations"')&&w.includes('name="Annual capacity"'));assert.ok(summary.includes(record.engineFingerprint));assert.ok(summary.includes(`<v>${record.summary.occupiedVolume}</v>`));assert.ok(summary.includes(`<c r="B9" t="b"><v>${record.summary.capacityAdequate?1:0}</v></c>`));assert.equal((annual.match(/<row r=/g)??[]).length,record.annual.length+1);assert.ok(annual.includes(`<v>${record.annual.at(-1).cumulativeOccupiedVolume}</v>`));assert.ok([...parts.values()].every(x=>!x.includes('<f>')))
 }
-async function pick(cdp,file){await cdp.send('DOM.enable');const tree=await cdp.send('DOM.getDocument');const input=await cdp.send('DOM.querySelector',{nodeId:tree.root.nodeId,selector:'#oe-landfill-file'});assert.ok(input.nodeId);await cdp.send('DOM.setFileInputFiles',{nodeId:input.nodeId,files:[file]})}
+async function pick(cdp,file){await cdp.send('DOM.enable');const tree=await cdp.send('DOM.getDocument');const input=await cdp.send('DOM.querySelector',{nodeId:tree.root.nodeId,selector:'#oe-landfill-file'});assert.ok(input.nodeId);await selectWorkspaceFile(cdp,file,()=>cdp.send('DOM.setFileInputFiles',{nodeId:input.nodeId,files:[file]}))}
 // Numeric comparisons follow the existing public replay contract; inputs, years and decisions are exact.
 // Do not demand the same final floating-point bit from different solver executions.
 export function numericEqual(a,b){return typeof a==='number'&&typeof b==='number'&&Number.isFinite(a)&&Number.isFinite(b)&&Math.abs(a-b)<=Math.max(1e-8,1e-10*Math.max(Math.abs(a),Math.abs(b)))}

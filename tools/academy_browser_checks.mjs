@@ -1,6 +1,7 @@
 /** D08-D09: production Academy interaction and persisted progress in a disposable audit profile. */
 import assert from 'node:assert/strict'
-import {mkdir,readFile,writeFile} from 'node:fs/promises'
+import {verifyAcademyBackup} from './academy_backup_transport.mjs'
+import {mkdir,writeFile} from 'node:fs/promises'
 import {join,resolve} from 'node:path'
 const key='openenviro.academy-progress.v1', cityKey='openenviro.city-scenarios.v1', lit=JSON.stringify
 export async function verifyAcademy({cdp,viewport,language,setInput,until,pass,delay,profile}){
@@ -43,14 +44,7 @@ export async function verifyAcademy({cdp,viewport,language,setInput,until,pass,d
   await select('oe-ac-history-outcome','incomplete');await until(()=>cdp.eval(`document.querySelectorAll('[data-oe-ac-attempt]').length===1&&document.querySelector('[data-oe-ac-attempt]').dataset.oeAcAttempt==='1'`),'incomplete history filter')
   await select('oe-ac-history-mission','optimize-the-fleet');await until(()=>cdp.eval(`document.querySelectorAll('[data-oe-ac-attempt]').length===0`),'mission history empty state')
   await select('oe-ac-history-mission','all');await select('oe-ac-history-outcome','all');await until(()=>cdp.eval(`document.querySelectorAll('[data-oe-ac-attempt]').length===2`),'both attempts visible');pass('History mission and outcome filtering with original attempt identities')
-  const downloads=join(profile,'oe-academy-downloads');await mkdir(downloads,{recursive:true})
-  try{await cdp.send('Browser.setDownloadBehavior',{behavior:'allow',downloadPath:downloads})}catch{await cdp.send('Page.setDownloadBehavior',{behavior:'allow',downloadPath:downloads})}
-  await act('backup');const backupFile=join(downloads,'openenviro-academy-progress.json')
-  const backup=await until(async()=>{const b=JSON.parse(await readFile(backupFile,'utf8'));return b.attempts?.length===2?b:false},'actual Academy JSON download');assert.deepEqual(backup,second)
-  await act('reset-request');assert.deepEqual(await store(),second);await act('reset-confirm');await count(0)
-  await cdp.send('DOM.enable');const tree=await cdp.send('DOM.getDocument');const input=await cdp.send('DOM.querySelector',{nodeId:tree.root.nodeId,selector:'#oe-ac-backup'});assert.ok(input.nodeId)
-  await cdp.send('DOM.setFileInputFiles',{nodeId:input.nodeId,files:[backupFile]});await until(()=>cdp.eval(`!!document.querySelector('[data-oe-ac-action="restore"]')`),'backup validation and confirmation')
-  assert.equal((await store()).attempts.length,0);await act('restore');assert.deepEqual(await count(2),second)
+  await verifyAcademyBackup({cdp,profile,act,store,city,original:second,until})
   assert.equal(await cdp.eval(`localStorage.getItem(${lit(cityKey)})`),city);pass('Actual Academy backup download, confirmed reset and restore; city library unchanged')
   // Test only a simulated cross-tab notification, without writing any private user data.
   await cdp.eval(`window.dispatchEvent(new StorageEvent('storage',{key:${lit(key)},oldValue:localStorage.getItem(${lit(key)}),newValue:localStorage.getItem(${lit(key)})}));true`)
@@ -66,9 +60,11 @@ export async function verifyAcademy({cdp,viewport,language,setInput,until,pass,d
   const output=process.env.OPENENVIRO_DESIGN_SCREENSHOTS
   if(output){const dir=resolve(output);await mkdir(dir,{recursive:true});for(const [lang,width,id,file] of [['en',1440,'oe-ac-catalog','academy-catalog-en.png'],['tr',390,'oe-ac-mission','academy-mission-tr.png'],['de',1440,'oe-ac-profile','academy-progress-de.png'],['tr',390,'waste-characterization','engineering-table-tr.png']]){await language(lang);await viewport(width);await cdp.eval(`document.getElementById(${lit(id)}).scrollIntoView({block:'start',behavior:'instant'});true`);await delay(180);const image=await cdp.send('Page.captureScreenshot',{format:'png',captureBeyondViewport:false});await writeFile(join(dir,file),Buffer.from(image.data,'base64'))}}
   await language('en');await viewport(1280)
+  return second
 }
-export async function verifyAcademyOffline({cdp,until,pass}){
+export async function verifyAcademyOffline({cdp,until,pass,expected}){
   await until(()=>cdp.eval(`(()=>{const s=JSON.parse(localStorage.getItem(${lit(key)})||'null');return s?.attempts.length===2&&s.attempts[1].hintLevel===3&&document.querySelectorAll('[data-oe-ac-attempt]').length===2&&document.querySelectorAll('[data-oe-ac-mission]').length===6})()`),'Academy progress and controls after offline reload')
   assert.equal(await cdp.eval(`document.querySelector('[data-oe-ac-mission="save-the-city"] .oe-ac-status').dataset.state`),'completed')
+  assert.deepEqual(await cdp.eval(`JSON.parse(localStorage.getItem(${lit(key)}))`),expected,'Offline Academy backup differs')
   pass('Two Academy attempts, completion status and six missions restored offline')
 }

@@ -242,12 +242,16 @@ test('EOF closes an idle MCP process cleanly', async (t) => {
 });
 
 const fixtureFacade = `
+import {writeFileSync} from 'node:fs';
 import {LIMITS} from './safety.mjs';
 const schema={type:'object',properties:{schemaVersion:{const:'openenviro-tool-result-v1'},tool:{type:'string'},status:{enum:['READY','ERROR']},data:{type:'object'}},required:['schemaVersion','tool','status','data'],additionalProperties:false};
 export function listTools(){return ['fixture_fast','fixture_slow','fixture_output','fixture_crash','fixture_log','fixture_network_guard'].map(name=>({name,description:'Controlled test fixture',inputSchema:{type:'object',additionalProperties:false},outputSchema:schema,annotations:{readOnlyHint:true,destructiveHint:false,idempotentHint:true,openWorldHint:false}}));}
 export function failureResult(name,code){return {schemaVersion:'openenviro-tool-result-v1',tool:name,status:'ERROR',data:{code}};}
 export async function executeTool(name,args){
- if(name==='fixture_slow')while(true){};
+ if(name==='fixture_slow'){
+   if(args?.mark===true)writeFileSync(new URL('./busy',import.meta.url),'entered',{flag:'wx'});
+   while(true){}
+ }
  if(name==='fixture_crash')throw new Error('PRIVATE_EXCEPTION_MUST_NOT_LEAK');
  if(name==='fixture_log'){console.log('NOT_PROTOCOL_STDOUT');console.error('NOT_PROTOCOL_STDERR');}
  return {schemaVersion:'openenviro-tool-result-v1',tool:name,status:'READY',data:name==='fixture_output'?{text:'x'.repeat(LIMITS.outputBytes)}:name==='fixture_network_guard'?{fetchName:globalThis.fetch.name}:{value:42}};
@@ -357,14 +361,38 @@ test('official client cancellation reaches the running synchronous worker', asyn
 });
 
 test('EOF terminates an in-flight synchronous worker promptly without a late response', async (t) => {
-  const controlled = await fixture(t);
-  const wire = raw(t, controlled.entry);
-  await wire.request(1, 'tools/list');
-  wire.send({ jsonrpc: '2.0', id: 2, method: 'tools/call', params: { name: 'fixture_slow', arguments: {}, _meta: meta } });
-  wire.child.stdin.end();
-  const result = await Promise.race([wire.exited, new Promise((_, reject) => { const timer = setTimeout(() => reject(new Error('EOF did not terminate worker')), 3000); timer.unref(); })]);
-  assert.deepEqual(result, { code: 0, signal: null });
-  assert.ok(!wire.messages.some((message) => message.id === 2));
+  // Keep the original immediate EOF race. Also establish that the synchronous
+  // loop is actually running before closing the pipe in a second fresh process.
+  for (const mark of [false, true]) {
+    const controlled = await fixture(t);
+    const wire = raw(t, controlled.entry);
+    const closed = new Promise(resolve => wire.child.once('close', resolve));
+    await wire.request(1, 'tools/list');
+    wire.send({ jsonrpc: '2.0', id: 2, method: 'tools/call', params: { name: 'fixture_slow', arguments: mark ? { mark } : {}, _meta: meta } });
+    if (mark) {
+      const deadline = performance.now() + 3000;
+      for (;;) {
+        const value = await readFile(join(dirname(controlled.entry), 'busy'), 'utf8')
+          .catch(error => { if (error.code !== 'ENOENT') throw error; return ''; });
+        if (value === 'entered') break;
+        assert.ok(performance.now() < deadline, 'The controlled worker failed to start');
+        await new Promise(resolve => setTimeout(resolve, 10));
+      }
+    }
+    wire.child.stdin.end();
+    let timer;
+    try {
+      const [result] = await Promise.race([
+        Promise.all([wire.exited, closed]),
+        new Promise((_, reject) => {
+          timer = setTimeout(() => reject(new Error('EOF did not terminate worker during ' + (mark ? 'execution' : 'dispatch'))), 3000);
+          timer.unref();
+        }),
+      ]);
+      assert.deepEqual(result, { code: 0, signal: null });
+      assert.ok(!wire.messages.some(message => message.id === 2));
+    } finally { clearTimeout(timer); }
+  }
 });
 
 test('packaged dependency versions and protocol pin match the tested runtime', async () => {

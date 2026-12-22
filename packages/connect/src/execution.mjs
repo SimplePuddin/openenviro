@@ -28,7 +28,8 @@ export function serializeBoundedJson(value, maxBytes, prefix = 'INPUT') {
   }
 }
 
-const active = new Set();
+// One cancellation path owns each timeout, worker termination and slot.
+const active = new Map();
 
 /** Run only the package's fixed facade worker. No caller-supplied module, path or command. */
 export async function runToolBounded(name, args, { signal, timeoutMs = EXECUTION_LIMITS.timeoutMs } = {}) {
@@ -47,22 +48,24 @@ export async function runToolBounded(name, args, { signal, timeoutMs = EXECUTION
       stderr: true,
       resourceLimits: { maxOldGenerationSizeMb: 128, maxYoungGenerationSizeMb: 16, stackSizeMb: 4 },
     });
-    active.add(worker);
     // Capture both streams: accidental dependency logging must never enter MCP stdout.
     worker.stdout.resume();
     worker.stderr.resume();
-    let settled = false;
-    const finish = async (error, value) => {
-      if (settled) return;
-      settled = true;
+    let settlement;
+    const finish = (error, value) => {
+      if (settlement) return settlement;
       clearTimeout(timer);
       signal?.removeEventListener('abort', onAbort);
-      try { await worker.terminate(); } catch { /* Preserve the primary result/error. */ }
-      active.delete(worker);
-      if (error) reject(error);
-      else resolve(value);
+      settlement = Promise.resolve().then(async () => {
+        try { await worker.terminate(); } catch { /* Preserve the primary result/error. */ }
+        active.delete(worker);
+        if (error) reject(error);
+        else resolve(value);
+      });
+      return settlement;
     };
-    const onAbort = () => { void finish(new BoundedExecutionError('CANCELLED', 'The calculation was cancelled.')); };
+    const onAbort = () => finish(new BoundedExecutionError('CANCELLED', 'The calculation was cancelled.'));
+    active.set(worker, onAbort);
     const timer = setTimeout(() => { void finish(new BoundedExecutionError('TIMEOUT', `Calculation exceeded ${timeoutMs} ms.`)); }, timeoutMs);
     signal?.addEventListener('abort', onAbort, { once: true });
     if (signal?.aborted) onAbort();
@@ -78,12 +81,12 @@ export async function runToolBounded(name, args, { signal, timeoutMs = EXECUTION
     });
     worker.once('error', () => { void finish(new BoundedExecutionError('WORKER_FAILURE', 'The calculation worker failed.')); });
     worker.once('exit', () => {
-      if (!settled) void finish(new BoundedExecutionError('WORKER_FAILURE', 'The calculation worker exited without a result.'));
+      if (!settlement) void finish(new BoundedExecutionError('WORKER_FAILURE', 'The calculation worker exited without a result.'));
     });
   });
 }
 
 /** Called on transport close/EOF and process termination. */
 export async function closeToolWorkers() {
-  await Promise.allSettled([...active].map((worker) => worker.terminate()));
+  await Promise.allSettled([...active.values()].map((cancel) => cancel()));
 }

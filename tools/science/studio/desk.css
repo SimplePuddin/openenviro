@@ -227,3 +227,16 @@
   #oe-compare{max-width:none}#oe-compare table{break-inside:auto}
   #oe-compare tr{break-inside:avoid}
 }
+
+/* Local contract comparison, outside the embedded web bundle. */
+#investment #ot-panel{border-block-start:2px solid var(--iv-accent);margin-top:22px}
+#investment #ot-panel>summary{font-size:1.05rem;padding-block:14px}
+#investment #ot-timeline{display:block;width:100%;height:14px;margin-top:10px}
+#investment #ot-result .on-plan{padding-bottom:10px}
+#investment #ot-result .on-plan small{display:block;margin-block:3px}
+#investment #ot-panel #ot-clear,#investment #ot-panel #ot-all{background:var(--iv-paper);color:var(--iv-accent);border-color:currentColor}
+#investment #ot-panel #ot-clear:hover,#investment #ot-panel #ot-all:hover{background:var(--iv-soft)}
+#investment #ot-panel .ot-picker{display:flex;position:relative;justify-content:center;align-items:center;min-height:46px;margin-top:8px;text-align:center;color:var(--iv-accent);border:1px dashed currentColor;border-radius:8px;cursor:pointer}
+#investment #ot-panel .ot-picker:focus-within{outline:3px solid var(--iv-accent);outline-offset:2px}
+#investment #ot-panel .ot-picker:has([aria-invalid=true]){color:var(--iv-warn);border-style:solid}
+#investment #ot-panel #ot-file{position:absolute;inset:0;width:100%;height:100%;opacity:0;cursor:pointer;margin:0}

@@ -1,4 +1,5 @@
 /** Production acceptance: real DOM, downloaded records, focused direct link, offline document reload. */
+import {selectWorkspaceFile} from './workspace_file_transport.mjs'
 import assert from 'node:assert/strict'
 import {mkdir,readFile,writeFile} from 'node:fs/promises'
 import {join} from 'node:path'
@@ -14,7 +15,7 @@ function screenMatches(v,r,exact=false){assert.ok(v?.visible&&v.status==='READY'
 async function ready(cdp,until,label){return until(async()=>{const v=await view(cdp);return v?.visible&&v.status==='READY'?v:false},label)}
 async function downloads(cdp,dir){await mkdir(dir,{recursive:true});try{await cdp.send('Browser.setDownloadBehavior',{behavior:'allow',downloadPath:dir})}catch{await cdp.send('Page.setDownloadBehavior',{behavior:'allow',downloadPath:dir})}}
 const actualFile=(until,file)=>until(async()=>{const r=JSON.parse(await readFile(file,'utf8'));return r.kind==='openenviro-policy-comparison'?r:false},'actual paired JSON '+file)
-async function pick(cdp,file){await cdp.send('DOM.enable');const tree=await cdp.send('DOM.getDocument');const input=await cdp.send('DOM.querySelector',{nodeId:tree.root.nodeId,selector:'#oe-policy-file'});assert.ok(input.nodeId);await cdp.send('DOM.setFileInputFiles',{nodeId:input.nodeId,files:[file]})}
+async function pick(cdp,file){await cdp.send('DOM.enable');const tree=await cdp.send('DOM.getDocument');const input=await cdp.send('DOM.querySelector',{nodeId:tree.root.nodeId,selector:'#oe-policy-file'});assert.ok(input.nodeId);await selectWorkspaceFile(cdp,file,()=>cdp.send('DOM.setFileInputFiles',{nodeId:input.nodeId,files:[file]}))}
 const theme=(cdp,v)=>cdp.eval(`(()=>{const e=document.getElementById('oe-theme-select');e.value=${lit(v)};e.dispatchEvent(new Event('change',{bubbles:true}));return true})()`)
 export async function verifyPolicyComparison({cdp,viewport,language,setInput,until,pass,delay,profile}){
  await language('en');await viewport(1440);const oldHash=await cdp.eval('location.hash'),before=await storage(cdp),lab=await active(cdp),oldTheme=await cdp.eval(`document.getElementById('oe-theme-select').value`)

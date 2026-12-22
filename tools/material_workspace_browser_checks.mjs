@@ -1,4 +1,5 @@
 /** PR10 actual material panels, explicit source boundaries and guarded v5 replay. */
+import {selectWorkspaceFile} from './workspace_file_transport.mjs'
 import assert from 'node:assert/strict'
 import {createHash} from 'node:crypto'
 import {mkdir,readFile,writeFile} from 'node:fs/promises'
@@ -31,7 +32,7 @@ async function open(cdp,until){if(!await cdp.eval(`!!document.querySelector(${li
 async function shut(cdp,until){await click(cdp,'[data-oe-engineering-close]');await until(()=>cdp.eval(`!document.querySelector(${lit(root)})?.getClientRects().length`),'transport dialog closed')}
 async function ready(cdp,until,imported=false){return until(async()=>{const r=await review(cdp);return r.status==='READY'&&(!imported||r.integrity==='CHECKED'&&r.imported==='true')?r:false},'transport '+(imported?'inspection':'capture')+' ready')}
 async function conflict(cdp,until){return until(async()=>{const r=await review(cdp);return r.error?r:false},'transport stale transaction rejected')}
-async function pick(cdp,path){await cdp.send('DOM.enable');const tree=await cdp.send('DOM.getDocument'),found=await cdp.send('DOM.querySelector',{nodeId:tree.root.nodeId,selector:'[data-oe-engineering-import-file]'});assert.ok(found.nodeId,'Actual transport file input');await cdp.send('DOM.setFileInputFiles',{nodeId:found.nodeId,files:[path]})}
+async function pick(cdp,path){await cdp.send('DOM.enable');const tree=await cdp.send('DOM.getDocument'),found=await cdp.send('DOM.querySelector',{nodeId:tree.root.nodeId,selector:'[data-oe-engineering-import-file]'});assert.ok(found.nodeId,'Actual transport file input');await selectWorkspaceFile(cdp,path,()=>cdp.send('DOM.setFileInputFiles',{nodeId:found.nodeId,files:[path]}))}
 async function confirmed(cdp,choice){return cdp.eval(`(()=>{let calls=0;const old=window.confirm;try{window.confirm=()=>{calls++;return ${choice}};const e=document.querySelector('[data-oe-engineering-apply]');if(!e||e.disabled)throw Error('Unavailable PR10 application');e.click();return calls}finally{window.confirm=old}})()`)}
 function flat(value,prefix=''){if(value===null||typeof value!=='object')return [[prefix,value]];return Object.entries(value).flatMap(([k,v])=>flat(v,prefix?prefix+'.'+k:k))}
 async function restored(cdp,until,expected){await until(async()=>{assert.deepEqual(await snapshot(cdp),expected,'exact prior city, raw controls, selected route and source declarations');return true},'exact prior transport state restored');assert.equal((await review(cdp)).revertDisabled,true);assert.equal((await review(cdp)).status,undefined)}

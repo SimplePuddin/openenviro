@@ -1,5 +1,7 @@
 # Diagnosing Windows browser downloads
 
+If the last stage was `MAIN_FAST_FORWARD_PUSHED`, follow [post-promotion recovery](post-promotion-recovery.md) before starting another installation. Check which job failed and preserve the first private backup.
+
 Use this guide when a Studio export stops a release. Keep the failed candidate, original browser files, private backup and failure report. Do not rerun a previous installer to obtain a different outcome. Diagnose the failed step before changing the test. A later passing step identifies progress through that step only.
 
 ## What happened and how to test it
@@ -25,7 +27,8 @@ Use this guide when a Studio export stops a release. Keep the failed candidate, 
 Run from the checkout with Node 24. The second command needs the pinned scientific Python environment, installed web dependencies, Chromium and a new output path outside the checkout.
 
 ```sh
-node --test --test-reporter=tap tools/studios/browser_transport.test.mjs tools/project_archive_transport.test.mjs tools/science/studio/studio_downloads.test.mjs
+node --test --test-reporter=tap tools/studios/browser_transport.test.mjs tools/project_archive_transport.test.mjs tools/scenario_library_transport.test.mjs tools/science/studio/studio_downloads.test.mjs
+python -B -m unittest discover -s tools/development -p test_browser_gate_evidence.py
 python -B tools/unified/gate.py --out ../oe-unified-check
 python -B tools/unified/gate.py --verify-only --out ../oe-unified-check
 ```
@@ -33,3 +36,39 @@ python -B tools/unified/gate.py --verify-only --out ../oe-unified-check
 For PR43A FIX3, require all 35 [Studio exports](../../tools/science/studio/scientific_studio_evidence.py) and 111 browser tasks. Inspect a private copy of the report and compare the event GUID, filename, size and hash against the retained file. On a disposable copy, truncate the AD file or duplicate a GUID. Each change must make verification fail. Confirm that the original evidence still passes. See the [capture helper](../../tools/science/studio/studio_downloads.mjs) and [Windows regression cases](../../tools/science/studio/studio_downloads.test.mjs).
 
 The unified gate alone does not run the separate split, investment, municipal, assistant and impact checks. Run each with a fresh output directory. For example, run `node tools/science/studio/verify_split.mjs <solver-python> <fresh-output> <modules>` with the built buyer module. Check the five JSON receipts and the project receipt against the six retained files. A stale destination must stop the test before the click. Preserve the original directory for diagnosis.
+
+## Evidence after the repair
+
+The [PR43A FIX3 native receipt](https://github.com/SimplePuddin/openenviro/blob/validation/receipts/e9b257e35e7327dc4d002dcd66cfe7a4111fc3a14049670de96998f8409b8145.json) matches the repaired source tree. The [PR43B](https://github.com/SimplePuddin/openenviro/blob/validation/receipts/ef9710bd2c07a00ad90a7ba6dbfd5cd8e4dfa8013c1b98c1b0a125e0c321646a.json) and [PR43C](https://github.com/SimplePuddin/openenviro/blob/validation/receipts/dbbb2690ff8d16b520345ef69c7bc15e2f6e850bf3ea3a2950f8788cca6213cd.json) receipts also record successful deployments. The original combined assertion cannot tell us which file existed. Keep both collision cases in the regression suite.
+
+For municipal exports, check the nine browser download events and their original files. Verify the separate PDF returned by `Page.printToPDF` through its header, end marker, page count and retained digest. A PDF returned as bytes does not emit a download event. Check that the final directory contains exactly the nine downloads and that PDF.
+
+## Scenario library import and unrelated worker output
+
+The PR43E Windows browser run timed out at `library count 6` after creating and exporting three saved scenarios. A JSON read by Node had matched the saved records. The old test immediately assigned the file to the input and waited for a count. It did not capture browser readability, the change event or an application error. The original cause remains unknown.
+
+- Find the first `OPENENVIRO BROWSER GATE FAILED` line in the raw browser log and inspect the stack above it. Browser tasks can finish after another task fails. A later thermal receipt with the deliberately altered mass and a numerical rejection is expected.
+- Subscribe before the backup click. Require one completed download in its own directory and compare the actual byte count, digest and original three records. Restore the previous download location for the next export.
+- The scenario manager clears its input and imports immediately. Probe the original file in a detached input first. Only a transient `NotReadableError` can trigger a new selection there, with three attempts in total. Assign the path to the application once. Observe the file in capture phase without consuming the change event. A failed application import must stop the run.
+- Require a matching length and SHA-256 across the download, probe and actual change event. Check that the three originals are intact, the three copies retain their scenarios, all six IDs differ and the offline reload preserves the records. A count alone cannot demonstrate a correct import.
+- Regressions include a stalled count, a cancelled download, a changed file, a busy or stale view, a duplicate event and six incorrect records. Run the scenario library transport tests, the browser evidence unit tests and the full production browser gate. Retain all 248 check identities.
+
+## A separate Connect failure on Windows
+
+The [installed MCP suite](https://github.com/SimplePuddin/openenviro/actions/runs/50996864454/job/157440314377) passed 42 of 43 cases. Case 34 missed its three-second deadline after stdin closed. The source run and both Ubuntu runs passed. The failed artifact cannot establish exactly when the worker started or what delayed exit.
+
+On disconnect, signal cancellation before awaiting SDK teardown. Include queued dispatches and active computations, let concurrent shutdown paths await the same worker termination, then drain the child output before testing for a late response. Test both immediate EOF and EOF after a controlled worker enters its synchronous loop. Require a normal process exit within three seconds and no response for the cancelled request in each run. Keep the original timeout and require all 43 source and installed tests. Preserve diagnostics for both failures separately. A successful hosted check cannot replace a failed local check.
+
+## Academy backup validation on Windows
+
+The PR43E FIX1 candidate passed both hosted workflows, including [Windows Connect](https://github.com/SimplePuddin/openenviro/actions/runs/51024868932/job/157533817001). The local run had already preserved three scenario records and imported three copies. It later stopped at `backup validation and confirmation` in `verifyAcademy`, before promotion. Keep the two imports separate when reviewing a failure.
+
+The original check parsed a downloaded backup in Node, reset the disposable history, selected a file and waited for a confirmation button. A failed browser read shows an alert instead. In a separate Chromium experiment, making the application's file read reject produced the same timeout in the old check. The original Windows log did not contain the alert or a browser file read result. Its exact cause remains unknown.
+
+- Use a fresh profile and a new directory. Subscribe before the export. Check the completed download, its byte count and both attempts against the stored history. Verify the actual file in a detached browser input **before reset**. Only a transient `NotReadableError` on this detached input permits another probe, with a maximum of three attempts.
+- Confirm reset explicitly. Wait for empty history, no reset prompt and an enabled input. Observe the actual change event without consuming it. Check the filename, length and SHA-256 against the original bytes. Stop on a read error, stale view, early write or disabled confirmation. Never resubmit the application's file to get past an error.
+- Require two attempts before reset, zero after reset, zero while the restore is awaiting confirmation, then the two original attempts after one confirmation. Verify the same records after offline reload. The city library must remain unchanged.
+- Check the first failure and the last observed state in the private browser log. Require both `ACADEMY DOWNLOAD RECEIPT` and `ACADEMY RESTORE RECEIPT` before accepting the Academy check. Keep the separate scenario receipts and all 248 browser checks.
+- The ten other workspace selectors use a detached read before the application receives each file. This verifies transport only. Readable but damaged archives must still reach the editor and fail its original validation.
+
+Run `node --test --test-reporter=tap tools/academy_backup_transport.test.mjs` and `python -B -m unittest discover -s tools/development -p test_browser_gate_evidence.py` from the FIX2 checkout. Exercise both serial and parallel production browser runs. A passing hosted candidate still needs the full Windows checks before promotion and live verification.

@@ -1,3 +1,4 @@
+import {termPanel} from './term_ui.js'
 // Read-only quote for one annual reservation. Monetary decisions come from the host.
 function same(a,b) {
   if (a === b) return true
@@ -68,7 +69,7 @@ export function reservationPanel(study, request, ui) {
   error.hidden = true
   const status = name('status',el('p'))
   status.setAttribute('role','status')
-  const output = el('div')
+  const output = el('div'), terms = el('div')
   panel.append(el('div','iv-tag',outlet.destination+' · '+n(outlet.capacity)+' → '+n(study.review.capacity)+' '+wet+
     ' · '+d.firstYear+'–'+d.endYear),
     name('hint',el('p','',t('Enter the full fee for extra capacity. It is paid at each year-end, even with no deliveries. Per-tonne prices stay separate.',
@@ -88,6 +89,7 @@ export function reservationPanel(study, request, ui) {
     ticket++
     if (empty) annual.value = date.value = source.value = ''
     output.replaceChildren()
+    terms.replaceChildren()
     run.disabled = false
     error.hidden = true
     error.textContent = status.textContent = ''
@@ -153,7 +155,9 @@ export function reservationPanel(study, request, ui) {
           r.firstYear !== d.firstYear || r.endYear !== d.endYear || !Number.isFinite(r.present) ||
           !(r.extra > 0) || r.years.length !== Number(settings.horizon) ||
           !r.years.every((y,i) => y.year === d.firstYear+i && Number.isFinite(y.present))) throw Error('report')
+      const next = termPanel(r,request,{...ui,same,validDate,validAnnual,tariff})
       output.replaceChildren(render(r))
+      terms.replaceChildren(next)
       status.textContent = t('Comparison ready','Karşılaştırma hazır','Vergleich bereit')+' · '+offer.source+' · '+offer.date
     } catch {
       if (current(seq)) reject(run,t('Recheck the capacity proposal.', 'Kapasite önerisini yeniden incele.', 'Kapazitätsvorschlag erneut prüfen.'))
@@ -228,5 +232,5 @@ export function reservationPanel(study, request, ui) {
       'Özel girdileri içerir. Aynı kapasite çalışmasında aç ve yeniden hesapla.', 'Enthält private Daten. In derselben Kapazitätsstudie öffnen und neu berechnen.')))
     return result
   }
-  return panel
+  return el('div','',panel,terms)
 }

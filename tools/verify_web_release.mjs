@@ -99,7 +99,7 @@ const server=createServer(async(req,res)=>{
     res.writeHead(200,{'Content-Type':mime[extname(filename)]||'application/octet-stream','Cache-Control':'no-store','Content-Length':data.length});res.end(data)
   }catch{res.writeHead(404);res.end()}
 })
-let browser,cdp,log=[]
+let browser,cdp,academyProgress,log=[]
 const exceptions=[]
 class Client {
   constructor(socket){this.socket=socket;this.serial=0;this.pending=new Map();socket.addEventListener('message',event=>{
@@ -195,7 +195,7 @@ try {
     pass('All three gas, electricity/heat and climate charts expose complete accessible data tables')
     await verifyDesign({cdp,viewport,language,until,pass,delay,profile})
     await verifyStudio({cdp,viewport,language,setInput,until,pass,delay,profile})
-    await verifyAcademy({cdp,viewport,language,setInput,until,pass,delay,profile})
+    academyProgress=await verifyAcademy({cdp,viewport,language,setInput,until,pass,delay,profile})
     await verifyFocusedWorkspace({cdp,viewport,language,setInput,until,pass,delay})
     await verifyGeometry({cdp,viewport,language,setInput,until,pass,delay})
     await verifyLauncher({cdp,viewport,language,setInput,until,pass,delay})
@@ -244,7 +244,7 @@ try {
   if(runs('core')){
     publishing=true
     await verifyStudioOffline({cdp,until,pass})
-    await verifyAcademyOffline({cdp,until,pass})
+    await verifyAcademyOffline({cdp,until,pass,expected:academyProgress})
     await verifyFocusedOffline({cdp,until,pass})
     await verifyGeometryOffline({cdp,until,pass})
     await verifyLauncherOffline({cdp,until,pass})
