@@ -85,3 +85,9 @@ The original check parsed a downloaded backup in Node, reset the disposable hist
 - The ten other workspace selectors use a detached read before the application receives each file. This verifies transport only. Readable but damaged archives must still reach the editor and fail its original validation.
 
 Run `node --test --test-reporter=tap tools/academy_backup_transport.test.mjs` and `python -B -m unittest discover -s tools/development -p test_browser_gate_evidence.py` from the FIX2 checkout. Exercise both serial and parallel production browser runs. A passing hosted candidate still needs the full Windows checks before promotion and live verification.
+
+## Verify a recovered release across all environments
+
+On PR43E FIX2 the [candidate web run](https://github.com/SimplePuddin/openenviro/actions/runs/51114208341) and [candidate SDK run](https://github.com/SimplePuddin/openenviro/actions/runs/51114208324) passed. Both [main web](https://github.com/SimplePuddin/openenviro/actions/runs/51117978439) and [main SDK](https://github.com/SimplePuddin/openenviro/actions/runs/51117978561) passed on the same commit. The [native receipt](https://github.com/SimplePuddin/openenviro/blob/validation/receipts/7a24e8f3684db45170af41dfbcd42f83a2e3e3d7c74516553ea46263ec0c7d83.json) confirms 248 browser checks, zero responsive warnings and a byte match for the live application.
+
+Keep the single-selection scenario and Academy checks. A delayed file read can produce the same timeout as a rejected import. Check the first read error, selected bytes, confirmation and restored identities before changing any wait. The original Windows cause remains unconfirmed. For the separate MCP exit case, check test 34 and all 43 results in both source and installed reports on Windows and Ubuntu. All four sets passed on FIX2. A public receipt precedes the final local sync and backup. Confirm those separately with the operator.
