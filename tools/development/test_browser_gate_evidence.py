@@ -56,13 +56,59 @@ def project_receipts():
     return result
 
 
-def log(r=None,names=None,thermal=None,project=None):
+def library_receipts():
+    name='openenviro-scenario-library.json'
+    data=dict(bytes=2345,sha256='9'*64)
+    download=dict(guid='backup',state='completed',filename=name,total=2345,received=2345,**data)
+    probe=dict(attempts=[dict(ok=True,**data)],**data)
+    state=dict(events=1,file=dict(filename=name,**data),busy=False,selected=0,stale=False,alert=None,imported=True)
+    return [('LIBRARY DOWNLOAD RECEIPT: ',download),('LIBRARY IMPORT RECEIPT: ',dict(probe=probe,state=state,before=3,after=6))]
+
+
+def log(r=None,names=None,thermal=None,project=None,library=None):
+    library=library_receipts() if library is None else library
     project=project_receipts() if project is None else project
     thermal=thermal_receipts() if thermal is None else thermal
-    return '\n'.join([prefix+json.dumps(row) for prefix,row in thermal+project]+['PASS: '+name for name in (NAMES if names is None else names)]+['BROWSER LANE RECEIPT: '+json.dumps(receipt() if r is None else r),'OPENENVIRO BROWSER GATE PASS: 248 checks; 0 responsive audit warning(s).',''])
+    return '\n'.join([prefix+json.dumps(row) for prefix,row in thermal+project+library]+['PASS: '+name for name in (NAMES if names is None else names)]+['BROWSER LANE RECEIPT: '+json.dumps(receipt() if r is None else r),'OPENENVIRO BROWSER GATE PASS: 248 checks; 0 responsive audit warning(s).',''])
 
 
 class TestBrowserEvidence(unittest.TestCase):
+    def test_library_receipts_reject_partial_or_ambiguous_evidence(self):
+        pair=library_receipts()
+        for bad in ([],pair[:1],pair[1:],pair[::-1],pair+pair):
+            with self.assertRaises(ValueError):verify_browser_gate_log(log(library=bad))
+        for field,value in [('state','canceled'),('received',0),('total',2346),('guid',''),('sha256','0'*64)]:
+            x=copy.deepcopy(pair)
+            x[0][1][field]=value
+            with self.assertRaises(ValueError):verify_browser_gate_log(log(library=x))
+        for field,value in [('events',2),('events',True),('busy',True),('selected',1),('stale',True),
+                            ('alert','read failed'),('imported',False),('file',{})]:
+            x=copy.deepcopy(pair)
+            x[1][1]['state'][field]=value
+            with self.assertRaises(ValueError):verify_browser_gate_log(log(library=x))
+        for n in (3,5,7,9):
+            x=copy.deepcopy(pair)
+            x[1][1]['after']=n
+            with self.assertRaises(ValueError):verify_browser_gate_log(log(library=x))
+
+    def test_library_probe_is_bounded_and_identical_to_change_event(self):
+        pair=library_receipts()
+        probe=pair[1][1]['probe']
+        attempt=probe['attempts']
+        attempt.insert(0,dict(ok=False,error='NotReadableError'))
+        self.assertEqual(verify_browser_gate_log(log(library=pair)),receipt())
+        attempt[0]['error']='SecurityError'
+        with self.assertRaises(ValueError):verify_browser_gate_log(log(library=pair))
+        attempt[0]['error']='NotReadableError'
+        attempt[:0]=[attempt[0]]*2
+        with self.assertRaises(ValueError):verify_browser_gate_log(log(library=pair))
+        del attempt[:3]
+        for item in (probe,attempt[-1],pair[1][1]['state']['file']):
+            digest=item['sha256']
+            item['sha256']='c'*64
+            with self.assertRaises(ValueError):verify_browser_gate_log(log(library=pair))
+            item['sha256']=digest
+
     def test_all_modes_and_line_endings(self):
         for budget in (1,2,3):
             for end in ('\n','\r\n'):

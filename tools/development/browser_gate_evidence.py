@@ -140,6 +140,39 @@ def verify_project_transport(lines):
     need(next(positions, None) is None, 'Extra project transfer')
 
 
+def verify_library_transport(lines):
+    """A detached read cannot replace the application's single import."""
+    sequence=['LIBRARY DOWNLOAD RECEIPT:', 'LIBRARY IMPORT RECEIPT:']
+    rows=[(i,line) for i,line in enumerate(lines) if line.startswith(tuple(sequence))]
+    need(len(rows)==2 and all(row.startswith(prefix+' ') for (_,row),prefix in zip(rows,sequence)),
+         'Missing, duplicated or unordered scenario library receipts')
+    done='PASS: Load, duplicate, actual backup download and file import preserve original records'
+    need(done in lines and rows[1][0]<lines.index(done), 'Library receipt must precede acceptance')
+    a,b=[json.loads(row[len(prefix)+1:],object_pairs_hook=unique_object) for (_,row),prefix in zip(rows,sequence)]
+    name='openenviro-scenario-library.json'
+    need(isinstance(a,dict) and set(a)=={'guid','filename','state','received','total','bytes','sha256'} and
+         isinstance(a['guid'],str) and a['guid'] and a['filename']==name and a['state']=='completed' and
+         all(type(a[k]) is int for k in ('received','total','bytes')) and 0<a['bytes']==a['received'] and
+         a['total'] in (0,a['bytes']) and isinstance(a['sha256'],str) and re.fullmatch('[0-9a-f]{64}',a['sha256']),
+         'Invalid scenario library download')
+    need(isinstance(b,dict) and set(b)=={'probe','state','before','after'} and
+         type(b['before']) is int and type(b['after']) is int and (b['before'],b['after'])==(3,6),
+         'Scenario library must change from three records to six')
+    identity={'bytes':a['bytes'],'sha256':a['sha256']}
+    probe=b['probe']
+    need(isinstance(probe,dict) and set(probe)=={'attempts','bytes','sha256'} and
+         type(probe['bytes']) is int and probe['bytes']==a['bytes'] and probe['sha256']==a['sha256'],
+         'Library probe differs from original download')
+    attempts=probe['attempts']
+    need(isinstance(attempts,list) and 1<=len(attempts)<=3 and
+         all(isinstance(v,dict) and v.get('ok') is False and v==dict(ok=False,error='NotReadableError') for v in attempts[:-1])
+         and isinstance(attempts[-1],dict) and attempts[-1].get('ok') is True and type(attempts[-1].get('bytes')) is int
+         and attempts[-1]==dict(ok=True,**identity),'Invalid library selection attempts')
+    expected=dict(events=1,file=dict(filename=name,**identity),busy=False,selected=0,stale=False,alert=None,imported=True)
+    need(json.dumps(b['state'],sort_keys=True)==json.dumps(expected,sort_keys=True),
+         'Real library import did not consume the original file exactly once')
+
+
 def verify_browser_gate_log(log, *, expected_shell=None, max_lanes=3, max_seconds=None):
     from evidence import browser_count
     need(type(max_lanes) is int and 1 <= max_lanes <= 3, 'Invalid browser lane limit')
@@ -148,6 +181,7 @@ def verify_browser_gate_log(log, *, expected_shell=None, max_lanes=3, max_second
     need(not any('ACCESSIBILITY AUDIT WARNING:' in line for line in lines), 'Browser warning outside summary')
     verify_thermal_transport(lines)
     verify_project_transport(lines)
+    verify_library_transport(lines)
     records = [line[6:] for line in lines if line.startswith('PASS: ')]
     need(len(records) == len(set(records)) == 248 and name_digest(records) == IDENTITY, 'Browser identity inventory differs')
     prefix = 'BROWSER LANE RECEIPT: '

@@ -60,7 +60,7 @@ def _compare(current, expanded, prices, market, fee, factor):
     return result
 
 
-def analyze(desk, q):
+def prepare(desk, q):
     fields(q, 'op id revision basis recovery settings focus outlet freight ranges review offer')
     need(q['op'] == 'outlet-reservation', 'report')
     fee = _offer(q['offer'])
@@ -76,6 +76,12 @@ def analyze(desk, q):
     freight = q['freight']
     prices = dict(delivered=F(q['outlet']['price']),
                   split=F(freight['gate'])+F(freight['km'])*F(freight['rate']))
+    return study, inputs, fee, increment, current, expanded, prices
+
+
+def analyze(desk, q):
+    study, inputs, fee, increment, current, expanded, prices = prepare(desk, q)
+    d = study['baseline']['quotes']['delivered']
     rate = F(d['settings']['rate'])/100
     years = []
     factor = F(0)

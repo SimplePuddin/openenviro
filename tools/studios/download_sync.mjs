@@ -58,3 +58,34 @@ export async function verifyReadableSelection({select,probe,read=readFile,path,e
  }
  throw Error('Original downloaded file remains unreadable after '+maxAttempts+' real selections: '+JSON.stringify(attempts));
 }
+
+// The real input clears itself and starts inspection immediately on change.
+// Probe the original path in a detached file control, never in the editor.
+// A transient browser read can be retried here only, before any application action.
+async function probeFile(){
+ try{
+  const f=this.files[0]
+  const b=await f.arrayBuffer()
+  const hash=new Uint8Array(await crypto.subtle.digest('SHA-256',b))
+  return {ok:true,bytes:b.byteLength,sha256:Array.from(hash,x=>x.toString(16).padStart(2,'0')).join('')}
+ }catch(error){return {ok:false,error:error.name}}
+}
+
+export async function probeDownload(cdp,path,expected){
+ await cdp.send('DOM.enable')
+ const handle=await cdp.send('Runtime.evaluate',{expression:"Object.assign(document.createElement('input'),{type:'file'})"})
+ const objectId=handle.result.objectId
+ assert.ok(objectId&&!handle.exceptionDetails,'Missing detached file read probe')
+ let receipt
+ try{
+  receipt=await verifyReadableSelection({path,expected,
+   select:file=>cdp.send('DOM.setFileInputFiles',{objectId,files:file?[file]:[]}),
+   probe:async()=>{
+    const response=await cdp.send('Runtime.callFunctionOn',{objectId,functionDeclaration:probeFile.toString(),awaitPromise:true,returnByValue:true})
+    assert.ok(!response.exceptionDetails,'File probe failed')
+    return response.result.value
+   }
+  })
+ }finally{await cdp.send('Runtime.releaseObject',{objectId})}
+ return receipt
+}
