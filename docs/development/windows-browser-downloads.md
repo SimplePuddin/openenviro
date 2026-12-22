@@ -103,3 +103,14 @@ For a failure after a download, identify the first failed assertion and inspect 
 PR43F passed the [candidate web](https://github.com/SimplePuddin/openenviro/actions/runs/51173047799), [candidate SDK](https://github.com/SimplePuddin/openenviro/actions/runs/51173047519), [main web](https://github.com/SimplePuddin/openenviro/actions/runs/51176528199) and [main SDK](https://github.com/SimplePuddin/openenviro/actions/runs/51176528747) runs on the same commit. The [native receipt](https://github.com/SimplePuddin/openenviro/blob/validation/receipts/c1d1778510cd2107f108ec61ac98afc3cd8b9e45ea8575488bdc7adcba54b768.json) confirms the live byte comparison and 248 browser checks. The operator confirmed the final Windows status separately.
 
 Keep the [zero-price example](https://github.com/SimplePuddin/openenviro/blob/c1d1778510cd2107f108ec61ac98afc3cd8b9e45ea8575488bdc7adcba54b768/docs/development/PR43F_TIMING.md) in the browser checks. Compare exact costs before formatting. Assert the full set of tied alternatives within the scope of each view. Preserve distinct tariffs even if the example sends zero tonnes. Check that the zero-fee edit invalidates the previous result before the next calculation.
+
+## Check the keyboard event before changing a consent timeout
+
+PR43G passed the [candidate web](https://github.com/SimplePuddin/openenviro/actions/runs/51194166579), [candidate SDK](https://github.com/SimplePuddin/openenviro/actions/runs/51194166320), [main web](https://github.com/SimplePuddin/openenviro/actions/runs/51196823824) and [main SDK](https://github.com/SimplePuddin/openenviro/actions/runs/51196823977) checks on the [same source](https://github.com/SimplePuddin/openenviro/commit/60e866c4b64763ab7ef0464ae05fda84a8edebbaa1fc509e33c8c0e84bb272fd). Keep both winners in the zero-delivery example, including when documenting a more expensive alternative.
+
+During PR43H preparation, the first consent test reached the enabled checkbox and timed out before requesting the brief. The generic key helper sent the string `Space` as both key and code. Chromium needs the single space character as the key and `Space` as the code for this control.
+
+1. Focus the actual checkbox. Send key down and key up with `key: ' '`, `code: 'Space'` and virtual key 32.
+2. Verify that the checked state changed and that the action stays disabled until the user has chosen both a plan and any required date.
+3. Revoke consent and verify that both download links disappear. Change the choice while a response is in flight and verify that the previous files never become available. Keep the original deadline.
+4. Open each exported HTML file offline and compare its printed plan and JSON digest with the matching download. Check script-free output, both price cases, and all tied starts.
