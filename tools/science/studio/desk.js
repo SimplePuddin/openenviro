@@ -874,6 +874,14 @@ function splitView(){
             throw Error('conflict');
         }
         return r;
+      },async query=>{
+        active(language);
+        const valid=()=>node.isConnected&&d.id===id&&d.revision===revision&&d.basis===basis&&d.recovery===recovery;
+        if(!valid())throw Error('conflict');
+        const receipt=await apiDesk(query);
+        active(language);
+        if(!valid())throw Error('conflict');
+        return receipt;
       });
     },
     async ask(report,focus,year,language,question){

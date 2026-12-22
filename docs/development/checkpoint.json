@@ -1,14 +1,14 @@
 {
   "schemaVersion": 1,
   "acceptedBaseline": {
-    "commit": "ef9710bd2c07a00ad90a7ba6dbfd5cd8e4dfa8013c1b98c1b0a125e0c321646a",
-    "tree": "314f8a0e9926613c2012ccc7f68c599ddda08d2479eef234c92bdd794dfd604d",
-    "sourceCount": 1363,
+    "commit": "dbbb2690ff8d16b520345ef69c7bc15e2f6e850bf3ea3a2950f8788cca6213cd",
+    "tree": "449bddf7905fabec881901e9e097dc4046aa2d3672f96043bb1c009b919b1c95",
+    "sourceCount": 1369,
     "nativeStatus": "DEPLOYED_VERIFIED",
-    "sourceZipSha256": "6da4e2c913a9aee2ee0fdaea6aa316d664e6d9c1e14ffe10a2f0ae586bbdbe18",
+    "sourceZipSha256": "b7defe734feb58c473f7c136e628ec18a4f17c9abe7719c7cd10c9a387d2671b",
     "ciRuns": {
-      "web": 50878213515,
-      "sdk": 50878213551
+      "web": 50906758732,
+      "sdk": 50906758735
     },
     "typescriptTests": 4033,
     "pythonTests": 448,
@@ -16,19 +16,18 @@
     "connectTools": 27,
     "shell": "f85ea79a4619a8fa4b3eaf54caed48a4",
     "sourceZipScope": "CI_DEVELOPMENT_HANDOFF",
-    "sourceArtifactId": 17471837222,
+    "sourceArtifactId": 17483148131,
     "nativeReceiptPublished": true
   },
   "increment": {
-    "name": "PR43C / OE-310 second outlet capacity review",
+    "name": "PR43D / OE-320 annual outlet reservation",
     "status": "CANDIDATE_UNTIL_EXACT_COMMIT_EVIDENCE",
     "scope": [
-      "Compute peak annual need, first shortfall, number of affected years and the smallest admissible limit for each digestion share. Keep solid and liquid streams separate.",
-      "Review a sourced annual limit at the same destination. Recompute both quotes and all price and distance thresholds without editing the approved project.",
-      "Keep budget and other constraints in force. Allow input-only file replay for matching studies and invalidate late responses.",
-      "Preserve earlier gates. Check annual mass independently and verify export completion, replay and city byte identity in a real browser."
+      "Value a sourced, dated annual fee separately from delivered or itemised charges. Discount every year-end payment, including idle years.",
+      "Compare eligible plans with and without additional capacity under both electricity scenarios. Show the break-even fee, safe cent limit and annual payment ledger.",
+      "Restore offer inputs only on the same project and capacity review. Keep the approved city unchanged. Verify delayed responses, repeated downloads, three languages and nine keyboard layouts."
     ],
-    "next": "Proposed PR43D. Compare a dated offer for additional capacity with the cost of the best feasible alternative. Keep recurring reservation fees separate from charges per tonne. Show the break-even annual commitment and the assumptions behind it."
+    "next": "Proposed PR43E. Compare a shorter reservation term and an upfront payment against a full annual commitment. Explicitly restore the original limits outside contracted years."
   },
   "scientific": {
     "reference": "OPEN_REFERENCE_DISCREPANCY",

@@ -12,8 +12,9 @@ import {studioDownloads} from './studio_downloads.mjs'
 import {launchStudioBrowser} from './studio_startup.mjs'
 
 const [py,arg,modules,...rest]=process.argv.slice(2)
-assert.ok(py&&arg&&modules&&isAbsolute(modules)&&!rest.length,
-  'Usage: verify_outlet_needs.mjs PYTHON NEW_EVIDENCE_DIR ABSOLUTE_MODULE_DIR')
+const reservation=rest.length===1&&rest[0]==='--reservation'
+assert.ok(py&&arg&&modules&&isAbsolute(modules)&&(!rest.length||reservation),
+  'Usage: verify_outlet_needs.mjs PYTHON NEW_EVIDENCE_DIR ABSOLUTE_MODULE_DIR [--reservation]')
 const out=resolve(arg)
 await mkdir(out,{recursive:true})
 assert.deepEqual(await readdir(out),[],'New evidence directory required')
@@ -29,7 +30,7 @@ const executable=candidates.find(p=>p&&existsSync(p))
 assert.ok(executable,'No Chromium/Chrome/Edge found')
 const hash=x=>createHash('sha256').update(x).digest('hex')
 const checks=[],layout=[],external=[],exceptions=[],screenshots={},files={},selections=[]
-const pass=label=>{checks.push(label);console.log('NEEDS PASS:',label)}
+const pass=label=>{checks.push(label);console.log(reservation?'RESERVATION BROWSER PASS:':'NEEDS PASS:',label)}
 const save=(name,doc)=>writeFile(join(out,name),JSON.stringify(doc,null,2)+'\n',{flag:'wx'})
 let browser,host,stdout='',stderr='',hostError
 function checkSession(){
@@ -78,8 +79,8 @@ try{
     }
     const q=request.url===origin+'/api/desk'?JSON.parse(request.postData):null
     if(q?.op==='investment')solves.push(q)
-    if(['outlet-needs','outlet-ranges','outlet-quotes','secondary-outlet'].includes(q?.op))requests.push(q)
-    const intercept=hold&&q?.op==='outlet-needs'
+    if(['outlet-reservation','outlet-needs','outlet-ranges','outlet-quotes','secondary-outlet'].includes(q?.op))requests.push(q)
+    const intercept=hold&&q?.op===(reservation?'outlet-reservation':'outlet-needs')
     if(intercept)hold=false
     browser.send(refuse?'Fetch.failRequest':'Fetch.continueRequest',refuse?{requestId,errorReason:'BlockedByClient'}:
       intercept?{requestId,interceptResponse:true}:{requestId}).catch(e=>exceptions.push(e.message))
@@ -136,22 +137,23 @@ try{
     await frames()
   }
   async function shot(language){
+    const target=reservation?'or-panel':'on-panel'
     // Keep the original scrollbar geometry. A beyond-viewport capture can
     // change wrapping and crop the first rows of a narrow panel.
-    const {width:w,height}=await page(()=>({width:innerWidth,
-      height:Math.ceil(document.getElementById('on-panel').getBoundingClientRect().height)+24}))
+    const {width:w,height}=await page(id=>({width:innerWidth,
+      height:Math.ceil(document.getElementById(id).getBoundingClientRect().height)+24}),target)
     await send('Emulation.setDeviceMetricsOverride',{width:w,height,deviceScaleFactor:1,mobile:false})
     await frames()
-    await page(()=>{
-      const r=document.getElementById('on-panel').getBoundingClientRect()
+    await page(id=>{
+      const r=document.getElementById(id).getBoundingClientRect()
       scrollTo({top:r.top+scrollY-12,behavior:'instant'})
-    })
+    },target)
     await frames()
-    assert.ok(await page(()=>{
-      const r=document.getElementById('on-panel').getBoundingClientRect()
+    assert.ok(await page(id=>{
+      const r=document.getElementById(id).getBoundingClientRect()
       return r.top>=0&&r.bottom<=innerHeight
-    }),'entire panel visible')
-    const name='needs-'+language+'.png'
+    },target),'entire panel visible')
+    const name=(reservation?'reservation-':'needs-')+language+'.png'
     const bytes=Buffer.from((await send('Page.captureScreenshot',{format:'png'})).data,'base64')
     assert.equal(bytes.readUInt32BE(0),0x89504e47)
     assert.equal(bytes.readUInt32BE(16),w)
@@ -168,7 +170,8 @@ try{
   const city=name=>download('#invest-save','OpenEnviro_Investment.oecity',name)
   const report=name=>download('#on-export','OpenEnviro_Outlet_Needs.json',name)
   async function restore({path,bytes},label){
-    await wait(()=>ready('#on-file'),'file restore input')
+    const selector=reservation?'#or-file':'#on-file'
+    await wait(()=>ready(selector),'file restore input')
     // Only the detached probe may retry a transient Windows metadata change.
     // The editor gets the original path once, with the same browser-read bytes.
     const obj=await send('Runtime.evaluate',{expression:"Object.assign(document.createElement('input'),{type:'file'})"})
@@ -194,7 +197,7 @@ try{
       selections.push({label,...receipt})
     }finally{await send('Runtime.releaseObject',{objectId})}
     const {root}=await send('DOM.getDocument')
-    const {nodeId}=await send('DOM.querySelector',{nodeId:root.nodeId,selector:'#on-file'})
+    const {nodeId}=await send('DOM.querySelector',{nodeId:root.nodeId,selector})
     assert.ok(nodeId)
     assert.deepEqual(await readFile(path),bytes)
     await send('DOM.setFileInputFiles',{nodeId,files:[path]})
@@ -449,6 +452,19 @@ try{
     }
     return result
   }
+  if(reservation){
+    const {verifyReservation}=await import('./verify_reservation.mjs')
+    await verifyReservation({diagnose,compare,requests,solves,cake,freight,ranges,review,local,absent,press,edit,
+      page,wait,ready,value,focus,key,frames,width,shot,layout,pass,locale,download,city,restore,transfers,
+      before,files,out,hash,recovery,selections,data,near,expand,selectShare,
+      pauseNext:()=>{hold=true;held=null},
+      paused:async()=>{await wait(()=>held,'paused reservation');assert.equal(held.status,200)},
+      resume:async()=>{
+        await send('Fetch.continueRequest',{requestId:held.requestId})
+        await wait(()=>finished.has(held.networkId),'delayed reservation delivered')
+        await frames()
+      }})
+  }else{
   await diagnose()
   await ledger('plan','tr')
   pass('annual-demand-and-first-gap')
@@ -613,11 +629,13 @@ try{
   assert.deepEqual(receipts.map(r=>r.file),['before.oecity','below.json','needs.json','replay.json','after.oecity'])
   assert.equal(new Set(receipts.map(r=>r.guid)).size,5)
   pass('unchanged-project-bytes')
+  }
+  const receipts=await transfers.finish()
   const version=await send('Browser.getVersion')
   assert.deepEqual(external,[])
   assert.deepEqual(exceptions,[])
   pass('no-external-requests-or-exceptions')
-  await save('report.json',{schemaVersion:1,status:'PASS',scope:'OUTLET_NEEDS_BROWSER',checks,layout,
+  await save('report.json',{schemaVersion:1,status:'PASS',scope:reservation?'RESERVATION_BROWSER':'OUTLET_NEEDS_BROWSER',checks,layout,
     project,revision,basis,recovery,screenshots,files,downloads:receipts,selections,browser:version.product,
     transport:browser.transport,externalRequests:external.length,uncaughtExceptions:exceptions.length,humanParticipants:0})
 }catch(error){

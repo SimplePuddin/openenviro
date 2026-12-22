@@ -2,7 +2,12 @@
 
 ## Unreleased
 
-### PR43C source candidate
+### PR43D source candidate
+
+- [Compare the cost of reserving extra capacity](docs/development/PR43D_RESERVATION.md). See the largest annual payment that still covers its cost in each electricity scenario.
+- Compare both tariffs with the best feasible current plan. Inspect year-end payments and reopen a dated offer for fresh calculation on the same study.
+
+### PR43C accepted
 
 - [Check the capacity needed at a second facility](docs/development/PR43C_NEEDS.md). Inspect each year, identify the first shortfall and compare annual limits across all five digestion shares.
 - Try a dated proposal and check eligibility and price thresholds again. Save a private comparison or reopen its inputs on the original study.

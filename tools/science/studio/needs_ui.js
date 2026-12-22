@@ -1,3 +1,4 @@
+import {reservationPanel} from './reservation_ui.js'
 // A local, read-only view of an issued range study. The host owns every calculation.
 function element(tag, cls, ...children) {
   const el = document.createElement(tag)
@@ -80,7 +81,7 @@ function demandBar(plan, scale) {
   return svg
 }
 
-export function mountNeeds(node, baseline, lang, labels, reason, request) {
+export function mountNeeds(node, baseline, lang, labels, reason, request, reserve) {
   const t = (en, tr, de) => ({en, tr, de})[lang]
   const pct = v => v === null ? '—' : lang === 'tr' ? '%' + v : v + ' %'
   const local = s => lang === 'en' ? s : s.replace('.', ',')
@@ -373,6 +374,9 @@ export function mountNeeds(node, baseline, lang, labels, reason, request) {
       element('span', '', t('Contains private inputs. Only the proposal inputs reopen.',
         'Özel girdiler içerir. Yeniden açıldığında yalnızca öneri girdileri yüklenir.',
         'Enthält private Eingaben. Nur die Vorschlagsdaten werden erneut geladen.'))))
+    if (millionths(answer.review.capacity) > millionths(d.outlet.capacity)) {
+      area.append(reservationPanel(answer,reserve,{element,t,n,money,pct,labels,lang,validSource,local,wet}))
+    }
     return area
   }
   return () => {

@@ -1,6 +1,6 @@
 {
   "schemaVersion": 1,
-  "reviewScope": "PR43C_CANDIDATE_SOURCE",
+  "reviewScope": "PR43D_CANDIDATE_SOURCE",
   "items": [
     {
       "id": "OE-100",
@@ -160,13 +160,23 @@
     },
     {
       "id": "OE-310",
-      "status": "CANDIDATE",
+      "status": "DEPLOYED_VERIFIED",
       "dependsOn": [
         "OE-300"
       ],
-      "scope": "PR43C. Review annual outlet capacity needs and the effect of a proposed limit on feasibility and quote thresholds. See PR43C_NEEDS.md.",
+      "scope": "PR43C deployed. Review annual outlet capacity needs and the effect of a proposed limit on feasibility and quote thresholds. See PR43C_NEEDS.md.",
       "findings": [],
       "acceptance": "Keep previous gates. Require 22 independent scenarios, 97 invalid or stale requests refused, 13 browser checks, nine keyboard layouts, five retained downloads and no external requests. Check peak and first deficit years separately, upward rounding, revised prices, other exclusions, input-only replay and unchanged project history. Confirm native, candidate and main CI, deployment, synchronization and private backup."
+    },
+    {
+      "id": "OE-320",
+      "status": "CANDIDATE",
+      "dependsOn": [
+        "OE-310"
+      ],
+      "scope": "PR43D. Compare annual reservation fees for additional capacity. See PR43D_RESERVATION.md.",
+      "findings": [],
+      "acceptance": "Retain all earlier gates. Verify 20 scenarios and 155 rejected requests. Check cent crossings, exclusions, five downloads, delayed responses and input-only replay in three languages and nine layouts. Require independent invoice checks, same-commit CI, deployment, local synchronization and private backup."
     }
   ]
 }

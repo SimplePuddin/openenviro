@@ -47,7 +47,7 @@ def _plan(share, annual, primary, ceiling, current, proposed):
                 firstRemaining=first_remaining, years=years)
 
 
-def analyze(desk, q):
+def analyze(desk, q, *, pricing=None):
     """Replay the approved inputs. Only the second annual limit may change."""
     fields(q, 'op id revision basis recovery settings focus outlet freight ranges review')
     need(q['op'] == 'outlet-needs', 'report')
@@ -63,14 +63,14 @@ def analyze(desk, q):
     request = {k: v for k, v in q.items() if k != 'review'}
     request['op'] = 'outlet-ranges'
     annual = {}
-    baseline = ranges(desk, request, annual=annual)
+    baseline = ranges(desk, request, annual=annual, pricing=pricing)
     need(tuple(annual) == SHARES, 'invalidFeed')
     proposed = None
     if review is not None:
         # Recheck the entire offer and eligibility, including unrelated limits.
         outlet = dict(q['outlet'], capacity=review['capacity'])
         replay = {}
-        proposed = ranges(desk, dict(request, outlet=outlet), annual=replay)
+        proposed = ranges(desk, dict(request, outlet=outlet), annual=replay, pricing=pricing)
         need(annual == replay, 'conflict')
 
     with localcontext() as ctx:
