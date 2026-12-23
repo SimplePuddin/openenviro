@@ -122,3 +122,11 @@ A full-period plan for 2031–2040 can appear beside a six-year quote. The first
 A zero reservation fee alone says nothing about the largest cost difference. For each price, subtract the cheapest feasible cost at that price from the selected plan cost. Compare the two differences before rounding. The ten-year teaching case with both window fees set to zero has six tied plans, each with a largest difference of EUR 51,161.06. Keep this fixture separate from the ordinary six-year quote and preserve all six ties.
 
 Keep the per-price field `regret` intact when adapting evidence checks for the brief. Renaming a command or report through a global text replacement can silently change nested keys in the expected data. Check the growing-city case against fresh output and fail on missing or substituted fields.
+
+### Interrupted local preparation
+
+When a local preparation session ends after the line launching `verify_web_release.mjs`, look for the browser log and the final quality report. The SDK runner captures the browser output until the process exits. If both files are missing and the worker has ended, record the attempt as incomplete. A finished Connect report and passing core tests only cover those checks.
+
+Before a candidate exists, preserve the incomplete outputs, verify the clean source tree and the matching production build, then repeat the complete SDK and web check with fresh quality and Connect directories. Keep the preflight and material browser evidence within that same transaction. Require the final report, browser identities, parity and installed package tests. Do not splice two runs together.
+
+For a Windows release, inspect the last stage and remote branches first. If a candidate was already pushed, retain its identity. Once main has advanced, use post-promotion recovery with the original evidence directory.
