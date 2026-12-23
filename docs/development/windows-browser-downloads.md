@@ -114,3 +114,11 @@ During PR43H preparation, the first consent test reached the enabled checkbox an
 2. Verify that the checked state changed and that the action stays disabled until the user has chosen both a plan and any required date.
 3. Revoke consent and verify that both download links disappear. Change the choice while a response is in flight and verify that the previous files never become available. Keep the original deadline.
 4. Open each exported HTML file offline and compare its printed plan and JSON digest with the matching download. Check script-free output, both price cases, and all tied starts.
+
+### PR43H · Check the printed term against the annual rows
+
+A full-period plan for 2031–2040 can appear beside a six-year quote. The first print draft made the duration look like part of the selected plan. Count the reserved years from its annual rows. Label the separate quote with its own term. For each saved HTML file, open it offline and compare the title, reserved years, costs and JSON digest to the actual record. Cover a ten-year contract, no reservation and a six-year contract starting in 2035. Inspect both A4 pages.
+
+A zero reservation fee alone says nothing about the largest cost difference. For each price, subtract the cheapest feasible cost at that price from the selected plan cost. Compare the two differences before rounding. The ten-year teaching case with both window fees set to zero has six tied plans, each with a largest difference of EUR 51,161.06. Keep this fixture separate from the ordinary six-year quote and preserve all six ties.
+
+Keep the per-price field `regret` intact when adapting evidence checks for the brief. Renaming a command or report through a global text replacement can silently change nested keys in the expected data. Check the growing-city case against fresh output and fail on missing or substituted fields.
