@@ -64,6 +64,7 @@ try{
   const origin=new URL(url).origin
   const requests=[],solves=[],finished=new Set()
   let hold=false,held
+  const ledgerProof={selections:[],results:[],layout:[]}
   browser=await launchStudioBrowser(executable,out,event=>{
     transfers.observe(event)
     const {method,params:p}=event
@@ -83,8 +84,8 @@ try{
     }
     const q=request.url===origin+'/api/desk'?JSON.parse(request.postData):null
     if(q?.op==='investment')solves.push(q)
-    if(['outlet-brief','outlet-regret','outlet-timing','outlet-term','outlet-reservation','outlet-needs','outlet-ranges','outlet-quotes','secondary-outlet'].includes(q?.op))requests.push(q)
-    const intercept=hold&&q?.op===(brief?'outlet-brief':regret?'outlet-regret':timing?'outlet-timing':term?'outlet-term':reservation?'outlet-reservation':'outlet-needs')
+    if(['outlet-check','outlet-brief','outlet-regret','outlet-timing','outlet-term','outlet-reservation','outlet-needs','outlet-ranges','outlet-quotes','secondary-outlet'].includes(q?.op))requests.push(q)
+    const intercept=hold&&q?.op===(typeof hold==='string'?hold:brief?'outlet-brief':regret?'outlet-regret':timing?'outlet-timing':term?'outlet-term':reservation?'outlet-reservation':'outlet-needs')
     if(intercept)hold=false
     browser.send(refuse?'Fetch.failRequest':'Fetch.continueRequest',refuse?{requestId,errorReason:'BlockedByClient'}:
       intercept?{requestId,interceptResponse:true}:{requestId}).catch(e=>exceptions.push(e.message))
@@ -140,8 +141,8 @@ try{
     await wait(()=>page(v=>innerWidth===v,w),'viewport '+w)
     await frames()
   }
-  async function shot(language){
-    const target=brief?'ob-panel':regret?'og-panel':timing?'oy-panel':term?'ot-panel':reservation?'or-panel':'on-panel'
+  async function shot(language,targetId,prefix){
+    const target=targetId||(brief?'ob-panel':regret?'og-panel':timing?'oy-panel':term?'ot-panel':reservation?'or-panel':'on-panel')
     // Keep the original scrollbar geometry. A beyond-viewport capture can
     // change wrapping and crop the first rows of a narrow panel.
     const {width:w,height}=await page(id=>({width:innerWidth,
@@ -157,7 +158,7 @@ try{
       const r=document.getElementById(id).getBoundingClientRect()
       return r.top>=0&&r.bottom<=innerHeight
     },target),'entire panel visible')
-    const name=(brief?'brief-':regret?'regret-':timing?'timing-':term?'term-':reservation?'reservation-':'needs-')+language+'.png'
+    const name=(prefix||(brief?'brief-':regret?'regret-':timing?'timing-':term?'term-':reservation?'reservation-':'needs-'))+language+'.png'
     const bytes=Buffer.from((await send('Page.captureScreenshot',{format:'png'})).data,'base64')
     assert.equal(bytes.readUInt32BE(0),0x89504e47)
     assert.equal(bytes.readUInt32BE(16),w)
@@ -173,8 +174,7 @@ try{
   }
   const city=name=>download('#invest-save','OpenEnviro_Investment.oecity',name)
   const report=name=>download('#on-export','OpenEnviro_Outlet_Needs.json',name)
-  async function restore({path,bytes},label){
-    const selector=term?'#ot-file':reservation?'#or-file':'#on-file'
+  async function restore({path,bytes},label,selector=term?'#ot-file':reservation?'#or-file':'#on-file',receipts=selections){
     await wait(()=>ready(selector),'file restore input')
     // Only the detached probe may retry a transient Windows metadata change.
     // The editor gets the original path once, with the same browser-read bytes.
@@ -198,7 +198,7 @@ try{
           return reply.result.value
         },
       })
-      selections.push({label,...receipt})
+      receipts.push({label,...receipt})
     }finally{await send('Runtime.releaseObject',{objectId})}
     const {root}=await send('DOM.getDocument')
     const {nodeId}=await send('DOM.querySelector',{nodeId:root.nodeId,selector})
@@ -465,7 +465,7 @@ try{
     await verifier({send,choose,diagnose,compare,requests,solves,cake,freight,ranges,review,local,absent,press,edit,
       page,wait,ready,value,focus,key,frames,width,shot,layout,pass,locale,download,city,restore,transfers,
       before,files,out,hash,recovery,selections,data,near,expand,selectShare,
-      pauseNext:()=>{hold=true;held=null},
+      ledger:ledgerProof,pauseNext:(operation=true)=>{hold=operation;held=null},
       paused:async()=>{await wait(()=>held,'paused reservation');assert.equal(held.status,200)},
       resume:async()=>{
         await send('Fetch.continueRequest',{requestId:held.requestId})
@@ -644,7 +644,7 @@ try{
   assert.deepEqual(exceptions,[])
   pass('no-external-requests-or-exceptions')
   await save('report.json',{schemaVersion:1,status:'PASS',scope:brief?'BRIEF_BROWSER':regret?'REGRET_BROWSER':timing?'TIMING_BROWSER':term?'TERM_BROWSER':reservation?'RESERVATION_BROWSER':'OUTLET_NEEDS_BROWSER',checks,layout,
-    project,revision,basis,recovery,screenshots,files,downloads:receipts,selections,browser:version.product,
+    project,revision,basis,recovery,screenshots,files,...(brief?{ledger:ledgerProof}:{}),downloads:receipts,selections,browser:version.product,
     transport:browser.transport,externalRequests:external.length,uncaughtExceptions:exceptions.length,humanParticipants:0})
 }catch(error){
   const screen=browser&&await browser.send('Page.captureScreenshot',{format:'png'}).catch(()=>null)

@@ -1,6 +1,6 @@
 {
   "schemaVersion": 1,
-  "reviewScope": "PR43H_CANDIDATE_SOURCE",
+  "reviewScope": "PR43I_CANDIDATE_SOURCE",
   "items": [
     {
       "id": "OE-100",
@@ -210,13 +210,23 @@
     },
     {
       "id": "OE-360",
-      "status": "CANDIDATE",
+      "status": "DEPLOYED_VERIFIED",
       "dependsOn": [
         "OE-350"
       ],
-      "scope": "PR43H. Prepare a private, printable decision brief and matching annual ledger. See PR43H_BRIEF.md.",
+      "scope": "PR43H deployed. Prepare a private, printable decision brief and matching annual ledger. See PR43H_BRIEF.md.",
       "findings": [],
       "acceptance": "Retain every previous check. Replay 18 cases and 291 invalid requests. Verify 14 downloads, explicit consent and revocation, tied dates, offline HTML, three PDF prints, nine layouts, stale responses and fresh input replay. Require exact-commit CI, Pages, native evidence, local sync and private backup."
+    },
+    {
+      "id": "OE-370",
+      "status": "CANDIDATE",
+      "dependsOn": [
+        "OE-360"
+      ],
+      "scope": "PR43I. Recalculate a selected annual ledger against the approved project without restoring inputs. See PR43I_LEDGER.md.",
+      "findings": [],
+      "acceptance": "Retain all prior gates. Verify 18 exported cases and their 171 annual lines, reject 62 invalid requests and 269 individual value changes. Check each price total, exact byte identity, optional printed digest and negative controls. Require explicit read-only replay, superseded reply rejection, three languages and nine additional keyboard layouts. Require native gates, exact candidate and main CI, Pages byte match, post-sync checks and verified private backup."
     }
   ]
 }

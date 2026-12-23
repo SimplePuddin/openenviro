@@ -118,9 +118,9 @@ export function briefPanel(study,request,ui,title,money) {
         row(t('Lower sales price','Düşük satış fiyatı','Geringerer Erlös'),money(selected.cost.stress)),
         el('div','iv-actions',file('html',t('Printable HTML','Yazdırılabilir HTML','Druckbares HTML'),reply.html,'text/html'),
           file('json',t('Annual ledger · JSON','Yıllık döküm · JSON','Jahreswerte · JSON'),reply.record,'application/json')),
-        el('small','',t('Open the HTML offline and print with Ctrl+P or ⌘P. Reopening the JSON restores only term inputs.',
-         'HTML dosyasını çevrimdışı açıp Ctrl+P veya ⌘P ile yazdır. JSON yalnızca dönem girdilerini geri yükler.',
-         'HTML offline öffnen und mit Strg+P oder ⌘P drucken. JSON lädt nur die Laufzeiteingaben.')))
+        el('small','',t('Open the HTML offline and print with Ctrl+P or ⌘P. Use the check below to verify the JSON. Reopening term inputs only loads the quote.',
+         'HTML dosyasını çevrimdışı açıp Ctrl+P veya ⌘P ile yazdır. JSON’u aşağıda doğrulayabilirsin. Dönem girdilerini açmak yalnızca teklifi geri yükler.',
+         'HTML offline öffnen und mit Strg+P oder ⌘P drucken. JSON unten prüfen. Das Öffnen der Vertragsdaten lädt nur das Angebot.')))
     } catch {
       if(live()) status.textContent=t('Check the plan and retry.','Planı kontrol edip yeniden dene.','Plan prüfen und erneut versuchen.')
     } finally {

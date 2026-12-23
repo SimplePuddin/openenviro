@@ -13,6 +13,7 @@ from quote_ranges_audit import RANGES
 from reservation_audit import OFFER_FEE
 from term_audit import TERM, invalid_terms
 from bounds import encode, need
+import ledger_audit
 from city_desk import CityDesk, adapter, pack, snapshot
 
 
@@ -105,7 +106,7 @@ def audit():
     def books():
         return {key:pack(book) for key,book in desk.books.items()}
     original = books()
-    checks, controls = [], {}
+    checks, controls, replayed = [], {}, []
     request = dict(op='outlet-brief',**project,focus=25,settings=dict(PRESET,cakeLimit='400'),
                    outlet=OFFER,freight=FREIGHT,ranges=RANGES,review=REVIEW,offer=OFFER_FEE,term=TERM)
     def choice(contract='full',share=25,tariff='split',start=None):
@@ -136,6 +137,7 @@ def audit():
              and '@page{size:A4' in html and parser.tables==['prices','capacity','cash']
              and all(s in text for s in [q['id'],q['basis'],source,term['date'],term['source'],q['offer']['date']]),'Rendering')
         audit_row(doc,q,controls[key])
+        replayed.append(ledger_audit.match(desk,doc))
         need(books()==original and not desk.pending,'Mutation')
         checks.append(name)
         return doc
@@ -182,7 +184,10 @@ def audit():
             need(books()==original and not desk.pending,'Refusal changed city')
         else:
             raise ValueError('Invalid brief accepted '+str(i))
-    return dict(schemaVersion=1,status='PASS',scope='BRIEF_AUDIT',checks=checks,cases=len(checks),
+    ledger = dict(verifiedYears=replayed, changedLeaves=ledger_audit.mutations(full),
+                  refusals=ledger_audit.reject(desk,full))
+    need(books()==original and not desk.pending,'Ledger check changed city')
+    return dict(ledger=ledger,schemaVersion=1,status='PASS',scope='BRIEF_AUDIT',checks=checks,cases=len(checks),
         refused=len(invalid),example={k:v for k,v in full.items() if k!='inputs'},growth=growth['selected'],
         free=free['winners'],projectWritten=False,externalAcceptance='NOT_ASSERTED')
 
@@ -194,3 +199,6 @@ if __name__=='__main__':
     with parser.parse_args().out.open('xb') as file:
         file.write(encode(result)+b'\n')
     print('BRIEF PASS',result['cases'],result['refused'])
+    ledger = result['ledger']
+    print('LEDGER PASS',len(ledger['verifiedYears']),sum(ledger['verifiedYears']),
+          ledger['changedLeaves'],len(ledger['refusals']))

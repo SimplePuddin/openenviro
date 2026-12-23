@@ -156,7 +156,7 @@ export async function verifyRegret({
           ledger.scrollWidth-ledger.clientWidth)
         ledger.open=false
         return {width:innerWidth,language:panel.closest('[lang]').lang,keyboard,overflow,
-          labelled:buttons.length===3&&buttons.map(b=>b.id).join()==='og-run,og-export,ob-run'&&buttons.every(b=>!!b.innerText.trim())&&
+          labelled:buttons.length===5&&buttons.map(b=>b.id).join()==='og-run,og-export,ob-run,ov-run,ov-clear'&&buttons.every(b=>!!b.innerText.trim())&&
             document.getElementById('og-run').getAttribute('aria-describedby')==='og-hint',
           height:Math.min(...buttons.map(b=>b.getBoundingClientRect().height))}
       })

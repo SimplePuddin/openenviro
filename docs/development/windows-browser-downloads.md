@@ -101,3 +101,9 @@ During PR43H preparation, the first consent test reached the enabled checkbox an
 2. Verify that the checked state changed and that the action stays disabled until the user has chosen both a plan and any required date.
 3. Revoke consent and verify that both download links disappear. Change the choice while a response is in flight and verify that the previous files never become available. Keep the original deadline.
 4. Open each exported HTML file offline and compare its printed plan and JSON digest with the matching download. Check script-free output, both price cases, and all tied starts.
+
+## Check one saved ledger without importing it
+
+The [PR43H acceptance receipt](https://github.com/SimplePuddin/openenviro/blob/validation/receipts/e726aaac1acbc1180fd9388394b155e5918c25e7f1abe512211abb9130c4ee52.json) and the [web](https://github.com/SimplePuddin/openenviro/actions/runs/51218832355) and [SDK](https://github.com/SimplePuddin/openenviro/actions/runs/51218832281) runs identify the same source.
+
+Use the detached readability probe before assigning the original path once to the verification control. Keep the separate period import receipts. Confirm that the selection itself sends no request. After the explicit action, compare the original bytes with the local request and require both totals and the original digest. Check an invalid digest, a changed year, a changed amount, a different offer and a duplicate member. Clear the file while a response is held and verify the result stays empty. Keep each failure and its first diagnostic in the private evidence directory.

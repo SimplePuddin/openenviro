@@ -1,14 +1,14 @@
 {
   "schemaVersion": 1,
   "acceptedBaseline": {
-    "commit": "60e866c4b64763ab7ef0464ae05fda84a8edebbaa1fc509e33c8c0e84bb272fd",
-    "tree": "e3005d8d03bbe32b5dfc6425c8744bfb2790c687266b6a087dd446cac807a8cc",
-    "sourceCount": 1395,
+    "commit": "e726aaac1acbc1180fd9388394b155e5918c25e7f1abe512211abb9130c4ee52",
+    "tree": "ef8bb935349ed553a2decfb26c138752c096fdbe5d8dd952c9f0e0e384b5dcfc",
+    "sourceCount": 1401,
     "nativeStatus": "DEPLOYED_VERIFIED",
-    "sourceZipSha256": "196568f416122a6eb11c55c41a54e6fab96c6b68628f78de3e0fce02c1bf94b7",
+    "sourceZipSha256": "fbc7e8c886600e3af39fcc9ac837396ac6eb64dab49b47cb36141864bb276a85",
     "ciRuns": {
-      "web": 51196823824,
-      "sdk": 51196823977
+      "web": 51218832355,
+      "sdk": 51218832281
     },
     "typescriptTests": 4033,
     "pythonTests": 448,
@@ -16,18 +16,18 @@
     "connectTools": 27,
     "shell": "f85ea79a4619a8fa4b3eaf54caed48a4",
     "sourceZipScope": "CI_DEVELOPMENT_HANDOFF",
-    "sourceArtifactId": 17605514796,
+    "sourceArtifactId": 17616175321,
     "nativeReceiptPublished": true
   },
   "increment": {
-    "name": "PR43H / OE-360 private printable outlet decision brief",
+    "name": "PR43I / OE-370 read-only annual ledger verification",
     "status": "CANDIDATE_UNTIL_EXACT_COMMIT_EVIDENCE",
     "scope": [
-      "Choose a feasible fixed plan and an explicit tied start where applicable. Require fresh consent and replay the approved physical and cost inputs before preparing files.",
-      "Export a self-contained printable HTML and its matching JSON ledger with both price cases, all winners, dates, annual limits, delivery charges and discounted payments.",
-      "Keep private results out of project state. Reopen only term inputs. Retain all earlier gates."
+      "Verify an original private ledger on explicit request using the approved project and active comparison inputs. Keep input recovery and export consent separate.",
+      "Rebuild the saved choice, all annual flows and invoices, rankings, tied dates and both totals. Compare the exact bytes and an optional printed digest.",
+      "Report the first differing year. Invalidate superseded checks. Preserve the public web assets, solver and all previous gates."
     ],
-    "next": "Proposed PR43I. Let the owner reopen the matching private decision record and explicitly verify its choice, every annual line and both totals against a fresh calculation. Keep restoration of inputs separate."
+    "next": "Proposed PR43J. Compare two independently checked ledgers from one approved study. Show which years, payments and physical flows explain the cost difference at each price. Keep offers and project state unchanged."
   },
   "scientific": {
     "reference": "OPEN_REFERENCE_DISCREPANCY",

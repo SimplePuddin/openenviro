@@ -1,4 +1,5 @@
 /** Real Studio flow for a private, printable fixed choice. */
+import {ledgerChecks} from './verify_ledger.mjs'
 import assert from 'node:assert/strict'
 import {writeFile} from 'node:fs/promises'
 import {join} from 'node:path'
@@ -7,8 +8,10 @@ import {pathToFileURL} from 'node:url'
 export async function verifyBrief({send,choose,
   diagnose,compare,requests,solves,cake,freight,ranges,review,local,absent,press,edit,
   page,wait,ready,value,focus,key,frames,width,shot,layout,pass,locale,download,city,restore,transfers,
-  before,files,out,hash,recovery,selections,data,near,expand,selectShare,pauseNext,paused,resume
+  before,files,out,hash,recovery,selections,data,near,expand,selectShare,pauseNext,paused,resume,ledger
 }){
+  const checks=ledgerChecks({page,press,edit,wait,ready,requests,restore,frames,files,out,
+    hash,pauseNext,paused,resume,focus,key,width,shot,pass,ledger})
   const offer={annual:'6500.00',date:'2031-02-28',source:'Örnek sözleşme'}
   const term={start:'2033',end:'2038',annual:'6000.00',upfront:'42000.00',date:'2031-03-01',source:'Örnek dönem teklifi'}
   const whole={...term,start:'2031',end:'2040'}
@@ -144,6 +147,7 @@ export async function verifyBrief({send,choose,
   pass('nonwinner-full-annual-ledger')
   await toggleConsent()
   await absent('#ob-html,#ob-json')
+  await checks.negative(first)
   const shift=await issue(deferred,'tr','deferred')
   assert.deepEqual(shift.d.selected.starts,[2031,2032,2033,2034,2035])
   assert.equal(shift.d.upfront,42000)
@@ -203,6 +207,7 @@ export async function verifyBrief({send,choose,
     const file=await issue(selected,lang,lang)
     if(lang==='en')assert.ok(file.d.selected.winner&&file.d.years.every(y=>!y.covered&&y.annual===0))
     if(lang==='de')assert.ok(file.d.years.every(y=>y.annual===(y.year>=2035?6000:0)))
+    await checks.localized(file)
     titles.add(await page(()=>document.querySelector('#ob-title').innerText))
     for(const w of [320,768,1280]){
       await width(w)
@@ -225,6 +230,7 @@ export async function verifyBrief({send,choose,
     }
   }
   assert.equal(titles.size,3)
+  pass('three-languages-read-only-ledger-and-nine-layouts')
   pass('current-and-paid-idle-years')
   pass('nine-keyboard-layouts')
   await pick(annual)

@@ -2,7 +2,12 @@
 
 ## Unreleased
 
-### PR43H source candidate
+### PR43I source candidate
+
+- [Check a saved annual ledger](docs/development/PR43I_LEDGER.md) on the same approved study. Check both totals and each annual entry without loading any inputs or granting file export consent.
+- Match a printed digest, locate the first different year and discard superseded results.
+
+### PR43H accepted
 
 - [Prepare a private decision brief](docs/development/PR43H_BRIEF.md) for a selected plan, including an alternative that did not win. The Studio recalculates before making the files available.
 - Print the standalone HTML offline. Keep its matching JSON to check annual quantities and discounted totals. Opening the JSON restores only the period inputs.

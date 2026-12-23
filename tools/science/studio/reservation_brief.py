@@ -12,15 +12,25 @@ from brief_html import render
 def analyze(desk, q):
     fields(q, 'op id revision basis recovery settings focus outlet freight ranges review offer term choice lang consent')
     need(q['op']=='outlet-brief' and q['consent'] is True and q['lang'] in ('tr','en','de'), 'report')
-    choice = q['choice']
+    current = {k:v for k,v in q.items() if k not in ('op','choice','term','lang','consent')}
+    record = calculate_record(desk, current, q['term'], q['choice'], q['lang'])
+    raw = encode(record)
+    need(0<len(raw)<=1048576,'report')
+    stamp = sha256(raw).hexdigest()
+    html = render(record,stamp)
+    need(0<len(html.encode())<=1048576,'report')
+    return dict(record=raw.decode(),sha256=stamp,html=html,htmlSha256=sha256(html.encode()).hexdigest())
+
+
+def calculate_record(desk, current, term, choice, lang):
+    """Calculate without rendering, authorizing exports, or changing project state."""
+    q = dict(current, term=term)
     fields(choice, 'contract share tariff start')
     kind, share, tariff, start = (choice[k] for k in ('contract','share','tariff','start'))
     timed = kind in ('annual','upfront')
     need((timed or kind in ('current','full')) and type(share) is int and share in (0,25,50,75,100)
          and tariff in ('delivered','split') and (type(start) is int if timed else start is None), 'plan')
-    # No result, price ranking or list index from the client can select an unissued alternative.
-    request = {k:v for k,v in q.items() if k not in ('op','choice','lang','consent')}
-    study = compare(desk,dict(request,op='outlet-regret'))
+    study = compare(desk,dict(q,op='outlet-regret'))
     selected = next((p for p in study['rows'] if (p['contract'],p['share'],p['tariff'])==(kind,share,tariff)),None)
     need(selected is not None and (not timed or start in selected['starts']), 'plan')
     first, last = study['firstYear'], study['endYear']
@@ -60,7 +70,7 @@ def analyze(desk, q):
             net={k:_amount(v) for k,v in amounts.items()},pv={k:_amount(v*factor) for k,v in amounts.items()}))
     need(len(years)==last-first+1 and _amount(fees)==selected['fee'] and
          {k:_amount(v) for k,v in totals.items()}==selected['cost'], 'reprice')
-    record = dict(schema='oe-outlet-brief/1',lang=q['lang'],inputs=inputs,term=term.copy(),choice=choice.copy(),
+    return dict(schema='oe-outlet-brief/1',lang=lang,inputs=inputs,term=term.copy(),choice=choice.copy(),
         firstYear=first,endYear=last,begin=begin,end=end,criterion=study['criterion'],timing=study['timing'],
         primaryLimit=_amount(primary),unitPrice=_amount(unit),capital=_amount(capital),upfront=_amount(upfront),
         exportPrice=dict(base=_amount(power),stress=_amount(power*(1-F(terms['stress'])/100))),
@@ -68,9 +78,3 @@ def analyze(desk, q):
         evaluated=study['evaluated'],minima=study['minima'],minimum=study['minimum'],
         withReservation=study['withReservation'],withoutReservation=study['withoutReservation'],
         projectWritten=False,externalAcceptance='NOT_ASSERTED')
-    raw = encode(record)
-    need(0<len(raw)<=1048576,'report')
-    stamp = sha256(raw).hexdigest()
-    html = render(record,stamp)
-    need(0<len(html.encode())<=1048576,'report')
-    return dict(record=raw.decode(),sha256=stamp,html=html,htmlSha256=sha256(html.encode()).hexdigest())
