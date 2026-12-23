@@ -1,14 +1,14 @@
 {
   "schemaVersion": 1,
   "acceptedBaseline": {
-    "commit": "ebafc9587e283128acee691076baa91f3547441d32049afd93521e5ae8555e85",
-    "tree": "080c12d55923b4560c89d9d357ff017c3fbca420201aaed6491b5d00dc656cfd",
-    "sourceCount": 1423,
+    "commit": "f17bb44748b4ab44502134b087b08c3bc6a872d69ff5266d272427858bdf7eed",
+    "tree": "d921b6f33f695760d8eb4391eef7dd544f646b0e67df7f8c331d5bfbb91442d8",
+    "sourceCount": 1430,
     "nativeStatus": "DEPLOYED_VERIFIED",
-    "sourceZipSha256": "2c4962b106bafb549108550210599e00ab3ec64d6d3aa25fd2d2d23fbd23c46b",
+    "sourceZipSha256": "7138c22c7a5709304c921e67d82f9bca0acb98a16e15bccb448b21ef2937eb66",
     "ciRuns": {
-      "web": 51330657319,
-      "sdk": 51330657417
+      "web": 51418756535,
+      "sdk": 51418756249
     },
     "typescriptTests": 4033,
     "pythonTests": 448,
@@ -16,18 +16,18 @@
     "connectTools": 27,
     "shell": "f85ea79a4619a8fa4b3eaf54caed48a4",
     "sourceZipScope": "CI_DEVELOPMENT_HANDOFF",
-    "sourceArtifactId": 17661492573,
+    "sourceArtifactId": 17700525490,
     "nativeReceiptPublished": true
   },
   "increment": {
-    "name": "PR43L / OE-400 connected city facilities",
+    "name": "PR43M / OE-410 linked landfill and aftercare",
     "status": "CANDIDATE_UNTIL_EXACT_COMMIT_EVIDENCE",
     "scope": [
-      "Route one annual city inventory through sorting, composting, anaerobic digestion and residual combustion.",
-      "Apply common limits, track unassigned outlets and reconcile annual mass and energy with revocable, replayable inputs.",
-      "Delivery 5 of 12. PR43H through PR43K are accepted. Retain this slot through repairs."
+      "Link cell capacity, daily and final cover, water, treatment and methane to actual annual placement in a reviewed network.",
+      "Reconcile annual and monthly water, COD, NH3-N, volume, gas and shared energy. Preserve both historical age grids.",
+      "Delivery 6 of 12. PR43H through PR43L are accepted. Retain this slot through repairs."
     ],
-    "next": "After exact acceptance, delivery 6 links landfill capacity, cover, water, leachate and gas. See DELIVERY_12.md."
+    "next": "After exact acceptance, delivery 7 addresses life cycle inventories, factors, credits, boundaries and the functional unit. See DELIVERY_12.md."
   },
   "scientific": {
     "reference": "OPEN_REFERENCE_DISCREPANCY",

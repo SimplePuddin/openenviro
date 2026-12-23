@@ -332,3 +332,10 @@
 #cityDesk #net-output .desk-kpi strong{margin-left:auto}
 #cityDesk #net-output>.desk-kpi:last-of-type{margin-bottom:18px}
 @media(max-width:760px){#cityDesk .net-columns{grid-template-columns:minmax(0,1fr);gap:0}}
+#cityDesk .net-grid select,#cityDesk #site-file,#cityDesk #site-year,#cityDesk #site-month{max-width:100%;min-height:44px;box-sizing:border-box}
+#cityDesk .site-cells{display:flex;gap:6px;flex-wrap:wrap;margin:12px 0}
+#cityDesk .site-cells span{flex:1;min-width:84px;text-align:center;padding:9px 4px;font-weight:650;border:1px solid #b7c5c2;border-radius:6px;background:#f2f5f4;color:#3d5253}
+#cityDesk .site-cells .active{background:#fce4ad;color:#603d08}
+#cityDesk .site-cells .closed{background:#195850;color:white}
+#cityDesk .site-jump{font-variant-numeric:tabular-nums;min-height:44px}
+#cityDesk .site-jump[aria-pressed=true]{background:#174c48;color:white}

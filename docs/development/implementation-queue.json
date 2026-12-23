@@ -1,6 +1,6 @@
 {
   "schemaVersion": 1,
-  "reviewScope": "PR43L_CANDIDATE_SOURCE",
+  "reviewScope": "PR43M_CANDIDATE_SOURCE",
   "items": [
     {
       "id": "OE-100",
@@ -256,13 +256,23 @@
     },
     {
       "id": "OE-400",
-      "status": "CANDIDATE",
+      "status": "DEPLOYED_VERIFIED",
       "dependsOn": [
         "OE-390"
       ],
-      "scope": "PR43L. Trace a connected city through joint limits, process balances and outlet receipts. See PR43L_NETWORK.md and DELIVERY_12.md.",
+      "scope": "PR43L deployed. Trace a connected city through joint limits, process balances and outlet receipts. See PR43L_NETWORK.md and DELIVERY_12.md.",
       "findings": [],
       "acceptance": "Retain prior gates. Check 14 scenarios, 88 refusals, 260 scenario years, seven browser tasks, 24 layouts and six real downloads with 60 recalculated annual rows. Require both exact candidate and main workflows, Pages bytes, native receipt, local sync and verified private backup."
+    },
+    {
+      "id": "OE-410",
+      "status": "CANDIDATE",
+      "dependsOn": [
+        "OE-400"
+      ],
+      "scope": "PR43M. Follow actual disposal through water, treatment, cover, gas and aftercare. See PR43M_LANDFILL.md and DELIVERY_12.md.",
+      "findings": [],
+      "acceptance": "Keep prior gates. Check 12 cases, 177 refusals, 350 years and 1080 months. Replay seven real downloads covering 90 annual and 360 monthly records. Check seven browser tasks and 24 layouts. Require both exact candidate and main workflows, hosted bytes, native receipt, local sync and verified private backup."
     }
   ]
 }

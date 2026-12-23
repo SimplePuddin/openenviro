@@ -1,3 +1,4 @@
+import {sitePanel} from './site_ui.js'
 // The project supplies all physical feed. A file can supply only controls.
 export function networkPanel({root,ui,box,row,h,p,small,pair,btn,title,tr,key,apiDesk,message,navigate}){
   let context, draft, report, confirmed=false, index=0, epoch=0
@@ -31,7 +32,9 @@ export function networkPanel({root,ui,box,row,h,p,small,pair,btn,title,tr,key,ap
     grid:names.grid,heat:names.heat,area:'Compost area|Kompost alanı|Kompostfläche',
     fan:'Blower|Üfleyici|Gebläse',energy:'Blower electricity|Üfleyici elektriği|Gebläsestrom'
   }
-  function leave(){epoch++;context=draft=report=null;confirmed=false;index=0}
+  const site=sitePanel({root,ui,box,row,h,p,small,pair,btn,title,t,n,apiDesk,message,section,bar,
+    reload:()=>navigate('dispatch'),ref:()=>({...identity(),network:report.settings,networkProof:report.proof})})
+  function leave(){site.leave();epoch++;context=draft=report=null;confirmed=false;index=0}
   async function start(){
     leave()
     const e=epoch,c=await apiDesk({op:'network-context',...key()})
@@ -43,6 +46,7 @@ export function networkPanel({root,ui,box,row,h,p,small,pair,btn,title,tr,key,ap
   }
   const identity=()=>({id:context.id,revision:context.revision,basis:context.basis,recovery:context.recovery})
   function error(code,k,why){
+    if(site.opened()&&code!=='conflict')return site.error(code,k,why)
     const field=$('net-'+k)
     if(field){field.setAttribute('aria-invalid','true');field.focus()}
     const reasons={
@@ -144,14 +148,14 @@ export function networkPanel({root,ui,box,row,h,p,small,pair,btn,title,tr,key,ap
   function section(label,unit,items){
     return box(h(t(label)+' · '+unit),...items.map(([l,x])=>pair(t(l),n(x))))
   }
-  function bar(label,values){
+  function bar(label,values,unit=mass()){
     const total=values.reduce((a,[,x])=>a+x,0),strip=ui('div','net-bar'),legend=ui('div','net-legend')
     strip.setAttribute('aria-hidden','true')
     for(const [text,x] of values){
       const span=el('span');span.style.width=(total?x*100/total:0)+'%';strip.append(span)
       legend.append(pair(t(text),n(x)))
     }
-    return box(h(t(label)+' · '+mass()),strip,legend)
+    return box(h(t(label)+' · '+unit),strip,legend)
   }
   function results(){
     const y=report.years[index],a=y.ad,m=y.material,w=y.thermal
@@ -216,13 +220,15 @@ export function networkPanel({root,ui,box,row,h,p,small,pair,btn,title,tr,key,ap
         p(report.settings.asOf+' · '+report.settings.source),small(Object.values(report.sources).join(' · '))))
   }
   function render(){
+    if(site.opened())return site.render(context.title,context.revision)
     root.append(el('div',context.title+' · r'+context.revision+' · '+context.firstYear+'–'+context.lastYear,'desk-step'),
       title(t('Connected facilities|Bağlı tesisler|Anlagenverbund')),
       p(t('Synthetic screening, no permit or cost claim. Shared operating days|Sentetik ön inceleme. İzin veya maliyet sonucu içermez. Ortak çalışma günü|Synthetische Vorprüfung ohne Genehmigungs- oder Kostenbewertung. Gemeinsame Betriebstage')+' · '+context.days))
     const tools=row(btn('net-back',t('Back to project|Projeye dön|Zurück zum Projekt'),()=>{leave();navigate('project')}))
     root.append(tools)
     if(!report){inputs();return}
-    tools.append(btn('net-edit',t('Change assumptions|Varsayımları değiştir|Annahmen ändern'),()=>{
+    tools.append(btn('site',t('Landfill, water and gas|Depolama, su ve gaz|Deponie, Wasser und Gas'),site.start,''),
+      btn('net-edit',t('Change assumptions|Varsayımları değiştir|Annahmen ändern'),()=>{
       report=null;confirmed=false;navigate('dispatch')
     }),download('csv','Annual ledger · CSV|Yıllık döküm · CSV|Jahresbilanz · CSV'),
       download('json','Save inputs · JSON|Girdileri kaydet · JSON|Eingaben speichern · JSON'))

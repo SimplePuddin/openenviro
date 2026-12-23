@@ -2,7 +2,12 @@
 
 ## Unreleased
 
-### PR43L source candidate
+### PR43M source candidate
+
+- [Trace landfill operations and aftercare](docs/development/PR43M_LANDFILL.md) from the reviewed facility network. Locate closure, capacity shortfalls, treatment bypass and peak methane.
+- Inspect annual or monthly water, pollutant loads and shared energy. Replay the site inputs and export annual and monthly balances. Previous city files and methods are unchanged.
+
+### PR43L accepted source
 
 - [Follow one city through connected facilities](docs/development/PR43L_NETWORK.md). Limit the digester and thermal line, share residue and energy outlets, and track final disposal by year.
 - Download the annual ledger and replay the inputs with the same physical project. The underlying city and prior exports stay unchanged.
