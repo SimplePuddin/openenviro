@@ -1,14 +1,14 @@
 {
   "schemaVersion": 1,
   "acceptedBaseline": {
-    "commit": "f432cae3f295c658326a6cd9574f04f9e68280dbb2a2e3c2ab8cdd99fa3f8d6b",
-    "tree": "bc8cf6708653e627a8da0199db721ad984813b5d4682dd02639a8c8f9b383b11",
-    "sourceCount": 1417,
+    "commit": "ebafc9587e283128acee691076baa91f3547441d32049afd93521e5ae8555e85",
+    "tree": "080c12d55923b4560c89d9d357ff017c3fbca420201aaed6491b5d00dc656cfd",
+    "sourceCount": 1423,
     "nativeStatus": "DEPLOYED_VERIFIED",
-    "sourceZipSha256": "def8967e38119338b29ac9819588f50ee1fe506605838661b2a87903409ef8f2",
+    "sourceZipSha256": "2c4962b106bafb549108550210599e00ab3ec64d6d3aa25fd2d2d23fbd23c46b",
     "ciRuns": {
-      "web": 51267590082,
-      "sdk": 51267590099
+      "web": 51330657319,
+      "sdk": 51330657417
     },
     "typescriptTests": 4033,
     "pythonTests": 448,
@@ -16,18 +16,18 @@
     "connectTools": 27,
     "shell": "f85ea79a4619a8fa4b3eaf54caed48a4",
     "sourceZipScope": "CI_DEVELOPMENT_HANDOFF",
-    "sourceArtifactId": 17635391640,
+    "sourceArtifactId": 17661492573,
     "nativeReceiptPublished": true
   },
   "increment": {
-    "name": "PR43K / OE-390 local project and annual capacity review",
+    "name": "PR43L / OE-400 connected city facilities",
     "status": "CANDIDATE_UNTIL_EXACT_COMMIT_EVIDENCE",
     "scope": [
-      "Review a forecast and fixed annual gate capacities on the same city revision. Trace all projected shortages before consent.",
-      "Require a bound single-use approval, reversible history, inputs-only recovery, stale result refusal and annual CSV replay.",
-      "Delivery 4 of 12. PR43H, PR43I and PR43J are accepted. Retain the same slot through any repairs."
+      "Route one annual city inventory through sorting, composting, anaerobic digestion and residual combustion.",
+      "Apply common limits, track unassigned outlets and reconcile annual mass and energy with revocable, replayable inputs.",
+      "Delivery 5 of 12. PR43H through PR43K are accepted. Retain this slot through repairs."
     ],
-    "next": "After exact acceptance, delivery 5 connects multiple facilities and verifies material, energy and residue ledgers. See DELIVERY_12.md."
+    "next": "After exact acceptance, delivery 6 links landfill capacity, cover, water, leachate and gas. See DELIVERY_12.md."
   },
   "scientific": {
     "reference": "OPEN_REFERENCE_DISCREPANCY",

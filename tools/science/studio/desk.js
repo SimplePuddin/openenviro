@@ -1,3 +1,4 @@
+import {networkPanel} from './dispatch_ui.js';
 import {capacityAssistant} from './capacity_ui.js';
 import {mountNeeds} from './needs_ui.js';
 import {plantUI} from './plant_ui.js';
@@ -47,6 +48,8 @@ const dt=()=>tr('t/day','t/gün','t/Tag'),yr=()=>tr('t/year','t/yıl','t/Jahr');
 const storeKey='oe-city-draft/1';
 const assistant=capacityAssistant({root,ui,box,row,h,p,small,pair,btn,title,label,unit,tr,current,key,
   apiDesk,draw,navigate:where=>{page=where;draw()},select,message});
+const network=networkPanel({root,ui,box,row,h,p,small,pair,btn,title,tr,key,apiDesk,message,
+  navigate:where=>{page=where;draw()}});
 function retireLinked(){
   if(linked?.session===model?.session&&model){
     invalidate();
@@ -65,8 +68,8 @@ const updates=typeof BroadcastChannel==='function'?new BroadcastChannel('oe-city
 if(updates)updates.onmessage=({data})=>{
   if(linked?.id===data.id&&linked.revision<data.revision){retireLinked();}
   if(current()?.doc.id!==data.id||current().doc.revision>=data.revision)return;
-  if(page==='capacity'){
-    assistant.leave();page='home';recent=[];state=null;draw();
+  if(page==='capacity'||page==='dispatch'){
+    network.leave();assistant.leave();page='home';recent=[];state=null;draw();
     home().then(()=>message(tr('Project changed. Reopen the current revision.',
       'Proje değişti. Güncel sürümü yeniden aç.','Projekt geändert. Aktuelle Revision öffnen.'),true)).catch(problem);
     return;
@@ -98,6 +101,7 @@ function problem(e){
     limit:tr('Eight copies open. Export before restarting.','Sekiz kopya açık. Yeniden başlatmadan önce dışa aktar.','Acht Kopien offen. Vor Neustart exportieren.'),
     HORIZON:tr('Up to 200 years.','En çok 200 yıl.','Bis zu 200 Jahre.')
   }[code]||e.message;
+  if(page==='dispatch')return network.error(code,k,why);
   if(page==='capacity')return assistant.error(code,k,why);
   const field=code==='ORDER'?'designYear':k;
   if(code==='plantLink')return message(tr('Review removal of the compost unit before changing its receiver.',
@@ -139,10 +143,12 @@ async function execute(fn){
 }
 async function read(v){return apiDesk({op:'read',id:v.id,revision:v.revision});}
 async function home(){
+  if(page==='dispatch')network.leave();
   if(page==='capacity')assistant.leave();
   recent=(await apiDesk({op:'list'})).recent;page='home';preview=null;draw();
 }
 function select(s){
+  if(page==='dispatch')network.leave();
   if(page==='capacity')assistant.leave();
   updates?.postMessage({id:s.view.doc.id,revision:s.view.doc.revision});
   if(preview?.from==='joint'&&current()&&s.view.doc.id===current().doc.id&&s.view.doc.revision===current().doc.revision+1){
@@ -614,6 +620,7 @@ function project(){
   if(integrated&&!v.routing)tools.append(btn('connect-plant',
     tr('Preview synthetic sorting and compost network · 2031–2050','Sentetik ayırma ve kompost ağını önizle · 2031–2050',
        'Beispielnetz für Sortierung und Kompost prüfen · 2031–2050'),()=>stage({op:'connect-plant',...entry})));
+  if(v.plant)tools.prepend(btn('dispatch',tr('Run connected facilities','Bağlı tesisleri çalıştır','Verbund berechnen'),network.start,''));
   if(v.routing)tools.prepend(btn('capacity-assistant',tr('Review annual capacity','Yıllık kapasiteyi incele','Jahreskapazität prüfen'),assistant.start,''));
   if(v.tail)root.append(tools);
   conversion(v,compare,true);
@@ -997,7 +1004,7 @@ function draw(scroll=true){
   root.replaceChildren();
   if(page!=='home'&&page!=='preview'&&page!=='impact'&&page!=='split'&&page!=='investment')root.append(btn('home',tr('All projects','Tüm projeler','Alle Projekte'),home));
   const msg=el('div','','desk-status');msg.id='city-message';msg.setAttribute('role','status');msg.setAttribute('aria-live','polite');root.append(msg);
-  ({capacity:assistant.render,investment:splitView,split:splitView,impact:impactView,home:welcome,edit:editor,joint:jointEditor,routes:routes.editor,flow:flows.editor,tail:tails.editor,plant:plants.editor,preview:review,project})[page]();
+  ({dispatch:network.render,capacity:assistant.render,investment:splitView,split:splitView,impact:impactView,home:welcome,edit:editor,joint:jointEditor,routes:routes.editor,flow:flows.editor,tail:tails.editor,plant:plants.editor,preview:review,project})[page]();
   root.dataset.page=page;
   const doc=(page==='preview'?preview?.view:current())?.doc;
   root.dataset.project=doc?.id||'';root.dataset.revision=doc?.revision||'';

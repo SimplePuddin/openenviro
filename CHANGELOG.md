@@ -2,7 +2,12 @@
 
 ## Unreleased
 
-### PR43K source candidate
+### PR43L source candidate
+
+- [Follow one city through connected facilities](docs/development/PR43L_NETWORK.md). Limit the digester and thermal line, share residue and energy outlets, and track final disposal by year.
+- Download the annual ledger and replay the inputs with the same physical project. The underlying city and prior exports stay unchanged.
+
+### PR43K accepted source
 
 - [Review annual gate capacity](docs/development/PR43K_CAPACITY.md) against a changed city forecast. Inspect each year and approve the proposal as one local revision.
 - Keep recovery and annual CSV exports bound to the revision. Refuse obsolete linked downloads and late approvals.

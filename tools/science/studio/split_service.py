@@ -53,7 +53,7 @@ def _context(view, state, recovery):
                 firstYear=years[0], lastYear=years[-1], years=years)
 
 
-def _divide(state, upstream, cfg, days):
+def _divide(state, upstream, cfg, days, *, volume_limit=None):
     """Take the AD share of every constituent of the accepted blend, after upstream limits."""
     n = _settings(state['plant'], state['tail'])
     branched, feeds, process, diverted = [], [], [], []
@@ -61,6 +61,8 @@ def _divide(state, upstream, cfg, days):
         wet = q['accepted']
         target = wet*cfg['share']/100
         take = min(target, cfg['capacity']*days)
+        if volume_limit is not None and take:
+            take = min(take, volume_limit(q))
         ratio = take/wet if wet else D(0)
         mix = q['bins'][0]
         to_ad = [x*ratio for x in mix]

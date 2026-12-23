@@ -1,6 +1,6 @@
 {
   "schemaVersion": 1,
-  "reviewScope": "PR43K_CANDIDATE_SOURCE",
+  "reviewScope": "PR43L_CANDIDATE_SOURCE",
   "items": [
     {
       "id": "OE-100",
@@ -240,11 +240,11 @@
     },
     {
       "id": "OE-390",
-      "status": "CANDIDATE",
+      "status": "DEPLOYED_VERIFIED",
       "dependsOn": [
         "OE-380"
       ],
-      "scope": "PR43K. Review local capacity proposals on a common project revision. See PR43K_CAPACITY.md and DELIVERY_12.md.",
+      "scope": "PR43K deployed. Review local capacity proposals on a common project revision. See PR43K_CAPACITY.md and DELIVERY_12.md.",
       "findings": [
         "F01",
         "F03",
@@ -253,6 +253,16 @@
         "F06"
       ],
       "acceptance": "Retain all prior gates. Check 11 scenarios, 60 refusals, five recovery formats, nine browser tasks, 24 layouts, eight downloads and two 80-row annual reconciliations. Require native verification, both exact candidate and main workflows, Pages, receipt, local sync and verified private backup."
+    },
+    {
+      "id": "OE-400",
+      "status": "CANDIDATE",
+      "dependsOn": [
+        "OE-390"
+      ],
+      "scope": "PR43L. Trace a connected city through joint limits, process balances and outlet receipts. See PR43L_NETWORK.md and DELIVERY_12.md.",
+      "findings": [],
+      "acceptance": "Retain prior gates. Check 14 scenarios, 88 refusals, 260 scenario years, seven browser tasks, 24 layouts and six real downloads with 60 recalculated annual rows. Require both exact candidate and main workflows, Pages bytes, native receipt, local sync and verified private backup."
     }
   ]
 }

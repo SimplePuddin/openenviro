@@ -131,7 +131,8 @@ CHECKS[-1:-1] = [
     'Undo and redo recalculate facility bottlenecks and city totals together']
 TESTS += ['test_city.CityTests.test_startup_guard']
 ASSETS += ['studio_downloads.mjs','../../studios/download_sync.mjs']
-ASSETS += ['capacity_ui.js','capacity_proposal.py']
+ASSETS += ['capacity_ui.js','capacity_proposal.py','dispatch_ui.js','network_dispatch.py','network_dispatch.mjs',
+           'network_audit.py','dispatch_gate.py','verify_dispatch.mjs']
 ASSETS += ['capacity.mjs','studio_startup.mjs','startup_checks.mjs']
 SHOTS += ['capacity-editor.png','capacity-results.png','capacity-mobile-tr.png']
 
