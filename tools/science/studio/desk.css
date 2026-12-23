@@ -271,3 +271,17 @@
 #investment #ov-output{background:var(--iv-soft);padding:14px;border-inline-start:4px solid var(--iv-accent);border-radius:6px}
 #investment #ov-output code,#investment #ov-output small{display:block;margin-top:9px;white-space:normal;user-select:text}
 #investment #ov-output code{font-size:.86rem;line-height:1.55}
+#investment #od-panel:empty{display:none}
+#investment #od-panel{margin-top:1rem;min-width:0;overflow-wrap:anywhere}
+#investment #od-panel code{display:block;white-space:normal;font-size:.85rem;user-select:text}
+#investment .od-choice{padding:12px;border-inline-start:4px solid var(--iv-accent);background:var(--iv-soft);margin-bottom:8px}
+#investment .od-grid{display:grid;gap:.65rem;grid-template-columns:repeat(auto-fit,minmax(min(100%,190px),1fr))}
+#investment .od-grid div{padding:12px;background:var(--iv-soft);border-radius:8px}
+#investment .od-grid b{display:block;font-size:1.08rem}
+#investment .od-scroll{max-width:100%;overflow:auto;margin-block:14px}
+#investment .od-scroll:focus-visible,#investment #od-pin:focus-visible{outline:2px solid var(--iv-accent);outline-offset:2px}
+#investment #od-annual{min-width:55rem;width:100%;font-size:.9rem;border-collapse:collapse}
+#investment #od-annual :is(td,th){text-align:end;border-bottom:1px solid currentColor;padding:.65rem .4rem}
+#investment #od-annual :is(td,th[scope=row]){white-space:nowrap}
+#investment #od-annual th:first-child{min-width:3.6rem;position:sticky;left:0;background:var(--iv-soft);z-index:1}
+#investment #od-annual caption{text-align:start;font-weight:700;padding-bottom:10px}

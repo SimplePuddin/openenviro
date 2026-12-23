@@ -2,7 +2,13 @@
 
 ## Unreleased
 
-### PR43I source candidate
+### PR43J source candidate
+
+- [Compare independently checked outlet ledgers](docs/development/PR43J_COMPARISON.md) on one offer. Trace each cost change to payments and physical flows.
+- Inspect methane timing with an EPA example, the published Alpha Ridge series, a city trace or a custom schedule. Download both columns without changing any saved gas result.
+- Track remaining work in the [twelve-delivery plan](docs/development/DELIVERY_12.md).
+
+### PR43I accepted source
 
 - [Check a saved annual ledger](docs/development/PR43I_LEDGER.md) on the same approved study. Check both totals and each annual entry without loading any inputs or granting file export consent.
 - Match a printed digest, locate the first different year and discard superseded results.

@@ -28,9 +28,93 @@ export function ledgerPanel(study, request, ui, title, money) {
     el('label','ov-stamp',t('SHA-256 from the printed brief (optional)','Basılı özetteki SHA-256 (isteğe bağlı)',
       'SHA-256 vom Ausdruck (optional)'),stamp),
     el('div','iv-actions',run,clear),status,output)
+  const compare=el('section')
+  compare.id='od-panel'
+  compare.setAttribute('aria-live','polite')
+  const resetMessage=clear.textContent
+  let anchor=null
+  const pin=(item)=>{
+    const button=el('button','',t('Use as plan A','A planı olarak seç','Als Plan A wählen'))
+    button.id='od-pin'
+    button.type='button'
+    button.onclick=()=>{
+      if(!button.isConnected||!panel.isConnected)return
+      anchor=item
+      stamp.value=file.value=''
+      reset()
+      file.focus()
+    }
+    compare.append(el('p','',t('Compare with another checked ledger from this offer. Plan A stays in memory until cleared or the study changes.',
+      'Aynı teklifin başka bir doğrulanmış dökümüyle karşılaştır. A planı, sen temizleyene veya çalışma değişene kadar bellekte kalır.',
+      'Mit einem zweiten geprüften Plan dieses Angebots vergleichen. A bleibt bis zum Löschen oder Ändern der Studie im Speicher.')),button)
+  }
+  function describe(key,item){
+    return el('div','od-choice',el('strong','',key+' · '+item.label),el('code','','SHA-256 · '+item.sha))
+  }
+  function comparison(item){
+    if(!anchor)return pin(item)
+    if(same(anchor.doc.choice,item.doc.choice)){
+      compare.append(el('p','',t('Choose a different plan or start year for B.',
+        'B için başka bir plan veya başlangıç yılı seç.','Für B einen anderen Plan oder Beginn wählen.')))
+      return
+    }
+    const delta=differences(anchor.doc,item.doc,same)
+    const block=el('div')
+    block.id='od-result'
+    const title=t('Cost difference · B − A','Maliyet farkı · B − A','Kostendifferenz · B − A')
+    const base=t('Base price','Baz fiyat','Basispreis')
+    const stress=t('Lower sales price','Düşük satış fiyatı','Niedrigerer Erlös')
+    const present=t('Present value','Bugünkü değer','Barwert')
+    const signed=(n,fmt=money)=>(n>0?'+':'')+fmt(n)
+    const mass=new Intl.NumberFormat(ui.lang,{maximumFractionDigits:6})
+    const totals=el('div','od-grid')
+    for(const [key,label] of [['base',base],['stress',stress],['initial',t('Capital','Yatırım','Investition')],
+        ['prepaid',t('Prepayment','Peşin ödeme','Vorauszahlung')],['fees',t('All reservation fees','Tüm rezervasyon bedelleri','Alle Reservierungsgebühren')]]){
+      const num=el('b','',signed(delta[key]))
+      num.id='od-'+key
+      totals.append(el('div','',el('span','',label),num))
+    }
+    block.append(describe('B',item),el('h4','',title+' · '+present),totals,
+      el('p','',t('Negative means B costs less. Add capital and prepayment once to the discounted yearly cost differences. The fees already include prepayment. Do not add charges or fees again.',
+        'Eksi değer B’nin daha ucuz olduğunu gösterir. Yıllık maliyet farklarının bugünkü değerine yatırım ve peşin ödeme farkını bir kez ekle. Rezervasyon toplamı peşin ödemeyi içerir. Teslim ve rezervasyon bedellerini tekrar ekleme.',
+        'Negative Werte bedeuten geringere Kosten für B. Investition und Vorauszahlung einmal zu den jährlichen Barwertdifferenzen addieren. Die Gebühren enthalten die Vorauszahlung. Lieferung und Gebühren nicht erneut addieren.')))
+    const table=el('table')
+    table.id='od-annual'
+    const caption=t('Yearly differences · B − A','Yıllık farklar · B − A','Jahresdifferenzen · B − A')
+    table.append(el('caption','',caption))
+    const head=table.createTHead().insertRow()
+    const headings=[t('Year','Yıl','Jahr'),t('Generated','Oluşan','Anfall'),t('Primary','Birincil','Primär'),
+      t('Secondary','İkincil','Sekundär'),t('Delivery','Teslim','Lieferung'),t('Annual fee','Yıllık bedel','Jahresgebühr'),
+      t('Fee','Bedel','Gebühr'),base,stress]
+    for(const [i,label] of headings.entries()){
+      const th=el('th','',label+(i===0?'':i<4?' · t':i<6?' · €':' · '+present+' (€)'))
+      th.scope='col'
+      head.append(th)
+    }
+    const body=table.createTBody()
+    for(const values of delta.rows){
+      const tr=body.insertRow()
+      for(const [i,n] of values.entries()){
+        const cell=el(i?'td':'th','',i?signed(n,i<4?x=>Math.abs(x)>0&&Math.abs(x)<1e-6?x.toExponential(4):mass.format(x):money):String(n))
+        if(!i)cell.scope='row'
+        tr.append(cell)
+      }
+    }
+    const wrap=el('div','od-scroll',table)
+    wrap.tabIndex=0
+    wrap.setAttribute('aria-label',caption)
+    wrap.setAttribute('role','region')
+    block.append(wrap,el('small','',t('Both checks use one study. Values are rounded for display. No change to the project, offer or ranking.',
+      'İki döküm aynı çalışmaya ait. Değerler ekranda yuvarlanır. Proje, teklif ve sıralama değişmez.',
+      'Beide Prüfungen verwenden dieselbe Studie. Anzeigewerte sind gerundet. Projekt, Angebot und Rangfolge bleiben unverändert.')))
+    compare.replaceChildren(describe('A',anchor),block)
+  }
   let ticket=0
   function reset() {
     ticket++
+    compare.replaceChildren()
+    clear.textContent=anchor?t('Clear both plans','İki planı da kaldır','Beide Pläne entfernen'):resetMessage
+    if(anchor)compare.append(describe('A',anchor),el('p','',t('Choose and check B above.', 'Yukarıda B planını seç ve doğrula.', 'Oben B wählen und prüfen.')))
     name.textContent=file.files[0]?t('Change file','Dosyayı değiştir','Datei wechseln')+' · '+file.files[0].name:t('Choose annual ledger','Yıllık dökümü seç','Jahreswerte wählen')+' · JSON'
     output.replaceChildren()
     status.textContent=''
@@ -38,11 +122,12 @@ export function ledgerPanel(study, request, ui, title, money) {
     file.removeAttribute('aria-invalid')
     stamp.removeAttribute('aria-invalid')
     run.disabled=!file.files.length
-    clear.disabled=run.disabled&&!stamp.value
+    clear.disabled=!anchor&&run.disabled&&!stamp.value
   }
   file.addEventListener('change',reset)
   stamp.addEventListener('input',reset)
   clear.addEventListener('click',()=>{
+    anchor=null
     stamp.value=file.value=''
     reset()
     file.focus()
@@ -117,6 +202,9 @@ export function ledgerPanel(study, request, ui, title, money) {
         el('small','',t('This checks consistency only. The source and the offer remain unverified.',
           'Kontrol yalnızca hesap tutarlılığını gösterir. Kaynak ve teklif ayrıca doğrulanmalıdır.',
           'Nur die Rechenwerte wurden geprüft. Quelle und Angebot sind gesondert zu prüfen.')))
+      const doc=JSON.parse(new TextDecoder('utf-8',{fatal:true}).decode(bytes))
+      if(!same(doc.choice,r.choice)||!same(doc.selected.cost,r.cost))throw Error('ledger')
+      comparison({doc,sha,label:title({...p,starts:start===null?[]:[start]})})
       status.dataset.state='match'
       status.textContent=text
     }catch{
@@ -125,5 +213,38 @@ export function ledgerPanel(study, request, ui, title, money) {
       if(live())run.disabled=false
     }
   })
-  return panel
+  const fragment=document.createDocumentFragment()
+  fragment.append(panel,compare)
+  return fragment
+}
+
+// Both records have individually passed a byte-bound outlet-check in this same live study.
+function differences(a,b,same) {
+  if (!same(a.inputs,b.inputs)||!same(a.term,b.term)||a.years.length!==b.years.length||
+      a.firstYear!==b.firstYear||a.endYear!==b.endYear||!same(a.exportPrice,b.exportPrice))
+    throw Error('context')
+  const gap=(x,y)=>{
+    if(!Number.isFinite(x)||!Number.isFinite(y)||!Number.isFinite(y-x))throw Error('amount')
+    return y-x
+  }
+  const initial=gap(a.capital,b.capital),prepaid=gap(a.upfront,b.upfront)
+  const rows=a.years.map((x,i)=>{
+    const y=b.years[i]
+    if(x.year!==y.year||x.year!==a.firstYear+i||x.factor!==y.factor)throw Error('year')
+    return [x.year,gap(x.generated,y.generated),gap(x.primary,y.primary),gap(x.secondary,y.secondary),
+      gap(x.charge,y.charge),gap(x.annual,y.annual),gap(x.feePV,y.feePV),
+      gap(x.pv.base,y.pv.base),gap(x.pv.stress,y.pv.stress)]
+  })
+  const total=key=>gap(a.selected.cost[key],b.selected.cost[key])
+  const check=(delta,amount,field)=>{
+    const scale=rows.reduce((s,v)=>s+Math.abs(v[field]),Math.abs(amount))
+    const sum=rows.reduce((s,v)=>s+v[field],amount)
+    if(!Number.isFinite(scale)||!Number.isFinite(sum)||Math.abs(sum-delta)>Math.max(1e-7,scale*1e-12))
+      throw Error('reconciliation')
+  }
+  const base=total('base'),stress=total('stress'),fees=gap(a.selected.fee,b.selected.fee)
+  check(base,initial+prepaid,7)
+  check(stress,initial+prepaid,8)
+  check(fees,prepaid,6)
+  return {initial,prepaid,base,stress,fees,rows}
 }

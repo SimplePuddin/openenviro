@@ -129,5 +129,70 @@ export function ledgerChecks({page,press,edit,wait,ready,requests,restore,frames
     }
     await clear()
   }
-  return {negative,localized}
+  async function pair(a,b,lang){
+    await select(a.json,'base-'+lang)
+    await check(a.json,'match')
+    await press('#od-pin')
+    await empty()
+    assert.ok(!await ready('#ov-run'))
+    assert.ok(await page(()=>document.activeElement.id==='ov-file'))
+    if(lang==='tr'){
+      await select(a.json,'repeat')
+      await check(a.json,'match')
+      assert.ok(await page(()=>!document.querySelector('#od-result')&&document.querySelector('#od-panel').innerText.includes('başka')))
+      await edit('#ov-stamp','0'.repeat(64))
+      await check(a.json,'printed','0'.repeat(64))
+      assert.ok(await page(()=>!document.querySelector('#od-result')))
+      await edit('#ov-stamp','')
+    }
+    await select(b.json,'second-'+lang)
+    await check(b.json,'match')
+    const before=await current()
+    const result=await page(()=>({
+      digests:[...document.querySelectorAll('#od-panel code')].map(v=>v.innerText.split(' ').at(-1)),
+      totals:['base','stress','initial','prepaid','fees'].map(k=>document.getElementById('od-'+k)?.innerText),
+      rows:[...document.querySelectorAll('#od-annual tbody tr')].map(r=>[...r.cells].map(c=>c.innerText))
+    }))
+    const cash=new Intl.NumberFormat(lang,{minimumFractionDigits:2,maximumFractionDigits:2})
+    const mass=new Intl.NumberFormat(lang,{maximumFractionDigits:6})
+    const eur=x=>(x>0?'+':'')+cash.format(x)+' €'
+    const t=x=>(x>0?'+':'')+mass.format(x)
+    const diff=['base','stress'].map(k=>b.d.selected.cost[k]-a.d.selected.cost[k])
+    diff.push(b.d.capital-a.d.capital,b.d.upfront-a.d.upfront,b.d.selected.fee-a.d.selected.fee)
+    assert.deepEqual(result.digests,[hash(a.json.bytes),hash(b.json.bytes)])
+    assert.deepEqual(result.totals,diff.map(eur))
+    assert.deepEqual(result.rows,b.d.years.map((y,i)=>{
+      const x=a.d.years[i]
+      return [String(y.year),...['generated','primary','secondary'].map(k=>t(y[k]-x[k])),
+        ...['charge','annual','feePV'].map(k=>eur(y[k]-x[k])),eur(y.pv.base-x.pv.base),eur(y.pv.stress-x.pv.stress)]
+    }))
+    const layouts=[]
+    for(const w of [320,768,1280]){
+      await width(w)
+      await focus('#od-panel .od-scroll')
+      await frames()
+      const item=await page(()=>{
+        const panel=document.querySelector('#od-panel'),root=document.documentElement
+        return {width:innerWidth,lang:panel.closest('[lang]').lang,
+          keyboard:document.activeElement.matches('#od-panel .od-scroll'),
+          columns:panel.querySelectorAll('th[scope=col]').length,
+          wholeYears:[...panel.querySelectorAll('th[scope=row]')].every(e=>{
+            const text=document.createRange()
+            text.selectNodeContents(e)
+            return text.getClientRects().length===1
+          }),
+          overflow:Math.max(root.scrollWidth-root.clientWidth,panel.scrollWidth-panel.clientWidth)}
+      })
+      assert.ok(item.width===w&&item.lang===lang&&item.keyboard&&item.columns===9&&item.wholeYears&&item.overflow<=1,JSON.stringify(item))
+      layouts.push(item)
+      if(w==={tr:1280,en:320,de:768}[lang])await shot(lang,'od-panel','pair-')
+    }
+    ;(ledger.pairs??=[]).push({lang,digests:result.digests,diff,rows:result.rows.length,layouts})
+    assert.deepEqual(await current(),before)
+    await edit('#ov-stamp','a')
+    assert.ok(await page(()=>!document.querySelector('#od-result')))
+    await clear()
+    assert.ok(await page(()=>!document.querySelector('#od-panel').childElementCount))
+  }
+  return {negative,localized,pair}
 }

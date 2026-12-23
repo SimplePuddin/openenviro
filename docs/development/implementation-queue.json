@@ -1,6 +1,6 @@
 {
   "schemaVersion": 1,
-  "reviewScope": "PR43I_CANDIDATE_SOURCE",
+  "reviewScope": "PR43J_CANDIDATE_SOURCE",
   "items": [
     {
       "id": "OE-100",
@@ -220,13 +220,23 @@
     },
     {
       "id": "OE-370",
-      "status": "CANDIDATE",
+      "status": "DEPLOYED_VERIFIED",
       "dependsOn": [
         "OE-360"
       ],
-      "scope": "PR43I. Recalculate a selected annual ledger against the approved project without restoring inputs. See PR43I_LEDGER.md.",
+      "scope": "PR43I deployed. Recalculate a selected annual ledger against the approved project without restoring inputs. See PR43I_LEDGER.md.",
       "findings": [],
       "acceptance": "Retain all prior gates. Verify 18 exported cases and their 171 annual lines, reject 62 invalid requests and 269 individual value changes. Check each price total, exact byte identity, optional printed digest and negative controls. Require explicit read-only replay, superseded reply rejection, three languages and nine additional keyboard layouts. Require native gates, exact candidate and main CI, Pages byte match, post-sync checks and verified private backup."
+    },
+    {
+      "id": "OE-380",
+      "status": "CANDIDATE",
+      "dependsOn": [
+        "OE-370"
+      ],
+      "scope": "PR43J. Compare verified ledgers and audit methane reference timing in the local Studio. See PR43J_COMPARISON.md and DELIVERY_12.md.",
+      "findings": [],
+      "acceptance": "Preserve prior checks. Require two verified inputs in one context, both discounted totals and all annual differences across three languages. Check 22 methane cases, 1479 rows, 95 refusals, a published annual series and five real exports. Require both exact push workflows on candidate and main, live Pages, native acceptance, local sync and private backup."
     }
   ]
 }

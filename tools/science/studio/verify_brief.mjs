@@ -208,6 +208,7 @@ export async function verifyBrief({send,choose,
     if(lang==='en')assert.ok(file.d.selected.winner&&file.d.years.every(y=>!y.covered&&y.annual===0))
     if(lang==='de')assert.ok(file.d.years.every(y=>y.annual===(y.year>=2035?6000:0)))
     await checks.localized(file)
+    await checks.pair(first,lang==='tr'?shift:file,lang)
     titles.add(await page(()=>document.querySelector('#ob-title').innerText))
     for(const w of [320,768,1280]){
       await width(w)
@@ -230,6 +231,8 @@ export async function verifyBrief({send,choose,
     }
   }
   assert.equal(titles.size,3)
+  pass('two-live-replays-and-nine-column-deltas')
+  pass('same-plan-refused-and-stale-pair-cleared')
   pass('three-languages-read-only-ledger-and-nine-layouts')
   pass('current-and-paid-idle-years')
   pass('nine-keyboard-layouts')

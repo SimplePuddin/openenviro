@@ -1,14 +1,14 @@
 {
   "schemaVersion": 1,
   "acceptedBaseline": {
-    "commit": "e726aaac1acbc1180fd9388394b155e5918c25e7f1abe512211abb9130c4ee52",
-    "tree": "ef8bb935349ed553a2decfb26c138752c096fdbe5d8dd952c9f0e0e384b5dcfc",
-    "sourceCount": 1401,
+    "commit": "a8208a442f4e5bab8758f2e87867f1688079255649c7d58c400d74b011efbd46",
+    "tree": "08a083cc78c615bccd2581270ee58e8266e79c0f064646a643c999b6f5a34a79",
+    "sourceCount": 1406,
     "nativeStatus": "DEPLOYED_VERIFIED",
-    "sourceZipSha256": "fbc7e8c886600e3af39fcc9ac837396ac6eb64dab49b47cb36141864bb276a85",
+    "sourceZipSha256": "a071d03ecd499c2e4628ff08d28dd69636ee1adb07b65cb2a0106a91083a3a0f",
     "ciRuns": {
-      "web": 51218832355,
-      "sdk": 51218832281
+      "web": 51239838885,
+      "sdk": 51239838865
     },
     "typescriptTests": 4033,
     "pythonTests": 448,
@@ -16,18 +16,18 @@
     "connectTools": 27,
     "shell": "f85ea79a4619a8fa4b3eaf54caed48a4",
     "sourceZipScope": "CI_DEVELOPMENT_HANDOFF",
-    "sourceArtifactId": 17616175321,
+    "sourceArtifactId": 17623582959,
     "nativeReceiptPublished": true
   },
   "increment": {
-    "name": "PR43I / OE-370 read-only annual ledger verification",
+    "name": "PR43J / OE-380 paired plans and methane reference comparison",
     "status": "CANDIDATE_UNTIL_EXACT_COMMIT_EVIDENCE",
     "scope": [
-      "Verify an original private ledger on explicit request using the approved project and active comparison inputs. Keep input recovery and export consent separate.",
-      "Rebuild the saved choice, all annual flows and invoices, rankings, tied dates and both totals. Compare the exact bytes and an optional printed digest.",
-      "Report the first differing year. Invalidate superseded checks. Preserve the public web assets, solver and all previous gates."
+      "Compare two independently recalculated ledgers on the same project. Reconcile payment timing, annual flows and discounted costs at both prices without changing the study.",
+      "Compare two methane conventions for the EPA example, a published annual series, a city trace or custom intake. Keep the saved engine and scientific boundary unchanged.",
+      "Retain 12 delivery slots including H and I. Attach technical fixes to the same delivery. See DELIVERY_12.md."
     ],
-    "next": "Proposed PR43J. Compare two independently checked ledgers from one approved study. Show which years, payments and physical flows explain the cost difference at each price. Keep offers and project state unchanged."
+    "next": "Delivery 4. Connect project revisions, annual capacity, reviewed local proposals, undo and safe reopening. Require the actual accepted parent before another installation."
   },
   "scientific": {
     "reference": "OPEN_REFERENCE_DISCREPANCY",

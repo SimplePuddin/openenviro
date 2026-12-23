@@ -35,3 +35,30 @@
 
 #citySwitcher{display:flex;align-items:center;gap:10px 18px;flex-wrap:wrap;background:#123b3c;color:#e5f1ee;padding:12px clamp(16px,4vw,56px);font-size:14px}
 #deskOpen{background:#bce9cb;color:#123b3c;border:0;overflow-wrap:anywhere}
+
+/* Standalone, local method review. Preserve the existing project and study forms. */
+#science > #methane-review {padding:0 20px;margin:18px 0;overflow-wrap:anywhere}
+#mg-title {font-size:1.04rem;line-height:1.45;padding:14px 0}
+#mg-body {border-top:1px solid var(--line);padding:2px 0 12px}
+#mg-body p {margin:12px 0;font-size:.9rem}
+#mg-body select {width:100%;white-space:normal}
+#mg-body [aria-invalid=true] {border:2px solid #d68334}
+#mg-body label {margin:0}
+#mg-body svg {display:block;max-width:780px;width:100%;margin:0 auto 22px}
+#mg-body #mg-custom {padding:16px;margin:12px 0;border-radius:10px;background:var(--soft)}
+#mg-help {grid-column:1/-1}
+#mg-body .basis strong {font-size:clamp(1rem,2.1vw,1.5rem)}
+#mg-body small {font-size:.84rem}
+#mg-body caption {font-weight:700;text-align:left;line-height:1.4;padding:10px 0}
+#mg-body .tablewrap {max-height:27rem;border-radius:7px;border:1px solid var(--line);padding-left:8px}
+#mg-body thead th {position:sticky;top:0}
+#mg-body tbody th {color:var(--ink);background:transparent}
+#mg-annual tbody tr:hover {background:var(--soft)}
+#mg-body .tablewrap:focus-visible {outline:3px solid #db8a36;outline-offset:2px}
+@media(max-width:680px){
+  #science > #methane-review {padding:0 12px}
+  #mg-body .basis {grid-template-columns:1fr;padding:10px}
+  #mg-body .basis>div {border-bottom:1px solid var(--line);padding:4px 0}
+  #mg-body .basis>div:last-child {border-bottom:none}
+  #mg-body #mg-custom {padding:10px}
+}

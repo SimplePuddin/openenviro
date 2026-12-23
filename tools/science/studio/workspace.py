@@ -54,7 +54,8 @@ PREVIEW = {'SHA256SUMS', 'profile.oeprofile.json', 'review-input.json', 'profile
            *('study/' + n for n in ('SHA256SUMS', 'annual.csv', 'baseline.openenviro', 'review.html', 'sites.geojson',
               'study-results.json', 'inputs/brief.json', 'inputs/network.json', 'inputs/site.json', 'inputs/shocks.json'))}
 BLOCKED = {'SHA256SUMS', 'profile.oeprofile.json', 'review-input.json', 'profile-binding.json', 'blocked.json', 'baseline.openenviro'}
-STATIC = {'/plant_ui.js': ('plant_ui.js', 'text/javascript; charset=utf-8'),
+STATIC = {'/methane_ui.js': ('methane_ui.js', 'text/javascript; charset=utf-8'),
+          '/plant_ui.js': ('plant_ui.js', 'text/javascript; charset=utf-8'),
           '/tail_ui.js': ('tail_ui.js', 'text/javascript; charset=utf-8'),
           '/flow_ui.js': ('flow_ui.js', 'text/javascript; charset=utf-8'),
           '/route_ui.js': ('route_ui.js', 'text/javascript; charset=utf-8'),
@@ -343,6 +344,7 @@ class Handler(BaseHTTPRequestHandler):
         try:
             need(self.headers.get('Content-Type')=='application/json' and not self.headers.get('Transfer-Encoding'),'JSON request required')
             length=int(self.headers.get('Content-Length','0'));need(0<length<=MAX_REQUEST,'Request size')
+            if self.path=='/api/methane-compare':need(length<=262144,'Comparison request size')
             if self.path=='/api/desk':need(length<=1500000,'City request size')
             if self.path in ('/api/report-answer','/api/report-apply'):need(length<=16384,'Report request size')
             data=parse(self.rfile.read(length),MAX_REQUEST) if self.path not in ('/api/desk','/api/municipal-restore','/api/open','/api/reopen','/api/decision-restore','/api/process-restore') else transport_json(self.rfile.read(length))
@@ -350,6 +352,9 @@ class Handler(BaseHTTPRequestHandler):
             need(type(data) is dict,'Object required')
             if self.path=='/api/desk':
                 r=w.desk.request(data,w)
+            elif self.path=='/api/methane-compare':
+                from methane_service import analyze
+                r=analyze(data)
             elif self.path=='/api/report-answer':
                 from report_review import explain
                 r=explain(w.desk, data)
