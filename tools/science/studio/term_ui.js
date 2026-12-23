@@ -137,7 +137,7 @@ export function termPanel(study,request,ui) {
       const doc = JSON.parse(await selected.text())
       if(!active(seq)) return
       const v = doc?.term
-      if(![schema,'oe-outlet-timing/1','oe-outlet-regret/1'].includes(doc?.schema) || !same(doc.inputs,inputs) || !v || Object.keys(v).length!==6 || invalid(v)) throw Error('inputs')
+      if(![schema,'oe-outlet-timing/1','oe-outlet-regret/1','oe-outlet-brief/1'].includes(doc?.schema) || !same(doc.inputs,inputs) || !v || Object.keys(v).length!==6 || invalid(v)) throw Error('inputs')
       for(const [k,input] of Object.entries(fields)) input.value = ['annual','upfront'].includes(k)?local(v[k]):v[k]
       status.textContent = t('Inputs loaded. Review and compare again.','Girdiler açıldı. İncele ve yeniden karşılaştır.',
         'Eingaben geladen. Prüfen und erneut vergleichen.')

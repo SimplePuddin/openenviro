@@ -1,4 +1,5 @@
 // A fixed plan has one share, one tariff and the same payment dates in both markets.
+import {briefPanel} from './brief_ui.js'
 export function regretPanel(study, request, ui) {
   const {element:el,t,pct,lang,labels,tariff,same,save,row} = ui
   const {inputs,term,firstYear:first,endYear:last} = study
@@ -125,6 +126,7 @@ export function regretPanel(study, request, ui) {
         'Contains private inputs. Reopen the term on the same offer and repeat both comparisons.',
         'Özel girdileri içerir. Aynı teklifte dönem girdilerini açıp iki karşılaştırmayı tekrarla.',
         'Enthält private Eingaben. Laufzeit beim selben Angebot öffnen und beide Vergleiche wiederholen.')))
+    if(r.rows.length)result.append(briefPanel(r,request,ui,title,money))
     return result
   }
   return box

@@ -2,7 +2,12 @@
 
 ## Unreleased
 
-### PR43G source candidate
+### PR43H source candidate
+
+- [Prepare a private decision brief](docs/development/PR43H_BRIEF.md) for a selected plan, including an alternative that did not win. The Studio recalculates before making the files available.
+- Print the standalone HTML offline. Keep its matching JSON to check annual quantities and discounted totals. Opening the JSON restores only the period inputs.
+
+### PR43G accepted
 
 - [Compare fixed outlet plans](docs/development/PR43G_REGRET.md) before the electricity price is known. See what each choice costs above the lowest feasible cost at each price, and compare the best plans with and without a reservation.
 - Keep all equally good plans and dates. Reopen private inputs and recalculate on the same approved study.

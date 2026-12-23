@@ -1,6 +1,6 @@
 {
   "schemaVersion": 1,
-  "reviewScope": "PR43G_CANDIDATE_SOURCE",
+  "reviewScope": "PR43H_CANDIDATE_SOURCE",
   "items": [
     {
       "id": "OE-100",
@@ -200,13 +200,23 @@
     },
     {
       "id": "OE-350",
-      "status": "CANDIDATE",
+      "status": "DEPLOYED_VERIFIED",
       "dependsOn": [
         "OE-340"
       ],
-      "scope": "PR43G. Compare fixed outlet decisions by worst extra cost across both electricity prices. See PR43G_REGRET.md.",
+      "scope": "PR43G deployed. Compare fixed outlet decisions by worst extra cost across both electricity prices. See PR43G_REGRET.md.",
       "findings": [],
       "acceptance": "Retain earlier checks. Verify 24 approved study scenarios, four controlled invoice checks and 256 refused requests. Check exact ties, both reference minima, the non-purchase comparison, delayed responses, five downloads and fresh input replay across nine layouts. Require exact-commit CI, Pages, native evidence, local sync and private backup."
+    },
+    {
+      "id": "OE-360",
+      "status": "CANDIDATE",
+      "dependsOn": [
+        "OE-350"
+      ],
+      "scope": "PR43H. Prepare a private, printable decision brief and matching annual ledger. See PR43H_BRIEF.md.",
+      "findings": [],
+      "acceptance": "Retain every previous check. Replay 18 cases and 291 invalid requests. Verify 14 downloads, explicit consent and revocation, tied dates, offline HTML, three PDF prints, nine layouts, stale responses and fresh input replay. Require exact-commit CI, Pages, native evidence, local sync and private backup."
     }
   ]
 }

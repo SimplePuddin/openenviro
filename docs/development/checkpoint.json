@@ -1,14 +1,14 @@
 {
   "schemaVersion": 1,
   "acceptedBaseline": {
-    "commit": "c1d1778510cd2107f108ec61ac98afc3cd8b9e45ea8575488bdc7adcba54b768",
-    "tree": "2cdb4a0f417a12a0cb18d44ed1e1d7494af485d1db774dba579bb34fadcc9497",
-    "sourceCount": 1390,
+    "commit": "60e866c4b64763ab7ef0464ae05fda84a8edebbaa1fc509e33c8c0e84bb272fd",
+    "tree": "e3005d8d03bbe32b5dfc6425c8744bfb2790c687266b6a087dd446cac807a8cc",
+    "sourceCount": 1395,
     "nativeStatus": "DEPLOYED_VERIFIED",
-    "sourceZipSha256": "dc96ae64b69306ee15656f177ca7b984ff4f3ffd58b974544679c15cc19edff6",
+    "sourceZipSha256": "196568f416122a6eb11c55c41a54e6fab96c6b68628f78de3e0fce02c1bf94b7",
     "ciRuns": {
-      "web": 51176528199,
-      "sdk": 51176528747
+      "web": 51196823824,
+      "sdk": 51196823977
     },
     "typescriptTests": 4033,
     "pythonTests": 448,
@@ -16,18 +16,18 @@
     "connectTools": 27,
     "shell": "f85ea79a4619a8fa4b3eaf54caed48a4",
     "sourceZipScope": "CI_DEVELOPMENT_HANDOFF",
-    "sourceArtifactId": 17597912383,
+    "sourceArtifactId": 17605514796,
     "nativeReceiptPublished": true
   },
   "increment": {
-    "name": "PR43G / OE-350 fixed outlet plan across two electricity prices",
+    "name": "PR43H / OE-360 private printable outlet decision brief",
     "status": "CANDIDATE_UNTIL_EXACT_COMMIT_EVIDENCE",
     "scope": [
-      "Compare one unchanging contract, window, digestion share and tariff under both electricity prices. Recompute eligible costs in each market without scenario weights.",
-      "Minimise worst regret across current, full annual, selected annual and prepaid alternatives. Keep all tied starts, tariffs and plans. Show the best no-purchase and reservation options separately.",
-      "Restore only contract inputs and require a fresh comparison. Retain all previous release checks."
+      "Choose a feasible fixed plan and an explicit tied start where applicable. Require fresh consent and replay the approved physical and cost inputs before preparing files.",
+      "Export a self-contained printable HTML and its matching JSON ledger with both price cases, all winners, dates, annual limits, delivery charges and discounted payments.",
+      "Keep private results out of project state. Reopen only term inputs. Retain all earlier gates."
     ],
-    "next": "Proposed PR43H. Prepare a printable decision brief for one explicitly selected fixed plan with both price cases, all ties, annual limits and payments, source dates and reproducible totals."
+    "next": "Proposed PR43I. Let the owner reopen the matching private decision record and explicitly verify its choice, every annual line and both totals against a fresh calculation. Keep restoration of inputs separate."
   },
   "scientific": {
     "reference": "OPEN_REFERENCE_DISCREPANCY",
