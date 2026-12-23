@@ -80,10 +80,12 @@ class CityDesk:
             del self.pending[next(iter(self.pending))]
         return dict(ticket=ticket, view=view, evidence=evidence, parent=parent)
 
-    def commit(self, q):
+    def commit(self, q, *, reviewed=None):
         fields(q,'op ticket confirm')
         need(q['confirm'] is True and type(q['ticket']) is str and q['ticket'] in self.pending and 'view' in self.pending[q['ticket']], 'preview')
         item = self.pending[q['ticket']]
+        if 'capacity' in item:
+            need(item['capacity'][1] == reviewed, 'preview')
         v, base = item['view'], item['base']
         key = v['doc']['id']
         if base:
@@ -222,6 +224,9 @@ class CityDesk:
         book = self.current(key,rev)
         v = book['current']
         common = 'op id revision'
+        if op in ('capacity-preview','capacity-apply'):
+            from capacity_proposal import preview, apply_review
+            return (preview if op=='capacity-preview' else apply_review)(self, book, q)
         if op=='connect-plant':
             fields(q,common)
             need(not any(k in v for k in ('routing','flow','tail','plant')), 'conflict')

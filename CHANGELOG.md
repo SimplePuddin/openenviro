@@ -2,7 +2,12 @@
 
 ## Unreleased
 
-### PR43J source candidate
+### PR43K source candidate
+
+- [Review annual gate capacity](docs/development/PR43K_CAPACITY.md) against a changed city forecast. Inspect each year and approve the proposal as one local revision.
+- Keep recovery and annual CSV exports bound to the revision. Refuse obsolete linked downloads and late approvals.
+
+### PR43J accepted source
 
 - [Compare independently checked outlet ledgers](docs/development/PR43J_COMPARISON.md) on one offer. Trace each cost change to payments and physical flows.
 - Inspect methane timing with an EPA example, the published Alpha Ridge series, a city trace or a custom schedule. Download both columns without changing any saved gas result.

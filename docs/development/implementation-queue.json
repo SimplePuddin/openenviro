@@ -1,6 +1,6 @@
 {
   "schemaVersion": 1,
-  "reviewScope": "PR43J_CANDIDATE_SOURCE",
+  "reviewScope": "PR43K_CANDIDATE_SOURCE",
   "items": [
     {
       "id": "OE-100",
@@ -230,13 +230,29 @@
     },
     {
       "id": "OE-380",
-      "status": "CANDIDATE",
+      "status": "DEPLOYED_VERIFIED",
       "dependsOn": [
         "OE-370"
       ],
-      "scope": "PR43J. Compare verified ledgers and audit methane reference timing in the local Studio. See PR43J_COMPARISON.md and DELIVERY_12.md.",
+      "scope": "PR43J deployed. Compare verified ledgers and audit methane reference timing in the local Studio. See PR43J_COMPARISON.md and DELIVERY_12.md.",
       "findings": [],
       "acceptance": "Preserve prior checks. Require two verified inputs in one context, both discounted totals and all annual differences across three languages. Check 22 methane cases, 1479 rows, 95 refusals, a published annual series and five real exports. Require both exact push workflows on candidate and main, live Pages, native acceptance, local sync and private backup."
+    },
+    {
+      "id": "OE-390",
+      "status": "CANDIDATE",
+      "dependsOn": [
+        "OE-380"
+      ],
+      "scope": "PR43K. Review local capacity proposals on a common project revision. See PR43K_CAPACITY.md and DELIVERY_12.md.",
+      "findings": [
+        "F01",
+        "F03",
+        "F04",
+        "F05",
+        "F06"
+      ],
+      "acceptance": "Retain all prior gates. Check 11 scenarios, 60 refusals, five recovery formats, nine browser tasks, 24 layouts, eight downloads and two 80-row annual reconciliations. Require native verification, both exact candidate and main workflows, Pages, receipt, local sync and verified private backup."
     }
   ]
 }

@@ -1,3 +1,4 @@
+import {capacityAssistant} from './capacity_ui.js';
 import {mountNeeds} from './needs_ui.js';
 import {plantUI} from './plant_ui.js';
 import {tailUI} from './tail_ui.js';
@@ -44,10 +45,32 @@ const current=()=>state?.view, key=()=>({id:current().doc.id,revision:current().
 const short=v=>v.title+' · r'+v.revision+' · '+v.id;
 const dt=()=>tr('t/day','t/gün','t/Tag'),yr=()=>tr('t/year','t/yıl','t/Jahr');
 const storeKey='oe-city-draft/1';
+const assistant=capacityAssistant({root,ui,box,row,h,p,small,pair,btn,title,label,unit,tr,current,key,
+  apiDesk,draw,navigate:where=>{page=where;draw()},select,message});
+function retireLinked(){
+  if(linked?.session===model?.session&&model){
+    invalidate();
+    runs=[];selected=null;model=null;draft=null;
+    controls.clear();
+    $('review').hidden=true;$('emptyReview').hidden=false;
+    $('identity').hidden=true;$('identity').replaceChildren();
+    renderResults();
+    status(tr('Project changed. Send its new revision for a fresh calculation.',
+      'Proje değişti. Yeni sürümü tekrar hesaplamaya gönder.',
+      'Projekt geändert. Aktuelle Revision erneut zur Berechnung senden.'),true);
+  }
+  linked=null;
+}
 const updates=typeof BroadcastChannel==='function'?new BroadcastChannel('oe-city-update-v1'):null;
 if(updates)updates.onmessage=({data})=>{
-  if(linked?.id===data.id&&linked.revision<data.revision){invalidate();linked=null;}
+  if(linked?.id===data.id&&linked.revision<data.revision){retireLinked();}
   if(current()?.doc.id!==data.id||current().doc.revision>=data.revision)return;
+  if(page==='capacity'){
+    assistant.leave();page='home';recent=[];state=null;draw();
+    home().then(()=>message(tr('Project changed. Reopen the current revision.',
+      'Proje değişti. Güncel sürümü yeniden aç.','Projekt geändert. Aktuelle Revision öffnen.'),true)).catch(problem);
+    return;
+  }
   if(page==='project'||page==='impact'||page==='split'||page==='investment')home().then(()=>problem(Error('conflict'))).catch(problem);
   else if(page==='edit'||page==='preview'||page==='joint'||page==='routes'||page==='flow'||page==='tail'||page==='plant')problem(Error('conflict'));
 };
@@ -75,6 +98,7 @@ function problem(e){
     limit:tr('Eight copies open. Export before restarting.','Sekiz kopya açık. Yeniden başlatmadan önce dışa aktar.','Acht Kopien offen. Vor Neustart exportieren.'),
     HORIZON:tr('Up to 200 years.','En çok 200 yıl.','Bis zu 200 Jahre.')
   }[code]||e.message;
+  if(page==='capacity')return assistant.error(code,k,why);
   const field=code==='ORDER'?'designYear':k;
   if(code==='plantLink')return message(tr('Review removal of the compost unit before changing its receiver.',
     'Alıcıyı değiştirmeden önce kompost ünitesini kaldırmayı incele.',
@@ -115,9 +139,11 @@ async function execute(fn){
 }
 async function read(v){return apiDesk({op:'read',id:v.id,revision:v.revision});}
 async function home(){
+  if(page==='capacity')assistant.leave();
   recent=(await apiDesk({op:'list'})).recent;page='home';preview=null;draw();
 }
 function select(s){
+  if(page==='capacity')assistant.leave();
   updates?.postMessage({id:s.view.doc.id,revision:s.view.doc.revision});
   if(preview?.from==='joint'&&current()&&s.view.doc.id===current().doc.id&&s.view.doc.revision===current().doc.revision+1){
     drafts.delete(versionId(current()));joint=null;
@@ -128,7 +154,7 @@ function select(s){
   if(preview?.from==='routes')routes.clear(current());
   state=s;recent=s.recent;compare=null;preview=null;clearDraft();page='project';
   if(linked&&linked.id===s.view.doc.id&&linked.revision!==s.view.doc.revision){
-    invalidate();linked=null;
+    retireLinked();
   }
   draw();
 }
@@ -588,6 +614,7 @@ function project(){
   if(integrated&&!v.routing)tools.append(btn('connect-plant',
     tr('Preview synthetic sorting and compost network · 2031–2050','Sentetik ayırma ve kompost ağını önizle · 2031–2050',
        'Beispielnetz für Sortierung und Kompost prüfen · 2031–2050'),()=>stage({op:'connect-plant',...entry})));
+  if(v.routing)tools.prepend(btn('capacity-assistant',tr('Review annual capacity','Yıllık kapasiteyi incele','Jahreskapazität prüfen'),assistant.start,''));
   if(v.tail)root.append(tools);
   conversion(v,compare,true);
   root.append(routes.result(v,compare,true));
@@ -711,7 +738,7 @@ async function decide(op){
   if(next.view.doc.id!==old.id||next.view.doc.revision!==old.revision+1)throw Error('conflict');
   state=next;recent=next.recent;compare=null;
   updates?.postMessage(key());
-  if(linked?.id===old.id){invalidate();linked=null;}
+  if(linked?.id===old.id){retireLinked();}
   if(!current().plant){select(next);return;}
   try{await loadImpact();}
   catch(e){select(next);throw e;}
@@ -970,7 +997,7 @@ function draw(scroll=true){
   root.replaceChildren();
   if(page!=='home'&&page!=='preview'&&page!=='impact'&&page!=='split'&&page!=='investment')root.append(btn('home',tr('All projects','Tüm projeler','Alle Projekte'),home));
   const msg=el('div','','desk-status');msg.id='city-message';msg.setAttribute('role','status');msg.setAttribute('aria-live','polite');root.append(msg);
-  ({investment:splitView,split:splitView,impact:impactView,home:welcome,edit:editor,joint:jointEditor,routes:routes.editor,flow:flows.editor,tail:tails.editor,plant:plants.editor,preview:review,project})[page]();
+  ({capacity:assistant.render,investment:splitView,split:splitView,impact:impactView,home:welcome,edit:editor,joint:jointEditor,routes:routes.editor,flow:flows.editor,tail:tails.editor,plant:plants.editor,preview:review,project})[page]();
   root.dataset.page=page;
   const doc=(page==='preview'?preview?.view:current())?.doc;
   root.dataset.project=doc?.id||'';root.dataset.revision=doc?.revision||'';

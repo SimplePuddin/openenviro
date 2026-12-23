@@ -54,7 +54,8 @@ PREVIEW = {'SHA256SUMS', 'profile.oeprofile.json', 'review-input.json', 'profile
            *('study/' + n for n in ('SHA256SUMS', 'annual.csv', 'baseline.openenviro', 'review.html', 'sites.geojson',
               'study-results.json', 'inputs/brief.json', 'inputs/network.json', 'inputs/site.json', 'inputs/shocks.json'))}
 BLOCKED = {'SHA256SUMS', 'profile.oeprofile.json', 'review-input.json', 'profile-binding.json', 'blocked.json', 'baseline.openenviro'}
-STATIC = {'/methane_ui.js': ('methane_ui.js', 'text/javascript; charset=utf-8'),
+STATIC = {'/capacity_ui.js': ('capacity_ui.js', 'text/javascript; charset=utf-8'),
+          '/methane_ui.js': ('methane_ui.js', 'text/javascript; charset=utf-8'),
           '/plant_ui.js': ('plant_ui.js', 'text/javascript; charset=utf-8'),
           '/tail_ui.js': ('tail_ui.js', 'text/javascript; charset=utf-8'),
           '/flow_ui.js': ('flow_ui.js', 'text/javascript; charset=utf-8'),
@@ -207,6 +208,7 @@ class Workspace:
         return restore_decision(raw,decision_source(parent,b))
 
     def decision_download(self, session, key, decision_id):
+        self.desk.linked()
         need(type(session) is int and session==self.revision and type(key) is str and type(decision_id) is str and decision_id in self.decisions.get(key,{}),'Unknown or stale decision record')
         return self.decisions[key][decision_id]
 
@@ -256,6 +258,7 @@ class Workspace:
         return restore(raw,parent,b)
 
     def process_download(self, session, key, process_id):
+        self.desk.linked()
         need(type(session) is int and session==self.revision and type(key) is str and type(process_id) is str and (process_id in self.processes.get(key,{}) or process_id in self.accountings.get(key,{}) or process_id in self.planners.get(key,{}) or process_id in self.finances.get(key,{}) or process_id in self.sizings.get(key,{})),'Unknown or stale process record')
         if process_id in self.finances.get(key, {}):return self.finances[key][process_id]
         if process_id in self.sizings.get(key, {}):return self.sizings[key][process_id]
@@ -264,6 +267,7 @@ class Workspace:
         return self.processes[key][process_id]
 
     def download(self, session, key, kind):
+        self.desk.linked()
         need(type(session) is int and session == self.revision and type(key) is str and key in self.runs,'Unknown or stale run')
         folder=self.runs[key]
         if kind=='bundle':

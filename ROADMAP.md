@@ -16,13 +16,15 @@ OpenEnviro is a research and education platform for transparent environmental en
 
 ## Current baseline and direction
 
-[PR43I](https://github.com/SimplePuddin/openenviro/commit/a8208a442f4e5bab8758f2e87867f1688079255649c7d58c400d74b011efbd46) is the accepted parent for PR43J. Its [CI/CD](https://github.com/SimplePuddin/openenviro/actions/runs/51239838885), [SDK Readiness](https://github.com/SimplePuddin/openenviro/actions/runs/51239838865) and [native receipt](https://github.com/SimplePuddin/openenviro/blob/validation/receipts/a8208a442f4e5bab8758f2e87867f1688079255649c7d58c400d74b011efbd46.json) cover the same revision. Retain [private briefs](docs/development/PR43H_BRIEF.md), [fixed decisions](docs/development/PR43G_REGRET.md), [start years](docs/development/PR43F_TIMING.md), [contract periods](docs/development/PR43E_TERM.md), [reservation pricing](docs/development/PR43D_RESERVATION.md), [capacity review](docs/development/PR43C_NEEDS.md), [price and distance sensitivity](docs/development/PR43B_RANGES.md) and [download checks](docs/development/windows-browser-downloads.md).
+[PR43J](https://github.com/SimplePuddin/openenviro/commit/f432cae3f295c658326a6cd9574f04f9e68280dbb2a2e3c2ab8cdd99fa3f8d6b) is the accepted parent for PR43K. Its [CI/CD](https://github.com/SimplePuddin/openenviro/actions/runs/51267590082), [SDK Readiness](https://github.com/SimplePuddin/openenviro/actions/runs/51267590099) and [native receipt](https://github.com/SimplePuddin/openenviro/blob/validation/receipts/f432cae3f295c658326a6cd9574f04f9e68280dbb2a2e3c2ab8cdd99fa3f8d6b.json) cover the same revision. Retain [private briefs](docs/development/PR43H_BRIEF.md), [fixed decisions](docs/development/PR43G_REGRET.md), [start years](docs/development/PR43F_TIMING.md), [contract periods](docs/development/PR43E_TERM.md), [reservation pricing](docs/development/PR43D_RESERVATION.md), [capacity review](docs/development/PR43C_NEEDS.md), [price and distance sensitivity](docs/development/PR43B_RANGES.md) and [download checks](docs/development/windows-browser-downloads.md).
 
-**PR43J candidate.** [Compare verified annual decisions and methane timing](docs/development/PR43J_COMPARISON.md). Follow the [twelve-delivery budget](docs/development/DELIVERY_12.md) including PR43H and PR43I.
+**PR43K candidate, delivery 4 of 12.** [Review a revised city forecast and annual capacity](docs/development/PR43K_CAPACITY.md). Approve one bound local proposal, undo, reopen the history and recompute the annual ledger.
+
+**PR43J.** [Compare verified annual decisions and methane timing](docs/development/PR43J_COMPARISON.md). Follow the [twelve-delivery budget](docs/development/DELIVERY_12.md) including PR43H and PR43I.
 
 **PR43I.** [Check a saved annual ledger](docs/development/PR43I_LEDGER.md) against the approved study. Review the first annual difference and optionally check the printed digest. Input recovery remains separate.
 
-**Proposed next step.** Compare two independently checked ledgers from one approved study. Show which years, payments and physical flows explain the cost difference at each price. Keep offers and project state unchanged. Keep joint thermal routing, side-stream treatment, longer-term valuation, external review and LandGEM 3.02 open. The [APEX V2 register](docs/development/APEX_V2.md) retains all twelve packages, the comparison program and the original technical backlog.
+**After acceptance, delivery 5.** Connect multiple treatment facilities on the same city. Verify exclusive feed, shared limits and balances through final destinations. Retain the [APEX V2 register](docs/development/APEX_V2.md) and the scientific and external decision boundaries.
 
 ## Development history
 

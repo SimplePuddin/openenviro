@@ -1,14 +1,14 @@
 {
   "schemaVersion": 1,
   "acceptedBaseline": {
-    "commit": "a8208a442f4e5bab8758f2e87867f1688079255649c7d58c400d74b011efbd46",
-    "tree": "08a083cc78c615bccd2581270ee58e8266e79c0f064646a643c999b6f5a34a79",
-    "sourceCount": 1406,
+    "commit": "f432cae3f295c658326a6cd9574f04f9e68280dbb2a2e3c2ab8cdd99fa3f8d6b",
+    "tree": "bc8cf6708653e627a8da0199db721ad984813b5d4682dd02639a8c8f9b383b11",
+    "sourceCount": 1417,
     "nativeStatus": "DEPLOYED_VERIFIED",
-    "sourceZipSha256": "a071d03ecd499c2e4628ff08d28dd69636ee1adb07b65cb2a0106a91083a3a0f",
+    "sourceZipSha256": "def8967e38119338b29ac9819588f50ee1fe506605838661b2a87903409ef8f2",
     "ciRuns": {
-      "web": 51239838885,
-      "sdk": 51239838865
+      "web": 51267590082,
+      "sdk": 51267590099
     },
     "typescriptTests": 4033,
     "pythonTests": 448,
@@ -16,18 +16,18 @@
     "connectTools": 27,
     "shell": "f85ea79a4619a8fa4b3eaf54caed48a4",
     "sourceZipScope": "CI_DEVELOPMENT_HANDOFF",
-    "sourceArtifactId": 17623582959,
+    "sourceArtifactId": 17635391640,
     "nativeReceiptPublished": true
   },
   "increment": {
-    "name": "PR43J / OE-380 paired plans and methane reference comparison",
+    "name": "PR43K / OE-390 local project and annual capacity review",
     "status": "CANDIDATE_UNTIL_EXACT_COMMIT_EVIDENCE",
     "scope": [
-      "Compare two independently recalculated ledgers on the same project. Reconcile payment timing, annual flows and discounted costs at both prices without changing the study.",
-      "Compare two methane conventions for the EPA example, a published annual series, a city trace or custom intake. Keep the saved engine and scientific boundary unchanged.",
-      "Retain 12 delivery slots including H and I. Attach technical fixes to the same delivery. See DELIVERY_12.md."
+      "Review a forecast and fixed annual gate capacities on the same city revision. Trace all projected shortages before consent.",
+      "Require a bound single-use approval, reversible history, inputs-only recovery, stale result refusal and annual CSV replay.",
+      "Delivery 4 of 12. PR43H, PR43I and PR43J are accepted. Retain the same slot through any repairs."
     ],
-    "next": "Delivery 4. Connect project revisions, annual capacity, reviewed local proposals, undo and safe reopening. Require the actual accepted parent before another installation."
+    "next": "After exact acceptance, delivery 5 connects multiple facilities and verifies material, energy and residue ledgers. See DELIVERY_12.md."
   },
   "scientific": {
     "reference": "OPEN_REFERENCE_DISCREPANCY",

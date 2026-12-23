@@ -285,3 +285,33 @@
 #investment #od-annual :is(td,th[scope=row]){white-space:nowrap}
 #investment #od-annual th:first-child{min-width:3.6rem;position:sticky;left:0;background:var(--iv-soft);z-index:1}
 #investment #od-annual caption{text-align:start;font-weight:700;padding-bottom:10px}
+
+/* A fixed mixed-feed rating, compared over the whole city horizon. */
+#cityDesk .cap-editor,#cityDesk .cap-summary,#cityDesk .cap-gates{display:grid;gap:16px;grid-template-columns:repeat(2,minmax(0,1fr))}
+#cityDesk .cap-editor label{margin-bottom:16px}
+#cityDesk .cap-editor input,#cityDesk .cap-editor select{box-sizing:border-box}
+#cityDesk .cap-samples{display:grid;gap:7px;margin:12px 0}
+#cityDesk .cap-samples button{text-align:left}
+#cityDesk .cap-summary{grid-template-columns:repeat(3,minmax(0,1fr));margin:14px 0 22px}
+#cityDesk .cap-summary>div{background:#123b3c;color:white;border-radius:14px;padding:19px;display:grid;gap:8px}
+#cityDesk .cap-summary small{color:#caf1df}
+#cityDesk .cap-summary strong{font-size:clamp(18px,2vw,23px);line-height:1.18}
+#cityDesk .cap-summary .cap-gap{background:#fff0d8;color:#803d08}
+#cityDesk .cap-gap small{color:#743b12}
+#cityDesk .cap-gates{grid-template-columns:repeat(auto-fit,minmax(min(100%,208px),1fr));gap:10px}
+#cityDesk .cap-gates button{display:flex;flex-direction:column;text-align:left;align-items:flex-start;justify-content:flex-start;gap:5px;padding:16px;font-variant-numeric:tabular-nums}
+#cityDesk .cap-gates button[aria-pressed=true]{background:#123b3c;color:#fff}
+#cityDesk .cap-gates small{color:inherit;font-weight:400}
+#cityDesk .cap-gates strong{font-size:18px}
+#cityDesk .cap-years .tablewrap{max-height:355px;overflow:auto;max-width:100%;margin-bottom:14px}
+#cityDesk .cap-years thead th{position:sticky;top:0;background:#e5f3f1;color:#153d3d}
+#cityDesk .cap-years tbody th{white-space:nowrap;background:#f3f8f7}
+#cityDesk .cap-negative{background:#fff0d8;color:#843b00;font-weight:700}
+#cityDesk .cap-approval{display:flex;align-items:center;gap:12px;min-height:46px;cursor:pointer}
+#cityDesk .cap-approval input{width:22px;min-height:22px;height:22px;margin:0;accent-color:#155f55}
+@media(max-width:780px){
+  #cityDesk .cap-editor,#cityDesk .cap-summary{grid-template-columns:minmax(0,1fr);gap:10px}
+  #cityDesk .cap-summary>div{padding:13px;gap:5px}
+  #cityDesk .cap-preview .desk-kpi{display:grid;gap:4px}
+  #cityDesk .cap-preview .desk-kpi strong{text-align:left}
+}
