@@ -130,3 +130,13 @@ When a local preparation session ends after the line launching `verify_web_relea
 Before a candidate exists, preserve the incomplete outputs, verify the clean source tree and the matching production build, then repeat the complete SDK and web check with fresh quality and Connect directories. Keep the preflight and material browser evidence within that same transaction. Require the final report, browser identities, parity and installed package tests. Do not splice two runs together.
 
 For a Windows release, inspect the last stage and remote branches first. If a candidate was already pushed, retain its identity. Once main has advanced, use post-promotion recovery with the original evidence directory.
+
+## PR43J · Keyboard activation before download
+
+The first local Chromium exercise stopped before any download. Focus reached the collapsed methane summary, but Enter with only a key name and a virtual key code left the native details element closed. Send a carriage return as keydown text and follow with keyup. Assert that the details element opened before requesting any export. The real browser check is in `tools/science/studio/verify_methane_comparison.mjs` in the PR43J candidate. Exercise both pipe and WebSocket transports. Keep each download in its own fresh directory. Bind the original city file to a successful detached browser read, then submit the selected file to the application once. Reject changed evidence without retrying the application.
+
+The [PR43I receipt](https://github.com/SimplePuddin/openenviro/blob/validation/receipts/a8208a442f4e5bab8758f2e87867f1688079255649c7d58c400d74b011efbd46.json) records remote acceptance of the original annual ledger replay. A native receipt predates final local synchronization and backup.
+
+## PR43J · Checking annual row labels
+
+In the first cost comparison screenshot, a four-digit year wrapped onto two lines even though the viewport and overflow checks passed. Keep the year column wide enough and prevent line breaks in row headings. In each language and width, check the text range of each year for a single rendered line. Keep the table horizontally scrollable on smaller screens.
