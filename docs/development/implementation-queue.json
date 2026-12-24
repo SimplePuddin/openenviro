@@ -1,6 +1,6 @@
 {
   "schemaVersion": 1,
-  "reviewScope": "PR43N_CANDIDATE_SOURCE",
+  "reviewScope": "PR43O_CANDIDATE_SOURCE",
   "items": [
     {
       "id": "OE-100",
@@ -276,13 +276,23 @@
     },
     {
       "id": "OE-420",
-      "status": "CANDIDATE",
+      "status": "DEPLOYED_VERIFIED",
       "dependsOn": [
         "OE-410"
       ],
-      "scope": "PR43N. Follow city inventory through aftercare with a declared functional unit and distinct burdens, credits and missing factors. See PR43N_INVENTORY.md and DELIVERY_12.md.",
+      "scope": "PR43N deployed. Follow city inventory through aftercare with a declared functional unit and distinct burdens, credits and missing factors. See PR43N_INVENTORY.md and DELIVERY_12.md.",
       "findings": [],
       "acceptance": "Preserve prior checks. Require 12 controlled scenarios, 88 refusals, seven browser tasks, 24 layouts, six downloads and a complete replay of 690 inventory rows. Check both exact branches and their workflows, live bytes, native receipt, local synchronization and private backup."
+    },
+    {
+      "id": "OE-430",
+      "status": "CANDIDATE",
+      "dependsOn": [
+        "OE-420"
+      ],
+      "scope": "PR43O. Pair dated investments with dispatch, two prices, a held-out price, regret and emissions. See PR43O_DISPATCH.md and DELIVERY_12.md.",
+      "findings": [],
+      "acceptance": "Preserve prior gates. Require 396 plan evaluations in 15 benchmarks, 118 refusals, idle connection coverage, seven keyboard tasks, 24 layouts, six downloads and 900 annual records per CSV. Check both exact branches and their workflows, live bytes, native receipt, local synchronization and private backup."
     }
   ]
 }

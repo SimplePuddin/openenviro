@@ -115,3 +115,9 @@ The first local Chromium exercise stopped before any download. Focus reached the
 The [PR43I receipt](https://github.com/SimplePuddin/openenviro/blob/validation/receipts/a8208a442f4e5bab8758f2e87867f1688079255649c7d58c400d74b011efbd46.json) records remote acceptance of the original annual ledger replay. A native receipt predates final local synchronization and backup.
 
 In the first cost comparison screenshot, a four-digit year wrapped onto two lines even though the viewport and overflow checks passed. Keep the year column wide enough and prevent line breaks in row headings. In each language and width, check the text range of each year for a single rendered line. Keep the table horizontally scrollable on smaller screens.
+
+## PR43N · Navigation before the first download
+
+The original Windows leg of [SDK Readiness](https://github.com/SimplePuddin/openenviro/actions/runs/51493249652) stopped on Page.navigate after the browser had connected. No completed task identified an export failure. The Windows retry passed on the same commit. That evidence cannot establish why the first navigation stalled.
+
+An isolated Linux WebSocket exercise reproduced a way to reach the same deadline. Start the Scientific Studio server, hold one idle loopback connection open, then navigate to the root in a new browser. The single server waited up to 30 seconds on the first connection. The browser command stopped at 20 seconds. The controls without the idle socket navigated normally. PR43O waits at most one second for initial readability, retains the original timeout for an active request and serializes access to the workspace. The [regression](../../tools/science/studio/capital_audit.py) holds an idle connection open while checking the exact JavaScript response to a second connection. Preserve the original browser deadline, session checks, transfer proofs and refusal handling.

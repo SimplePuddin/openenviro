@@ -354,3 +354,17 @@
 #cityDesk .lc-bars .burden::-webkit-meter-optimum-value{background:#c96a29}
 #cityDesk .lc-bars .offset::-webkit-meter-optimum-value{background:#197267}
 @media(max-width:690px){#cityDesk .lc-line{grid-template-columns:1fr;gap:5px}#cityDesk .lc-line>span:last-child{text-align:left}}
+#cityDesk #ci-file,#cityDesk #ci-plan,#cityDesk #ci-year{max-width:100%;min-width:0;min-height:46px;box-sizing:border-box}
+#cityDesk #ci-info .desk-kpi,#cityDesk #ci-detail .desk-kpi{flex-wrap:wrap;font-variant-numeric:tabular-nums}
+#cityDesk .ci-lead{background:#e3f4ef;color:#114540;font-weight:700;border-left:4px solid #197267;padding:14px}
+#cityDesk .ci-row{display:grid;grid-template-columns:5em repeat(3,minmax(0,1fr));gap:18px;align-items:center;padding:16px 0;border-top:1px solid var(--line);font-variant-numeric:tabular-nums}
+#cityDesk .ci-row meter{display:block;width:100%;height:20px;margin:3px 0}
+#cityDesk .ci-row meter::-webkit-meter-optimum-value{background:#197267}
+#cityDesk .ci-row div:nth-child(3) meter::-webkit-meter-optimum-value{background:#ae591e}
+#cityDesk .ci-row div:last-child meter::-webkit-meter-optimum-value{background:#316498}
+@media(max-width:760px){#cityDesk .ci-row{grid-template-columns:minmax(0,1fr);gap:8px}}
+
+#cityDesk #ci-summary .lc-card:not(.ci-priority){background:#eff5f4;color:inherit}
+#cityDesk #ci-summary .lc-card:not(.ci-priority) small{color:#385a58}
+#cityDesk #ci-summary .ci-priority{background:#124c47;color:white}
+#cityDesk #ci-summary .ci-priority small{color:#d3f4e8}

@@ -1,3 +1,4 @@
+import {capitalPanel} from './capital_ui.js'
 // A read-only child of a specific, fully recalculated site.
 export function impactPanel({root,ui,box,row,h,p,small,pair,btn,title,t,n,apiDesk,message,reload,ref}){
   let ctx,draft,result,ok=false,epoch=0,index=0
@@ -35,7 +36,9 @@ export function impactPanel({root,ui,box,row,h,p,small,pair,btn,title,t,n,apiDes
   const alias={stack:'fossil',windrow:'compost',reagent:'lime',lining:'liner',soil:'cover',processWater:'water',recyclate:'recovered',compostSold:'sold'}
   const txt=k=>t(label[alias[k]||k]),unit=u=>({m2:'m²',m3:'m³',Nm3:'Nm³'}[u]||u)
   const grid=(...a)=>ui('div','net-grid',...a)
-  const unset=()=>{ctx=draft=result=null;ok=false;index=0;epoch++}
+  const capital=capitalPanel({root,ui,box,row,h,p,small,pair,btn,title,t,n,apiDesk,message,reload,
+    ref:()=>({...ref(),life:result.settings,lifeProof:result.proof})})
+  const unset=()=>{capital.leave();ctx=draft=result=null;ok=false;index=0;epoch++}
   async function start(){
     unset()
     const token=epoch,v=await apiDesk({op:'impact-context',...ref()})
@@ -43,6 +46,7 @@ export function impactPanel({root,ui,box,row,h,p,small,pair,btn,title,t,n,apiDes
     ctx=v;draft=structuredClone(v.blank);reload()
   }
   function error(code,k,why){
+    if(capital.opened())return capital.error(code,k,why)
     const field=$('lc-'+k)
     if(field){field.setAttribute('aria-invalid','true');field.focus()}
     const reasons={
@@ -196,6 +200,7 @@ export function impactPanel({root,ui,box,row,h,p,small,pair,btn,title,t,n,apiDes
     root.append(output)
   }
   function render(name,revision){
+    if(capital.opened())return capital.render(name,revision)
     root.append(el('div',name+' · r'+revision+' · '+ctx.first+'–'+ctx.last+' · '+n(ctx.tonnes)+' t','desk-step'),
       title(t('Life cycle and impacts|Yaşam döngüsü ve etkiler|Lebenszyklus und Wirkungen')),
       p(t('Synthetic city. Climate screening only. The project stays unchanged.|Sentetik şehir. Yalnız iklim taraması yapılır. Proje değişmez.|Modellstadt. Nur Klimaabschätzung. Das Projekt bleibt unverändert.')))
@@ -204,6 +209,9 @@ export function impactPanel({root,ui,box,row,h,p,small,pair,btn,title,t,n,apiDes
     if(!result){form();return}
     tools.append(btn('lc-edit',t('Change assumptions|Varsayımları değiştir|Annahmen ändern'),()=>{ok=false;result=null;reload()}),
       save('csv','Inventory · CSV|Envanter · CSV|Inventar · CSV'),save('json','Inputs · JSON|Girdiler · JSON|Eingaben · JSON'))
+    if(result.summary.net!==null)
+      tools.append(btn('capital',t('Dispatch and investment|Yönlendirme ve yatırım|Zuteilung und Investition'),capital.start,''))
+    else root.append(small(t('Complete the dated factors to compare investments.|Yatırımları karşılaştırmak için dönemsel katsayıları tamamla.|Für den Investitionsvergleich die zeitabhängigen Faktoren ergänzen.')))
     results()
   }
   return {start,leave:unset,opened:()=>!!ctx,render,error}

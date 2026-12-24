@@ -10,6 +10,8 @@ PR33A adds a candidate [project-bound connected material network](connected-mate
 
 PR43N adds the [oe-life-cycle/1 model record](../development/PR43N_INVENTORY.md) for the reviewed city inventory, regional coefficients and conditional climate contributions.
 
+PR43O adds the [oe-residual-investment/1 model record](../development/PR43O_DISPATCH.md) for common residuals, dated investment, competing objectives and fixed dispatch policies.
+
 ## Evidence vocabulary
 
 - **Regression:** code matches recorded software expectations.

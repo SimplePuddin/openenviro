@@ -1,14 +1,14 @@
 {
   "schemaVersion": 1,
   "acceptedBaseline": {
-    "commit": "c55c44359877c4ef820cd42412fbe0afe200de18b7a2cfe3a9f68974906b2f41",
-    "tree": "6e26f0c51ace649dc5b552ba567da3ce6c4b3da0fb25087290f4370cf876eb47",
-    "sourceCount": 1437,
+    "commit": "17b6f5bb33931af6f83ba0a52114baea43f048451b51ba2507b52bff6f70c5f7",
+    "tree": "8e0e2d02d03c94af4075fef45fa0c8667ffb825a8b14a9f235b264fbb722f958",
+    "sourceCount": 1444,
     "nativeStatus": "DEPLOYED_VERIFIED",
-    "sourceZipSha256": "b85445869731ade9aa34d22f8764da7a41ae66d8776bdd1d309c7b69d18bce8c",
+    "sourceZipSha256": "061fc8b86ba400095e4146ab4d9e9ba090cccd3a02d374f56505ac2c40c34f5e",
     "ciRuns": {
-      "web": 51441973632,
-      "sdk": 51441973414
+      "web": 51493249639,
+      "sdk": 51493249652
     },
     "typescriptTests": 4033,
     "pythonTests": 448,
@@ -16,18 +16,18 @@
     "connectTools": 27,
     "shell": "f85ea79a4619a8fa4b3eaf54caed48a4",
     "sourceZipScope": "CI_DEVELOPMENT_HANDOFF",
-    "sourceArtifactId": 17710135412,
+    "sourceArtifactId": 17730217274,
     "nativeReceiptPublished": true
   },
   "increment": {
-    "name": "PR43N / OE-420 linked life cycle inventory and impact screening",
+    "name": "PR43O / OE-430 joint residual dispatch and investment",
     "status": "CANDIDATE_UNTIL_EXACT_COMMIT_EVIDENCE",
     "scope": [
-      "Connect the verified network and landfill to a wet-waste reference flow, two boundaries and explicit substitution.",
-      "Trace 23 flows by year, process and substance. Compare fixed and dated grid factors. Hold back affected totals when a factor is missing.",
-      "Delivery 7 of 12. PR43H through PR43M are accepted. Retain this slot through repairs."
+      "Enumerate dated service capacity and dispatch shares for common residuals rejected at the linked site.",
+      "Compare real discounted cost, maximum regret and additional emissions. Explain service, budget and climate gaps. Check frozen decisions against a third quote.",
+      "Delivery 8 of 12. PR43H through PR43N are accepted. Retain this slot through repairs."
     ],
-    "next": "After exact acceptance, delivery 8 addresses dispatch, dated investment, risk and competing objectives. See DELIVERY_12.md."
+    "next": "After exact acceptance, delivery 9 addresses regional profiles, permissions, geography, siting restrictions, routes and fleet costs. See DELIVERY_12.md."
   },
   "scientific": {
     "reference": "OPEN_REFERENCE_DISCREPANCY",

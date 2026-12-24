@@ -2,7 +2,12 @@
 
 ## Unreleased
 
-### PR43N source candidate
+### PR43O source candidate
+
+- [Compare dispatch and investment together](docs/development/PR43O_DISPATCH.md). Inspect three objectives, dated capacity, annual payments, emissions, unserved tonnes and binding constraints. Reopen inputs against the same site and climate study.
+- Bound the wait for a first request on an idle Scientific Studio connection. Keep workspace operations serial.
+
+### PR43N accepted source
 
 - [Trace life cycle flows and climate contributions](docs/development/PR43N_INVENTORY.md) from a verified city, network and landfill. Change the functional unit, boundary and credit rule without editing the project.
 - Review missing factors, compare fixed and dated electricity, export the ledger and recalculate from inputs. All examples are synthetic.

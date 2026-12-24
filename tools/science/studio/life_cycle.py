@@ -218,13 +218,7 @@ def review(desk,q):
         'impact-restore':' data'}[op])
     if op in ('impact-run','impact-export'):
         need(q['confirm'] is True,'consent')
-    info=compare(desk,dict(op='split-context',id=q['id'],revision=q['revision']))
-    need(info['basis']==q['basis'] and info['recovery']==q['recovery'],'conflict')
-    view=desk.current(q['id'],q['revision'])['current']
-    network=_run(view,info,q['network'])
-    need(q['networkProof']==network['proof'],'conflict')
-    site=site_calculation(snapshot(view)['tail'],info,network,q['site'])
-    need(q['siteProof']==site['proof'],'conflict')
+    network,site=rebuild_site(desk,q)
     first,last=site['years'][0]['year'],site['years'][-1]['year']
     if op=='impact-context':
         return dict(first=first,last=last,units=UNITS,blank=assumptions(first,last),
@@ -245,3 +239,14 @@ def review(desk,q):
     need(r['proof']==q['proof'],'conflict')
     raw=export(r,q['format'])
     return dict(data=b64encode(raw).decode(),sha256=digest(raw))
+
+
+def rebuild_site(desk,q):
+    info=compare(desk,dict(op='split-context',id=q['id'],revision=q['revision']))
+    need(info['basis']==q['basis'] and info['recovery']==q['recovery'],'conflict')
+    view=desk.current(q['id'],q['revision'])['current']
+    network=_run(view,info,q['network'])
+    need(q['networkProof']==network['proof'],'conflict')
+    site=site_calculation(snapshot(view)['tail'],info,network,q['site'])
+    need(q['siteProof']==site['proof'],'conflict')
+    return network,site

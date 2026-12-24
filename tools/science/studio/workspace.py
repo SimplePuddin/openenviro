@@ -8,6 +8,7 @@ from http.server import HTTPServer, BaseHTTPRequestHandler
 from io import BytesIO
 from pathlib import Path
 import secrets
+import select
 import time
 import json
 import subprocess
@@ -54,7 +55,8 @@ PREVIEW = {'SHA256SUMS', 'profile.oeprofile.json', 'review-input.json', 'profile
            *('study/' + n for n in ('SHA256SUMS', 'annual.csv', 'baseline.openenviro', 'review.html', 'sites.geojson',
               'study-results.json', 'inputs/brief.json', 'inputs/network.json', 'inputs/site.json', 'inputs/shocks.json'))}
 BLOCKED = {'SHA256SUMS', 'profile.oeprofile.json', 'review-input.json', 'profile-binding.json', 'blocked.json', 'baseline.openenviro'}
-STATIC = {'/impact_ui.js': ('impact_ui.js', 'text/javascript; charset=utf-8'),
+STATIC = {'/capital_ui.js': ('capital_ui.js', 'text/javascript; charset=utf-8'),
+          '/impact_ui.js': ('impact_ui.js', 'text/javascript; charset=utf-8'),
           '/site_ui.js': ('site_ui.js', 'text/javascript; charset=utf-8'),
           '/dispatch_ui.js': ('dispatch_ui.js', 'text/javascript; charset=utf-8'),
           '/capacity_ui.js': ('capacity_ui.js', 'text/javascript; charset=utf-8'),
@@ -292,6 +294,11 @@ class Handler(BaseHTTPRequestHandler):
     def log_message(self,*args): pass  # no profile data or session token in logs
     def setup(self):
         super().setup(); self.connection.settimeout(30)
+    def handle(self):
+        # Keep all workspace calls serialized. A speculative loopback connection
+        # with no request must not occupy the active request's 30 second budget.
+        if select.select([self.connection], [], [], 1.0)[0]:
+            super().handle()
     def reply(self,status,raw,mime='application/json; charset=utf-8',filename=None):
         self.send_response(status);self.send_header('Content-Type',mime);self.send_header('Content-Length',str(len(raw)))
         self.send_header('Cache-Control','no-store');self.send_header('X-Content-Type-Options','nosniff');self.send_header('X-Frame-Options','DENY');self.send_header('Referrer-Policy','no-referrer')
