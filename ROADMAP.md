@@ -16,9 +16,11 @@ OpenEnviro is a research and education platform for transparent environmental en
 
 ## Current baseline and direction
 
-[PR43L](https://github.com/SimplePuddin/openenviro/commit/f17bb44748b4ab44502134b087b08c3bc6a872d69ff5266d272427858bdf7eed) is the accepted parent for PR43M. Its [CI/CD](https://github.com/SimplePuddin/openenviro/actions/runs/51418756535), [SDK Readiness](https://github.com/SimplePuddin/openenviro/actions/runs/51418756249) and [native receipt](https://github.com/SimplePuddin/openenviro/blob/validation/receipts/f17bb44748b4ab44502134b087b08c3bc6a872d69ff5266d272427858bdf7eed.json) cover the same revision. Retain [private briefs](docs/development/PR43H_BRIEF.md), [fixed decisions](docs/development/PR43G_REGRET.md), [start years](docs/development/PR43F_TIMING.md), [contract periods](docs/development/PR43E_TERM.md), [reservation pricing](docs/development/PR43D_RESERVATION.md), [capacity review](docs/development/PR43C_NEEDS.md), [price and distance sensitivity](docs/development/PR43B_RANGES.md) and [download checks](docs/development/windows-browser-downloads.md).
+[PR43M](https://github.com/SimplePuddin/openenviro/commit/c55c44359877c4ef820cd42412fbe0afe200de18b7a2cfe3a9f68974906b2f41) is the accepted parent for PR43N. Its [CI/CD](https://github.com/SimplePuddin/openenviro/actions/runs/51441973632), [SDK Readiness](https://github.com/SimplePuddin/openenviro/actions/runs/51441973414) and [native receipt](https://github.com/SimplePuddin/openenviro/blob/validation/receipts/c55c44359877c4ef820cd42412fbe0afe200de18b7a2cfe3a9f68974906b2f41.json) cover the same revision. Retain [private briefs](docs/development/PR43H_BRIEF.md), [fixed decisions](docs/development/PR43G_REGRET.md), [start years](docs/development/PR43F_TIMING.md), [contract periods](docs/development/PR43E_TERM.md), [reservation pricing](docs/development/PR43D_RESERVATION.md), [capacity review](docs/development/PR43C_NEEDS.md), [price and distance sensitivity](docs/development/PR43B_RANGES.md) and [download checks](docs/development/windows-browser-downloads.md).
 
-**PR43M candidate, delivery 6 of 12.** [Follow the landfill](docs/development/PR43M_LANDFILL.md) through cell filling, cover, monthly drainage, leachate treatment, methane and aftercare. Preserve the reviewed network and earlier archives.
+**PR43N candidate, delivery 7 of 12.** [Trace life cycle impacts](docs/development/PR43N_INVENTORY.md). Reconcile the process ledger, expose exclusions and withhold affected totals when coefficients are missing. Keep the original municipal project and dated inventory separate.
+
+**PR43M.** [Follow the landfill](docs/development/PR43M_LANDFILL.md) through cell filling, cover, monthly drainage, leachate treatment, methane and aftercare. Preserve the reviewed network and earlier archives.
 
 **PR43L.** [Run a connected city](docs/development/PR43L_NETWORK.md) through shared limits and reconcile treatment, energy, inventory and unresolved destinations.
 
@@ -28,7 +30,7 @@ OpenEnviro is a research and education platform for transparent environmental en
 
 **PR43I.** [Check a saved annual ledger](docs/development/PR43I_LEDGER.md) against the approved study. Review the first annual difference and optionally check the printed digest. Input recovery remains separate.
 
-**After acceptance, delivery 7.** Reconcile life cycle inventories and impacts for a declared functional unit. Make boundaries, factors, missing data and credits explicit. Retain the [APEX V2 register](docs/development/APEX_V2.md) and [twelve-delivery budget](docs/development/DELIVERY_12.md).
+**After acceptance, delivery 8.** Pair dispatch with dated investment costs, risk and competing objectives. Check small exact solutions and explain infeasibility. Retain the [APEX V2 register](docs/development/APEX_V2.md) and [twelve-delivery budget](docs/development/DELIVERY_12.md).
 
 ## Development history
 

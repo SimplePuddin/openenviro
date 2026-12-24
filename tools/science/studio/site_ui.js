@@ -1,3 +1,4 @@
+import {impactPanel} from './impact_ui.js'
 // From a reviewed network into a read-only landfill study.
 export function sitePanel({root,ui,box,row,h,p,small,pair,btn,title,t,n,apiDesk,message,section,bar,reload,ref}){
   let ctx,draft,report,consent=false,epoch=0,index=0,month=0
@@ -38,7 +39,9 @@ export function sitePanel({root,ui,box,row,h,p,small,pair,btn,title,t,n,apiDesk,
   const grid=(...a)=>ui('div','net-grid',...a)
   const stepNames={annual:'Annual|Yıllık|Jährlich',monthly:'Monthly|Aylık|Monatlich'}
   const modes={'FOD-R10/1':'FOD-R10/1 · 0.1–1.0','FOD-L10/1':'FOD-L10/1 · 0.0–0.9'}
-  const reset=()=>{epoch++;ctx=draft=report=null;index=month=0;consent=false}
+  const impact=impactPanel({root,ui,box,row,h,p,small,pair,btn,title,t,n,apiDesk,message,reload,
+    ref:()=>({...ref(),site:report.settings,siteProof:report.proof})})
+  const reset=()=>{impact.leave();epoch++;ctx=draft=report=null;index=month=0;consent=false}
   async function start(){
     reset()
     const e=epoch,data=await apiDesk({op:'site-context',...ref()})
@@ -46,6 +49,7 @@ export function sitePanel({root,ui,box,row,h,p,small,pair,btn,title,t,n,apiDesk,
     ctx=data;draft=structuredClone(data.defaults);reload()
   }
   function error(code,k,why){
+    if(impact.opened())return impact.error(code,k,why)
     const reasons={
       siteInput:'Check value, range, units and dates. Use up to six decimals. Check loads on empty outlets.|Değeri, birimi ve tarihleri denetle. En çok altı ondalık kullan. Boş çıkışlara kirletici yükü atanamaz.|Wert, Einheit und Daten prüfen. Höchstens sechs Nachkommastellen. Keine Lasten in leeren Ausläufen.',
       siteFile:'Check the file and use the same project and network inputs.|Dosyayı kontrol et. Aynı proje ve tesis girdilerini kullan.|Datei prüfen. Dasselbe Projekt und dieselben Anlagendaten verwenden.',
@@ -229,12 +233,13 @@ export function sitePanel({root,ui,box,row,h,p,small,pair,btn,title,t,n,apiDesk,
     })
   }
   function render(name,revision){
+    if(impact.opened())return impact.render(name,revision)
     const tools=row(btn('site-back',t('Back to facilities|Tesislere dön|Zurück zu Anlagen'),()=>{reset();reload()}))
     root.append(el('div',name+' · r'+revision+' · '+ctx.first+'–'+ctx.last,'desk-step'),
       title(t('Landfill, water and gas|Depolama, su ve gaz|Deponie, Wasser und Gas')),
       p(t('Synthetic study. No change to the project or existing network.|Sentetik inceleme. Proje ve tesis ağı değişmez.|Synthetische Studie. Projekt und Verbund bleiben unverändert.')),tools)
     if(!report){form();return}
-    tools.append(btn('site-edit',t('Change inputs|Girdileri değiştir|Eingaben ändern'),()=>{
+    tools.append(btn('impact',t('Life cycle and impacts|Yaşam döngüsü ve etkiler|Lebenszyklus und Wirkungen'),impact.start,''),btn('site-edit',t('Change inputs|Girdileri değiştir|Eingaben ändern'),()=>{
       consent=false;report=null;reload()
     }),download('csv','Annual · CSV|Yıllık · CSV|Jährlich · CSV'),download('json','Inputs · JSON|Girdiler · JSON|Eingaben · JSON'))
     if(report.months.length)tools.append(download('months','Months · CSV|Aylar · CSV|Monate · CSV'))

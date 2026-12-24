@@ -8,6 +8,8 @@ PR13 adds the explicitly identified [E02 conceptual serial MRF model](mrf-materi
 
 PR33A adds a candidate [project-bound connected material network](connected-material-network.md), composing accepted routing and serial MRF engines without chemical transformations, annualization or archive mutation.
 
+PR43N adds the [oe-life-cycle/1 model record](../development/PR43N_INVENTORY.md) for the reviewed city inventory, regional coefficients and conditional climate contributions.
+
 ## Evidence vocabulary
 
 - **Regression:** code matches recorded software expectations.

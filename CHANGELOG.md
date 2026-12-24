@@ -2,7 +2,12 @@
 
 ## Unreleased
 
-### PR43M source candidate
+### PR43N source candidate
+
+- [Trace life cycle flows and climate contributions](docs/development/PR43N_INVENTORY.md) from a verified city, network and landfill. Change the functional unit, boundary and credit rule without editing the project.
+- Review missing factors, compare fixed and dated electricity, export the ledger and recalculate from inputs. All examples are synthetic.
+
+### PR43M accepted source
 
 - [Trace landfill operations and aftercare](docs/development/PR43M_LANDFILL.md) from the reviewed facility network. Locate closure, capacity shortfalls, treatment bypass and peak methane.
 - Inspect annual or monthly water, pollutant loads and shared energy. Replay the site inputs and export annual and monthly balances. Previous city files and methods are unchanged.

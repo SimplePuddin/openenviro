@@ -139,6 +139,9 @@ class CityDesk:
         if op == 'investment':
             from investment_service import evaluate
             return evaluate(self, q)
+        if op in ('impact-context','impact-run','impact-export','impact-restore'):
+            from life_cycle import review as impact_review
+            return impact_review(self,q)
         if op in ('site-context', 'site-run', 'site-export', 'site-replay'):
             from landfill_link import analyze
             return analyze(self,q)
