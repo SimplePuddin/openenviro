@@ -6,9 +6,9 @@ export function ledgerPanel(study, request, ui, title, money) {
   const heading = tag('title',el('h4','',t('Check a saved ledger','Kayıtlı dökümü doğrula','Gespeicherte Jahreswerte prüfen')))
   panel.setAttribute('aria-labelledby',heading.id)
   const help = tag('help',el('p','',t(
-    'Use the original JSON from this study and offer. The local check recalculates the saved plan without changing your inputs.',
-    'Bu çalışma ve teklife ait özgün JSON dosyasını seç. Yerel kontrol, girdileri değiştirmeden kayıtlı planı yeniden hesaplar.',
-    'Original-JSON zu dieser Studie und diesem Angebot wählen. Die lokale Prüfung berechnet den gespeicherten Plan neu. Alle Eingaben bleiben erhalten.')))
+    'Choose the original JSON for this offer. The local check uses the copy read at selection. After edits, clear and select it again. Your inputs stay unchanged.',
+    'Bu teklife ait özgün JSON dosyasını seç. Yerel kontrol, seçim anında okunan kopyayı kullanır. Dosyayı düzenlediysen kaldırıp yeniden seç. Girdilerin değişmez.',
+    'Original-JSON zum Angebot wählen. Die lokale Prüfung nutzt die beim Auswählen gelesene Kopie. Nach Änderungen entfernen und erneut wählen. Eingaben bleiben erhalten.')))
   const file = tag('file',el('input'))
   file.type='file'
   file.accept='.json,application/json'
@@ -109,7 +109,9 @@ export function ledgerPanel(study, request, ui, title, money) {
       'Beide Prüfungen verwenden dieselbe Studie. Anzeigewerte sind gerundet. Projekt, Angebot und Rangfolge bleiben unverändert.')))
     compare.replaceChildren(describe('A',anchor),block)
   }
-  let ticket=0
+  // A digest edit invalidates the result, not the selected bytes. A new file
+  // invalidates both, even if an earlier read or calculation finishes later.
+  let ticket=0,selection=null
   function reset() {
     ticket++
     compare.replaceChildren()
@@ -119,12 +121,57 @@ export function ledgerPanel(study, request, ui, title, money) {
     output.replaceChildren()
     status.textContent=''
     delete status.dataset.state
+    delete status.dataset.phase
+    delete status.dataset.error
+    delete file.dataset.sha256
+    delete file.dataset.bytes
     file.removeAttribute('aria-invalid')
     stamp.removeAttribute('aria-invalid')
-    run.disabled=!file.files.length
-    clear.disabled=!anchor&&run.disabled&&!stamp.value
+    if(selection?.item!==file.files[0])selection=null
+    run.disabled=!selection?.bytes
+    clear.disabled=!anchor&&!file.files.length&&!stamp.value
+    if(selection?.bytes){
+      file.dataset.sha256=selection.sha
+      file.dataset.bytes=String(selection.bytes.length)
+    }else if(selection?.failure){
+      const {phase,error}=selection.failure
+      status.dataset.phase=phase
+      status.dataset.error=error
+      refuse('invalid',phase==='size'?invalid:t(
+        'The file could not be read. Clear it and select the saved JSON again.',
+        'Dosya okunamadı. Dosyayı kaldırıp kayıtlı JSON dosyasını yeniden seç.',
+        'Datei nicht lesbar. Entfernen und die gespeicherte JSON-Datei erneut wählen.'))
+    }else if(selection){
+      status.textContent=t('Reading file…','Dosya okunuyor…','Datei wird gelesen…')
+    }
   }
-  file.addEventListener('change',reset)
+  const errorKind=e=>['NotReadableError','NotFoundError','SecurityError','AbortError',
+    'TypeError','SyntaxError'].includes(e?.name)?e.name:'Error'
+  file.addEventListener('change',async()=>{
+    const item=file.files[0]
+    const pending=selection=item?{item}:null
+    reset()
+    if(!pending||!panel.isConnected)return
+    const live=()=>panel.isConnected&&selection===pending&&file.files[0]===item
+    let phase='size'
+    try{
+      if(!item.size||item.size>1048576)throw Error('size')
+      // Read this File exactly once. No parsing, normalization or host request here.
+      phase='file-read'
+      const bytes=new Uint8Array(await item.arrayBuffer())
+      if(!live())return
+      if(bytes.length!==item.size)throw Error('length')
+      phase='file-digest'
+      const digest=await crypto.subtle.digest('SHA-256',bytes)
+      if(!live())return
+      pending.sha=Array.from(new Uint8Array(digest),x=>x.toString(16).padStart(2,'0')).join('')
+      pending.bytes=bytes
+    }catch(error){
+      if(!live())return
+      pending.failure={phase,error:errorKind(error)}
+    }
+    reset()
+  })
   stamp.addEventListener('input',reset)
   clear.addEventListener('click',()=>{
     anchor=null
@@ -143,31 +190,28 @@ export function ledgerPanel(study, request, ui, title, money) {
     field.setAttribute('aria-invalid','true')
   }
   run.addEventListener('click',async()=>{
-    const item=file.files[0]
-    if(!item||run.disabled||!panel.isConnected)return
+    const selected=selection
+    if(!selected?.bytes||file.files[0]!==selected.item||run.disabled||!panel.isConnected)return
+    const {item,bytes,sha}=selected
     reset()
     const token=ticket
     const printed=stamp.value.trim().toLowerCase()
     const live=()=>panel.isConnected&&token===ticket&&file.files[0]===item
-    if(!item.size||item.size>1048576) return refuse('invalid',invalid)
     if(printed&&!/^[a-f0-9]{64}$/.test(printed))return refuse('digest',t(
       'Enter 64 hexadecimal characters or leave this field blank.',
       '64 onaltılık karakter gir veya bu alanı boş bırak.',
       '64 Hexadezimalzeichen eingeben oder das Feld leer lassen.'),stamp)
     run.disabled=true
     status.textContent=t('Checking both prices…','İki fiyat da kontrol ediliyor…','Beide Preise werden geprüft…')
+    let phase='encode'
     try {
-      // Preserve original UTF-8 bytes, duplicate keys and numeric spelling.
-      const bytes=new Uint8Array(await item.arrayBuffer())
-      if(!live())return
-      const digest=await crypto.subtle.digest('SHA-256',bytes)
-      const sha=Array.from(new Uint8Array(digest),x=>x.toString(16).padStart(2,'0')).join('')
-      if(!live())return
       let binary=''
       for(let i=0;i<bytes.length;i+=16384)binary+=String.fromCharCode(...bytes.subarray(i,i+16384))
+      phase='request'
       const r=await request({op:'outlet-check',inputs:study.inputs,term:study.term,
         record:btoa(binary),printed,confirm:true})
       if(!live())return
+      phase='response'
       if(r.schema!=='oe-outlet-check/1'||r.sha256!==sha||r.projectWritten!==false||
           r.externalAcceptance!=='NOT_ASSERTED')throw Error('scope')
       if(r.status==='MISMATCH'){
@@ -184,6 +228,7 @@ export function ledgerPanel(study, request, ui, title, money) {
         if(!Object.hasOwn(messages,r.reason))throw Error('reason')
         return refuse(r.reason,messages[r.reason],r.reason==='printed'?stamp:file)
       }
+      phase='plan'
       const p=study.rows.find(v=>v.contract===r.choice.contract&&v.share===r.choice.share&&v.tariff===r.choice.tariff)
       const start=r.choice.start
       if(r.status!=='MATCH'||!p||r.printed!==!!printed||(printed&&printed!==sha)||
@@ -191,6 +236,7 @@ export function ledgerPanel(study, request, ui, title, money) {
          r.winners!==study.rows.filter(v=>v.winner).length||r.firstYear!==study.firstYear||
          r.endYear!==study.endYear||r.years!==study.endYear-study.firstYear+1||
          r.covered!==(p.contract==='full'?r.years:p.contract==='current'?0:study.length))throw Error('check')
+      phase='render'
       const text=printed?t('Ledger and printed digest match','Döküm doğrulandı ve basılı SHA-256 değeri eşleşti','Jahreswerte und gedruckte Prüfsumme stimmen überein'):
         t('Ledger matches the calculation','Döküm yeniden hesaplanan değerlerle eşleşti','Jahreswerte stimmen mit der Berechnung überein')
       output.append(el('strong','',title({...p,starts:start===null?[]:[start]})),
@@ -202,13 +248,18 @@ export function ledgerPanel(study, request, ui, title, money) {
         el('small','',t('This checks consistency only. The source and the offer remain unverified.',
           'Kontrol yalnızca hesap tutarlılığını gösterir. Kaynak ve teklif ayrıca doğrulanmalıdır.',
           'Nur die Rechenwerte wurden geprüft. Quelle und Angebot sind gesondert zu prüfen.')))
+      phase='ledger'
       const doc=JSON.parse(new TextDecoder('utf-8',{fatal:true}).decode(bytes))
       if(!same(doc.choice,r.choice)||!same(doc.selected.cost,r.cost))throw Error('ledger')
       comparison({doc,sha,label:title({...p,starts:start===null?[]:[start]})})
       status.dataset.state='match'
       status.textContent=text
-    }catch{
-      if(live())refuse('invalid',invalid)
+    }catch(error){
+      if(live()){
+        status.dataset.phase=phase
+        status.dataset.error=errorKind(error)
+        refuse('invalid',invalid)
+      }
     }finally{
       if(live())run.disabled=false
     }

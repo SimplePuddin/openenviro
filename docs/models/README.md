@@ -12,6 +12,8 @@ PR43N adds the [oe-life-cycle/1 model record](../development/PR43N_INVENTORY.md)
 
 PR43O adds the [oe-residual-investment/1 model record](../development/PR43O_DISPATCH.md) for common residuals, dated investment, competing objectives and fixed dispatch policies.
 
+PR43P adds the [oe-regional-haul/1 model record](../development/PR43P_REGIONAL.md) for offline regional profiles, siting exclusions, directed return trips and separate fleet requirements.
+
 ## Evidence vocabulary
 
 - **Regression:** code matches recorded software expectations.

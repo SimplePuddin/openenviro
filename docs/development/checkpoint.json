@@ -1,14 +1,14 @@
 {
   "schemaVersion": 1,
   "acceptedBaseline": {
-    "commit": "17b6f5bb33931af6f83ba0a52114baea43f048451b51ba2507b52bff6f70c5f7",
-    "tree": "8e0e2d02d03c94af4075fef45fa0c8667ffb825a8b14a9f235b264fbb722f958",
-    "sourceCount": 1444,
+    "commit": "56556d8bc2dc7798fb14afc142b2e60c9a1b1fe57574e3fe91eae391e52150aa",
+    "tree": "3bc6f98d66bf3b9d8285e8ccb3406978c38e08ae63d48f1e091887e673c19aa4",
+    "sourceCount": 1451,
     "nativeStatus": "DEPLOYED_VERIFIED",
-    "sourceZipSha256": "061fc8b86ba400095e4146ab4d9e9ba090cccd3a02d374f56505ac2c40c34f5e",
+    "sourceZipSha256": "81f00f75b2161cf0f4e287125a1853993ae576e0be0746a45e2088ef3200e74d",
     "ciRuns": {
-      "web": 51493249639,
-      "sdk": 51493249652
+      "web": 51587226010,
+      "sdk": 51587225913
     },
     "typescriptTests": 4033,
     "pythonTests": 448,
@@ -16,18 +16,19 @@
     "connectTools": 27,
     "shell": "f85ea79a4619a8fa4b3eaf54caed48a4",
     "sourceZipScope": "CI_DEVELOPMENT_HANDOFF",
-    "sourceArtifactId": 17730217274,
+    "sourceArtifactId": 17768087782,
     "nativeReceiptPublished": true
   },
   "increment": {
-    "name": "PR43O / OE-430 joint residual dispatch and investment",
+    "name": "PR43P / OE-440 regional profiles, siting and fleet",
     "status": "CANDIDATE_UNTIL_EXACT_COMMIT_EVIDENCE",
     "scope": [
-      "Enumerate dated service capacity and dispatch shares for common residuals rejected at the linked site.",
-      "Compare real discounted cost, maximum regret and additional emissions. Explain service, budget and climate gaps. Check frozen decisions against a third quote.",
-      "Delivery 8 of 12. PR43H through PR43N are accepted. Retain this slot through repairs."
+      "Check local profile units, source, geographic coverage, rights and dates against the selected residual plan.",
+      "Screen exclusions and compare directed road closures. Reconcile loads, shifts, vehicle counts, fuel, costs and emissions offline.",
+      "FIX1 binds the original ledger selection to the explicit local calculation. Reject changed disk evidence and discard late reads.",
+      "Delivery 9 of 12. PR43H through PR43O are accepted. Retain this slot through repairs."
     ],
-    "next": "After exact acceptance, delivery 9 addresses regional profiles, permissions, geography, siting restrictions, routes and fleet costs. See DELIVERY_12.md."
+    "next": "After exact acceptance, delivery 10 connects geometric quantities and decisions to an accessible, traceable report. See DELIVERY_12.md."
   },
   "scientific": {
     "reference": "OPEN_REFERENCE_DISCREPANCY",

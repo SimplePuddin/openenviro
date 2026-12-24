@@ -1,3 +1,4 @@
+import {regionalPanel} from './regional_ui.js'
 // Read-only comparison from one explicitly reviewed climate ledger.
 export function capitalPanel({root,ui,box,row,h,p,small,pair,btn,title,t,n,apiDesk,message,reload,ref}){
   let ctx,draft,result,ok=false,epoch=0,view,year
@@ -32,7 +33,9 @@ export function capitalPanel({root,ui,box,row,h,p,small,pair,btn,title,t,n,apiDe
   const euros=x=>n(x)+' €',kg=x=>n(x)+' kg CO₂e',mass=x=>n(x)+' t'
   const grid=(...kids)=>ui('div','net-grid',...kids)
   const card=(caption,value)=>ui('div','lc-card',small(caption),el('strong',value))
-  const leave=()=>{ctx=draft=result=null;ok=false;epoch++}
+  const regional=regionalPanel({root,ui,box,row,h,p,small,pair,btn,title,t,n,apiDesk,message,reload,
+    ref:()=>({...ref(),capital:result.settings,capitalProof:result.proof})})
+  const leave=()=>{regional.leave();ctx=draft=result=null;ok=false;epoch++}
   async function start(){
     leave()
     const token=epoch,v=await apiDesk({op:'capital-context',...ref()})
@@ -40,6 +43,7 @@ export function capitalPanel({root,ui,box,row,h,p,small,pair,btn,title,t,n,apiDe
     ctx=v;draft=structuredClone(v.blank);reload()
   }
   function error(code,k,why){
+    if(regional.opened())return regional.error(code,k,why)
     const f=$('ci-'+k)
     if(f){f.setAttribute('aria-invalid','true');f.focus()}
     const msg={
@@ -198,6 +202,7 @@ export function capitalPanel({root,ui,box,row,h,p,small,pair,btn,title,t,n,apiDe
     if(front.length)root.append(chart)
   }
   function render(name,revision){
+    if(regional.opened())return regional.render(name,revision)
     root.append(el('div',name+' · r'+revision+' · '+ctx.first+'–'+ctx.last,'desk-step'),title(txt('choice')),
       p(t('Synthetic city. Only the common residual rejected at the site enters this comparison. Other streams stay open. The project is unchanged.|Sentetik şehir. Yalnız sahanın alamadığı ortak kalıntı karşılaştırılır. Diğer açık akışlar ayrı kalır. Proje değişmez.|Modellstadt. Nur der abgewiesene gemeinsame Reststrom zählt. Andere offene Ströme bleiben getrennt. Projekt unverändert.')))
     const tools=row(btn('ci-back',t('Back to impacts|Etkilere dön|Zurück zu Wirkungen'),()=>{leave();reload()}))
@@ -209,6 +214,7 @@ export function capitalPanel({root,ui,box,row,h,p,small,pair,btn,title,t,n,apiDe
     }
     tools.append(btn('ci-edit',t('Change terms|Koşulları değiştir|Bedingungen ändern'),()=>{ok=false;result=null;reload()}),
       save('csv','Annual plans · CSV|Yıllık planlar · CSV|Jahrespläne · CSV'),save('json','Inputs · JSON|Girdiler · JSON|Eingaben · JSON'))
+    if(result.selected)tools.append(btn('regional',t('Sites and fleet|Sahalar ve filo|Standorte und Fuhrpark'),regional.start,''))
     results()
   }
   return {start,leave,opened:()=>!!ctx,render,error}

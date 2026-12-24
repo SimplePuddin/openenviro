@@ -2,7 +2,13 @@
 
 ## Unreleased
 
-### PR43O source candidate
+### PR43P source candidate
+
+- Keep the selected annual ledger in memory until cleared or replaced. The check uses the selected bytes even if file metadata changes before the explicit action. See the [Windows browser incident](docs/development/windows-browser-downloads.md).
+
+- [Screen sites and compare fleet requirements](docs/development/PR43P_REGIONAL.md) on a selected residual dispatch. Inspect a local GeoJSON profile and replay the effect of a one-way closure. Review exclusions, missing layers and dated operating costs without changing the investment ledger.
+
+### PR43O accepted source
 
 - [Compare dispatch and investment together](docs/development/PR43O_DISPATCH.md). Inspect three objectives, dated capacity, annual payments, emissions, unserved tonnes and binding constraints. Reopen inputs against the same site and climate study.
 - Bound the wait for a first request on an idle Scientific Studio connection. Keep workspace operations serial.

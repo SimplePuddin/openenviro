@@ -1,6 +1,6 @@
 /** Use downloaded JSON bytes in a second, explicitly read-only control. */
 import assert from 'node:assert/strict'
-import {writeFile} from 'node:fs/promises'
+import {readFile,writeFile} from 'node:fs/promises'
 import {join} from 'node:path'
 
 export function ledgerChecks({page,press,edit,wait,ready,requests,restore,frames,files,out,
@@ -17,11 +17,24 @@ export function ledgerChecks({page,press,edit,wait,ready,requests,restore,frames
     assert.equal(await status(),undefined)
     assert.equal(await page(()=>document.querySelector('#ov-output').childElementCount),0)
   }
+  const snapshot=()=>page(()=>{
+    const {sha256,bytes}=document.querySelector('#ov-file').dataset
+    return sha256?{sha256,bytes:Number(bytes)}:null
+  })
+  const diagnostic=async(label,n)=>JSON.stringify({label,requests:requests.length-n,
+    ...await page(()=>{
+      const {state,phase,error}=document.querySelector('#ov-status').dataset
+      return {language:document.querySelector('#investment').lang,state,phase,error}
+    })})
   async function select(file,label){
     const n=requests.length
     const before=await current()
     await restore(file,label,'#ov-file',ledger.selections)
-    await wait(()=>ready('#ov-run'),'ledger selected')
+    await wait(async()=>await ready('#ov-run')||await status(),'ledger selected '+label)
+    const witness=ledger.selections.at(-1)
+    witness.snapshot=await snapshot()
+    assert.deepEqual(witness.snapshot,{bytes:file.bytes.length,sha256:hash(file.bytes)},await diagnostic(label,n))
+    assert.ok(await ready('#ov-run'))
     await frames()
     await empty()
     assert.equal(requests.length,n)
@@ -31,13 +44,19 @@ export function ledgerChecks({page,press,edit,wait,ready,requests,restore,frames
     const before=await current()
     const n=requests.length
     const {op,term,...inputs}=requests.findLast(v=>v.op==='outlet-regret')
+    const label=ledger.selections.at(-1).label
+    const unchanged=async()=>assert.ok((await readFile(file.path)).equals(file.bytes),'Ledger bytes changed on disk '+label)
+    await unchanged()
     await press('#ov-run')
     await wait(async()=>await ready('#ov-run')&&await status(),'ledger check',45000)
-    assert.equal(await status(),state,await page(()=>document.querySelector('#ov-status').innerText))
-    assert.equal(requests.length,n+1)
+    const detail=await diagnostic(label,n)
+    await unchanged()
+    assert.equal(requests.length,n+1,detail)
     const {record,...request}=requests.at(-1)
     assert.deepEqual(request,{op:'outlet-check',inputs,term,printed,confirm:true})
-    assert.equal(record,file.bytes.toString('base64'))
+    assert.ok(record===file.bytes.toString('base64'),'Ledger request bytes changed '+detail)
+    assert.equal(await status(),state,detail)
+    assert.deepEqual(await snapshot(),{bytes:file.bytes.length,sha256:hash(file.bytes)},detail)
     assert.deepEqual(await current(),before)
     const text=await page(()=>document.querySelector('#ov-output').innerText)
     if(state==='match'){
@@ -56,6 +75,7 @@ export function ledgerChecks({page,press,edit,wait,ready,requests,restore,frames
     await press('#ov-clear')
     await empty()
     assert.ok(!await ready('#ov-run'))
+    assert.equal(await snapshot(),null)
     assert.ok(await page(()=>!document.querySelector('#ov-file').files.length&&
       !document.querySelector('#ov-stamp').value&&document.activeElement.id==='ov-file'))
   }
@@ -134,6 +154,7 @@ export function ledgerChecks({page,press,edit,wait,ready,requests,restore,frames
     await check(a.json,'match')
     await press('#od-pin')
     await empty()
+    assert.equal(await snapshot(),null)
     assert.ok(!await ready('#ov-run'))
     assert.ok(await page(()=>document.activeElement.id==='ov-file'))
     if(lang==='tr'){

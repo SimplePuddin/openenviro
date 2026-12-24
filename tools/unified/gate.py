@@ -20,7 +20,7 @@ INVENTORY = json.loads(Path(__file__).with_name('gate-inventory.json').read_byte
 GROUPS = INVENTORY['groups']
 PYTHON_NAMES = INVENTORY['pythonNames']
 COUNT = 42
-LOGS = {'capital.json','capital.json.stderr','life.json','life.json.stderr','landfill.json','landfill.json.stderr','dispatch.json','dispatch.json.stderr','capacity-review.json','capacity-review.json.stderr','types.log','versions.json','optimization.json','optimization.json.stderr','milp.json','ownership.json','sdk.json','planner.json','science.json','science.json.stderr','science-example.zip','profile.json','profile.json.stderr','profile-example.zip','studio.json','studio.json.stderr',*(name+'.tap' for name in GROUPS)}
+LOGS = {'regional.json','regional.json.stderr','capital.json','capital.json.stderr','life.json','life.json.stderr','landfill.json','landfill.json.stderr','dispatch.json','dispatch.json.stderr','capacity-review.json','capacity-review.json.stderr','types.log','versions.json','optimization.json','optimization.json.stderr','milp.json','ownership.json','sdk.json','planner.json','science.json','science.json.stderr','science-example.zip','profile.json','profile.json.stderr','profile-example.zip','studio.json','studio.json.stderr',*(name+'.tap' for name in GROUPS)}
 
 
 def need(ok, message):
@@ -128,7 +128,10 @@ def inspect(out):
     from capital_gate import verify as verify_capital
     capital=verify_capital(out/'capital')
     need(json.loads(data['capital.json'])==capital,'Investment receipt differs')
-    return {'capital':capital,'life':life,'landfill':site,'network':network,'projectCapacity':proposals,'science':science,'profile':profile,'studio':studio,'scope':SCOPE,'nodeTests':count,'pythonTests':python_count,'solverCertificates':6,'solverInfeasible':1,'externalProvider':'NOT_RUN','scientificAcceptance':'NOT_ASSERTED','logSha256':{k:sha(v) for k,v in data.items()}}
+    from regional_gate import verify as verify_regional
+    regional=verify_regional(out/'regional')
+    need(json.loads(data['regional.json'])==regional,'Regional haul receipt differs')
+    return {'regional':regional,'capital':capital,'life':life,'landfill':site,'network':network,'projectCapacity':proposals,'science':science,'profile':profile,'studio':studio,'scope':SCOPE,'nodeTests':count,'pythonTests':python_count,'solverCertificates':6,'solverInfeasible':1,'externalProvider':'NOT_RUN','scientificAcceptance':'NOT_ASSERTED','logSha256':{k:sha(v) for k,v in data.items()}}
 
 
 def verify(out):
@@ -190,6 +193,7 @@ def run(out,bootstrap,retain=None):
         step('capacity-review.json',[py,'-B','tools/science/studio/proposal_gate.py',out/'capacity-review'],timeout=420)
         step('landfill.json',[py,'-B','tools/science/studio/landfill_gate.py',out/'landfill'],timeout=420)
         step('capital.json',[py,'-B','tools/science/studio/capital_gate.py',out/'capital'],timeout=420)
+        step('regional.json',[py,'-B','tools/science/studio/regional_gate.py',out/'regional'],timeout=420)
         step('life.json',[py,'-B','tools/science/studio/life_gate.py',out/'life'],timeout=420)
         step('dispatch.json',[py,'-B','tools/science/studio/dispatch_gate.py',out/'dispatch'],timeout=420)
         step('studio.json',[py,'-B','tools/science/studio/studio_gate.py','--out',out/'scientific-studio'],timeout=420)
