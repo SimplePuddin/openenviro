@@ -50,6 +50,18 @@ Statuses apply to the capability in each row. A passed software check establishe
 
 The sequence sets priorities, without fixing release counts. Keep interface design, assistive access, reproducibility and independent checks in each increment. PR42W leaves the wider comparison, education, assistant, data and external release work below in scope.
 
+## Delivery planning
+
+Use the [item comparison in Turkish](APEX_V2_TR.md) for acceptance examples and the [large delivery rule](../../AGENTS.md#large-deliveries) for packaging. Delivery groups map to the original packages below. For example, group 01 covers P03 and group 08 covers P02. Keep the original IDs and evidence requirements.
+
+| Original package | Additional scope to track | Acceptance detail |
+| --- | --- | --- |
+| P03 | Compare bale purity and contamination with buyer specifications and route rejected product. | [01.05](APEX_V2_TR.md#grup-01) |
+| P05 | Save, reload and balance user-defined processes with conditional outlets. | [03.08](APEX_V2_TR.md#grup-03) |
+| P07 | Generate separate scenario drafts and suggest feasible facility combinations using actual solver results. Explain exclusions and require approval. | [06.04 and 06.06](APEX_V2_TR.md#grup-06) |
+| P02 | Show the direction, quantity, period and endpoints of each flow. Support drag-and-drop and equivalent keyboard editing with validation and undo. | [08.05 and 08.06](APEX_V2_TR.md#grup-08) |
+| P09 | Produce feasibility and academic reports from one study. Match shared figures across both templates. | [09.08](APEX_V2_TR.md#grup-09) |
+
 ## Original work packages
 
 Each numbered group keeps its original identity even when several increments contribute to it. The links identify code or an existing reproducible procedure. Paths under [core](../../packages/core/src), [Studio](../../tools/science/studio) and [annual study](../../tools/science/study) are relative to those directories.

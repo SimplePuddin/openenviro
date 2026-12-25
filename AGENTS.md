@@ -39,6 +39,12 @@ The project is public and the official application is free to use. Follow [the i
 
 - Keep the [deployment verification contract](docs/development/deployment-verification.md) synchronized with the actual production wire format. Exercise the real decoder on each built distribution in static preflight; require complete local/live byte equality and strictly parsed raw native browser evidence. Normalize Windows CRLF without loosening result acceptance.
 
+## Large deliveries
+
+Default to the largest coherent, reviewable delivery that lets a user finish a task. Start with the [12 delivery groups and item checks](docs/development/APEX_V2_TR.md) and the [capability register](docs/development/APEX_V2.md). Map the selected items to existing work IDs and accepted evidence. Group compatible engine, editor, accessible UI, export, replay, documentation and test changes in one release candidate. Include usability work from the first relevant change. Aim for one ZIP and one Windows CMD invocation per delivery. Group numbers impose no release order or installation count.
+
+Keep architecture, model and interface changes independently reviewable, testable and reversible. Split when a dependency, external decision, validation or rollback risk requires it. Record why, which items remain and the next observable acceptance step in the handoff. Use focused checks during development, then run every required gate on the exact candidate before promotion. Report the user task gained, evidence, unresolved limits and next work. Preserve the existing budgets, scientific review and release approvals.
+
 ## Throughput without weaker acceptance
 
 Use the [verification throughput contract](docs/development/verification-throughput.md). Group tightly coupled user-facing work (engine, editor, export, replay and tests) in a single candidate whenever its failure boundaries are diagnosable. Do not create separate commits merely to inflate counts. Keep the acceptance transaction isolated and exact: bounded native/hosted overlap, source/installed protocol checks with a resource-aware serial fallback, lockfile-keyed dependency downloads only, one fresh native production build with a second independent CI build and exact live byte comparison. No cached test results.

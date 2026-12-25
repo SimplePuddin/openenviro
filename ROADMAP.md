@@ -2,6 +2,8 @@
 
 OpenEnviro is a research and education platform for transparent environmental engineering screening. The roadmap prioritizes a usable, reproducible product rather than the number of commits or tests. The [checkpoint](docs/development/checkpoint.json) records the accepted baseline and next increment; the [technical backlog](docs/development/technical-backlog.md) preserves original work-item identities and details. Historical items are not necessarily still open in their entirety.
 
+[12 delivery groups and 98 item checks (Türkçe)](docs/development/APEX_V2_TR.md) map the requested user tasks to the [original APEX V2 packages](docs/development/APEX_V2.md#original-work-packages). The [scope additions](docs/development/APEX_V2_TR.md#ek-kapsam) identify new and extended goals. Follow the [large delivery rule](AGENTS.md#large-deliveries) across groups. Combine compatible work into one reviewed delivery with one ZIP and one Windows CMD command where possible. Keep scientific methods, interfaces and architecture individually testable.
+
 | Track | Scope and next work | Acceptance |
 | --- | --- | --- |
 | Development continuity | Durable handoff, concise release evidence, automatic private backups, reproducible source retrieval | Exact-commit source and evidence, tested rollback and restart |
