@@ -2,7 +2,11 @@
 
 ## Unreleased
 
-### PR43P source candidate
+### PR43Q source candidate
+
+- [Review the landfill geometry and selected investment](docs/development/PR43Q_REPORT.md) in one private report. Inspect the same year in the section, annual tables and trends. Reopen a downloaded report against its original calculation. Export an annual CSV and a metric DXF.
+
+### PR43P FIX1 accepted source
 
 - Keep the selected annual ledger in memory until cleared or replaced. The check uses the selected bytes even if file metadata changes before the explicit action. See the [Windows browser incident](docs/development/windows-browser-downloads.md).
 

@@ -1,6 +1,6 @@
 {
   "schemaVersion": 1,
-  "reviewScope": "PR43P_CANDIDATE_SOURCE",
+  "reviewScope": "PR43Q_CANDIDATE_SOURCE",
   "items": [
     {
       "id": "OE-100",
@@ -296,15 +296,25 @@
     },
     {
       "id": "OE-440",
-      "status": "CANDIDATE",
+      "status": "DEPLOYED_VERIFIED",
       "dependsOn": [
         "OE-430"
       ],
-      "scope": "PR43P. Screen regional profiles, siting exclusions, directed roads and fleet requirements against the selected dispatch. See PR43P_REGIONAL.md and DELIVERY_12.md.",
+      "scope": "PR43P FIX1 deployed. Screen regional profiles, siting exclusions, directed roads and fleet requirements against the selected dispatch. See PR43P_REGIONAL.md and DELIVERY_12.md.",
       "findings": [
         "The first candidate stopped before publication in the localized ledger check. FIX1 requires proof of the selected bytes for each replay."
       ],
       "acceptance": "Preserve prior gates. Require 24 scenarios, 136 refusals, 16 path checks, seven keyboard tasks, 24 layouts, seven downloads and 180 annual records per CSV. Check both exact branches and their workflows, live bytes, native receipt, local synchronization and private backup."
+    },
+    {
+      "id": "OE-450",
+      "status": "CANDIDATE",
+      "dependsOn": [
+        "OE-440"
+      ],
+      "scope": "PR43Q. Connect cell dimensions and terrain to the selected investment and fleet in a dated, accessible report. See PR43Q_REPORT.md and DELIVERY_12.md.",
+      "findings": [],
+      "acceptance": "Preserve prior gates. Require 18 scenarios, 75 refusals, ten browser tasks, 36 layouts, three offline print samples, eight downloads, metric CAD and 30 annual rows. Reproduce the original HTML bytes. Check both exact branches and their workflows, live bytes, native receipt, local synchronization and private backup."
     }
   ]
 }

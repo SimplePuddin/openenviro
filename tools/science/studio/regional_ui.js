@@ -1,4 +1,5 @@
 // Local review from one selected investment schedule. Never persists coordinates.
+import {folioPanel} from './folio_ui.js'
 export function regionalPanel({root,ui,box,row,h,p,small,pair,btn,title,t,n,apiDesk,message,reload,ref}){
   let ctx,draft,result,year,focus,mode,ok=false,epoch=0
   const names={
@@ -24,7 +25,9 @@ export function regionalPanel({root,ui,box,row,h,p,small,pair,btn,title,t,n,apiD
   const grid=(...kids)=>ui('div','net-grid',...kids)
   const card=(caption,value,...other)=>ui('div','lc-card',small(caption),el('strong',value),...other)
   const eur=x=>n(x)+' €',kg=x=>n(x)+' kg CO₂e',mass=x=>n(x)+' t',km=x=>n(x)+' km'
-  const leave=()=>{epoch++;ctx=draft=result=null;ok=false}
+  const folio=folioPanel({root,ui,box,row,h,p,small,pair,btn,title,t,n,apiDesk,message,reload,
+    ref:()=>({...ref(),regional:result.settings,regionalProof:result.proof})})
+  const leave=()=>{folio.leave();epoch++;ctx=draft=result=null;ok=false}
   async function start(){
     leave()
     const token=epoch,v=await apiDesk({op:'regional-context',...ref()})
@@ -32,6 +35,7 @@ export function regionalPanel({root,ui,box,row,h,p,small,pair,btn,title,t,n,apiD
     ctx=v;reload()
   }
   function error(code,k,why){
+    if(folio.opened())return folio.error(code,k,why)
     const field=$('rg-'+k)
     if(field){field.setAttribute('aria-invalid','true');field.focus()}
     const msg={
@@ -230,12 +234,14 @@ export function regionalPanel({root,ui,box,row,h,p,small,pair,btn,title,t,n,apiD
     files()
   }
   function render(name,revision){
+    if(folio.opened())return folio.render(name,revision)
     root.append(el('div',[name,'r'+revision,ctx.plan,ctx.region,ctx.first+'–'+ctx.last].join(' · '),'desk-step'),title(text('head')),
       p(t('Teaching study. Service already covers transport. Fleet cost and emissions stay separate. This screening grants no site approval.|Eğitim çalışması. Hizmet taşımayı içerir. Filo gideri ve emisyonu ayrı tutulur. Ön eleme saha onayı vermez.|Lehrbeispiel. Transport ist im Angebot enthalten. Flottenkosten und Emissionen bleiben getrennt. Keine Standortfreigabe.')))
     const tools=row(btn('rg-back',t('Back to investment|Yatırıma dön|Zurück zur Investition'),()=>{leave();reload()}))
     root.append(tools)
     if(result){
       tools.append(btn('rg-edit',t('Edit assumptions|Varsayımları düzenle|Annahmen ändern'),()=>{ok=false;result=null;reload()}))
+      tools.append(btn('folio',t('Site and investment report|Saha ve yatırım raporu|Standort und Investition'),folio.start,''))
       results()
     }else{
       root.append(ui('div','lc-cards',card(text('local'),mass(ctx.local)),card(text('outside'),mass(ctx.outside))))

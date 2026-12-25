@@ -14,6 +14,8 @@ PR43O adds the [oe-residual-investment/1 model record](../development/PR43O_DISP
 
 PR43P adds the [oe-regional-haul/1 model record](../development/PR43P_REGIONAL.md) for offline regional profiles, siting exclusions, directed return trips and separate fleet requirements.
 
+PR43Q adds the [oe-cell-report/1 model record](../development/PR43Q_REPORT.md) for a dated terrain grid, cell quantities and selected investment with independent annual and geometric checks.
+
 ## Evidence vocabulary
 
 - **Regression:** code matches recorded software expectations.

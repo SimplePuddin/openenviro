@@ -139,6 +139,9 @@ class CityDesk:
         if op == 'investment':
             from investment_service import evaluate
             return evaluate(self, q)
+        if op in ('folio-context','folio-run','folio-export','folio-check'):
+            from folio import review as folio_review
+            return folio_review(self,q)
         if op in ('regional-context','regional-run','regional-export','regional-restore'):
             from regional import review as regional_review
             return regional_review(self,q)

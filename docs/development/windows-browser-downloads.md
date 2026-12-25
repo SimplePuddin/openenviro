@@ -131,3 +131,9 @@ A controlled WebSocket run reproduced this symptom on Chromium. In a disposable 
 FIX1 reads one bounded copy on selection and keeps it in memory for this check. Selecting a file sends no request. Changing the printed digest invalidates the result. Clearing, pinning A or selecting another file releases the current selection. A late read cannot restore a discarded selection. After editing a file on disk, clear it and select it again.
 
 Repeat the metadata experiment on a disposable run after the selection digest appears. The explicit check must send the exact original bytes once. In the [browser test](../../tools/science/studio/verify_ledger.mjs), compare the detached probe, actual input digest, disk contents and outgoing bytes. A disk content change, unreadable selection, unexpected response or stale result must still fail the gate. Preserve the first diagnostic with the language, operation, phase and request count. Never retry the application or replace its input with a reserialized record.
+
+## PR43Q site report
+
+Select the original HTML in the report form. Previewing it in a separate browser tab is optional. The form captures the selected bytes before review, records their digest and requires an explicit check. Recompute against the same city, allocation, capital plan, profile and roads. The checker reads only a bounded settings record, never executes imported content and compares the complete regenerated file. Loading the verified draft clears consent and results. Replacing the selection, editing the form or leaving the panel invalidates pending work.
+
+Retain the original downloads, altered negative case, selection receipts, native completion records and three offline prints with the private evidence. Use the same download and selection checks for pipe and WebSocket. File modification times do not establish content identity.
