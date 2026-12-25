@@ -106,6 +106,9 @@ class CityDesk:
 
     def request(self, q, workspace):
         op = q.get('op')
+        if op == 'workshop':
+            from workshop import download
+            return download(q)
         if op == 'outlet-check':
             from ledger_check import check_ledger
             return check_ledger(self, q)

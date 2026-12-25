@@ -1,14 +1,14 @@
 {
   "schemaVersion": 1,
   "acceptedBaseline": {
-    "commit": "809a25de2407cda9a3649921bd3c68c00dcb1aa47cc6481adadecd0b6eb5bdc2",
-    "tree": "732969d385c1d69e4e02f2d0f813876c4f54be6a4e00b85027d756cd42bb50f8",
-    "sourceCount": 1458,
+    "commit": "065b212947aa26026e33ac3fe138a06d61eb4de10854b8388d83ba1fd254369d",
+    "tree": "ef1c7fd0df03eace3c0136d6836b94a196daf546172de89635efc852ae06562b",
+    "sourceCount": 1466,
     "nativeStatus": "DEPLOYED_VERIFIED",
-    "sourceZipSha256": "15de263d0ed38ebb885cb0348283914855e42be4aef91ae3757082a5cb8033e3",
+    "sourceZipSha256": "1fcd7895c302e7ab8a18b1d6198d4b1fd6c0cac6be26021684a13879af0f4bae",
     "ciRuns": {
-      "web": 51680349087,
-      "sdk": 51680348980
+      "web": 51730824157,
+      "sdk": 51730824158
     },
     "typescriptTests": 4033,
     "pythonTests": 448,
@@ -16,19 +16,19 @@
     "connectTools": 27,
     "shell": "f85ea79a4619a8fa4b3eaf54caed48a4",
     "sourceZipScope": "CI_DEVELOPMENT_HANDOFF",
-    "sourceArtifactId": 17806039064,
+    "sourceArtifactId": 17826957166,
     "nativeReceiptPublished": true
   },
   "increment": {
-    "name": "PR43Q / OE-450 site geometry and investment report",
+    "name": "PR43R / OE-460 offline compost workshop",
     "status": "CANDIDATE_UNTIL_EXACT_COMMIT_EVIDENCE",
     "scope": [
-      "Check dimensions and dated heights against the cell layout. Separate cut, fill, liner and cover quantities.",
-      "Reconcile the selected plan with annual site, climate and fleet data. Open and recalculate private reports in three languages.",
-      "Inspect offline A4 output, metric drawings and annual CSV. Preserve the approved city bytes.",
-      "Delivery 10 of 12. PR43H through PR43P FIX1 are accepted. Retain this slot through repairs."
+      "Trace the buyer contract, storage, cost and reserve through nine local exercises in three languages.",
+      "Check explicit proposal consent, cancellation, undo, source-bound explanations and portable learner progress.",
+      "Verify 60 year pairs independently. Keep participant outcomes and external assessment open.",
+      "Delivery 11 of 12. PR43H through PR43Q are accepted. Retain this slot through repairs."
     ],
-    "next": "After exact acceptance, delivery 11 covers lessons, accessible tasks, assistant boundaries and independent benchmarks. See DELIVERY_12.md."
+    "next": "After exact acceptance, delivery 12 rehearses a full municipal decision, migration, recovery and reproducible distribution with a scope matrix. See DELIVERY_12.md."
   },
   "scientific": {
     "reference": "OPEN_REFERENCE_DISCREPANCY",

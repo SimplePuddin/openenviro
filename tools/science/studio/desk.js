@@ -210,6 +210,19 @@ function welcome(){
   const examples=row();
   for(const [k,text] of [['rural',tr('Village','Köy','Dorf')],['small',tr('Town','Kasaba','Kleinstadt')],['medium',tr('City','Şehir','Stadt')],['large',tr('Large city','Büyükşehir','Großstadt')],['metro',tr('Metropolis','Metropol','Metropole')]])
     examples.append(btn(k,text,()=>begin(k)));
+  library.append(h(tr('Offline lessons','Çevrimdışı dersler','Offline-Lektionen')),
+    small(tr('Trace a compost contract with three sets of synthetic terms. The exercise contains no project data.',
+      'Aynı tesiste üç sentetik sözleşmeyi incele. Alıştırma proje verilerini içermez.',
+      'Drei synthetische Verträge in derselben Anlage untersuchen. Die Übung enthält keine Projektdaten.')),
+    btn('workshop',tr('Download the compost workshop · HTML','Kompost atölyesini indir · HTML','Kompostwerkstatt laden · HTML'),async()=>{
+      const {html}=await apiDesk({op:'workshop',language:lang});
+      const link=el('a');
+      link.download='OpenEnviro_Compost.html';
+      link.href=URL.createObjectURL(new Blob([html],{type:'text/html;charset=utf-8'}));
+      document.body.append(link);link.click();link.remove();
+      setTimeout(()=>URL.revokeObjectURL(link.href),60000);
+      message(tr('Open the downloaded HTML file in your browser.','İndirdiğin HTML dosyasını tarayıcıda aç.','Die HTML-Datei im Browser öffnen.'));
+    },''));
   library.append(examples,
     h(tr('From sorting to landfill','Ayırmadan depolamaya','Von der Sortierung zur Deponie')),
     small(tr('Explore 20 years of sorting, airspace and leachate in a synthetic city. Review before saving.',

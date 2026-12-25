@@ -137,3 +137,7 @@ Repeat the metadata experiment on a disposable run after the selection digest ap
 Select the original HTML in the report form. Previewing it in a separate browser tab is optional. The form captures the selected bytes before review, records their digest and requires an explicit check. Recompute against the same city, allocation, capital plan, profile and roads. The checker reads only a bounded settings record, never executes imported content and compares the complete regenerated file. Loading the verified draft clears consent and results. Replacing the selection, editing the form or leaving the panel invalidates pending work.
 
 Retain the original downloads, altered negative case, selection receipts, native completion records and three offline prints with the private evidence. Use the same download and selection checks for pipe and WebSocket. File modification times do not establish content identity.
+
+## PR43R exercise
+
+Capture the actual Studio HTML before switching the browser offline. Download progress, reopen the exercise and use the same retained JSON for detached checks and selection. The damaged file must fail. Under delayed reading, changing year invalidates the selection before the read resolves. The delay belongs only to the application input. Delaying the detached probe as well would prevent the test from ever reaching the application. Cancellation must keep prior progress. After confirmation compare all answers, their recomputed grades and the original export bytes.

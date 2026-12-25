@@ -593,11 +593,17 @@ console.log(JSON.stringify({status:'PASS',resolved,catalog:catalog()}));
         require(fixtures.get("schemaVersion") == "openenviro-connect-cases-v1" and fixtures.get("source") == "synthetic-analytic", "Unexpected direct-model fixture contract")
         cases = fixtures["cases"]
         require(19 <= len(cases) <= 64, "Expected bounded, explicit direct-model fixtures")
+        # Node 24 can abort while reclaiming WebAssembly code between successive
+        # TypeScript workers (nodejs/node#66366). Retain it only for the lifetime
+        # of each bounded parity subprocess. All other CLI and MCP invocations
+        # use their ordinary runtime, including source and installed CLI tests.
+        flags = ["--no-wasm-code-gc"] if self.report["runtime"]["node"].startswith("v24.") else []
+        self.report["parityNodeFlags"] = flags
         results = []
         for offset in range(0, len(cases), 16):
             batch = cases[offset:offset + 16]
             jobs = [{"tool": case["tool"], "args": case["args"]} for case in batch]
-            result = self.run(f"parity-typescript-{offset // 16 + 1}", [self.node, self.root / "packages/connect/src/cli.mjs", "batch", "--input", "-"], env=self.runtime_env, input_text=json.dumps(jobs), timeout=240)
+            result = self.run(f"parity-typescript-{offset // 16 + 1}", [self.node, *flags, self.root / "packages/connect/src/cli.mjs", "batch", "--input", "-"], env=self.runtime_env, input_text=json.dumps(jobs), timeout=240)
             output = json.loads(result.stdout)
             require(output.get("status") == "READY" and len(output["results"]) == len(batch), "Direct-model parity batch did not complete")
             results.extend({"id": case["id"], "tool": case["tool"], "args": case["args"], "typescript": value} for case, value in zip(batch, output["results"]))

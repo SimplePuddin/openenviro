@@ -1,6 +1,6 @@
 {
   "schemaVersion": 1,
-  "reviewScope": "PR43Q_CANDIDATE_SOURCE",
+  "reviewScope": "PR43R_CANDIDATE_SOURCE",
   "items": [
     {
       "id": "OE-100",
@@ -308,13 +308,25 @@
     },
     {
       "id": "OE-450",
-      "status": "CANDIDATE",
+      "status": "DEPLOYED_VERIFIED",
       "dependsOn": [
         "OE-440"
       ],
-      "scope": "PR43Q. Connect cell dimensions and terrain to the selected investment and fleet in a dated, accessible report. See PR43Q_REPORT.md and DELIVERY_12.md.",
-      "findings": [],
+      "scope": "PR43Q deployed. Connect cell dimensions and terrain to the selected investment and fleet in a dated, accessible report. See PR43Q_REPORT.md and DELIVERY_12.md.",
+      "findings": [
+        "Node 24 aborted in a parity worker on Linux and Windows. Both jobs passed on the same commit after a retry. PR43R scopes a runtime mitigation to the two bounded verification batches."
+      ],
       "acceptance": "Preserve prior gates. Require 18 scenarios, 75 refusals, ten browser tasks, 36 layouts, three offline print samples, eight downloads, metric CAD and 30 annual rows. Reproduce the original HTML bytes. Check both exact branches and their workflows, live bytes, native receipt, local synchronization and private backup."
+    },
+    {
+      "id": "OE-460",
+      "status": "CANDIDATE",
+      "dependsOn": [
+        "OE-450"
+      ],
+      "scope": "PR43R. Rehearse the compost decision offline in three languages. See PR43R_WORKSHOP.md and DELIVERY_12.md.",
+      "findings": [],
+      "acceptance": "Preserve prior gates. Require 60 annual pairs, nine exercises, 12 browser tasks, 48 layouts, 20 rejected progress inputs and three original downloads. Recalculate the restored answers. Verify both branch checks, Pages, native receipt, sync and backup. No participant results inferred."
     }
   ]
 }

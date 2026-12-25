@@ -2,7 +2,12 @@
 
 ## Unreleased
 
-### PR43Q source candidate
+### PR43R source candidate
+
+- [Download an offline compost workshop](docs/development/PR43R_WORKSHOP.md) from the city desk. Predict returns, explain cost changes, test a buyer withdrawal and reopen private answers.
+- Limit the Node 24 WebAssembly code retention workaround to the two short TypeScript comparison processes. Preserve the production runtime and every test.
+
+### PR43Q accepted source
 
 - [Review the landfill geometry and selected investment](docs/development/PR43Q_REPORT.md) in one private report. Inspect the same year in the section, annual tables and trends. Reopen a downloaded report against its original calculation. Export an annual CSV and a metric DXF.
 

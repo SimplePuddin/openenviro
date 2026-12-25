@@ -134,6 +134,7 @@ ASSETS += ['studio_downloads.mjs','../../studios/download_sync.mjs']
 ASSETS += ['capacity_ui.js','capacity_proposal.py','dispatch_ui.js','network_dispatch.py','network_dispatch.mjs',
            'network_audit.py','dispatch_gate.py','verify_dispatch.mjs',
            'landfill_link.py','landfill_link.mjs','site_ui.js','landfill_audit.py','verify_landfill.mjs','landfill_gate.py',
+           'workshop.py','workshop.js','workshop.css','workshop_gate.py','verify_workshop.mjs',
            'folio.py','folio.ts','folio_export.py','folio_ui.js','folio_audit.py','folio_gate.py','verify_folio.mjs',
            'regional.py','regional.ts','regional_ui.js','regional_audit.py','regional_gate.py','verify_regional.mjs',
            'capital.py','capital.ts','capital_ui.js','capital_audit.py','capital_gate.py','verify_capital.mjs',

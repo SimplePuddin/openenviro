@@ -99,6 +99,36 @@ class PairTests(unittest.TestCase):
         self.assertFalse(v.active)
         self.assertIn('started',(v.logs/'stalled.stdout.txt').read_text())
 
+    def test_parity_flags_are_bounded_to_node24_batches_and_errors_stop(self):
+        data = self.repo/'data/connect'
+        data.mkdir(parents=True)
+        cases = [{'id': str(i), 'tool': 'calculate_waste', 'args': {'population': i + 1, 'wasteRate': 1.2}}
+                 for i in range(28)]
+        verify.write_json(data/'model-cases.json', {'schemaVersion': 'openenviro-connect-cases-v1',
+                          'source': 'synthetic-analytic', 'cases': cases})
+        for version, expected_flags in [('v24.24.0', ['--no-wasm-code-gc']), ('v26.10.0', [])]:
+            with self.subTest(node=version):
+                v = self.verifier(version, 1)
+                v.report['runtime'] = {'node': version}
+                saved_env = v.runtime_env.copy()
+                first = type('Result', (), {'stdout': json.dumps({'status': 'READY', 'results': [{}] * 16})})()
+                with patch.object(v, 'run', side_effect=[first, verify.GateFailure('batch stopped')]) as run:
+                    with self.assertRaisesRegex(verify.GateFailure, 'batch stopped'):
+                        v.python_parity()
+                self.assertEqual(v.report['parityNodeFlags'], expected_flags)
+                self.assertEqual(run.call_count, 2)
+                for i, call in enumerate(run.call_args_list):
+                    self.assertEqual(call.args, ('parity-typescript-' + str(i + 1),
+                        [v.node, *expected_flags, self.repo/'packages/connect/src/cli.mjs', 'batch', '--input', '-']))
+                    self.assertEqual(call.kwargs['env'], saved_env)
+                    self.assertEqual(call.kwargs['timeout'], 240)
+                    rows = cases[i * 16 : (i + 1) * 16]
+                    self.assertEqual(json.loads(call.kwargs['input_text']),
+                                     [dict(tool=c['tool'], args=c['args']) for c in rows])
+                self.assertEqual(saved_env, v.runtime_env)
+                self.assertNotIn('pythonParity', v.report)
+                self.assertFalse((v.output/'python-parity.json').exists())
+
     def test_cancelled_group_refuses_new_process(self):
         v=self.verifier('cancel',2)
         v.cancel()
