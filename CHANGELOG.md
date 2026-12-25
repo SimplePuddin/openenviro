@@ -2,7 +2,12 @@
 
 ## Unreleased
 
-### PR43R source candidate
+### PR43S source candidate
+
+- [Route two municipal outputs](docs/development/PR43S_LINKS.md) into one receiver with explicit operating days, shared capacity, two cost alternatives and reviewed decisions. Keep the project, undo history and source references in an input-only OE-CITY/6 file.
+- Exercise prior city inputs, corrupted archives, cold restart and the [V3.1 coverage matrix](docs/development/V31_SCOPE.md). Keep unresolved flow loops and external decisions visible.
+
+### PR43R accepted source
 
 - [Download an offline compost workshop](docs/development/PR43R_WORKSHOP.md) from the city desk. Predict returns, explain cost changes, test a buyer withdrawal and reopen private answers.
 - Limit the Node 24 WebAssembly code retention workaround to the two short TypeScript comparison processes. Preserve the production runtime and every test.

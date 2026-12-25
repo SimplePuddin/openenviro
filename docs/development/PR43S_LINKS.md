@@ -1,0 +1,38 @@
+# Connect two facilities to one receiver
+
+**PR43S · OE470 · candidate for slot 12/12.** [Scope and remaining decisions](V31_SCOPE.md) · [Acceptance order](DELIVERY_12.md) · [Prior workshop](PR43R_WORKSHOP.md)
+
+## Rehearse a decision
+
+Open the local Scientific Studio with the launcher printed by the verified Windows kit. Open the city desk. Existing city input files work here. The synthetic walkthrough starts with a blank project.
+
+1. Name the city. For a reproducible synthetic check use 100,000 people, 1 kg per person per day, a 365-day municipal calendar, zero growth, reference year 2030, design year 2031 and a planning period from 2031 through 2050. Use 20% recycling, 30% composting of residuals and 6% rejects. Give the inputs an explicit synthetic source. Review and approve. Generation is 36,500 wet tonnes in 2031.
+2. Choose **Connect facilities**. Enter two facility names and one receiver, or explicitly choose **Use sample inputs**. Each source is a declared part of the city stream. The 550 t/year example covers a subset. It does not route all 36,500 tonnes. This screening alternative never adds its tonnage to the detailed dispatch ledger.
+3. Drag A’s output to R. Alternatively choose the output, then press Enter on R. For touch, tap both controls. Review 1,000 kg/day over 300 operating days. Approve 300 t/year against a 500 t/year limit. The city calendar and the operating calendar have different meanings.
+4. Connect B with 250 t/year. The 50 t/year excess blocks confirmation and leaves the approved state intact. Edit B's offer to 200 t/year while retaining its 250 t/year output. Review and confirm. The additional 50 tonnes go to the declared other route. The two destinations receive 500 and 50 tonnes. The remaining city generation lies outside the example.
+5. Compare the alternative fee of EUR 60/t on all 550 tonnes with EUR 38/t on 500 and EUR 60/t on 50. The totals are EUR 33,000 and EUR 22,000. The EUR 11,000 difference covers these two rates only. The model does not infer prices, operating permits, chemical suitability or a global optimum.
+6. Undo and redo. Switch languages. Save the approved project, export the decision, then review and reopen the recovery file offline in the local Studio. A duplicate city opens under a new ID. Recalculation retains original inputs and evidence, including earlier revisions. Keep the original file. Choosing the V1 city-only export omits the new layer.
+
+## Architecture and rollback
+
+| Boundary | Existing authority | Change and reversal |
+| --- | --- | --- |
+| P1.0 | [Project owner](../../packages/core/src/projectOwner.ts) and [CityDesk](../../tools/science/studio/city_desk.py) | A private city copy owns one proposal and revision history. The shared Web owner remains authoritative for the live Web project. Cancel or undo the local proposal. No write across owners. |
+| Units and links | [V1 daily ledger](../../packages/core/src/facilityNetwork.ts) and [annual dispatch](../../tools/science/studio/network_dispatch.py) | [Receiver adapter](../../tools/science/studio/link_plan.mjs) screens two declared outputs in the design year. Integer grams preserve exact totals. V1 sees only its original daily fields. Python checks the same six calendars. The annual multi-process simulation keeps its existing inputs and boundaries. |
+| Archive | [City histories](../../tools/science/studio/city_format.py) | OE-CITY/6 is selected only if a current, earlier or redo snapshot contains a link plan. Preserve OE-CITY/1–5 bytes otherwise. V1–V9 imports extract city inputs only. Retain the full original to reopen its specialist project. |
+| P1.1 | [Desk](../../tools/science/studio/desk.js) | The editor is local to Studio. Discard the draft, remove a connection or navigate history. An upstream edit makes the plan stale. Rebind and review before approving again. |
+| Distribution | [Delivery procedure](post-promotion-recovery.md) | Test the reverse patch before commitment. Use an isolated source, replay production from locked dependencies, compare every core file and optional live annex, then require validation, local synchronization and private backup. After promotion preserve both checkouts. Never reset the owner. |
+
+Save a pre-change recovery file before using the new layer. Returning to an older application requires that file. An old reader must reject /6. Keep /6 intact for the new reader. Removing only the current allocation cannot downgrade files with linked undo history. The cold-start test reopens the exact download in a fresh desk, compares all approved inputs and revisits the prior unlinked state. A synthetic interrupted write is exercised by a truncated copy. This does not prove resilience to every hardware failure.
+
+### Contract boundaries
+
+`oe-shared-receiver/1` is a strict input contract. It has a year, a source type and citation, operating days, two tariffs, annual capacity, names, a city basis, port references and stable edge identities. Only `declared-transfer/1` is supported. Inputs can be kg/day or t/year. Offers and capacity are wet t/year. The basis uses the city parameters and location. Every calculation is bound to the current project revision. The editor accepts a dot or comma without grouping and refuses missing calendars, invalid precision, negative mass and duplicate assignment. Material outside R stays in the balance. The return probe computes cycle membership. R → A → R is unresolved, so no cost result or approval is issued. No saved convergence flag is trusted.
+
+The project owner, archive, daily ledger, annual demand screen and multi-process solver existed before this increment. The new task adds shared allocation, visual and keyboard interaction, decision comparison and a replayable revision. The current scope excludes a general-purpose graph editor, custom process execution, converged recirculation, a full cost model, hosted editing, live user studies and formal accessibility certification.
+
+## Acceptance evidence
+
+[PR43R main](https://github.com/SimplePuddin/openenviro/commit/76f4b4d3c51f77d77fd19703922d8c81fa5b450cb8616d818c06cbcad7c01ae8) has tree `bf42a0d1c145b516e2de60bddbc766fe94d45ec72d897facb3e365467abd4fc6`. Both [candidate web](https://github.com/SimplePuddin/openenviro/actions/runs/51747219385) and [candidate SDK](https://github.com/SimplePuddin/openenviro/actions/runs/51747219257) passed. [Main deployment](https://github.com/SimplePuddin/openenviro/actions/runs/51749980079) passed. The [first Windows job](https://github.com/SimplePuddin/openenviro/actions/runs/51749980098/job/159980397758) timed out waiting for city idle. The [same-commit retry](https://github.com/SimplePuddin/openenviro/actions/runs/51749980098/job/160169943053) passed. The cause remains open. [Validation](https://github.com/SimplePuddin/openenviro/blob/ad18e9fda5556f0443fa25e8ede8c37beadb94e7c4f93ed9dc52bcb658ede5d7/receipts/76f4b4d3c51f77d77fd19703922d8c81fa5b450cb8616d818c06cbcad7c01ae8.json) confirms the native result. The maintainer’s final recovery log separately reports local synchronization, post-sync checks and a verified private backup. Private paths and backup files stay outside the repository.
+
+The [automated task](../../tools/science/studio/verify_links.mjs) uses Chromium pointer and keyboard events, three languages, five widths, two approved states and three downloads. The [release gate](../../tools/science/studio/link_gate.py) checks the raw reports, daily parity, previous formats and cold recovery. Test records refer to synthetic inputs. Real participants, matched external software comparisons, field data, rights and publication approvals remain separate requirements.

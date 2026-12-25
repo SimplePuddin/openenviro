@@ -1,4 +1,6 @@
 /** Local city adapter. Only core readers may open a project or issue derived values. */
+import {evaluate,toDaily} from './link_plan.mjs'
+import {validateFacilityNetwork} from '../../../packages/core/src/facilityNetwork.ts'
 import {compostExample} from './plant_example.mjs'
 import {plantStudy} from './plant.mjs'
 import {networkExample} from './network_example.mjs'
@@ -87,6 +89,19 @@ async function imported(bytes){
   facilityNumbers(p.draft)
   return {doc:p.base,facility:p.draft,origin:'profile'}
 }
+function context(doc,run){
+  const row=run.annual.find(x=>x.year===doc.parameters.designYear.value)
+  const order=(k,v)=>v&&typeof v==='object'&&!Array.isArray(v)?Object.fromEntries(Object.keys(v).sort().map(name=>[name,v[name]])):v
+  const basis=sha(JSON.stringify({parameters:doc.parameters,location:doc.location},order))
+  return {basis,year:row.year,days:row.daysInYear,generated:row.annualGenerated,revision:doc.revision}
+}
+function replayLinks(plan,ctx){
+  const result=evaluate(plan,ctx)
+  if(result.reason==='stale')return {revision:ctx.revision,reason:'stale'}
+  check(!result.reason,result.reason)
+  const ledger=validateFacilityNetwork(toDaily(plan,result))
+  return {...result,ledger}
+}
 async function main(q){
   if(q.op==='plant-example')q={op:'review',...compostExample(q.id)}
   if(q.op==='tail-example')q={op:'review',...networkExample(q.id)}
@@ -98,6 +113,7 @@ async function main(q){
       const base=parseProjectDocument(item.doc)
       const replay=replayKernelProject(base)
       check(replay.status==='READY','history')
+      if(Object.hasOwn(item,'links'))replayLinks(item.links,context(base,replay))
       const allocation=item.routing===undefined?null:routeStudy(base,replay,item.routing)
       const line=item.flow===undefined?null:flowStudy(base,item.routing,allocation,item.flow)
       const residual=item.tail===undefined?null:tailStudy(base,item.routing,allocation,item.flow,line,item.tail)
@@ -174,6 +190,7 @@ async function main(q){
       }
       facility=next
     }else if(q.op==='fork')doc=forkProjectDocument(doc,q.id)
+    else if(q.op==='link-plan')doc=parseProjectDocument({...doc,revision:doc.revision+1})
     else if(q.op==='restore')doc=parseProjectDocument({...doc,revision:q.revision})
     else check(q.op==='review'||q.op==='facility','action')
   }
@@ -208,6 +225,12 @@ async function main(q){
       view.screen={study:capacityStudy(grid,run,best),profileHash:sha(view.profile),projectDigest,enumerated:grid.enumerated,feasible:grid.feasible,
         plan:best?{cost:best.npCost,wet:best.wetTDay,annualOpex:best.annualOpex,capex:best.capex}:null}
     }
+  }
+  view.linkContext=context(doc,run)
+  if(Object.hasOwn(q,'links')){
+    view.links=q.links
+    view.linkReport=replayLinks(q.links,view.linkContext)
+    if(q.op==='link-plan')check(!view.linkReport.reason,'conflict')
   }
   return view
 }

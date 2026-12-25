@@ -20,7 +20,7 @@ INVENTORY = json.loads(Path(__file__).with_name('gate-inventory.json').read_byte
 GROUPS = INVENTORY['groups']
 PYTHON_NAMES = INVENTORY['pythonNames']
 COUNT = 42
-LOGS = {'workshop.json','workshop.json.stderr','folio.json','folio.json.stderr','regional.json','regional.json.stderr','capital.json','capital.json.stderr','life.json','life.json.stderr','landfill.json','landfill.json.stderr','dispatch.json','dispatch.json.stderr','capacity-review.json','capacity-review.json.stderr','types.log','versions.json','optimization.json','optimization.json.stderr','milp.json','ownership.json','sdk.json','planner.json','science.json','science.json.stderr','science-example.zip','profile.json','profile.json.stderr','profile-example.zip','studio.json','studio.json.stderr',*(name+'.tap' for name in GROUPS)}
+LOGS = {'scope.json','scope.json.stderr','links.json','links.json.stderr','workshop.json','workshop.json.stderr','folio.json','folio.json.stderr','regional.json','regional.json.stderr','capital.json','capital.json.stderr','life.json','life.json.stderr','landfill.json','landfill.json.stderr','dispatch.json','dispatch.json.stderr','capacity-review.json','capacity-review.json.stderr','types.log','versions.json','optimization.json','optimization.json.stderr','milp.json','ownership.json','sdk.json','planner.json','science.json','science.json.stderr','science-example.zip','profile.json','profile.json.stderr','profile-example.zip','studio.json','studio.json.stderr',*(name+'.tap' for name in GROUPS)}
 
 
 def need(ok, message):
@@ -137,7 +137,13 @@ def inspect(out):
     from workshop_gate import verify as verify_workshop
     lesson=verify_workshop(out/'workshop')
     need(json.loads(data['workshop.json'])==lesson,'Workshop receipt differs')
-    return {'workshop':lesson,'folio':folio,'regional':regional,'capital':capital,'life':life,'landfill':site,'network':network,'projectCapacity':proposals,'science':science,'profile':profile,'studio':studio,'scope':SCOPE,'nodeTests':count,'pythonTests':python_count,'solverCertificates':6,'solverInfeasible':1,'externalProvider':'NOT_RUN','scientificAcceptance':'NOT_ASSERTED','logSha256':{k:sha(v) for k,v in data.items()}}
+    from link_gate import verify as verify_links
+    from scope import inspect_scope
+    links=verify_links(out/'links')
+    coverage=inspect_scope()
+    need(json.loads(data['links.json'])==links and json.loads(data['scope.json'])==coverage,
+         'Municipal replay or scope matrix changed')
+    return {'links':links,'coverage':coverage,'workshop':lesson,'folio':folio,'regional':regional,'capital':capital,'life':life,'landfill':site,'network':network,'projectCapacity':proposals,'science':science,'profile':profile,'studio':studio,'scope':SCOPE,'nodeTests':count,'pythonTests':python_count,'solverCertificates':6,'solverInfeasible':1,'externalProvider':'NOT_RUN','scientificAcceptance':'NOT_ASSERTED','logSha256':{k:sha(v) for k,v in data.items()}}
 
 
 def verify(out):
@@ -191,6 +197,7 @@ def run(out,bootstrap,retain=None):
         step('optimization.json',[py,'-B','tools/unified/optimizer_report.py'])
         optimizer_identities((out/'optimization.json').read_bytes(),PYTHON_NAMES)
         step('milp.json',[py,'-B','tools/decision/certificate.py'])
+        step('scope.json',[sys.executable,'-B','tools/unified/scope.py'])
         step('ownership.json',['node','tools/unified/ownership.mjs'])
         step('sdk.json',[py,'-B','tools/unified/adapter.py','data/projects/synthetic-medium.openenviro','tools/unified/example.json'])
         step('planner.json',['node','tools/intelligence/planner.mjs','en','data/projects/synthetic-medium.openenviro','tools/unified/example.json','offline'],input_bytes=b'100000 people, 1.2 kg/person/day\n')
@@ -199,6 +206,7 @@ def run(out,bootstrap,retain=None):
         step('capacity-review.json',[py,'-B','tools/science/studio/proposal_gate.py',out/'capacity-review'],timeout=420)
         step('landfill.json',[py,'-B','tools/science/studio/landfill_gate.py',out/'landfill'],timeout=420)
         step('capital.json',[py,'-B','tools/science/studio/capital_gate.py',out/'capital'],timeout=420)
+        step('links.json',[py,'-B','tools/science/studio/link_gate.py',out/'links'],timeout=360)
         step('workshop.json',[py,'-B','tools/science/studio/workshop_gate.py',out/'workshop'],timeout=330)
         step('folio.json',[py,'-B','tools/science/studio/folio_gate.py',out/'folio'],timeout=420)
         step('regional.json',[py,'-B','tools/science/studio/regional_gate.py',out/'regional'],timeout=420)

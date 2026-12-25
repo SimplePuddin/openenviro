@@ -1,3 +1,4 @@
+import {linkEditor} from './link_ui.js';
 import {networkPanel} from './dispatch_ui.js';
 import {capacityAssistant} from './capacity_ui.js';
 import {mountNeeds} from './needs_ui.js';
@@ -46,6 +47,8 @@ const current=()=>state?.view, key=()=>({id:current().doc.id,revision:current().
 const short=v=>v.title+' · r'+v.revision+' · '+v.id;
 const dt=()=>tr('t/day','t/gün','t/Tag'),yr=()=>tr('t/year','t/yıl','t/Jahr');
 const storeKey='oe-city-draft/1';
+const links=linkEditor({root,ui,h,title,btn,tr,current,key,apiDesk,draw,select,message,
+  navigate:where=>{page=where;draw()},history:()=>state});
 const assistant=capacityAssistant({root,ui,box,row,h,p,small,pair,btn,title,label,unit,tr,current,key,
   apiDesk,draw,navigate:where=>{page=where;draw()},select,message});
 const network=networkPanel({root,ui,box,row,h,p,small,pair,btn,title,tr,key,apiDesk,message,
@@ -68,7 +71,7 @@ const updates=typeof BroadcastChannel==='function'?new BroadcastChannel('oe-city
 if(updates)updates.onmessage=({data})=>{
   if(linked?.id===data.id&&linked.revision<data.revision){retireLinked();}
   if(current()?.doc.id!==data.id||current().doc.revision>=data.revision)return;
-  if(page==='capacity'||page==='dispatch'){
+  if(page==='capacity'||page==='dispatch'||page==='links'){
     network.leave();assistant.leave();page='home';recent=[];state=null;draw();
     home().then(()=>message(tr('Project changed. Reopen the current revision.',
       'Proje değişti. Güncel sürümü yeniden aç.','Projekt geändert. Aktuelle Revision öffnen.'),true)).catch(problem);
@@ -619,7 +622,7 @@ function project(){
     const a=el('a');a.href=url;a.download='OpenEnviro_City.oecity';document.body.append(a);a.click();a.remove();
     setTimeout(()=>URL.revokeObjectURL(url),30000);message('SHA-256 · '+sha256);
   }));
-  tools.append(btn('archive',tr('Export city V1','Şehri dışa aktar V1','Stadt V1 exportieren'),()=>downloadCity(false)));
+  tools.append(btn('archive',v.links?tr('City only · V1','Yalnız şehir · V1','Nur Stadt · V1'):tr('Export city V1','Şehri dışa aktar V1','Stadt V1 exportieren'),()=>downloadCity(false)));
   if(v.profile)tools.append(btn('profile',tr('Export profile','Profili dışa aktar','Profil exportieren'),()=>downloadCity(true)));
   if(integrated&&v.plant)tools.prepend(btn('impact',tr('Compare buyer withdrawal','Alıcı çekilirse karşılaştır','Abnehmerausfall vergleichen'),openImpact,''));
   if(integrated&&v.plant){
@@ -635,6 +638,12 @@ function project(){
        'Beispielnetz für Sortierung und Kompost prüfen · 2031–2050'),()=>stage({op:'connect-plant',...entry})));
   if(v.plant)tools.prepend(btn('dispatch',tr('Run connected facilities','Bağlı tesisleri çalıştır','Verbund berechnen'),network.start,''));
   if(v.routing)tools.prepend(btn('capacity-assistant',tr('Review annual capacity','Yıllık kapasiteyi incele','Jahreskapazität prüfen'),assistant.start,''));
+  tools.prepend(btn('links',tr('Connect facilities','Tesisleri bağla','Anlagen verbinden'),links.start,''));
+  if(v.links){
+    const result=v.linkReport;
+    root.append(p(result.reason?tr('Connections need review.','Bağlantıları yeniden incele.','Verbindungen erneut prüfen.'):
+      tr('Receiver','Alıcı','Abnehmer')+' · '+v.links.receiver.name+' · '+number(result.assigned)+' / '+number(result.capacity)+' '+yr()+' · r'+result.revision));
+  }
   if(v.tail)root.append(tools);
   conversion(v,compare,true);
   root.append(routes.result(v,compare,true));
@@ -1017,7 +1026,7 @@ function draw(scroll=true){
   root.replaceChildren();
   if(page!=='home'&&page!=='preview'&&page!=='impact'&&page!=='split'&&page!=='investment')root.append(btn('home',tr('All projects','Tüm projeler','Alle Projekte'),home));
   const msg=el('div','','desk-status');msg.id='city-message';msg.setAttribute('role','status');msg.setAttribute('aria-live','polite');root.append(msg);
-  ({dispatch:network.render,capacity:assistant.render,investment:splitView,split:splitView,impact:impactView,home:welcome,edit:editor,joint:jointEditor,routes:routes.editor,flow:flows.editor,tail:tails.editor,plant:plants.editor,preview:review,project})[page]();
+  ({links:links.render,dispatch:network.render,capacity:assistant.render,investment:splitView,split:splitView,impact:impactView,home:welcome,edit:editor,joint:jointEditor,routes:routes.editor,flow:flows.editor,tail:tails.editor,plant:plants.editor,preview:review,project})[page]();
   root.dataset.page=page;
   const doc=(page==='preview'?preview?.view:current())?.doc;
   root.dataset.project=doc?.id||'';root.dataset.revision=doc?.revision||'';

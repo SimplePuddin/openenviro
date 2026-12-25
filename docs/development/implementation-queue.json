@@ -1,6 +1,6 @@
 {
   "schemaVersion": 1,
-  "reviewScope": "PR43R_CANDIDATE_SOURCE",
+  "reviewScope": "PR43S_CANDIDATE_SOURCE",
   "items": [
     {
       "id": "OE-100",
@@ -320,13 +320,27 @@
     },
     {
       "id": "OE-460",
-      "status": "CANDIDATE",
+      "status": "DEPLOYED_VERIFIED",
       "dependsOn": [
         "OE-450"
       ],
       "scope": "PR43R. Rehearse the compost decision offline in three languages. See PR43R_WORKSHOP.md and DELIVERY_12.md.",
-      "findings": [],
+      "findings": [
+        "Main Windows life UI timed out in job 159980397758. Job 160169943053 passed on the same commit. Root cause unresolved. Recovery verified through the native receipt and final maintainer record."
+      ],
       "acceptance": "Preserve prior gates. Require 60 annual pairs, nine exercises, 12 browser tasks, 48 layouts, 20 rejected progress inputs and three original downloads. Recalculate the restored answers. Verify both branch checks, Pages, native receipt, sync and backup. No participant results inferred."
+    },
+    {
+      "id": "OE-470",
+      "status": "CANDIDATE",
+      "dependsOn": [
+        "OE-460"
+      ],
+      "scope": "PR43S. Delivery 12/12. Municipal decision with shared capacity, safe input migration, cold restart and reproducible distribution.",
+      "findings": [
+        "No return-loop solver. V1–V9 imports preserve full original files and extract the city only. See V31_SCOPE.md for all 98 goals."
+      ],
+      "acceptance": "Preserve all earlier checks. Require two facilities, 300+250 against 500, 50 blocked, 300+200 approved, explicit residual, report, undo/redo, 15 layouts, V1–V9 and OE-CITY/1–6, identical replays and checked 98-ID matrix."
     }
   ]
 }

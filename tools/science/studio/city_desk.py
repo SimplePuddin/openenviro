@@ -32,7 +32,7 @@ def brief(view):
 
 
 def snapshot(view):
-    return {k:view[k] for k in ('doc', 'facility', 'routing', 'flow', 'tail', 'plant') if k in view}
+    return {k:view[k] for k in ('doc', 'facility', 'routing', 'flow', 'tail', 'plant', 'links') if k in view}
 
 
 def pack(book):
@@ -248,6 +248,13 @@ class CityDesk:
         if op in ('capacity-preview','capacity-apply'):
             from capacity_proposal import preview, apply_review
             return (preview if op=='capacity-preview' else apply_review)(self, book, q)
+        if op=='link-preview':
+            fields(q,common+' plan')
+            need(type(q['plan']) is dict and q['plan']!=v.get('links'), 'unchanged')
+            updated = dict(snapshot(v), links=q['plan'])
+            view=adapter(op='link-plan', **updated)
+            need(view['linkReport']['revision']==rev+1,'revision')
+            return self.stage(view,(key,rev))
         if op=='connect-plant':
             fields(q,common)
             need(not any(k in v for k in ('routing','flow','tail','plant')), 'conflict')

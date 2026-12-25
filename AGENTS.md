@@ -13,6 +13,14 @@ Read [evidence continuity](docs/development/evidence-continuity.md) and the [ord
 
 Before changing a browser export or handling an import failure, read [Windows browser download incidents and regression checks](docs/development/windows-browser-downloads.md). Add reproducible incidents there and keep private evidence outside the public repository.
 
+## Large deliveries
+
+Use [V3.1](docs/development/V31_SCOPE.md) as a permanent coverage register. Preserve every original goal ID and title, the seven current work packages, the twelve APEX capability groups and the separate 140 historical work IDs. Never infer product acceptance from the plan. Track technical scope and each external prerequisite independently. Keep 10.02 and 10.04 as regression checks. Do not count automated tasks as pilots or grant rights, scientific acceptance or publication authority by implication.
+
+Prioritize the shared engineering workspace. Inspect projectOwner, CityDesk, facilityNetwork V1, annual dispatch and input archives before changing storage. Extend the existing owner. Require an explicit operating calendar, material balance and a new revision after approval. Replay from inputs. Report unsupported loops and stale results. Check equivalent pointer and keyboard actions, undo, language changes, offline recovery and accessible alternatives together.
+
+Group compatible changes into one user task with independently testable rollback boundaries. Keep one ZIP and one Windows CMD. Attach repairs to their original slot. PR43S uses the final planned slot in [DELIVERY_12](docs/development/DELIVERY_12.md). Never add a thirteenth slot by default. Block on a failed municipal decision, legacy migration, recovery, distribution replay or 98-row register check. Record all unfinished work with its evidence, limit, dependency and next decision. No repeated implementation of accepted work.
+
 ## Licensing and provenance
 
 The project is public and the official application is free to use. Follow [the interim rights notice](LICENSE) and [licensing procedure](docs/development/licensing.md). Preserve all prior MIT grants and third-party notices; do not issue a blanket MIT grant for new protected material. Document external contributions and applicable permissions. Do not publish new registry artifacts or select the final license without authorization.

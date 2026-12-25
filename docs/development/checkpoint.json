@@ -1,14 +1,14 @@
 {
   "schemaVersion": 1,
   "acceptedBaseline": {
-    "commit": "065b212947aa26026e33ac3fe138a06d61eb4de10854b8388d83ba1fd254369d",
-    "tree": "ef1c7fd0df03eace3c0136d6836b94a196daf546172de89635efc852ae06562b",
-    "sourceCount": 1466,
+    "commit": "76f4b4d3c51f77d77fd19703922d8c81fa5b450cb8616d818c06cbcad7c01ae8",
+    "tree": "bf42a0d1c145b516e2de60bddbc766fe94d45ec72d897facb3e365467abd4fc6",
+    "sourceCount": 1472,
     "nativeStatus": "DEPLOYED_VERIFIED",
-    "sourceZipSha256": "1fcd7895c302e7ab8a18b1d6198d4b1fd6c0cac6be26021684a13879af0f4bae",
+    "sourceZipSha256": "44545fdfd0207612dc5ddc34ed5151e6e112dfe3b6e6c7e48e3994fdf9efd3d4",
     "ciRuns": {
-      "web": 51730824157,
-      "sdk": 51730824158
+      "web": 51749980079,
+      "sdk": 51749980098
     },
     "typescriptTests": 4033,
     "pythonTests": 448,
@@ -16,19 +16,19 @@
     "connectTools": 27,
     "shell": "f85ea79a4619a8fa4b3eaf54caed48a4",
     "sourceZipScope": "CI_DEVELOPMENT_HANDOFF",
-    "sourceArtifactId": 17826957166,
+    "sourceArtifactId": 17834203237,
     "nativeReceiptPublished": true
   },
   "increment": {
-    "name": "PR43R / OE-460 offline compost workshop",
+    "name": "PR43S / OE-470 municipal decision and shared receiver",
     "status": "CANDIDATE_UNTIL_EXACT_COMMIT_EVIDENCE",
     "scope": [
-      "Trace the buyer contract, storage, cost and reserve through nine local exercises in three languages.",
-      "Check explicit proposal consent, cancellation, undo, source-bound explanations and portable learner progress.",
-      "Verify 60 year pairs independently. Keep participant outcomes and external assessment open.",
-      "Delivery 11 of 12. PR43H through PR43Q are accepted. Retain this slot through repairs."
+      "Delivery 12 of 12. PR43H through PR43R accepted. Keep corrections in this slot.",
+      "P1.0 city-bound annual flow contract, V1 mass ledger and explicit cycle refusal.",
+      "P1.1 connect by pointer or keyboard, review capacity, compare, approve, undo and replay.",
+      "Gate migration, interrupted recovery, distribution and all 98 V3.1 goals. See PR43S_LINKS.md and V31_SCOPE.md."
     ],
-    "next": "After exact acceptance, delivery 12 rehearses a full municipal decision, migration, recovery and reproducible distribution with a scope matrix. See DELIVERY_12.md."
+    "next": "Require exact native, candidate, main, Pages, validation, local sync and private backup evidence. Track all residual limits in V31_SCOPE.md. No automatic new delivery or stable release."
   },
   "scientific": {
     "reference": "OPEN_REFERENCE_DISCREPANCY",

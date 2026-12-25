@@ -7,7 +7,12 @@ HISTORY = 20
 HEADER, ROUTED, SORTED, DOWNSTREAM, COMPOST = (f'OE-CITY/{n}\n'.encode('ascii') for n in range(1, 6))
 
 
+LINKED = b'OE-CITY/6\n'
+
+
 def header(states):
+    if any('links' in item for item in states):
+        return LINKED
     # Undo and redo may still require a layer removed from the current revision.
     for layer, marker in (('plant', COMPOST), ('tail', DOWNSTREAM), ('flow', SORTED), ('routing', ROUTED)):
         if any(layer in item for item in states):
@@ -32,7 +37,7 @@ def read_history(raw):
                  'doc facility routing flow tail' if 'tail' in item else
                  'doc facility routing flow' if 'flow' in item else
                  'doc facility routing' if 'routing' in item else 'doc facility')
-        fields(item, shape)
+        fields(item, shape + (' links' if 'links' in item else ''))
         doc = item['doc']
         need(type(doc) is dict and type(doc.get('revision')) is int and
              doc['revision'] not in revisions and doc.get('id') == data['current']['doc'].get('id'),

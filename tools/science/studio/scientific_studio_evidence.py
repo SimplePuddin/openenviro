@@ -110,6 +110,7 @@ CHECKS[-1:-1] = [
     'Downloaded city and facility files replay the same revision in the core',
     'Handoff requires consent and archive restore opens a separate city after invalid file refusal']
 CHECKS.insert(-1,'Recovery file restores approved inputs and undo history under a separate project identity')
+ASSETS += ['link_plan.mjs','link_ui.js','links.css']
 ASSETS += ['city.mjs', 'city_desk.py', 'desk_checks.mjs', 'desk.js', 'desk.css', 'city_evidence.py']
 SHOTS += ['city-home.png','city-mobile-tr.png','city-results.png']
 
