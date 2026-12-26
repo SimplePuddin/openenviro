@@ -1,5 +1,25 @@
 # Roadmap
 
+## V3.1 · Yedi büyük teslimat
+
+26 Aralık 2026 · **Sıradaki teslimat P1.7 FINAL, ardından P2.** P1.2–P1.6 aynı çalışma alanının ara önizlemeleridir. P1.7 FINAL ilk teslimatı toplar. Yeni bir P1.x dizisi açılmaz. Doğrulamayı engelleyen hata aynı teslimatın FIX kaydında çözülür. Kullanıcı her teslimatta tek ZIP’i tek Windows CMD satırıyla çalıştırır.
+
+| Sıra | Teslimat | Hedefler | Geçişte aranacak sonuç |
+| --- | --- | --- | --- |
+| 1 | P1.7 FINAL · Ortak mühendislik alanı | 11 · 08.01–08.10, 09.05 | Aynı revizyonda girdi, düzenleme, yıl, akış, onay ve dosyadan geri açma sınanır. P2 yalnızca doğrulanmış onaylı girdilerle başlar. |
+| 2 | P2 · Tesisler ve saha geometrisi | 19 · 01.01–01.08, 02.01–02.06, 09.01–09.04, 09.06 | Tesisten tesise akış, yan ürün, kapasite, takvim ve saha sınırları bağımsız dengeyle karşılaştırılır. |
+| 3 | P3 · Çevrimdışı Academy | 7 · 10.01–10.07 | Ders, eğitmen ve öğrenci görevleri çevrimdışı yeniden oynatılır. 10.02 ve 10.04 korunur. |
+| 4 | P4 · LCA, bölgesel veri ve lojistik | 17 · 03.01–03.08, 04.02, 07.01–07.08 | Kaynak, lisans, coğrafi kapsam ve rota varsayımları girdiden sonuca izlenir. |
+| 5 | P5 · Yatırım ve belirsizlik | 14 · 04.01, 04.03–04.06, 05.01–05.09 | Uygulanabilir seçenekler, fiyat tarihi, nakit akışı ve duyarlılık bağımsız örnekle doğrulanır. |
+| 6 | P6 · Mühendislik asistanı ve raporlama | 11 · 06.01–06.09, 09.07–09.08 | Öneri, açık onay, geri alma ve tekrar üretilebilir rapor aynı girdileri kullanır. |
+| 7 | P7 · Bilimsel inceleme, uyumluluk ve yayın | 19 · 02.07–02.08, 11.01–11.08, 12.01–12.09 | Önceki altı teslimatın kanıtları, eski dosyalar, izinler, bağımsız inceleme ve yayın kararı birlikte değerlendirilir. |
+
+**Toplam 98 hedef.** 12 tarihsel APEX grubu ve 140 iş kimliği korunur. 22 dış koşul ayrı izlenir. Her teslimatta sınanan kapsam, kalan bağımlılık ve sonraki sorumlu kaydedilir. Deneyler saha pilotu, bağımsız bilimsel kabul veya yayın izni sağlamaz.
+
+**Kabul sınırı.** PR43S / OE-470 özgün kurulum planını 12/12 tamamladı. Yedi geliştirme teslimatı bu sayacı değiştirmez. P1.6 Windows yerel önizlemesinde iki sekme, 20 yıllık görünüm ve yedi düğümlü sentetik taslak doğrulandı. 24 düğüm ve 64 hatlı ağın Windows üzerinde elle düzenlenmesi bu kaydın dışında kalır. P1.7 FINAL adı P1 teslimatının sınırını belirtir. Canlı sürüm ve bilimsel kabul ayrı kararlardır.
+
+## Product direction
+
 OpenEnviro is a research and education platform for transparent environmental engineering screening. The roadmap prioritizes a usable, reproducible product rather than the number of commits or tests. The [checkpoint](docs/development/checkpoint.json) records the accepted baseline and next increment; the [technical backlog](docs/development/technical-backlog.md) preserves original work-item identities and details. Historical items are not necessarily still open in their entirety.
 
 | Track | Scope and next work | Acceptance |
