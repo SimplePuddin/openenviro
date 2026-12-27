@@ -86,7 +86,7 @@ class GateTests(unittest.TestCase):
     def test_npm_missing_export(self):
         with self.assertRaisesRegex(ValueError,'Missing exported'): check_npm_archive(self.archive(meta={'exports':{'.':{'import':'./dist/missing.js'}}}),b'MIT')
     def test_npm_legacy_metadata_rejected(self):
-        with self.assertRaisesRegex(ValueError,'npm metadata'): check_npm_archive(self.archive(meta={'license':'MIT'}),b'MIT')
+        with self.assertRaisesRegex(ValueError,'npm metadata'): check_npm_archive(self.archive(meta={'license':'SEE LICENSE IN LICENSE'}),b'MIT')
     def test_npm_nonprivate_metadata_rejected(self):
         with self.assertRaisesRegex(ValueError,'npm metadata'): check_npm_archive(self.archive(meta={'private':False}),b'MIT')
     def test_npm_license(self):

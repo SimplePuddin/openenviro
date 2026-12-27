@@ -178,6 +178,14 @@ def npm_package(root,out):
 import {readFileSync} from 'node:fs';
 import {dailyWaste, projectPopulation} from '@simplepuddin/openenviro-core';
 import {calculateLandfillYear} from '@simplepuddin/openenviro-core/landfillWaste';
+import {projectLandfillGas} from '@simplepuddin/openenviro-core/landfillGas';
+import {streamTotals, splitStream} from '@simplepuddin/openenviro-core/wasteStream';
+assert.equal(typeof streamTotals, 'function');
+assert.equal(typeof splitStream, 'function');
+const cohort={waste:[{year:2024,annualLandfill:100}],decayRate:0.05,methanePotential:100,endYear:2025};
+const left=projectLandfillGas(cohort).rows[1].methaneVolume;
+const right=projectLandfillGas({...cohort,legacy_R10:true}).rows[1].methaneVolume;
+assert.ok(Math.abs(left/right-Math.exp(0.005))<1e-12);
 import {checkedDailyWaste,projectCheckedLandfillSchedule,CHECKED_WASTE_VERSION} from '@simplepuddin/openenviro-core/checkedWaste';
 import {calculateMrf, estimateMrfRevenue} from '@simplepuddin/openenviro-core/mrf';
 import {makeAdRecord,replayAdRecord} from '@simplepuddin/openenviro-core/adRecord';
