@@ -51,7 +51,7 @@ export function calculateGasScenario(input: GasScenarioInput) {
   // A CH4-only kinetic model cannot represent CO2-only generation.
   if(input.potentialMode==='buswell' && methanePotential===0 && potential.carbonDioxideVolume>0) throw new RangeError('CO2-only Buswell yield cannot be represented by a methane-based FOD model');
   const methaneFraction = input.potentialMode==='buswell' ? (potential.methaneFraction??.5) : input.methaneFraction;
-  const gas = projectLandfillGas({waste:input.waste, decayRate:input.decayRate, methanePotential,methaneFraction,
+  const gas = projectLandfillGas({legacy_R10:true,waste:input.waste, decayRate:input.decayRate, methanePotential,methaneFraction,
     endYear:input.waste[input.waste.length-1].year+input.postClosureYears});
   const management=projectMethaneManagement({gas:gas.rows,assumptions:input.management,
     collectionStartYear:input.collectionStartYear,collectionEndYear:input.collectionEndYear,

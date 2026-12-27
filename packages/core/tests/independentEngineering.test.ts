@@ -52,7 +52,7 @@ for (let group=0;group<8;group++) {
       const k=i===0?0:rand()*0.4, l0=i===1?0:rand()*200, f=0.2+rand()*0.7;
       const waste=Array.from({length},(_,j)=>({year:start+j,annualLandfill:j===3?0:Math.floor(rand()*500000)}));
       const before=JSON.stringify(waste);
-      const r=projectLandfillGas({waste,decayRate:k,methanePotential:l0,methaneFraction:f,endYear});
+      const r=projectLandfillGas({legacy_R10:true,waste,decayRate:k,methanePotential:l0,methaneFraction:f,endYear});
       let cumulative=0;
       assert.equal(r.rows.length,endYear-start+1);
       for (const row of r.rows) {
@@ -68,7 +68,7 @@ for (let group=0;group<8;group++) {
         near(row.methaneVolumePerHour*8760,expected); near(row.cumulativeMethaneVolume,cumulative);
       }
       assert.equal(JSON.stringify(waste),before);
-      const doubled=projectLandfillGas({waste,decayRate:k,methanePotential:2*l0,methaneFraction:f,endYear});
+      const doubled=projectLandfillGas({legacy_R10:true,waste,decayRate:k,methanePotential:2*l0,methaneFraction:f,endYear});
       doubled.rows.forEach((row,j)=>near(row.methaneVolume,2*r.rows[j].methaneVolume));
     }
   });

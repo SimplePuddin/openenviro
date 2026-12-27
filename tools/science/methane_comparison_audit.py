@@ -24,7 +24,7 @@ NODE = """
 import {readFileSync} from 'node:fs'
 import {projectLandfillGas} from './packages/core/src/landfillGas.ts'
 const runs = JSON.parse(readFileSync(0, 'utf8')).map(({start,end,masses,k,l0}) =>
-  projectLandfillGas({
+  projectLandfillGas({legacy_R10:true,
     waste: masses.map((annualLandfill,i) => ({year:start+i,annualLandfill})),
     decayRate:k, methanePotential:l0, endYear:end
   }).rows.map(r => r.methaneVolume))
@@ -97,7 +97,7 @@ def check_years(label, q, years, ts):
     expected = oracle(q)
     py = project_landfill_gas([LandfillGasWasteYear(q['start']+i, m)
                               for i, m in enumerate(q['masses'])],
-                              q['k'], q['l0'], end_year=q['end'])['rows']
+                              q['k'], q['l0'], end_year=q['end'], legacy_R10=True)['rows']
     for index, (row, p, t, (right, left, integral)) in enumerate(
             zip(years, py, ts, expected, strict=True)):
         context = f"{label} year {index + q['start']}"

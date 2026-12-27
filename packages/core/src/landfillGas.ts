@@ -5,7 +5,8 @@
  * Waste is wet metric tonnes (Mg); k is 1/year, L0 is m3 CH4/Mg.
  * All volume outputs share the gas-volume reference basis of the supplied L0.
  * Calendar-year labels follow the report: acceptance year contributes first
- * in the next year, using ages 0.1, 0.2, ..., 1.0 years at that point.
+ * in the next year, using ages 0.0 to 0.9 years (FOD-L10/1).
+ * Pass legacy_R10=true to replay archived 0.1 to 1.0 year estimates.
  * This is generated gas, NOT recovered gas, atmospheric emissions, or an
  * exact time integral of the continuous decay curve.
  */
@@ -16,6 +17,7 @@ export type LandfillGasInput = {
   methanePotential: number;
   methaneFraction?: number;
   endYear?: number;
+  legacy_R10?: boolean;
 };
 
 function checkYear(year: number) {
@@ -35,10 +37,12 @@ function nonnegative(value: number, label: string) {
  * cohort. The recurrence below is algebraically equivalent to the double
  * sum: older contributions are multiplied by exp(-k) each year.
  */
-export function landgemFirstYearFactor(decayRate: number) {
+export function landgemFirstYearFactor(decayRate: number, legacy_R10 = false) {
+  if (typeof legacy_R10 !== 'boolean') throw new RangeError('Expected boolean legacy_R10');
   const k = nonnegative(decayRate, 'Decay rate');
   let average = 0;
-  for (let j = 1; j <= 10; j++) average += Math.exp(-k * (j / 10)) / 10;
+  const start = legacy_R10 ? 1 : 0;
+  for (let j = start; j < start + 10; j++) average += Math.exp(-k * (j / 10)) / 10;
   return nonnegative(k * average, 'First-year generation factor');
 }
 
@@ -73,7 +77,7 @@ export function projectLandfillGas(input: LandfillGasInput) {
   if (endYear < closureYear) throw new RangeError('Projection end year cannot precede closure');
 
   const ultimateMethanePotential = nonnegative(totalAcceptedMass * l0, 'Ultimate methane potential');
-  const firstYearFactor = landgemFirstYearFactor(k);
+  const firstYearFactor = landgemFirstYearFactor(k, input.legacy_R10);
   const annualDecayFactor = Math.exp(-k);
   let methaneVolume = 0;
   let cumulativeMethaneVolume = 0;

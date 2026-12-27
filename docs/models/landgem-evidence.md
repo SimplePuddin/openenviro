@@ -1,5 +1,9 @@
 # LandGEM methane generation — workbook evidence
 
+**SDK default for new direct calls** — `projectLandfillGas` and `project_landfill_gas` now use FOD-L10/1. A deposit in year y contributes first in y+1 at ages 0.0 through 0.9 years. Set `legacy_R10: true` (TS) or `legacy_R10=True` (Python) to replay ages 0.1 through 1.0. Existing versioned project, Connect and reference-audit adapters explicitly retain their historical convention. The original R10 findings below describe that baseline.
+
+Run `python -B tools/science/golden.py` after installing jsonschema. Under the inferred parameters the new combined Example 2 result is 27,518,550.991 m³ CH₄/year. The [EPA-hosted Rose Hill report](https://semspub.epa.gov/work/01/100010793.pdf#page=89) gives a second check against printed model outputs. Assuming 13,179 wet Mg/year in 1967–1982, k = 0.04/year and L₀ = 100 m³/Mg, L10 matches all 140 positive annual values within their displayed rounding intervals. The acceptance year is also checked for zero. Full precision of the original inputs, version 3.02 formula cells and site measurements remain unverified.
+
 **Decision, 2026-12-19 · OPEN_REFERENCE_DISCREPANCY.** OpenEnviro uses ages 0.1 through 1.0 years in the first year after intake. The inspected EPA 3.03 and 3.1 NSPS worksheet formulas use 0.0 through 0.9 years. This difference affects the amount of methane attributed to every contributing intake. Keep historical results and the current method intact pending a versioned compatibility decision.
 
 ## Source records

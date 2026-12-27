@@ -23,7 +23,7 @@ import {readFileSync} from 'node:fs'
 import {projectLandfillGas} from './packages/core/src/landfillGas.ts'
 import {methaneTrace} from './apps/web/src/methaneTrace.ts'
 const rows = JSON.parse(readFileSync(0,'utf8')).map(({intake,k,l0,fraction,year})=>{
-  const gas=projectLandfillGas({
+  const gas=projectLandfillGas({legacy_R10:true,
     waste:intake.map(([year,annualLandfill])=>({year,annualLandfill})),
     decayRate:k,methanePotential:l0,methaneFraction:fraction??.5,
     endYear:Math.max(year,intake.at(-1)[0])
@@ -127,7 +127,7 @@ def audit(items, replay=False):
     for (name,case),p,t in zip(items.items(),validated,ts,strict=True):
         y=p['year']
         py=project_landfill_gas([LandfillGasWasteYear(year=a,annual_landfill=m) for a,m in p['intake']],
-            p['k'],p['l0'],p['fraction'] if p['fraction'] is not None else .5,max(y,p['intake'][-1][0]))
+            p['k'],p['l0'],p['fraction'] if p['fraction'] is not None else .5,max(y,p['intake'][-1][0]), legacy_R10=True)
         row=py['rows'][y-p['intake'][0][0]]
         annual,cumulative,contributions=reference(p)
         need(row['year']==t['year']==y and t['method']=='FOD-R10/1' and t['reference']==REFERENCE,'method')

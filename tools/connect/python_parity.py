@@ -216,7 +216,7 @@ def invoke(tool: str, args: dict[str, Any], sdk: Any) -> Any:
     if tool == "simulate_methane":
         # Every scientific option is explicit; no SDK default is selected here.
         waste = [sdk.LandfillGasWasteYear(year=row["year"], annual_landfill=row["annualLandfill"]) for row in args["waste"]]
-        return sdk.project_landfill_gas(waste, decay_rate=args["decayRate"], methane_potential=args["methanePotential"], methane_fraction=args["methaneFraction"], end_year=args["endYear"])
+        return sdk.project_landfill_gas(waste, decay_rate=args["decayRate"], methane_potential=args["methanePotential"], methane_fraction=args["methaneFraction"], end_year=args["endYear"], legacy_R10=True)
     fail(f"Unsupported parity tool {tool}")
 
 

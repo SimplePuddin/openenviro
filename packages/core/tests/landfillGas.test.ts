@@ -9,8 +9,8 @@ const sakaryaWaste = projectLandfillSchedule({
   startYear: 2031, endYear: 2060, baseWasteRate: 1.1,
   recyclingFraction: 0.3, compostFractionOfResidual: 0.5
 });
-const sakarya: LandfillGasInput = { waste: sakaryaWaste.rows, decayRate: 0.05, methanePotential: 100, endYear: 2110 };
-const single: LandfillGasInput = { waste: [{ year: 2000, annualLandfill: 1000 }], decayRate: 0.05, methanePotential: 100, endYear: 2050 };
+const sakarya: LandfillGasInput = { legacy_R10: true, waste: sakaryaWaste.rows, decayRate: 0.05, methanePotential: 100, endYear: 2110 };
+const single: LandfillGasInput = { legacy_R10: true, waste: [{ year: 2000, annualLandfill: 1000 }], decayRate: 0.05, methanePotential: 100, endYear: 2050 };
 function close(actual: number, expected: number, relativeTolerance = 1e-10) {
   assert.ok(Math.abs(actual - expected) <= relativeTolerance * Math.max(1, Math.abs(expected)), `Expected ${expected}, got ${actual}`);
 }
@@ -64,7 +64,8 @@ test('Methane potential and waste mass are taken from the full schedule', () => 
 test('First-year factor uses ages 0.1 to 1.0 rather than 0 to 0.9', () => {
   const k = 0.05;
   const expected = k / 10 * Array.from({ length: 10 }, (_, i) => Math.exp(-k * (i + 1) / 10)).reduce((a, b) => a + b, 0);
-  close(landgemFirstYearFactor(k), expected);
+  close(landgemFirstYearFactor(k, true), expected);
+  close(landgemFirstYearFactor(k), expected * Math.exp(k / 10));
 });
 test('A single cohort begins the following year and decays thereafter', () => {
   const r = projectLandfillGas(single);

@@ -217,7 +217,7 @@ def cohorts(schedules,start,end,g,yields):
     for key,masses in schedules.items():
         p=num(yields[key],0,1000,'potential')
         waste=[LandfillGasWasteYear(i,num(q)) for i,q in enumerate(masses,start)]
-        runs.append(project_landfill_gas(waste,g['k'],p,g['methaneFraction'],end)['rows'])
+        runs.append(project_landfill_gas(waste,g['k'],p,g['methaneFraction'],end, legacy_R10=True)['rows'])
         cases.append(dict(start=start,end=end,k=g['k'],L0=p,masses=masses))
     typescript=node('compare.mjs',cases)
     results=[]
