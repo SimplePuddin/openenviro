@@ -22,8 +22,10 @@ TASKS=('blank-city-calendar pointer-connect preview-cancel-confirm keyboard-over
 REFUSALS=('version forged revision process calendar fractional overCalendar zeroDays unit missing negative exponent '
           'duplicate port unknown extra precision missingSource wrongNode duplicateName excess mode returnOnly noMass '
           'wrongYear target extraResult invalidPrice').split()
-SHOTS=['limit.png','review-390.png','review-1280.png']
-FILES=['municipal.oecity','decision.txt','reopened.oecity']
+TASKS+=('dual-pointer-overflow dual-keyboard-gram dual-trace-revokes dual-locales-approval '
+        'dual-undo-download dual-reopen example-from-workspace').split()
+SHOTS=['limit.png','review-390.png','review-1280.png','dual-limit.png','trace.png','dual-390.png','dual-1280.png']
+FILES=['municipal.oecity','decision.txt','reopened.oecity','redo.oecity','dual.oecity','dual.txt','dual-copy.oecity']
 CHECKS=['legacy-project-copies','city-history-1-5','cold-restart','invalid-file-atomic',
         'changed-input-stale','rejected-stale-ticket','undo-recomputed','source-unchanged']
 
@@ -125,16 +127,100 @@ def rehearsal(vectors,contract,download):
     return {'checks':CHECKS,'historical':rows,'legacyHeaders':headers,'negativeImports':13,
             'recoverySha256':sha(download),'originalProjectionSha256':sha(clean)}
 
+
+SPLIT_NEGATIVE=('excessGram duplicateS leftOver missingS falseId falsePort extraOffer missingOffer '
+    'negativeOffer zeroOffer wrongUnit fakeResult alias negativeRate nullRate precisionS zeroLimit '
+    'sourceOverlap noLinkS wrongS notS').split()
+
+def split_parity(splits):
+    from decimal import Decimal, ROUND_HALF_UP
+    dec=lambda x:Decimal(str(x).replace(',','.'))
+    pairs=[('equal',300,300,200,0,50)]
+    pairs.extend(('split-'+str(n),n,n-0.5,200,0.5,49.5) for n in (1,7,250,300,365,366))
+    pairs.extend([('only-S',300,0,0,300,250),('half-cent',300,300,200,0,0.5),
+                  ('one-gram',300,300,200,0,'0.000001')])
+    need(splits['refusals']==SPLIT_NEGATIVE,'Receiver refusals')
+    for case,(label,days,ra,rb,sa,sb) in zip(splits['cases'],pairs,strict=True):
+        p=case['plan'];r=case['result'];s=r['secondary']
+        need(case['name']==label and p['days']==str(days) and not r['reason'],'Split calendar')
+        mass=[(dec(days),dec(ra),dec(sa)),(dec(250),dec(rb),dec(sb))]
+        for i,(total,first,second) in enumerate(mass):
+            part=r['parts'][i]
+            need(part['id']=='AB'[i] and [dec(part[k]) for k in ('tonnes','assigned','second','other')]==
+                 [total,first,second,total-first-second],'Annual allocation')
+        total=dec(days+250);first=dec(ra)+dec(rb);second=dec(sa)+dec(sb)
+        other=total-first-second
+        need([dec(n) for n in [r['assigned'],s['assigned'],r['other'],r['totalOutput']]]==
+             [first,second,other,total] and not r['excess'] and not s['excess'],'Annual residual')
+        fee,rate,alt=(0,dec('0.01'),0) if label=='half-cent' else (
+            (0,dec('44.15'),0) if label=='one-gram' else (38,44,60))
+        expected=(first*fee+second*rate+other*alt).quantize(dec('0.01'),rounding=ROUND_HALF_UP)
+        need(dec(r['costs']['selection'])==expected and dec(r['costs']['alternative'])==total*alt,'Tariff rounding')
+        ledger=validate_facility_network(case['network'])
+        need(ledger==case['ledger'],'Split daily TS/Python parity')
+        received={n['id']:n['receivedKgPerDay']*days/1000 for n in ledger['nodes']}
+        for k,qty in {'A':days,'B':250,'R':first,'S':second,'end':first+second,'other':other}.items():
+            need((k in received)==bool(qty) and abs(received.get(k,0)-float(qty))<1e-9,'Daily split '+k)
+        need(abs(ledger['terminalKgPerDay']*days/1000-float(total))<1e-9,'Split mass')
+        routes={(a['fromNode'],a['toNode']):a['kgPerDay']*days/1000 for a in case['network']['routes']}
+        for source,(gross,routed,extra) in zip('AB',mass):
+            for dst,qty in [('R',routed),('S',extra),('other',gross-routed-extra)]:
+                need(abs(routes.get((source,dst),0)-float(qty))<1e-9,'Misdirected flow')
+
+
+def split_recovery(files,out):
+    raw=files['dual.oecity'];redo=files['redo.oecity']
+    d=CityDesk()
+    v=reopen(d,raw)
+    key=v['doc']['id']
+    need(pack(d.books[key])==raw and v['linkReport']['costs']['selection']==21200 and
+         v['linkReport']['secondary']['assigned']==50,'Cold split replay')
+    f=CityDesk()
+    old=reopen(f,redo)
+    need(old['linkReport']['costs']['selection']==22000 and pack(f.books[key])==redo,'Redo history')
+    restored=call(f,'redo',id=key,revision=old['doc']['revision'])['view']
+    need(restored['links']==v['links'] and restored['linkReport']==v['linkReport'],'Redo changed plan')
+    # Removing S from the current revision must still preserve the version of the undo stack.
+    simpler=deepcopy(old['links'])
+    undo=approve(d,call(d,'link-preview',id=key,revision=v['doc']['revision'],plan=simpler))
+    saved=pack(d.books[key])
+    need(saved.startswith(b'OE-CITY/7\n') and unpack(saved)['past'][-1]['links']==v['links'],'Past downgrade')
+    (out/'past.oecity').write_bytes(saved)
+    for data in (raw,redo,saved):
+        refuses(lambda:reopen(d,data.replace(b'CITY/7',b'CITY/6',1)))
+        refuses(lambda:reopen(d,data[:-1]))
+        for issue in ('excess','forged','edge','shape','rate'):
+            x=read_history(data)
+            item=x['current'] if data==raw else x['future'][-1] if data==redo else x['past'][-1]
+            p=item['links'];s=p['secondary']
+            if issue=='excess':s['offers']['B']='50.000001'
+            if issue=='forged':p['costs']={'selection':0}
+            if issue=='edge':p['edges'].append(deepcopy(p['edges'][-1]))
+            if issue=='shape':p['schema']='oe-shared-receiver/1'
+            if issue=='rate':del s['rate']
+            body=encode(x)
+            refuses(lambda:reopen(d,b'OE-CITY/7\n'+sha(body).encode()+b'\n'+body))
+    need(len(d.books)==1 and pack(d.books[key])==saved,'Rejected /7 changed desk')
+    back=call(d,'undo',id=key,revision=undo['doc']['revision'])['view']
+    need(back['links']==v['links'] and back['linkReport']['costs']['selection']==21200,'Undo lost allocation')
+    stale=approve(d,call(d,'edit',id=key,revision=back['doc']['revision'],
+        fields={**back['fields'],'basePopulation':'100001'},note='Synthetic upstream edit'))
+    need(stale['linkReport']==dict(revision=back['doc']['revision']+1,reason='stale'),'Stale split result')
+    return dict(current=sha(raw),future=sha(redo),past=sha(saved),negativeImports=21,staleSuppressed=True)
+
+
 def verify(out):
     raw=read(out/'contracts.json')
     contract=json.loads(raw)
     parity(contract)
+    split_parity(contract["splits"])
     browser=out/'browser'
     receipt=read(browser/'receipt.json');r=json.loads(receipt)
     need(r['status']=='PASS' and r['scope']=='LINKED_CITY' and r['schemaVersion']==1 and r['checks']==TASKS
          and not r['exceptions'] and not r['external'] and r['transport'] in ('pipe','websocket'),'Browser tasks')
     need(r['layout']==[dict(lang=l,width=w,fits=True,targets=True,labels=True,value='200') for l in ('tr','en','de')
          for w in (320,390,768,1024,1280)],'Responsive evidence')
+    need(r['dualLayout']==[dict(row,value='50') for row in r['layout']],'Dual layout evidence')
     need(r['shots']=={n:sha(read(browser/n)) for n in SHOTS} and
          all(read(browser/n).startswith(b'\x89PNG\r\n\x1a\n') for n in SHOTS),'Screenshots')
     files={k:read(browser/'downloads'/k) for k in FILES}
@@ -146,10 +232,10 @@ def verify(out):
             bytes=size,sha256=sha(files[n])) and e['total'] in (0,size) and e['guid'] and e['guid'] not in guids,'Download')
         guids.add(e['guid'])
     original=files[FILES[0]]
-    selected,=r['selections']
-    attempts=selected['attempts'];meta=dict(bytes=len(original),sha256=sha(original))
-    need(selected==dict(label='municipal',attempts=attempts,**meta) and 1<=len(attempts)<=3 and
-         attempts[-1]==dict(ok=True,**meta) and all(a==dict(ok=False,error='NotReadableError') for a in attempts[:-1]),'File choice')
+    for selected,(label,name) in zip(r['selections'],[('municipal','municipal.oecity'),('dual','dual.oecity')],strict=True):
+        attempts=selected['attempts'];meta=dict(bytes=len(files[name]),sha256=sha(files[name]))
+        need(selected==dict(label=label,attempts=attempts,**meta) and 1<=len(attempts)<=3 and
+             attempts[-1]==dict(ok=True,**meta) and all(a==dict(ok=False,error='NotReadableError') for a in attempts[:-1]),'File choice')
     before,after=read_history(original),read_history(files[FILES[2]])
     first=before['current'];doc=first['doc'];plan=first['links']
     need(doc['revision']==6 and plan['year']==2031 and plan['capacity']=='500' and plan['days']=='300'
@@ -167,9 +253,30 @@ def verify(out):
     need(x['checks']==CHECKS and x['legacyHeaders']==[1,2,3,4,5] and x['negativeImports']==13 and
          x['recoverySha256']==sha(original) and x['historical']==[{**e,'annual':105775.22408798938 if e['version']<=6 else 36500}
          for e in contract['archive']],'Migration evidence')
+    dual,copy,pending=[read_history(files[n]) for n in ('dual.oecity','dual-copy.oecity','redo.oecity')]
+    now=dual['current'];orig=now['doc']['id']
+    need(copy['current']['doc']['id']!=orig and now['doc']['revision']==9 and
+         pending['future'][-1]['links']==now['links'] and pending['current']['links']==plan and
+         dual['past'][-1]==pending['current'] and dual['past'][:-1]==pending['past'],'Wrong split history')
+    for row in [copy['current'],*copy['past'],*copy['future']]:row['doc']['id']=orig
+    expected={**plan,'schema':'oe-shared-receiver/2','secondary':dict(id='S',name='S-01',input='in',
+        capacity='50',rate='44',offers=dict(A='',B='50')),
+        'edges':[*plan['edges'],dict(id='B-S',input='in',output='out',to='S',**{'from':'B'})]}
+    need(dual==copy and now['links']==expected and orig!=doc['id'],'Changed split plan or reopened copy')
+    need(all(token in files['dual.txt'].decode('utf8') for token in [orig,plan['basis'],'S-01','50 / 50',
+        'B-01 · 250 t/y → R 200 t/yıl · S 50 t/yıl · Diğer 0 t/yıl','44 EUR/t','33.000 EUR','21.200 EUR','11.800 EUR']),
+        'Split decision mismatch')
+    split=x['split']
+    past=read(out/'past.oecity')
+    removed=read_history(past)
+    need(split==dict(current=sha(files['dual.oecity']),future=sha(files['redo.oecity']),
+        past=sha(past),negativeImports=21,staleSuppressed=True) and
+        removed['current']['links']==plan and removed['past']==[*dual['past'],now]
+        and removed['future']==[],'Split replay evidence')
     return dict(status='PASS',scope='CITY_SHARED_RECEIVER',contract=sha(raw),browser=sha(receipt),
-        recovery=sha(rec),layouts=15,scenarios=len(TASKS),refusals=len(REFUSALS),downloads=3,legacyProjects=9,
-        cityVersions=6,parityCalendars=6,externalAcceptance='NOT_ASSERTED')
+        recovery=sha(rec),layouts=30,scenarios=len(TASKS),refusals=len(REFUSALS)+len(SPLIT_NEGATIVE),
+        downloads=7,legacyProjects=9,splitCases=10,rejectedImports=34,
+        cityVersions=7,parityCalendars=6,externalAcceptance='NOT_ASSERTED')
 
 if __name__=='__main__':
     out=Path(sys.argv[1]).resolve()
@@ -187,5 +294,6 @@ if __name__=='__main__':
                  env=env,stdout=stream,stderr=subprocess.STDOUT,timeout=270)
         need(proc.returncode==0,'Connections browser failed, inspect browser.log')
         result=rehearsal(Path(tmp),contract,read(out/'browser/downloads/municipal.oecity'))
+        result['split']=split_recovery({name:read(out/'browser/downloads'/name) for name in FILES},out)
         (out/'recovery.json').write_bytes(encode(result))
     print(encode(verify(out)).decode())

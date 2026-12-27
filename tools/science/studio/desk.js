@@ -641,8 +641,16 @@ function project(){
   tools.prepend(btn('links',tr('Connect facilities','Tesisleri bağla','Anlagen verbinden'),links.start,''));
   if(v.links){
     const result=v.linkReport;
-    root.append(p(result.reason?tr('Connections need review.','Bağlantıları yeniden incele.','Verbindungen erneut prüfen.'):
-      tr('Receiver','Alıcı','Abnehmer')+' · '+v.links.receiver.name+' · '+number(result.assigned)+' / '+number(result.capacity)+' '+yr()+' · r'+result.revision));
+    const summary=p(result.reason?tr('Connections need review.','Bağlantıları yeniden incele.','Verbindungen erneut prüfen.'):
+      tr('Receiver','Alıcı','Abnehmer')+' · '+v.links.receiver.name+' · '+number(result.assigned)+' / '+number(result.capacity)+' '+yr()+' · r'+result.revision);
+    if(!result.reason&&result.secondary){
+      const fmt=new Intl.NumberFormat(lang,{maximumFractionDigits:6});
+      const load=(label,values)=>label+' · '+fmt.format(values.assigned)+' / '+fmt.format(values.capacity)+' '+yr();
+      summary.textContent=[result.year+' · r'+result.revision,load('R '+v.links.receiver.name,result),
+        load('S '+v.links.secondary.name,result.secondary),
+        tr('Other','Diğer','Andere')+' '+fmt.format(result.other)+' '+yr(),fmt.format(result.costs.selection)+' EUR'].join('   ·   ');
+    }
+    summary.id='city-allocation-summary';root.append(summary);
   }
   if(v.tail)root.append(tools);
   conversion(v,compare,true);

@@ -19,7 +19,9 @@ Use [V3.1](docs/development/V31_SCOPE.md) as a permanent coverage register. Pres
 
 Prioritize the shared engineering workspace. Inspect projectOwner, CityDesk, facilityNetwork V1, annual dispatch and input archives before changing storage. Extend the existing owner. Require an explicit operating calendar, material balance and a new revision after approval. Replay from inputs. Report unsupported loops and stale results. Check equivalent pointer and keyboard actions, undo, language changes, offline recovery and accessible alternatives together.
 
-Group compatible changes into one user task with independently testable rollback boundaries. Keep one ZIP and one Windows CMD. Attach repairs to their original slot. PR43S uses the final planned slot in [DELIVERY_12](docs/development/DELIVERY_12.md). Never add a thirteenth slot by default. Block on a failed municipal decision, legacy migration, recovery, distribution replay or 98-row register check. Record all unfinished work with its evidence, limit, dependency and next decision. No repeated implementation of accepted work.
+Group compatible changes into one user task with independently testable rollback boundaries. Keep one ZIP and one Windows CMD. Attach repairs to their original slot. PR43S was accepted after recovery in the final planned slot in [DELIVERY_12](docs/development/DELIVERY_12.md). Never add a thirteenth slot by default. Block on a failed municipal decision, legacy migration, recovery, distribution replay or 98-row register check. Record all unfinished work with its evidence, limit, dependency and next decision. No repeated implementation of accepted work.
+
+Continue [P1.2](docs/development/P1_2.md) on an isolated development branch. Test the one-receiver and two-receiver tasks together. Keep the daily V1 fields and each old file header intact. Select the narrowest supported reader across current, undo and redo states. Use distinct variables and typed checks for municipal file digests and independent replay paths. Keep preview evidence separate from release evidence. An additional installation requires an explicit budget decision.
 
 ## Licensing and provenance
 

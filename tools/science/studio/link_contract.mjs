@@ -3,7 +3,7 @@ import assert from 'node:assert/strict'
 import {writeFileSync,readFileSync} from 'node:fs'
 import {join} from 'node:path'
 import {createHash} from 'node:crypto'
-import {draft,edge,rejectEdge,evaluate,toDaily} from './link_plan.mjs'
+import {draft,edge,rejectEdge,evaluate,toDaily,addReceiver,removeReceiver} from './link_plan.mjs'
 import {validateFacilityNetwork} from '../../../packages/core/src/facilityNetwork.ts'
 import {wteProjectVectors} from '../../projects/wte_project_vectors.mjs'
 import {encodeWteArchive,inspectWteConnectedArchive} from '../../../packages/core/src/wteArchive.ts'
@@ -66,4 +66,56 @@ for(const [i,x] of [...examples,'WTE'].entries()){
  writeFileSync(join(process.argv[2],'v'+(i+1)+'.openenviro'),data,{flag:'wx'})
  archive.push({version:i+1,kind,sha256})
 }
-console.log(JSON.stringify({archive,paired,negative:Object.keys(cases),network:daily,ledger,cycle:circ.cycle}))
+const two=addReceiver(doc)
+Object.assign(two.secondary,{name:'S-01',capacity:'50',rate:'44',offers:{A:'',B:'50'}})
+two.edges.push(edge('B','S'))
+assert.deepEqual(removeReceiver(two),doc)
+assert.deepEqual(toDaily(doc,evaluate(doc,ctx)),daily)
+const badSplits={
+  excessGram:p=>p.secondary.offers.B='50,000001',duplicateS:p=>p.edges.push(edge('B','S')),
+  leftOver:p=>p.schema=doc.schema,missingS:p=>delete p.secondary,
+  falseId:p=>p.secondary.id='R',falsePort:p=>p.secondary.input='out',extraOffer:p=>p.secondary.offers.C='0',
+  missingOffer:p=>p.secondary.offers.B='',negativeOffer:p=>p.secondary.offers.B='-40',
+  zeroOffer:p=>p.secondary.offers.B='0',wrongUnit:p=>p.secondary.unit='kg/d',
+  fakeResult:p=>p.secondary.approved=true,alias:p=>p.secondary.name='r-01',negativeRate:p=>p.secondary.rate='-1',
+  nullRate:p=>p.secondary.rate=null,precisionS:p=>p.secondary.capacity='50.0000001',
+  zeroLimit:p=>p.secondary.capacity='0',sourceOverlap:p=>{p.edges.push(edge('A','S'));p.secondary.offers.A='1'},
+  noLinkS:p=>p.edges.pop(),wrongS:p=>p.edges.at(-1).id='B-R',notS:p=>p.edges.push(edge('A','T'))
+}
+for(const [key,mutate] of Object.entries(badSplits)){
+  const p=structuredClone(two);mutate(p)
+  assert.throws(()=>toDaily(p,evaluate(p,ctx)),key)
+}
+assert.throws(()=>evaluate({...doc,edges:[edge('B','S')]},ctx))
+const problem=evaluate({...two,secondary:{...two.secondary,capacity:'49.999999'}},ctx)
+assert.deepEqual([problem.secondary.excess,problem.reason,problem.costs],[0.000001,'overS',null])
+for(const [input,context,reason] of [[two,{...ctx,year:2040},'stale'],[two,{...ctx,days:299},'days'],
+   [{...two,edges:[...two.edges,rejectEdge()]},ctx,'cycle'],[two,{...ctx,generated:549},'supply']]){
+  const r=evaluate(input,context);assert.equal(r.reason,reason);assert.equal(r.costs,null)
+}
+const splitCases=[]
+function project(name,plan){
+  const r=evaluate(plan,{...ctx,days:366})
+  assert.equal(r.reason,'',name)
+  const network=toDaily(plan,r),ledger=validateFacilityNetwork(network)
+  splitCases.push({name,plan:structuredClone(plan),result:r,network,ledger})
+}
+project('equal',two)
+for(const days of ['1','7','250','300','365','366']){
+  const p=structuredClone(two);p.days=days;p.outputs[0].offer=String(+days-0.5)
+  p.capacity='600';p.secondary.offers={A:'0,5',B:'49.5'};p.edges.push(edge('A','S'))
+  project('split-'+days,p)
+}
+const onlyS=structuredClone(two)
+onlyS.edges=[edge('A','S'),edge('B','S')]
+onlyS.secondary.capacity='550';onlyS.secondary.offers={A:'300',B:'250'}
+project('only-S',onlyS)
+const cent=structuredClone(two)
+cent.rate='0';cent.alternative='0';cent.secondary.rate='0.01';cent.secondary.offers.B='0.5'
+project('half-cent',cent)
+const tiny=structuredClone(cent)
+tiny.secondary.offers.B='0.000001';tiny.secondary.rate='44.15'
+project('one-gram',tiny)
+const splits={refusals:Object.keys(badSplits),cases:splitCases}
+
+console.log(JSON.stringify({splits,archive,paired,negative:Object.keys(cases),network:daily,ledger,cycle:circ.cycle}))

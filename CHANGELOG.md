@@ -2,7 +2,11 @@
 
 ## Unreleased
 
-### PR43S source candidate
+### P1.2 in local development
+
+- [Split declared wet mass](docs/development/P1_2.md) across two receivers and the other route. Inspect both capacities, navigate from the annual flows to the inputs and replay the approved plan from an OE-CITY/7 copy.
+
+### PR43S accepted after recovery
 
 - [Route two municipal outputs](docs/development/PR43S_LINKS.md) into one receiver with explicit operating days, shared capacity, two cost alternatives and reviewed decisions. Keep the project, undo history and source references in an input-only OE-CITY/6 file.
 - Exercise prior city inputs, corrupted archives, cold restart and the [V3.1 coverage matrix](docs/development/V31_SCOPE.md). Keep unresolved flow loops and external decisions visible.

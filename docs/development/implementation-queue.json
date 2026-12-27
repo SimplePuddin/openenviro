@@ -1,6 +1,6 @@
 {
   "schemaVersion": 1,
-  "reviewScope": "PR43S_CANDIDATE_SOURCE",
+  "reviewScope": "PR43S_ACCEPTED_P1_LOCAL_DEVELOPMENT",
   "items": [
     {
       "id": "OE-100",
@@ -332,15 +332,24 @@
     },
     {
       "id": "OE-470",
-      "status": "CANDIDATE",
+      "status": "DEPLOYED_VERIFIED",
       "dependsOn": [
         "OE-460"
       ],
       "scope": "PR43S. Delivery 12/12. Municipal decision with shared capacity, safe input migration, cold restart and reproducible distribution.",
       "findings": [
-        "No return-loop solver. V1–V9 imports preserve full original files and extract the city only. See V31_SCOPE.md for all 98 goals."
+        "No return-loop solver. V1–V9 imports preserve full original files and extract the city only. See V31_SCOPE.md for all 98 goals.",
+        "The kit reused the municipal comparison variable for a methane replay path before promotion. Recovery rechecked the original evidence and the independent rehearsal on the retained commit. See PR43S_LINKS.md."
       ],
       "acceptance": "Preserve all earlier checks. Require two facilities, 300+250 against 500, 50 blocked, 300+200 approved, explicit residual, report, undo/redo, 15 layouts, V1–V9 and OE-CITY/1–6, identical replays and checked 98-ID matrix."
     }
-  ]
+  ],
+  "development": {
+    "track": "P1.2",
+    "status": "LOCAL_DEVELOPMENT",
+    "dependsOn": [
+      "OE-470"
+    ],
+    "scope": "Review and trace one split across R, S and the other route. See P1_2.md. No installation slot."
+  }
 }
