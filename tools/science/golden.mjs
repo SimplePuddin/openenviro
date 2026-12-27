@@ -1,7 +1,7 @@
 // Node 24 strips the type annotations in the shipping TypeScript modules.
 import {readFileSync} from 'node:fs'
 import assert from 'node:assert/strict'
-import {projectLandfillGas} from '../../packages/core/src/landfillGas.ts'
+import {projectLandfillGas} from '../../packages/core/src/landfillGasV2.ts'
 import {splitStream, streamTotals} from '../../packages/core/src/wasteStream.ts'
 
 const data = JSON.parse(readFileSync(0, 'utf8'))

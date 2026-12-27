@@ -102,7 +102,7 @@ function evaluate(id:string,row:Row,mass:ReturnType<typeof measures>,facts:Facts
     return {targetAirspace:a.targetAirspace,mass:a.totalLandfillMass}
   }
   if(id==='gas'){
-    const g=projectLandfillGas({legacy_R10:true,waste:mass,decayRate:facts.decay!.value,methanePotential:facts.potential!.value,methaneFraction:facts.methaneFraction!.value,endYear:mass.at(-1)!.year+1})
+    const g=projectLandfillGas({waste:mass,decayRate:facts.decay!.value,methanePotential:facts.potential!.value,methaneFraction:facts.methaneFraction!.value,endYear:mass.at(-1)!.year+1})
     return {peakYear:g.peak?.year??null,peakCH4:g.peak?.methaneVolume??0,endYear:g.endYear}
   }
   if(id==='cost'){

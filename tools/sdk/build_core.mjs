@@ -12,7 +12,7 @@ if (!isAbsolute(rel) && !rel.startsWith('..'+sep) && rel !== '..') throw new Err
 const require = createRequire(join(root,'apps/web/package.json'));
 const ts = require('typescript');
 // Subpath exports keep distinct model contracts separate and avoid ambiguous barrel names.
-const required = ['wasteStream','population','waste','landfillWaste','landfillGas','landfillCapacity','cityScenario','checkedWaste'];
+const required = ['wasteStream','population','waste','landfillWaste','landfillGasV2','landfillCapacity','cityScenario','checkedWaste'];
 const optional = ['wasteAllocation','wasteCharacterization','wasteComposition','composition','fleet','fleetCollection','collectionFleet','fleetHcs','fleetScs','hcsFleet','scsFleet','fleetTransfer','collection','hcs','scs','transfer','transferStation','transferNetwork','fleetEconomics','compost','composting','compostMix','compostMaterials','compostConditioning','compostWindrow','windrowGeometry','windrowCapacity','compostAeration','compostFacility','windrow','landfillGeometry','landfillSizing','landfillScenario','landfillPhases','buswell','methane','methaneManagement','energyRecovery','climate','climateImpact','gasScenario','citySimulation','cityEngineering','scenarioComparison','populationCsv','populationCsvDraft','populationTemplates','localizedNumber','leachate','mrf','anaerobicDigestion','adMrfLink','adRecord','wasteToEnergy','wteRecord','thermalConversion','thermalRecord','facilityNetwork'];
 for (const name of required) if(!existsSync(join(source,name+'.ts'))) throw new Error('Required engineering module missing: '+name);
 const selected = [...new Set([...required,...optional.filter(name=>existsSync(join(source,name+'.ts')))])].sort();
@@ -60,8 +60,11 @@ for(const name of compiled){
   const p=join(dest,name+'.js');
   if(!existsSync(join(dest,name+'.d.ts')))throw new Error('Missing declaration '+name);
   const mod=await import(pathToFileURL(p).href);
-  exportsMap['./'+name]={types:'./dist/'+name+'.d.ts',import:'./dist/'+name+'.js'};
-  docs.push({module:name,exports:Object.keys(mod).sort()});
+  // Historical internal modules keep relative V1 imports. All public gas calls enter V2.
+  if (name === 'landfillGas') continue;
+  const publicName = name === 'landfillGasV2' ? 'landfillGas' : name;
+  exportsMap['./'+publicName]={types:'./dist/'+name+'.d.ts',import:'./dist/'+name+'.js'};
+  docs.push({module:publicName,exports:Object.keys(mod).sort()});
 }
 if(existsSync(join(dest,'index.js'))) throw new Error('Existing index module conflicts with SDK facade');
 const facade="export { projectPopulation } from './population.js';\nexport { dailyWaste } from './waste.js';\n";

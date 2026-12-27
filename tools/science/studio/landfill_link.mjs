@@ -21,7 +21,7 @@ if(x.water){
  const periods=x.treatment.periods.map((p,i)=>({...p,influentVolumeM3:water.rows[i].collectedM3}))
  result={water,treatment:screenLeachateTreatment({...x.treatment,periods})}
 }else{
- const gas=projectLandfillGas({...x.gas,legacy_R10:true})
+ const gas=projectLandfillGas(x.gas)
  // Independent geometric series for the ten left endpoints, including k=0.
  const k=x.gas.decayRate
  const first=k===0?0:(k/10)*Math.expm1(-k)/Math.expm1(-k/10)

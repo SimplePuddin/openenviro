@@ -14,7 +14,7 @@ import {resolve} from 'node:path';
 import {pathToFileURL} from 'node:url';
 const {source,cases}=JSON.parse(readFileSync(0,'utf8'));
 const methods={};
-for (const name of ['landfillCapacity','landfillGeometry','landfillSizing','landfillPhases','landfillScenario','buswell','landfillGas','methaneManagement','energyRecovery','climateImpact','gasScenario']) {
+for (const name of ['landfillCapacity','landfillGeometry','landfillSizing','landfillPhases','landfillScenario','buswell','landfillGasV2','methaneManagement','energyRecovery','climateImpact','gasScenario']) {
   Object.assign(methods,await import(pathToFileURL(resolve(source,name+'.ts')).href));
 }
 const results=cases.map(({method,args})=>{

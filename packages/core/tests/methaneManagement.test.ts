@@ -21,7 +21,7 @@ function run(q: number, a: Partial<MethaneManagementAssumptions> = {}) {
   return calculateMethaneManagement(q, {...base, ...a});
 }
 const waste = projectLandfillSchedule({baseYear: 2025, basePopulation: 1123693, annualPopulationGrowth: 0.016471447950239335, startYear: 2031, endYear: 2060, baseWasteRate: 1.1, recyclingFraction: 0.3, compostFractionOfResidual: 0.5});
-const gas = projectLandfillGas({legacy_R10:true,waste: waste.rows, decayRate: 0.05, methanePotential: 100, endYear: 2110});
+const gas = projectLandfillGas({waste: waste.rows, decayRate: 0.05, methanePotential: 100, endYear: 2110});
 
 test('Known methane management balance including separate device slip', () => {
   const v = run(1000).volumes;

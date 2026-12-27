@@ -20,7 +20,7 @@ REL, ABS = 1e-12, 1e-8
 REFERENCE = 'OPEN_REFERENCE_DISCREPANCY'
 NODE = """
 import {readFileSync} from 'node:fs'
-import {projectLandfillGas} from './packages/core/src/landfillGas.ts'
+import {projectLandfillGas} from './packages/core/src/landfillGasV2.ts'
 import {methaneTrace} from './apps/web/src/methaneTrace.ts'
 const rows = JSON.parse(readFileSync(0,'utf8')).map(({intake,k,l0,fraction,year})=>{
   const gas=projectLandfillGas({legacy_R10:true,

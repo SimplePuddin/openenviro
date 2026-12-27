@@ -6,7 +6,7 @@ import { projectMethaneManagement, type MethaneManagementAssumptions } from '../
 const a: EnergyRecoveryAssumptions = { methaneLhvMJPerM3: 36, electricalEfficiency: .4, thermalRecoveryEfficiency: .4, usefulHeatFraction: .5, parasiticFraction: .1, availabilityFraction: 1, methaneDestructionFraction: .99 };
 const m: MethaneManagementAssumptions = { collectionFraction: .75, coverOxidationFraction: .1, energyFractionOfCollected: .8, energyDestructionFraction: .98, flareDestructionFraction: .99 };
 function near(x: number, y: number, tolerance = 1e-9) { assert.ok(Math.abs(x-y) <= tolerance * Math.max(1,Math.abs(y)), `${x} != ${y}`); }
-const gas = projectLandfillGas({legacy_R10:true, waste: Array.from({length:30},(_,i)=>({year:2031+i,annualLandfill:1123693*Math.pow(1+.016471447950239335,i+6)*1.1*.35*365/1000})), decayRate:.05,methanePotential:100,endYear:2110 });
+const gas = projectLandfillGas({ waste: Array.from({length:30},(_,i)=>({year:2031+i,annualLandfill:1123693*Math.pow(1+.016471447950239335,i+6)*1.1*.35*365/1000})), decayRate:.05,methanePotential:100,endYear:2110 });
 const managed = projectMethaneManagement({ gas: gas.rows, assumptions:m, collectionStartYear:2035, collectionEndYear:2080, methaneDensityKgPerM3:.716 });
 test('MJ to kWh and MWh conversion',()=>{const r=calc(1000,a);near(r.lhvKWhPerM3,10);near(r.fuelEnergyMWh,10);near(r.grossElectricityMWh,4);});
 test('Net electricity excludes parasitic demand',()=>{const r=calc(1000,a);near(r.parasiticElectricityMWh,.4);near(r.netElectricityMWh,3.6);});

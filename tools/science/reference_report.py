@@ -32,7 +32,7 @@ def assess(case, ts, py):
 
 def run_report(root, compiled=None, wheel_site=None):
     ts_dir = compiled or root/'packages/core/src'; ext = '.js' if compiled else '.ts'
-    paths = [(ts_dir/(name+ext)).resolve().as_uri() for name in ('landfillGas','fleetEconomics','climateImpact')]
+    paths = [(ts_dir/(name+ext)).resolve().as_uri() for name in ('landfillGasV2','fleetEconomics','climateImpact')]
     script = '''const [g,f,c]=await Promise.all(URLS.map(p=>import(p)));const cases=CASES;
 const results=cases.map(x=>{const waste=Array.from({length:x.end-x.start+1},(_,i)=>({year:x.start+i,annualLandfill:x.start+i<=2000?100000:200000}));return g.projectLandfillGas({legacy_R10:true,waste,decayRate:.05,methanePotential:170,endYear:2021}).rows.at(-1).methaneVolume});
 console.log(JSON.stringify({results,diesel:f.DIESEL_CO2_KG_PER_LITRE*3.785411784,gwp:c.BIOGENIC_METHANE_GWP.ar6Corrected2025}));'''.replace('URLS',json.dumps(paths)).replace('CASES',json.dumps(CASES))

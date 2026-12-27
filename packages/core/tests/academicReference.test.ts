@@ -14,7 +14,7 @@ const cases=[
 ] as const;
 for(const c of cases)test(`Academic reference: EPA 3.02 ${c.id} discrepancy is documented`,()=>{
   const waste=Array.from({length:c.end-c.start+1},(_,i)=>({year:c.start+i,annualLandfill:c.start+i<=2000?100000:200000}));
-  const result=projectLandfillGas({legacy_R10:true,waste,decayRate:.05,methanePotential:170,endYear:2021});
+  const result=projectLandfillGas({waste,decayRate:.05,methanePotential:170,endYear:2021});
   const current=result.rows.at(-1)!.methaneVolume;
   assert.ok(Math.abs(current-c.baseline)<1e-5,'Observed solver baseline changed; re-evaluate external evidence');
   assert.ok(Math.abs(current-c.published)>c.rounding,'External comparison changed; review the documented status');

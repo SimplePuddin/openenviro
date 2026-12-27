@@ -22,7 +22,7 @@ from openenviro.landfill_gas import LandfillGasWasteYear, project_landfill_gas
 
 NODE = """
 import {readFileSync} from 'node:fs'
-import {projectLandfillGas} from './packages/core/src/landfillGas.ts'
+import {projectLandfillGas} from './packages/core/src/landfillGasV2.ts'
 const runs = JSON.parse(readFileSync(0, 'utf8')).map(({start,end,masses,k,l0}) =>
   projectLandfillGas({legacy_R10:true,
     waste: masses.map((annualLandfill,i) => ({year:start+i,annualLandfill})),

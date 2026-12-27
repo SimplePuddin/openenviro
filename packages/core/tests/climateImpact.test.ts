@@ -9,7 +9,7 @@ const f:ClimateFlows={generatedMethane:10000,emittedMethane:3000,baselineEmitted
 function near(x:number,y:number,tol=1e-9){assert.ok(Math.abs(x-y)<=tol*Math.max(1,Math.abs(y)),`${x} != ${y}`)}
 function row(year:number, v=f):ClimateEnergyYear{return {year,energy:{netElectricityMWh:v.netElectricityMWh,usefulHeatMWh:v.usefulHeatMWh},adjustedManagement:{volumes:{generatedMethane:v.generatedMethane,emittedMethane:v.emittedMethane,baselineEmittedMethane:v.baselineEmittedMethane}}}};
 const schedule=[row(2031),row(2032),row(2033)];
-const gas=projectLandfillGas({legacy_R10:true,waste:Array.from({length:30},(_,i)=>({year:2031+i,annualLandfill:1123693*Math.pow(1+.016471447950239335,i+6)*1.1*.35*365/1000})),decayRate:.05,methanePotential:100,endYear:2110});
+const gas=projectLandfillGas({waste:Array.from({length:30},(_,i)=>({year:2031+i,annualLandfill:1123693*Math.pow(1+.016471447950239335,i+6)*1.1*.35*365/1000})),decayRate:.05,methanePotential:100,endYear:2110});
 const managed=projectMethaneManagement({gas:gas.rows,assumptions:{collectionFraction:.75,coverOxidationFraction:.1,energyFractionOfCollected:.8,energyDestructionFraction:.98,flareDestructionFraction:.99},collectionStartYear:2035,collectionEndYear:2080});
 const integrated=projectEnergyRecovery({management:managed.rows,assumptions:EXAMPLE_ENERGY_ASSUMPTIONS});
 test('IPCC 2025 corrected and published 2021 GWP factors remain distinct',()=>{assert.deepEqual(gwp.ar6Corrected2025,{years20:74.7,years100:25.3});assert.deepEqual(gwp.ar6Published2021,{years20:79.7,years100:27});assert.equal(example.methaneGwp,25.3);});
