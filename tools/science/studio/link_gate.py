@@ -460,7 +460,10 @@ def verify(out):
         for l in ('tr','en','de') for w in (320,390,768,1024,1280)],'Map layout evidence')
     need(x['network']==map_receipt(contract['map'],files),'Map verification')
     need(x['separation']==separation_receipt(contract['separation']),'Separation replay evidence')
-    return dict(status='PASS',scope='CITY_SHARED_RECEIVER',separation=x['separation'],contract=sha(raw),browser=sha(receipt),
+    need(contract['engineering']==dict(calendarYears=3,upstream=20,downstream=20,acceptedCents=2330000,
+         changeCents=15000,invalidDifference=None,staleValue=None,visibleSlots=64),'Engineering workspace projections')
+    return dict(status='PASS',scope='CITY_SHARED_RECEIVER',engineering=contract['engineering'],
+        separation=x['separation'],contract=sha(raw),browser=sha(receipt),
         recovery=sha(rec),layouts=45,scenarios=len(TASKS),refusals=len(REFUSALS)+len(SPLIT_NEGATIVE),
         downloads=9,legacyProjects=9,splitCases=10,rejectedImports=34+len(MAP_BAD)+len(PROCESS_BAD),
         cityVersions=9,mapCases=len(MAP_TASKS),mapNegative=27,parityCalendars=6,externalAcceptance='NOT_ASSERTED')

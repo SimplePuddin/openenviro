@@ -1,4 +1,5 @@
 import {isMap,multiVersion,outdated,basisFor,schemaFor,feeds,outlets,separationExample,takeoff,roles,materials,MAX_NODES,example,empty,lift,shape,inspect,canonical,facility,compatible,route,tonnes} from './facility_map.mjs'
+import {denseExample} from './engineering_model.mjs'
 import {scene,layout} from './facility_scene.js'
 
 const terms={
@@ -56,7 +57,10 @@ export function facilityBoard({root,ui,title,tr:t,current,key,apiDesk,select,mes
   const context=()=>current().linkContext
   const slot=()=>key().id+'/'+key().revision
   const store=k=>'oe-facility-'+k+'/1/'+slot()
-  const memory=new Map()
+  const memory=new Map(),positions=new WeakMap()
+  function savePositions(plan){
+    positions.set(plan,{pos:structuredClone(pos),scale:view.scale})
+  }
   let p,diagram,result,selected,owner,review,group,disabledStorage,dialog
   let pos={},view={},undo=[],redo=[]
   function saved(){
@@ -126,6 +130,64 @@ export function facilityBoard({root,ui,title,tr:t,current,key,apiDesk,select,mes
       item.id='city-network-draft';root.append(item)
     }
   }
+  // Show the active draft beside the allocation at the same city revision.
+  // Selection goes through the regular editor. There is no second approval path.
+  function reconcile(data){
+    const entry=slot()
+    const host=ui('div','eng-check')
+    host.id='eng-allocation'
+    const follow=(label,k,go)=>{
+      const b=ui('button','secondary',label)
+      b.id='eng-'+k;b.type='button'
+      b.onclick=()=>{
+        if(!current()||entry!==slot()||!host.isConnected)return
+        start()
+        requestAnimationFrame(()=>{
+          if(!current()||entry!==slot()||!id('inspector'))return
+          go()
+        })
+      }
+      return b
+    }
+    const approvedText=t('Approved','Onaylı','Bestätigt')
+    const draftText=t('Draft','Taslak','Entwurf')
+    const score=r=>r?fmt(r.total)+' '+unit()+' · '+cost(r.cents):'—'
+    const bar=ui('div','eng-totals')
+    if(data.changed)bar.append(ui('span','',approvedText+' · '+score(data.prior)))
+    bar.append(ui('strong','',(data.changed?draftText:approvedText)+' · '+score(data.current)))
+    const delta=(n,display)=>n===null?'—':(n>0?'+':n<0?'−':'')+display(Math.abs(n))
+    if(data.delta){
+      const diff=ui('span','',t('Change','Fark','Differenz')+' · '+delta(data.delta.total,fmt)+' '+unit()+' · '+delta(data.delta.cents,cost))
+      diff.id='eng-delta';bar.append(diff)
+    }
+    host.append(bar)
+    if(data.reason){
+      const issues=ui('div','eng-alerts')
+      for(const [i,q] of data.issues.entries()){
+        if(i===5)break
+        issues.append(follow(reportIssue(q)+' ↗','fix-'+i,()=>{
+          if(q.code==='stale'&&id('rebase'))id('rebase').focus()
+          else if(q.id||q.field)jump(q)
+          else id('role').focus()
+        }))
+      }
+      host.append(issues)
+      return host
+    }
+    const body=ui('details','eng-capacity')
+    body.id='eng-capacity'
+    body.append(ui('summary','',t('Facility loads and spare capacity','Tesis yükleri ve boş kapasite','Anlagenlast und freie Kapazität')+
+      ' ('+unit()+')'))
+    for(const n of data.stations){
+      const b=follow('','station-'+n.id,()=>focusStation(n.id,'value'))
+      b.append(ui('strong','',n.id+' · '+n.name),ui('span','',words(n.material)+' · '+fmt(n.input)+' / '+fmt(n.limit)),
+        ui('span','',t('Free','Boş','Frei')+' '+fmt(n.spare)))
+      if(data.comparable)b.append(ui('span','',t('Change','Fark','Differenz')+' '+delta(n.delta,fmt)))
+      body.append(b)
+    }
+    host.append(body)
+    return host
+  }
   function revoke(){
     if(review){apiDesk({op:'cancel',ticket:review.ticket}).catch(()=>{});review=null}
   }
@@ -165,6 +227,7 @@ export function facilityBoard({root,ui,title,tr:t,current,key,apiDesk,select,mes
   }
   function apply(change,k='',focus=''){
     const prior=structuredClone(p)
+    if(!k)savePositions(prior)
     change()
     const schema=schemaFor(p.nodes)
     if(schema!==p.schema){
@@ -179,14 +242,23 @@ export function facilityBoard({root,ui,title,tr:t,current,key,apiDesk,select,mes
       if(undo.length>32)undo.shift()
     }
     group=k;redo=[];revoke();persist()
-    if(k){notify('');refresh()}else rerender(focus)
+    if(!k&&canonical(prior.nodes.map(n=>n.id))!==canonical(p.nodes.map(n=>n.id)))delete view.previous
+    if(k){notify('');refresh()}else{rerender(focus);remember()}
   }
   function travel(back){
     const src=back?undo:redo,dst=back?redo:undo
     if(!src.length)return
-    revoke();group='';dst.push(p);p=src.pop();persist();rerender(back?'undo':'redo')
+    const next=src.pop(),before=positions.get(next)
+    if(canonical(next.nodes.map(n=>n.id))!==canonical(p.nodes.map(n=>n.id))){
+      savePositions(p)
+      pos=before?.pos??{}
+      view={scale:before?.scale??0}
+    }
+    revoke();group='';dst.push(p);p=next;persist();rerender(back?'undo':'redo')
+    remember()
   }
   function focusStation(node,k){
+    if(!k?.startsWith('edge-'))diagram.anchor(node)
     selected=node;panel();diagram.mark(selected,k?.startsWith('edge-')?Number(k.slice(5)):undefined)
     const field=k&&id(k)
     if(field){field.focus();field.scrollIntoView({block:'nearest'})}
@@ -375,12 +447,13 @@ export function facilityBoard({root,ui,title,tr:t,current,key,apiDesk,select,mes
     for(const [i,e] of p.edges.entries()){
       const n=p.nodes.find(x=>x.id===e.from)
       const target=p.nodes.find(x=>x.id===e.to)
-      const row=action('flow-'+i,'',()=>focusStation(e.from,'edge-'+i),'fb-flow')
+      const row=action('flow-'+i,'',()=>{focusStation(e.from,'edge-'+i);diagram.locate(i)},'fb-flow')
       const amount=Number(e.tonnes.replace(',','.'))
       const bar=ui('span','fb-meter')
       bar.style.width=(!result.reason&&result.total?Math.min(100,amount*1e8/result.total):0)+'%'
       row.append(ui('span','',e.from+' · '+n.name+' → '+e.to+' · '+target.name),ui('span','',words(e.output==='out'?n.material:e.output)),
         ui('strong','',(e.tonnes||'—')+' '+unit()),bar)
+      row.setAttribute('aria-label',p.year+' · '+row.textContent)
       row.onfocus=()=>diagram.mark(selected,i)
       row.onblur=()=>diagram.mark(selected)
       id('table').append(row)
@@ -471,10 +544,22 @@ export function facilityBoard({root,ui,title,tr:t,current,key,apiDesk,select,mes
     const material=menu('material',t('Material','Malzeme','Material'),materials.map(k=>[k,words(k)]),()=>{})
     const addButton=action('add',t('+ Add','+ Ekle','+ Hinzufügen'),add)
     addButton.title=label
-    const controls=tag('toolbar',tag('add',role,material,addButton),diagram.tools)
+    const addTools=tag('add',role,material,addButton)
+    if(!v.links&&(!p.nodes.length||p.origin==='SYNTHETIC'&&p.nodes.length<MAX_NODES)){
+      const dense=action('dense',t('Try 24 / 64','24 / 64 dene','24 / 64 testen'),()=>ask(
+        t('Replace this draft with a synthetic 24-node, 64-route example? Undo restores your inputs.',
+          'Taslak yerine 24 düğümlü ve 64 hatlı sentetik örnek açılsın mı? Geri al ile girdileri geri getirebilirsin.',
+          'Entwurf durch Beispiel mit 24 Knoten und 64 Verbindungen ersetzen? Eingaben sind wiederherstellbar.'),()=>{
+          apply(()=>{p=denseExample(ctx);selected='I';view={scale:-1};pos={}})
+          remember()
+        }))
+      dense.title=t('Synthetic network','Sentetik tesis ağı','Beispielnetz')
+      addTools.append(dense)
+    }
+    const controls=tag('toolbar',addTools,diagram.tools)
     const guide=tag('guide',diagram.desc,notifyRegion)
     const sidebar=named(tag('inspect'),'inspector')
-    const work=tag('work',tag('canvas',controls,guide,diagram.scroll),sidebar)
+    const work=tag('work',tag('canvas',controls,diagram.trace,guide,diagram.scroll),sidebar)
     const tools=tag('row')
     if(!p.nodes.length&&!v.links)tools.append(action('example',t('Load seven nodes','Yedi düğümlü örneği aç','Sieben Knoten laden'),()=>{
       apply(()=>{p=example(ctx);selected='D'})
@@ -513,5 +598,5 @@ export function facilityBoard({root,ui,title,tr:t,current,key,apiDesk,select,mes
       t('From the approved allocation. Check unspecified materials and any missing capacity.','Onaylı tahsisten aktarıldı. Belirsiz malzeme türlerini ve eksik kapasiteyi kontrol et.','Aus bestätigter Zuweisung. Unbestimmte Materialien und fehlende Kapazitäten prüfen.')))
     result=null;panel();refresh()
   }
-  return {overview,render,leave,draft:saved}
+  return {overview,render,leave,draft:saved,reconcile}
 }

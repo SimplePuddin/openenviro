@@ -62,19 +62,58 @@ export function routeGeometry(p,pos){
     }
     return null
   }
+  // Give each connection its own horizontal approach. For a three-port
+  // separator, stay within that port’s own band. Long spans and reverse
+  // routes still use the obstacle checks below.
+  const fan=new Map()
+  for(const e of p.edges)fan.set(e,[0,0])
+  for(const side of [0,1]){
+    const group=new Map()
+    for(const e of p.edges){
+      const k=side?e.to:e.from+'/'+e.output
+      if(!group.has(k))group.set(k,[])
+      group.get(k).push(e)
+    }
+    const y=e=>side?pos[e.from][1]+outletY(nodes[e.from],e.output):pos[e.to][1]+H/2
+    for(const list of group.values()){
+      if(list.length<2)continue
+      list.sort((a,b)=>y(a)-y(b))
+      const radius=side||list[0].output==='out'?38:13
+      const pitch=Math.min(20,radius*2/(list.length-1))
+      const main=side?pos[list[0].to][1]+H/2:pos[list[0].from][1]+outletY(nodes[list[0].from],list[0].output)
+      const straight=list.length===2?list.findIndex(e=>y(e)===main):-1
+      for(const [i,e] of list.entries()){
+        const lane=straight>=0?i-straight:i-(list.length-1)/2
+        fan.get(e)[side]=Math.round(lane*Math.min(radius,pitch))
+      }
+    }
+  }
   function path(e){
     const [a,b]=pos[e.from],[c,d]=pos[e.to]
-    const x=a+W+21,y=b+outletY(nodes[e.from],e.output),u=c-21,v=d+H/2
-    const first=[a+W+13,y],last=[c-15,v]
+    const x=a+W+21,sourceY=b+outletY(nodes[e.from],e.output),targetY=d+H/2
+    // Reserve a full arrow head at the target. Use a short stub only when
+    // a manually placed card limits that space.
+    const u=c>=39&&clear([c-35,targetY],[c-21,targetY])?c-35:c-21
+    const first=[a+W+13,sourceY],last=[c-15,targetY]
+    const [dy,dv]=fan.get(e)
+    const spread=u-x>=36&&clear([x,sourceY],[x,sourceY+dy])&&clear([u,targetY],[u,targetY+dv])
+    const y=sourceY+(spread?dy:0),v=targetY+(spread?dv:0)
+    const inset=spread?Math.min(9,(u-x)/4):0
     let best,score=Infinity
     function consider(points){
       const line=simplify(points),s=cost(line)
       if(s<score){score=s;best=line}
     }
     if(u>=x){
-      for(const delta of [0,-7,7,-14,14,-21,21,-28,28,-35,35]){
-        const rail=(u+x)/2+delta
-        if(rail>=x&&rail<=u)consider([[x,y],[rail,y],[rail,v],[u,v]])
+      const reach=(u-x)/2-inset,mid=(u+x)/2
+      // Fan wider columns into independent vertical lanes. The centre lane
+      // is tried first. Keep the search bounded for widely separated cards.
+      const laneCount=Math.min(20,Math.floor(reach/7))
+      const pitch=laneCount?reach/laneCount:0
+      for(let i=0;i<=laneCount*2;i++){
+        const rail=mid+Math.ceil(i/2)*(i%2?-pitch:pitch)
+        consider([[x,y],[rail,y],[rail,v],[u,v]])
+        if(y===v)break
       }
     }
     if(!best||score>Math.abs(u-x)+Math.abs(v-y)+190){
@@ -85,7 +124,7 @@ export function routeGeometry(p,pos){
       }
       for(const h of bands){
         if(h<5||h===y||h===v)continue
-        for(const inset of [0,7,14]){
+        for(const inset of spread?[7,14,21]:[0,7,14]){
           const left=x+inset,right=u-inset
           if(right>=4&&left<=maxX&&left!==right)consider([[x,y],[left,y],[left,h],[right,h],[right,v],[u,v]])
         }
@@ -93,7 +132,7 @@ export function routeGeometry(p,pos){
     }
     const middle=best||detour([x,y],[u,v])
     // Only an uncommitted pointer move can temporarily overlap another card.
-    const points=simplify([first,...(middle||[[x,y],[x,v]]),last])
+    const points=simplify([first,[x,sourceY],...(middle||[[x,y],[x,v],[u,v]]),[u,targetY],last])
     for(let i=1;i<points.length;i++)used.push([points[i-1],points[i]])
     return points
   }

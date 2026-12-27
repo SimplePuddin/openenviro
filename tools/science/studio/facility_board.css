@@ -152,3 +152,26 @@ div.fb-guide{padding:4px 16px 10px}
 @media(prefers-color-scheme:dark){
  #cityDesk .fb-wrap{--line-three:#c9adff;--line-two:#ffbc6e}
 }
+.fb-trace{display:flex;flex-wrap:wrap;gap:6px;align-items:center;padding:4px 14px 6px}
+#cityDesk .fb-wrap .fb-trace :is(input,select){width:auto;flex:1 1 120px}
+#cityDesk .fb-wrap .fb-trace input{flex:1.6 1 125px}
+.fb-travel{display:flex;align-items:center;gap:5px}
+.fb-travel output{font-weight:680;color:var(--accent);font-size:14px;padding-inline:4px}
+#cityDesk .fb-wrap .fb-travel button:not(:last-child){width:36px;font-size:18px;padding:4px}
+.fb-trace-note{flex-basis:100%;font-weight:630;color:var(--accent);font-size:14px}
+.fb-plane.fb-moving>svg{opacity:.22}
+#cityDesk .fb-wrap .fb-add #fb-dense{background:var(--surface);color:var(--accent);border-color:var(--line)}
+@media(max-width:620px){
+ .fb-trace{padding-inline:10px}
+ .fb-travel{width:100%;justify-content:space-between;flex-wrap:wrap}
+ #cityDesk .fb-wrap .fb-trace input{flex-basis:100%}
+}
+/* Keep station codes legible when zoomed out. The inspector and list keep
+   the complete name and quantities at the normal reading size. */
+#cityDesk .fb-plane[data-compact=true] .fb-body{gap:2px;padding:5px 18px}
+#cityDesk .fb-plane[data-compact=true] .fb-kind{font-size:0;gap:0}
+#cityDesk .fb-plane[data-compact=true] .fb-kind:before{content:attr(data-code);font-size:40px;line-height:1;font-weight:750}
+#cityDesk .fb-plane[data-compact=true] .fb-kind svg{display:none}
+#cityDesk .fb-plane[data-compact=true] .fb-kind:after{font-size:24px}
+#cityDesk .fb-plane[data-compact=true] .fb-body strong{font-size:23px}
+#cityDesk .fb-plane[data-compact=true] .fb-load{position:absolute;clip-path:inset(50%);width:1px;height:1px}

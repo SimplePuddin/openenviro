@@ -1,5 +1,6 @@
 import {facilityBoard} from './facility_board.js';
-import {isMap,inspect as inspectNetwork} from './facility_map.mjs';
+import {isMap} from './facility_map.mjs';
+import {calendar,allocation} from './engineering_model.mjs';
 import {linkEditor} from './link_ui.js';
 import {networkPanel} from './dispatch_ui.js';
 import {capacityAssistant} from './capacity_ui.js';
@@ -612,41 +613,104 @@ function conversion(v,prior,approved){
       'Die folgenden Varianten verwenden denselben Input. Kosten getrennt vergleichen.')));
   root.append(tails.result(v,prior,approved),flows.result(v,prior,approved));
 }
-// Navigate through the owner's existing actions. No project copies, new tickets or extra totals.
+// Read the current owner's calculated years without editing its design year.
+const browseYears=new Map()
 function engineering(v){
-  const ctx=v.linkContext,rows=ui('div','eng-grid')
+  const ctx=v.linkContext,calendarRows=calendar(v),slot=versionId(v)
+  const yearLabel=tr('View year','Görünüm yılı','Ansichtsjahr')
+  const design=tr('Design year','Tasarım yılı','Auslegungsjahr')
+  const picker=ui('select','')
+  picker.id='eng-year'
+  const text=tr('Engineering workspace','Mühendislik çalışma alanı','Technischer Arbeitsbereich')
+  const rows=ui('div','eng-grid'),details=ui('div','eng-details'),alerts=ui('div','eng-alerts')
+  const timeline=ui('div','eng-calendar'),reset=ui('button','secondary',design+' · '+ctx.year)
+  reset.type='button';reset.id='eng-design'
+  for(const r of calendarRows)picker.add(new Option(String(r.year),String(r.year)))
+  picker.value=String(browseYears.get(slot)??ctx.year)
+  if(picker.selectedIndex<0)picker.value=String(ctx.year)
+  timeline.append(ui('label','',yearLabel,picker),reset)
   const head=ui('section','eng-work',
-    ui('div','eng-title',h(tr('Engineering workspace','Mühendislik çalışma alanı','Technischer Arbeitsbereich')),
-      ui('strong','',ctx.year+' · r'+ctx.revision+' · '+ctx.days+' '+tr('days','gün','Tage'))),rows)
+    ui('div','eng-title',h(text),timeline),rows,alerts,details)
   head.id='city-engineering'
-  const step=(id,name,detail,status='')=>{
-    const target=$('city-'+id)
-    if(!target)return
-    const b=ui('button','secondary',ui('span','',name+' ↗'),ui('strong','',detail),small(status||tr('Open','Aç','Öffnen')))
+  const foot=small('')
+  foot.id='eng-context'
+  alerts.id='eng-alerts';alerts.role='status'
+  head.append(foot)
+  const more=ui('div','eng-tools')
+  for(const id of ['capacity-assistant','dispatch','impact','split','investment']){
+    const action=$(id==='investment'||id==='split'?'desk-'+id:'city-'+id)
+    if(action)more.append(action)
+  }
+  head.append(more)
+  function shortcut(target,id,...parts){
+    const b=ui('button','secondary',...parts)
     b.type='button';b.id='eng-'+id;b.disabled=target.disabled
     b.onclick=()=>{if(current()===v&&target.isConnected)target.click()}
-    rows.append(b)
     return b
   }
+  const draft=board.draft(),data=allocation(v,draft)
+  const names={
+    edit:tr('City generation','Şehir üretimi','Stadtaufkommen'),route:tr('Routing','Yönlendirme','Verteilung'),
+    flow:tr('Sorting feed','Ayırma beslemesi','Sortierzulauf'),tail:tr('Residual intake','Bakiye alımı','Reststoffannahme'),
+    plant:tr('Compost feed','Kompost beslemesi','Kompostzulauf'),board:tr('Facility network','Tesis ağı','Anlagennetz')
+  }
+  const labels={
+    review:tr('Check limits','Sınırları incele','Grenzen prüfen'),
+    bypass:tr('Bypass','İşlem dışı','Bypass'),
+    unresolved:tr('Unresolved','Belirsiz','Ungeklärt'),
+    overflow:tr('Overflow','Taşma','Überlauf')
+  }
   const mass=value=>Number.isFinite(value)?number(value)+' '+yr():'—'
-  const source=kind=>kind?provenance(kind):tr('No study','Çalışma yok','Keine Studie')
-  step('edit',tr('City generation','Şehir üretimi','Stadtaufkommen'),mass(ctx.generated),
-    tr('Project inputs','Proje girdileri','Projekteingaben'))
-  step('route',tr('Routing','Yönlendirme','Verteilung'),v.routeStudy?number(v.routeStudy.design.load)+' '+dt():'—',source(v.routing?.kind))
-  step('flow',tr('Sorting feed','Ayırma beslemesi','Sortierzulauf'),mass(ctx.lineFeed),source(v.flow?.kind))
-  step('tail',tr('Residual intake','Bakiye alımı','Reststoffannahme'),mass(v.tailStudy?.design.accepted),source(v.tail?.kind))
-  step('plant',tr('Composting','Kompost','Kompostierung'),v.plant?.receiver||v.plant?.source||'—',source(v.plant?.kind))
-  const draft=board.draft(),report=draft?inspectNetwork(draft,ctx):v.linkReport
-  const reason=report?.reason
-  const value=reason||!report?'—':report.total!=null?mass(report.total/1e6):mass(report.assigned)
-  const state=reason==='stale'?tr('Inputs changed','Girdiler değişti','Eingaben geändert'):
-    reason?tr('Check inputs','Girdileri denetle','Eingaben prüfen'):
-    draft?tr('Draft','Taslak','Entwurf'):v.links?tr('Approved','Onaylı','Bestätigt'):tr('Start','Başla','Beginnen')
-  const network=step('board',tr('Facility network','Tesis ağı','Anlagennetz'),value,state)
-  network.dataset.status=reason?'blocked':'ready'
-  head.append(small(tr('This revision shares one city. The network describes a subset. Study amounts may overlap.',
-    'Tüm çalışmalar aynı şehir sürümünü kullanır. Ağ bir alt kümedir. Çalışma miktarları örtüşebilir.',
-    'Alle Studien nutzen dieselbe Stadtrevision. Das Netz ist eine Teilmenge. Mengen können sich überschneiden.')))
+  const source=(raw,value)=>!raw?tr('No study','Çalışma yok','Keine Studie'):
+    value===null?tr('Year unavailable','Bu yıl yok','Jahr fehlt'):provenance(raw.kind)
+  function refresh(){
+    const r=calendarRows.find(q=>q.year===Number(picker.value))
+    rows.replaceChildren();alerts.replaceChildren();details.replaceChildren()
+    reset.disabled=r.design
+    const step=(id,value,status)=>{
+      const target=$('city-'+id)
+      if(!target)return
+      const b=shortcut(target,id,ui('span','',names[id]+' ↗'),ui('strong','',value),small(status))
+      b.dataset.year=r.year
+      if(r.warnings.some(w=>w.area===id))b.dataset.status='check'
+      rows.append(b)
+      return b
+    }
+    step('edit',mass(r.generated),'r'+ctx.revision+' · '+ctx.days+' '+tr('days','gün','Tage'))
+    step('route',r.load===null?'—':number(r.load)+' '+dt(),source(v.routing,r.load))
+    step('flow',mass(r.feed),source(v.flow,r.feed))
+    step('tail',mass(r.accepted),source(v.tail,r.accepted))
+    step('plant',mass(r.compost),source(v.plant,r.compost))
+    const report=data??v.linkReport
+    const state=report?.reason==='stale'?tr('Inputs changed','Girdiler değişti','Eingaben geändert'):
+      report?.reason?tr('Check inputs','Girdileri denetle','Eingaben prüfen'):
+      data?.changed?tr('Draft','Taslak','Entwurf'):v.links?tr('Approved','Onaylı','Bestätigt'):tr('Start','Başla','Beginnen')
+    const value=!r.design||report?.reason?'—':data?mass(data.current.total/1e6):mass(v.linkReport?.assigned)
+    const b=step('board',value,r.design?state:design+' · '+ctx.year)
+    if(b)b.dataset.status=r.design&&report?.reason?'blocked':r.design?'ready':'outside'
+    for(const [i,w] of r.warnings.entries()){
+      const title=names[w.area]+' · '+labels[w.kind]+(w.amount===null?'':' '+mass(w.amount))
+      const button=$('city-'+w.area)
+      if(button)alerts.append(shortcut(button,'alert-'+i,title+' ↗'))
+    }
+    if(!r.warnings.length)alerts.append(small(tr('No reported limits for the displayed studies.',
+      'Gösterilen çalışmalarda sınır uyarısı yok.','Keine gemeldeten Grenzen in den angezeigten Studien.')))
+    if(r.design&&data)details.append(board.reconcile(data))
+    foot.textContent='r'+ctx.revision+' · '+r.year+' · '+(r.design?
+      tr('Study amounts may overlap. Keep the network separate from city generation.',
+        'Çalışma miktarları örtüşebilir. Ağı şehir üretimine ekleme.',
+        'Studienmengen können sich überschneiden. Netz nicht zum Stadtaufkommen addieren.'):
+      tr('Read-only year. The network and editors use the design year.',
+        'Yalnızca bu görünüm yılı değişti. Ağ ve düzenleyiciler tasarım yılını kullanır.',
+        'Nur das Anzeigejahr ändert sich. Netz und Editoren verwenden das Auslegungsjahr.'))
+  }
+  picker.onchange=()=>{
+    browseYears.set(slot,Number(picker.value))
+    if(browseYears.size>32)browseYears.delete(browseYears.keys().next().value)
+    refresh()
+  }
+  reset.onclick=()=>{picker.value=String(ctx.year);picker.onchange();picker.focus()}
+  refresh()
   return head
 }
 function project(){

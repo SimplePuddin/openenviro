@@ -345,11 +345,11 @@
     }
   ],
   "development": {
-    "track": "P1.5",
+    "track": "P1.6",
     "status": "LOCAL_DEVELOPMENT",
     "dependsOn": [
       "OE-470"
     ],
-    "scope": "Multi-output separation, dense network editing, CityDesk dependencies and OE-CITY/9 input replay. Retain P1.4 Windows preview evidence and all prior checks. See P1_5.md. No installation."
+    "scope": "CityDesk annual study browser, draft differences and traceable dense connections. P1.5 Windows confirmation is limited to two tabs and the draft. See P1_6.md and V31_SCOPE.md. No additional installation."
   }
 }

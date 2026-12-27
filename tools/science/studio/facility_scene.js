@@ -1,5 +1,6 @@
 import {W,H,outletY,routeGeometry} from './facility_paths.mjs'
-import {compatible,outlets} from './facility_map.mjs'
+import {traceRoutes} from './engineering_model.mjs'
+import {compatible,outlets,materials} from './facility_map.mjs'
 
 // Layout is deliberately a separate input. No DOM positions enter the city document.
 const PAD=32,DX=306,DY=148
@@ -39,11 +40,49 @@ export function layout(p,prior={}){
       }
     }
   }
+  // Compare adjacent layers at their actual output ordering. Accept only
+  // strict reductions. Manual card positions always win over automatic layout.
+  if(p.edges.length>10){
+    const tiers=Object.fromEntries(Object.entries(columns).flatMap(([k,ids])=>ids.map(id=>[id,+k])))
+    const ports=Object.fromEntries(p.nodes.map(n=>[n.id,n]))
+    const adjacent=p.edges.filter(e=>tiers[e.to]===tiers[e.from]+1)
+    const pairs=[]
+    for(const [i,a] of adjacent.entries())for(const b of adjacent.slice(i+1)){
+      if(tiers[a.from]!==tiers[b.from]||a.to===b.to)continue
+      const delta=a.from===b.from?outletY(ports[a.from],a.output)-outletY(ports[b.from],b.output):0
+      pairs.push([a,b,delta])
+    }
+    const score=()=>{
+      let n=0
+      for(const [a,b,delta] of pairs)
+        if((delta||order.get(a.from)-order.get(b.from))*(order.get(a.to)-order.get(b.to))<0)n++
+      return n
+    }
+    let best=score()
+    for(let pass=0;pass<4;pass++){
+      const before=best
+      for(const ids of pass%2?[...levels].reverse():levels){
+        for(let i=1;i<ids.length;i++){
+          const swap=()=>{[ids[i-1],ids[i]]=[ids[i],ids[i-1]];index(ids)}
+          swap()
+          const n=score()
+          if(n<best)best=n
+          else swap()
+        }
+      }
+      if(before===best)break
+    }
+  }
+  const xAt=[PAD]
+  for(let level=1;level<=last;level++){
+    const load=p.edges.filter(e=>columns[level-1]?.includes(e.from)&&columns[level]?.includes(e.to)).length
+    xAt.push(xAt.at(-1)+DX+Math.min(156,Math.max(0,load-8)*6))
+  }
   for(const [level,ids] of Object.entries(columns)){
     ids.forEach((id,i)=>{
       if(pos[id])return
       const offset=ids.length===1&&p.nodes.length>=5?DY*(Math.max(...levels.map(v=>v.length))-1)/2:0
-      const xy=[PAD+DX*Number(level),PAD+DY*i+offset]
+      const xy=[xAt[level],PAD+DY*i+offset]
       while(!clear(pos,xy))xy[1]+=DY
       pos[id]=xy
     })
@@ -95,7 +134,10 @@ export function scene({p,ui,t,action,fmt,words,pos,view,select,choose,link,notif
   desc.id='fb-instructions'
   const tools=ui('div','fb-zoom',
     action('align',t('Arrange','Hizala','Anordnen'),()=>{
-      Object.assign(pos,layout(p));view.scale=0;draw();remember()
+      const now=layout(p)
+      if(Object.keys(now).some(k=>now[k][0]!==pos[k][0]||now[k][1]!==pos[k][1]))view.previous={pos:structuredClone(pos),scale:view.scale}
+      Object.assign(pos,now);view.scale=p.edges.length>12?-1:0;draw();remember()
+      revert.hidden=!view.previous
       notify(t('Layout reset','Yerleşim hizalandı','Layout zurückgesetzt'))
     }),
     action('smaller','−',()=>scale(-.15)),percent,action('larger','+',()=>scale(.15)),
@@ -105,15 +147,103 @@ export function scene({p,ui,t,action,fmt,words,pos,view,select,choose,link,notif
   function scale(step){view.scale=clamp(zoom+step,.25,1.6);draw();remember()}
   let selected,geometry,cache
   const focus=action('focus',t('Selected only','Yalnız seçili','Nur Auswahl'),()=>{
-    view.focus=!view.focus;mark(selected);remember()
+    view.focus=!view.focus;mode.value='all';resetAnchor();filter()
   })
-  tools.append(focus)
+  const revert=action('restore-layout',t('Restore positions','Yerleşimi geri al','Anordnung zurück'),()=>{
+    if(!view.previous)return
+    const previous=view.previous
+    Object.assign(pos,layout(p,previous.pos));view.scale=previous.scale
+    delete view.previous;revert.hidden=true;draw();remember();tools.firstChild.focus()
+  })
+  revert.hidden=!view.previous
+  tools.append(focus,revert)
+  const scopeOption=t('Trace direction','Hat yönü','Verlauf')
+  function selectFilter(k,label,items,value){
+    const node=ui('select','')
+    node.id='fb-'+k
+    node.setAttribute('aria-label',label)
+    for(const [key,caption] of items)node.add(new Option(caption,key))
+    node.value=value
+    if(node.selectedIndex<0)node.selectedIndex=0
+    return node
+  }
+  const search=ui('input','')
+  search.id='fb-find';search.type='search';search.maxLength=80;search.autocomplete='off'
+  search.placeholder=t('Find a route or station','Hat veya tesis ara','Verbindung suchen')
+  search.setAttribute('aria-label',search.placeholder)
+  search.value=view.query||''
+  const mode=selectFilter('trace',scopeOption,[
+    ['all',t('All directions','Tüm yönler','Alle Richtungen')],
+    ['up',t('Upstream','Kaynağa doğru','Zulauf verfolgen')],
+    ['down',t('Downstream','Hedefe doğru','Ablauf verfolgen')]
+  ],view.scope||'all')
+  const types=selectFilter('filter',t('Filter material','Malzeme süz','Material filtern'),
+    [['',t('All materials','Tüm malzemeler','Alle Stoffe')],...materials.map(k=>[k,words(k)])],view.material||'')
+  const counter=ui('output','')
+  counter.id='fb-matches'
+  const step=delta=>{
+    let at=matches.indexOf(cursor)
+    if(!matches.length)return
+    if(at<0)at=delta===1?-1:0
+    const i=matches[(at+delta+matches.length)%matches.length]
+    choose(i)
+    locate(i)
+    ;(delta>0?forward:back).focus({preventScroll:true})
+  }
+  const back=action('prev-route','←',()=>step(-1)),forward=action('next-route','→',()=>step(1))
+  back.setAttribute('aria-label',t('Previous route','Önceki hat','Vorige Verbindung'))
+  forward.setAttribute('aria-label',t('Next route','Sonraki hat','Nächste Verbindung'))
+  const clearFilters=action('reset-routes',t('Clear','Temizle','Löschen'),()=>{
+    search.value='';types.value='';mode.value='all';view.focus=false;filter()
+  })
+  const trace=ui('div','fb-trace',search,mode,types,ui('div','fb-travel',back,counter,forward,clearFilters))
+  const readout=ui('span','fb-trace-note')
+  readout.id='fb-trace-note'
+  trace.append(readout)
+  let matches=[],cursor
+  function resetAnchor(){
+    view.anchor=selected
+    cursor=undefined
+  }
+  function filter(){
+    view.query=search.value
+    view.material=types.value
+    view.scope=mode.value
+    cursor=undefined
+    mark(selected)
+    remember()
+  }
+  search.oninput=filter
+  search.onkeydown=e=>{
+    if(e.key==='Enter'){e.preventDefault();step(e.shiftKey?-1:1)}
+    if(e.key==='Escape'){e.preventDefault();clearFilters.click();search.focus()}
+  }
+  types.onchange=filter
+  mode.onchange=()=>{view.focus=false;resetAnchor();filter()}
+  function locate(index){
+    const e=p.edges[index]
+    if(!e||!scroll.clientWidth||!geometry)return
+    const points=[...geometry[index].points]
+    for(const key of [e.from,e.to]){
+      const [x,y]=pos[key];points.push([x,y],[x+W,y+H])
+    }
+    const left=Math.min(...points.map(q=>q[0])),right=Math.max(...points.map(q=>q[0]))
+    const top=Math.min(...points.map(q=>q[1])),bottom=Math.max(...points.map(q=>q[1]))
+    view.scale=clamp(Math.min((scroll.clientWidth-16)/(right-left+40),(scroll.clientHeight-16)/(bottom-top+40)),.25,1.15)
+    draw();remember()
+    scroll.scrollLeft=(left+right)*zoom/2-scroll.clientWidth/2
+    scroll.scrollTop=(top+bottom)*zoom/2-scroll.clientHeight/2
+    scroll.scrollIntoView({block:'nearest'})
+  }
+
   function draw(){
+    plane.classList.remove('fb-moving')
     size=[Math.max(844,...Object.values(pos).map(v=>v[0]+W+PAD)),Math.max(460,...Object.values(pos).map(v=>v[1]+H+PAD))]
     const fit=Math.min((scroll.clientWidth-3)/size[0],(scroll.clientHeight-3)/size[1])
     zoom=view.scale>0?view.scale:view.scale===-1?clamp(fit,.02,1.6):clamp((scroll.clientWidth-4)/size[0],.82,1.1)
     plane.style.width=size[0]+'px';plane.style.height=size[1]+'px'
     plane.style.transform='scale('+zoom+')'
+    plane.dataset.compact=String(zoom<.62)
     frame.style.width=Math.ceil(size[0]*zoom)+'px';frame.style.height=Math.ceil(size[1]*zoom)+'px'
     percent.textContent=Math.round(zoom*100)+'%'
     for(const [id,{card}] of Object.entries(cards)){
@@ -172,7 +302,13 @@ export function scene({p,ui,t,action,fmt,words,pos,view,select,choose,link,notif
       if(mode==='move'){
         const v=(n,step)=>clamp(Math.round((n+step/zoom)/4)*4,28,7100)
         pos[id]=[v(g.start[0],dx),v(g.start[1],dy)]
-        draw()
+        // Avoid routing all 64 paths on every pointer event. Preview only
+        // this card while moving, then recalculate all channels on release.
+        if(lines.length>12){
+          const item=cards[id].card
+          item.style.left=pos[id][0]+'px';item.style.top=pos[id][1]+'px'
+          plane.classList.add('fb-moving')
+        }else draw()
       }else{
         if(armed!==id||port!==output)arm(id,output)
         const r=plane.getBoundingClientRect()
@@ -216,6 +352,7 @@ export function scene({p,ui,t,action,fmt,words,pos,view,select,choose,link,notif
     const icon=svg('svg',{viewBox:'0 0 24 24','aria-hidden':'true'})
     icon.append(svg('path',{d:icons[role]}))
     const name=ui('strong',''),load=ui('span','fb-load'),kind=ui('span','fb-kind',icon,id+' · '+words(role))
+    kind.dataset.code=id
     const handle=action('node-'+id,'',()=>{},'fb-body')
     handle.append(kind,name,load)
     grip(handle,id,'move')
@@ -244,17 +381,39 @@ export function scene({p,ui,t,action,fmt,words,pos,view,select,choose,link,notif
     selected=id
     focus.setAttribute('aria-pressed',String(!!view.focus))
     focus.disabled=!id
+    if(!cards[view.anchor])view.anchor=selected
+    const anchor=view.anchor
+    const direction=view.focus?'direct':mode.value
+    const limited=direction!=='all'||!!types.value||!!search.value.trim()
+    matches=traceRoutes(p,anchor,direction,types.value,search.value,words)
+    if(edge!==undefined)cursor=edge
+    if(!matches.includes(cursor))cursor=undefined
+    back.disabled=forward.disabled=!matches.length
+    mode.disabled=!selected
+    clearFilters.disabled=!limited&&edge===undefined
+    const picked=edge!==undefined?p.edges[edge]:null
+    const prefix=direction!=='all'&&anchor?anchor+' · ':''
+    counter.textContent=prefix+matches.length+' / '+lines.length
+    const detail=picked?picked.from+' → '+picked.to+' · '+words(lines[edge].mat)+' · '+(picked.tonnes||'—')+' '+t('t/yr','t/yıl','t/Jahr')+' · '+p.year:
+      !matches.length&&limited?t('No route matches.','Eşleşen hat yok.','Keine passende Verbindung.'):
+      ['up','down'].includes(direction)?t('Trace shows connected paths. It does not calculate shares by source.',
+        'İzleme bağlı yolları gösterir. Kaynak bazında miktar hesaplamaz.',
+        'Verbundene Pfade ohne Mengenanteile je Quelle.'):''
+    readout.textContent=detail
+    readout.hidden=!detail
     const nearby=new Set([selected])
+    const visible=new Set(matches)
+    for(const [i,b] of document.querySelectorAll('#fb-table .fb-flow').entries())b.hidden=!visible.has(i)
     for(const [i,{e,g,chip}] of lines.entries()){
-      const active=edge===undefined?e.from===selected||e.to===selected:i===edge
+      const active=edge===undefined?(limited?visible.has(i):e.from===selected||e.to===selected):i===edge
       if(active){nearby.add(e.from);nearby.add(e.to)}
       g.dataset.active=String(active)
-      g.dataset.muted=String(!active&&(view.focus||edge!==undefined))
-      chip.style.visibility=lines.length>12&&!active?'hidden':'visible'
+      g.dataset.muted=String(!active&&(limited||edge!==undefined))
+      chip.style.visibility=lines.length>12&&(!active||(limited&&matches.length>14&&edge===undefined))?'hidden':'visible'
       if(active)ink.insertBefore(g,guide)
     }
     for(const [id,{handle,card}] of Object.entries(cards)){
-      card.dataset.dim=String(!!view.focus&&!nearby.has(id))
+      card.dataset.dim=String((limited||edge!==undefined)&&!nearby.has(id))
       card.dataset.selected=String(id===selected)
       handle.setAttribute('aria-pressed',String(id===selected))
     }
@@ -268,10 +427,11 @@ export function scene({p,ui,t,action,fmt,words,pos,view,select,choose,link,notif
       const amount=role==='source'?row.output:row.input
       item.load.textContent=words(n.material)+' · '+fmt(amount)+' / '+(row.limit===null?'—':fmt(row.limit))
       item.load.title=item.load.textContent
+      item.handle.title=[id,item.name.textContent,words(role),item.load.textContent].join(' · ')
       item.card.dataset.issue=String(result.issues.some(q=>q.id===id))
     }
     for(const {e,label,back,title,mat} of lines){
-      title.textContent=e.from+' · '+words(mat)+' → '+e.to+' · '+(e.tonnes||'—')+' '+t('t/yr','t/yıl','t/Jahr')
+      title.textContent=p.year+' · '+e.from+' · '+words(mat)+' → '+e.to+' · '+(e.tonnes||'—')+' '+t('t/yr','t/yıl','t/Jahr')
       label.textContent=e.tonnes.length<=7?e.tonnes||'…':'…'
       const width=Math.max(30,label.textContent.length*8+14)
       back.setAttribute('x',-width/2);back.setAttribute('width',width)
@@ -289,5 +449,7 @@ export function scene({p,ui,t,action,fmt,words,pos,view,select,choose,link,notif
   const watch=new ResizeObserver(()=>{if(!stopped&&!gesture)draw()})
   watch.observe(scroll)
   arm('')
-  return {scroll,tools,desc,mark,refresh,stop(){stopped=true;watch.disconnect();cancel()}}
+  return {scroll,tools,trace,desc,mark,refresh,locate,anchor(id){
+    view.anchor=id;cursor=undefined
+  },stop(){stopped=true;watch.disconnect();cancel()}}
 }

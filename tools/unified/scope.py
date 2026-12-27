@@ -65,6 +65,20 @@ def inspect_scope(base=BASE):
           and w14['matchedDevelopmentPackage']['archiveDigestMeasuredOnWindows'] is False
           and set(w14['outsideScope'])==set(observed['outsideScope'])|{'RAW_CONSOLE','RETAINED_MODULE_IDENTITY'},
           'P1.4 Windows confirmation boundary')
+    w15=json.loads((d/'P1_5_WINDOWS.json').read_text(encoding='utf8'))
+    check(w15['schema']=='openenviro-local-preview-observation/1' and w15['release']=='P1.5 AUTO'
+          and set(w15)==set(w14) and w15['recordedOn']=='2026-12-26' and type(w15['reported']['tabsOpened']) is int
+          and w15['scope']=='LOCAL_PREVIEW_STARTUP_AND_SYNTHETIC_DRAFT_ONLY'
+          and w15['result']=='PASS_REPORTED' and w15['evidenceSource']=='MAINTAINER_CONFIRMATION'
+          and w15['reported']==dict(browserSignals=['P15_AUTO_READY'],tabsOpened=2,draftOpened=True)
+          and w15['reported']['draftOpened'] is True and 'P15_AUTO_READY' in contents
+          and w15['matchedDevelopmentPackage']==dict(name='OpenEnviro_P1_5_Studio.zip',
+            archiveSha256='c5e3d3d473021daeccee0d4e9f6d2415189b7592409070ea1d88fe40a940f9d9',
+            commit='60ed28ab1257fc35d869fbf31ac3ba23d276527c0fb49a035b75ef02fdbed3bd',
+            tree='8617c236ed57ee3add61ef6e668b32a6c661979543acdfb6d6d85c971b5086f0',archiveDigestMeasuredOnWindows=False)
+          and w15['matchedDevelopmentPackage']['archiveDigestMeasuredOnWindows'] is False
+          and set(w15['outsideScope'])==set(observed['outsideScope'])|{'RAW_CONSOLE','RETAINED_MODULE_IDENTITY'},
+          'P1.5 Windows confirmation boundary')
     items=[[cell.strip() for cell in row.split('|')[1:-1]] for row in contents.splitlines() if re.match(r'^\| \d\d\.\d\d ',row)]
     check(len(items)==len({row[0] for row in items})==98 and all(len(r)==10 and all(r) for r in items),'98 complete and unique target records')
     check(stable('|'.join(r[:3]) for r in items)==NAMES,'Changed target, title or package')
@@ -78,6 +92,11 @@ def inspect_scope(base=BASE):
     check({r[0] for r in items if 'P1_4_WINDOWS.json' in r[7]}=={'08.02','08.05','08.09'},'P1.4 confirmation placement')
     check({r[0] for r in items if 'P1_5.md' in r[7]}==p15 and all(r[5]=='KISMI' for r in items if r[0] in p15),
           'P1.5 coverage or unreviewed closure')
+    p16=set('08.01 08.02 08.03 08.04 08.05 08.06 08.07 08.09 08.10 09.05 01.01 01.08 12.03'.split())
+    check({r[0] for r in items if '[P1.5 Windows](P1_5_WINDOWS.json)' in r[7]}==
+          {r[0] for r in items if 'P1_5_WINDOWS.json' in r[7]}=={'08.02','08.05','08.09'},'P1.5 confirmation placement')
+    check({r[0] for r in items if '[P1.6](P1_6.md)' in r[7]}==p16 and
+          all(r[5]=='KISMI' and 'P1.6' in r[8] for r in items if r[0] in p16),'P1.6 coverage or unreviewed closure')
     for ident,name,package,origin,baseline,tech,ext,ref,residual,test in items:
         check(re.match(r'^P(0[1-9]|1[0-2]) · ',origin) and tech in ('ACIK','KISMI','TEST_GECTI','UYGULANMAZ')
               and ext in ('GEREKMIYOR','BEKLIYOR','DOGRULANDI','REDDEDILDI'),'Unknown scope state '+ident)

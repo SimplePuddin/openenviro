@@ -1,0 +1,32 @@
+{
+  "schema": "openenviro-local-preview-observation/1",
+  "recordedOn": "2026-12-26",
+  "release": "P1.5 AUTO",
+  "scope": "LOCAL_PREVIEW_STARTUP_AND_SYNTHETIC_DRAFT_ONLY",
+  "evidenceSource": "MAINTAINER_CONFIRMATION",
+  "result": "PASS_REPORTED",
+  "reported": {
+    "browserSignals": [
+      "P15_AUTO_READY"
+    ],
+    "tabsOpened": 2,
+    "draftOpened": true
+  },
+  "matchedDevelopmentPackage": {
+    "name": "OpenEnviro_P1_5_Studio.zip",
+    "archiveSha256": "c5e3d3d473021daeccee0d4e9f6d2415189b7592409070ea1d88fe40a940f9d9",
+    "commit": "60ed28ab1257fc35d869fbf31ac3ba23d276527c0fb49a035b75ef02fdbed3bd",
+    "tree": "8617c236ed57ee3add61ef6e668b32a6c661979543acdfb6d6d85c971b5086f0",
+    "archiveDigestMeasuredOnWindows": false
+  },
+  "outsideScope": [
+    "RAW_CONSOLE",
+    "RETAINED_MODULE_IDENTITY",
+    "MANUAL_WINDOWS_DRAG",
+    "ALLOCATION_APPROVAL",
+    "WINDOWS_EXPORT_AND_REOPEN",
+    "NATIVE_DEPLOYMENT",
+    "EXTERNAL_PILOT",
+    "SCIENTIFIC_ACCEPTANCE"
+  ]
+}

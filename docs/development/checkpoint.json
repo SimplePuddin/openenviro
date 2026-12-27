@@ -29,20 +29,20 @@
     "localSyncAndPrivateBackup": "MAINTAINER_WINDOWS_RECOVERY_LOG"
   },
   "increment": {
-    "name": "P1.5 / multi-output separation and shared engineering workspace",
+    "name": "P1.6 / shared study years, draft comparison and dense route tracing",
     "status": "LOCAL_DEVELOPMENT",
     "priorPreview": {
-      "release": "P1.4 AUTO",
+      "release": "P1.5 AUTO",
       "windowsStartup": "PASS_REPORTED",
-      "evidence": "docs/development/P1_4_WINDOWS.json",
+      "evidence": "docs/development/P1_5_WINDOWS.json",
       "scope": "LOCAL_PREVIEW_STARTUP_AND_SYNTHETIC_DRAFT_ONLY"
     },
     "scope": [
-      "Retain PR43S deployment 12/12. Local preview only.",
-      "Check two and three declared output ports and the annual mass of each route before daily V1 replay.",
-      "Route around facility cards, focus a station, share the city and specialist input basis. Preserve all earlier readers and replay OE-CITY/9. See P1_5.md."
+      "Retain the 12 accepted deliveries and input formats. No promotion.",
+      "Compare annual study rows by year and design-year network revisions. Withhold invalid deltas.",
+      "Track paths separately from material accounting. Keep layout reversible and the 24-node exercise opt-in. See P1_6.md."
     ],
-    "next": "Verify Windows preview and manual editing, then study component-level splits, more complex layout and independent usability evidence. No extra installation."
+    "next": "Verify Windows startup, manual dense routing, calendar navigation and recovery. Investigate year-specific allocation and component tracing independently."
   },
   "scientific": {
     "reference": "OPEN_REFERENCE_DISCREPANCY",
