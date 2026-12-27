@@ -29,20 +29,21 @@
     "localSyncAndPrivateBackup": "MAINTAINER_WINDOWS_RECOVERY_LOG"
   },
   "increment": {
-    "name": "P1.7 FINAL / 1 of 7 / shared city workspace and P2 intake",
+    "name": "P2 / 2 of 7 / facilities, by-products and site geometry",
     "status": "LOCAL_DEVELOPMENT",
     "priorPreview": {
-      "release": "P1.6 AUTO",
+      "release": "P1.7 FINAL AUTO",
       "windowsStartup": "PASS_REPORTED",
-      "evidence": "docs/development/P1_6_WINDOWS.json",
-      "scope": "LOCAL_WINDOWS_AUTO_WORKSPACE_AND_SYNTHETIC_DRAFT_ONLY"
+      "evidence": "docs/development/P1_7_WINDOWS.json",
+      "scope": "WINDOWS_AUTO_FLOW_AND_DRAFT_ONLY",
+      "commit": "5cd6e6f417500d527a2bdc62237ad9c4b47e04e27fe6ad1df0942481c516d43d"
     },
     "scope": [
-      "Seven deliveries, PR #14. Keep the twelve accepted installations separate.",
-      "Shared CityDesk tasks, year-specific scenario with fresh review, material Sankey and exact P2 input replay.",
-      "Run PR43S module checks in preview memory. Keep committed data separate from view settings."
+      "Approved imported CityDesk inputs, screening only. Preserve the annual design revision.",
+      "19 V3.1 targets. Recheck the six protected targets and retain external prerequisites.",
+      "Track module and cross-lab limits separately. Keep the original 12 installations."
     ],
-    "next": "P2 / facility chains, by-products and site geometry. Follow P2_HANDOFF.md. Keep P1 defects on P1.7 FINAL as FIX."
+    "next": "P3 / offline Academy. Handle P2 defects as FIX within delivery two."
   },
   "scientific": {
     "reference": "OPEN_REFERENCE_DISCREPANCY",

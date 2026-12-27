@@ -1,0 +1,91 @@
+{
+  "schema": "openenviro-local-preview-observation/1",
+  "recordedOn": "2026-12-26",
+  "release": "P1.7 FINAL AUTO",
+  "scope": "WINDOWS_AUTO_FLOW_AND_DRAFT_ONLY",
+  "result": "PASS_REPORTED",
+  "evidenceSource": "MAINTAINER_SUPPLIED_WINDOWS_CONSOLE",
+  "reported": {
+    "commitPrefix": "5cd6e6f41750",
+    "sourceFilesVerified": 1506,
+    "retainedModulesVerified": "PR43S",
+    "scope": {
+      "packages": 7,
+      "goals": 98,
+      "pendingExternal": 22
+    },
+    "example": {
+      "origin": "SYNTHETIC",
+      "language": "tr",
+      "year": 2031,
+      "tonnesPerDay": 100,
+      "tonnesPerYear": 36500,
+      "nodes": 7,
+      "links": 6,
+      "receivers": 3
+    },
+    "workspace": {
+      "years": 20,
+      "designYear": 2031,
+      "directionFilter": true,
+      "materialFilter": true
+    },
+    "outputs": {
+      "station": "D",
+      "tonnesPerYear": [
+        300,
+        150,
+        50
+      ],
+      "organicRefused": "F",
+      "organicConnected": "G"
+    },
+    "draft": {
+      "inputTonnesPerYear": 550,
+      "outputTonnesPerYear": 550,
+      "costEUR": 23300,
+      "approved": false
+    },
+    "browserSignals": [
+      "KAPSAM_READY",
+      "STUDIO_READY",
+      "WORKSPACE_READY",
+      "OUTPUTS_READY",
+      "FLOW_READY",
+      "DRAFT_ONLY",
+      "P17_AUTO_READY"
+    ],
+    "tabsOpened": 2,
+    "shutdown": "PREVIEW_CLOSED",
+    "installationAndRepositoryReportedUnchanged": true,
+    "draftOpened": true,
+    "flow": {
+      "routes": 6,
+      "from": "D",
+      "to": "G",
+      "tonnesPerYear": 150,
+      "automaticDenseTest": {
+        "nodes": 24,
+        "links": 64
+      },
+      "initialDraftRestored": true
+    }
+  },
+  "matchedDevelopmentPackage": {
+    "name": "OpenEnviro_P1_7_FINAL_Studio.zip",
+    "archiveSha256": "99b2bae85f262fcc97cab7ddab806b6101cb1c5f101c0b7cb2646356e9a1d6e5",
+    "commit": "5cd6e6f417500d527a2bdc62237ad9c4b47e04e27fe6ad1df0942481c516d43d",
+    "tree": "2a389fa57b0fa4a785f253a5afd4ea4913f2ddb65445b93d1f3a93c9b3b09014",
+    "archiveDigestMeasuredOnWindows": false
+  },
+  "outsideScope": [
+    "MANUAL_WINDOWS_DRAG",
+    "MANUAL_24_64",
+    "ALLOCATION_APPROVAL",
+    "WINDOWS_EXPORT_AND_REOPEN",
+    "NATIVE_DEPLOYMENT",
+    "EXTERNAL_PILOT",
+    "SCIENTIFIC_ACCEPTANCE",
+    "P2_WINDOWS"
+  ]
+}

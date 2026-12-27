@@ -1,4 +1,6 @@
-# P2 · Tesis ağına geçiş
+# P1.7 FINAL · P2 için tarihsel giriş sözleşmesi
+
+Bu belge P1.7 teslimindeki sınırı gösterir. Güncel deneyler ve sonuçların sınırları [P2](P2.md) belgesindedir.
 
 [Plan](../../ROADMAP.md) · [P1.7 FINAL](P1_7.md) · [Kapsam](V31_SCOPE.md) · [Bağımsız girdi okuyucusu](../../tools/science/studio/p2_intake.py)
 

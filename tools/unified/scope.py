@@ -83,6 +83,9 @@ def inspect_scope(base=BASE):
     check(sha256(json.dumps(w16,sort_keys=True,ensure_ascii=False).encode('utf8')).hexdigest()==
           'e7e4e5f5dab5d6b368f153cd1d615bcc0fbce368091a3a221e4d5eec9c69b70a' and
           'P16_AUTO_READY' in contents and 'Ctrl+C' in contents,'P1.6 Windows evidence differs')
+    w17=json.loads((d/'P1_7_WINDOWS.json').read_text(encoding='utf8'))
+    check(sha256(json.dumps(w17,sort_keys=True,ensure_ascii=False).encode('utf8')).hexdigest()=='59cb8c1d9d7d0bf4f5498d1926fd5e75696b8401a82b63a1e70295393bfd2c08'
+          and 'P17_AUTO_READY' in contents and 'FLOW_READY' in contents,'P1.7 Windows scope')
     items=[[cell.strip() for cell in row.split('|')[1:-1]] for row in contents.splitlines() if re.match(r'^\| \d\d\.\d\d ',row)]
     check(len(items)==len({row[0] for row in items})==98 and all(len(r)==10 and all(r) for r in items),'98 complete and unique target records')
     check(stable('|'.join(r[:3]) for r in items)==NAMES,'Changed target, title or package')
@@ -97,6 +100,11 @@ def inspect_scope(base=BASE):
     def expected(k):
         return 'TEST_GECTI' if k in reviewed else 'KISMI'
     p1=reviewed|{'08.01','08.08','08.09'}
+    p2=set('01.01 01.02 01.03 01.04 01.05 01.06 01.07 01.08 02.01 02.02 02.03 02.04 02.05 02.06 09.01 09.02 09.03 09.04 09.06'.split())
+    check({r[0] for r in items if 'P1_7_WINDOWS.json' in r[7]}==set('08.01 08.02 08.05 08.07 08.09 08.10 09.05 01.01 01.03 01.08'.split()),'P1.7 observation placement')
+    check(p2=={r[0] for r in items if r[2]=='P2'}=={r[0] for r in items if '[P2](P2.md)' in r[7]} and
+          all(r[5]=='TEST_GECTI' and r[8].startswith('P2 ·') for r in items if r[0] in p2),'P2 target evidence')
+    reviewed.update(r[0] for r in items if r[0] in p2 and r[4]!='Korunan')
     observed16=set('08.01 08.02 08.05 08.07 08.09 01.01 01.03 01.08'.split())
     check({r[0] for r in items if 'P1_6_WINDOWS.json' in r[7]}==
           {r[0] for r in items if '[P1.6 Windows](P1_6_WINDOWS.json)' in r[7]}==observed16,'P1.6 placement')
@@ -105,8 +113,8 @@ def inspect_scope(base=BASE):
           {r[0] for r in items if r[5]=='TEST_GECTI' and r[4]!='Korunan'}==reviewed and
           all('P1.7' in r[8] for r in items if r[0] in p1),'P1.7 reviewed coverage')
     work=json.loads((d/'implementation-queue.json').read_text(encoding='utf8'))['development']
-    check(work['order']==['P1.7 FINAL','P2','P3','P4','P5','P6','P7'] and work['next']=='P2' and
-          work['track']==work['order'][0] and work['fixPolicy']=='same delivery','Seven delivery order')
+    check(work['order']==['P1.7 FINAL','P2','P3','P4','P5','P6','P7'] and work['next']=='P3' and
+          work['track']==work['order'][1] and work['fixPolicy']=='same delivery','Seven delivery order')
     p15=set('08.01 08.02 08.03 08.04 08.05 08.06 08.07 08.09 08.10 09.05 01.01 01.03 01.08 12.03'.split())
     check({r[0] for r in items if 'P1_4_WINDOWS.json' in r[7]}=={'08.02','08.05','08.09'},'P1.4 confirmation placement')
     check({r[0] for r in items if 'P1_5.md' in r[7]}==p15 and all(r[5]==expected(r[0]) for r in items if r[0] in p15),

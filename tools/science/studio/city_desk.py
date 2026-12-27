@@ -247,6 +247,9 @@ class CityDesk:
         book = self.current(key,rev)
         v = book['current']
         common = 'op id revision'
+        if op in ('p2-start','p2-defaults','p2-study','p2-restore'):
+            from p2_study import study
+            return study(book,q)
         if op in ('capacity-preview','capacity-apply'):
             from capacity_proposal import preview, apply_review
             return (preview if op=='capacity-preview' else apply_review)(self, book, q)

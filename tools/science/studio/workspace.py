@@ -86,6 +86,9 @@ STATIC = {'/flow_balance.mjs': ('flow_balance.mjs', 'text/javascript; charset=ut
           '/term_ui.js': ('term_ui.js', 'text/javascript; charset=utf-8'),
           '/reservation_ui.js': ('reservation_ui.js', 'text/javascript; charset=utf-8'),
           '/needs_ui.js': ('needs_ui.js', 'text/javascript; charset=utf-8'),
+          '/p2_ui.mjs': ('p2_ui.mjs', 'text/javascript; charset=utf-8'),
+          '/p2_view.mjs': ('p2_view.mjs', 'text/javascript; charset=utf-8'),
+          '/p2.css': ('p2.css', 'text/css; charset=utf-8'),
           '/desk.js': ('desk.js', 'text/javascript; charset=utf-8'),
           '/desk.css': ('desk.css', 'text/css; charset=utf-8'),
           '/finance.js': ('finance.js', 'text/javascript; charset=utf-8'), '/': ('index.html', 'text/html; charset=utf-8'), '/studio.css': ('studio.css', 'text/css; charset=utf-8'), '/studio.js': ('studio.js', 'text/javascript; charset=utf-8')}

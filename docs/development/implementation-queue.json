@@ -345,12 +345,12 @@
     }
   ],
   "development": {
-    "track": "P1.7 FINAL",
+    "track": "P2",
     "status": "LOCAL_DEVELOPMENT",
     "dependsOn": [
       "OE-470"
     ],
-    "scope": "First of seven local deliveries. See P1_7.md, P2_HANDOFF.md, V31_SCOPE.md and roadmap PR #14. Review the validated city inputs before P2. No additional installation.",
+    "scope": "Delivery 2 of 7. Review P2.md, P1_7_WINDOWS.json and V31_SCOPE.md. Local study, no additional installation.",
     "order": [
       "P1.7 FINAL",
       "P2",
@@ -360,7 +360,7 @@
       "P6",
       "P7"
     ],
-    "next": "P2",
+    "next": "P3",
     "fixPolicy": "same delivery"
   }
 }

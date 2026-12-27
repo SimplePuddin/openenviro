@@ -1,3 +1,4 @@
+import {works} from './p2_ui.mjs';
 import {facilityBoard} from './facility_board.js';
 import {isMap} from './facility_map.mjs';
 import {calendar,allocation} from './engineering_model.mjs';
@@ -47,6 +48,7 @@ const btn=(id,text,fn,c='secondary')=>{const b=el('button',text,c);b.type='butto
 const apiDesk=q=>api('desk',q);
 let state=null,recent=[],seed=null,raw=null,note='',preview=null,page='home',mode=0,step=0,search='',goal='city',compare=null,linked=null,error='',loading=false;
 const current=()=>state?.view, key=()=>({id:current().doc.id,revision:current().doc.revision});
+const p2=works({root,ui,title,tr,apiDesk,current,key,go:(where,scroll=true)=>{page=where;draw(scroll)},btn,message});
 const short=v=>v.title+' · r'+v.revision+' · '+v.id;
 const dt=()=>tr('t/day','t/gün','t/Tag'),yr=()=>tr('t/year','t/yıl','t/Jahr');
 const storeKey='oe-city-draft/1';
@@ -76,7 +78,7 @@ const updates=typeof BroadcastChannel==='function'?new BroadcastChannel('oe-city
 if(updates)updates.onmessage=({data})=>{
   if(linked?.id===data.id&&linked.revision<data.revision){retireLinked();}
   if(current()?.doc.id!==data.id||current().doc.revision>=data.revision)return;
-  if(page==='capacity'||page==='dispatch'||page==='links'||page==='board'){
+  if(page==='works'||page==='capacity'||page==='dispatch'||page==='links'||page==='board'){
     network.leave();assistant.leave();if(page==='links')links.leave();page='home';recent=[];state=null;draw();
     home().then(()=>message(tr('Project changed. Reopen the current revision.',
       'Proje değişti. Güncel sürümü yeniden aç.','Projekt geändert. Aktuelle Revision öffnen.'),true)).catch(problem);
@@ -95,6 +97,7 @@ function message(text,bad=false){
   if(bad)x.scrollIntoView({block:'nearest'});
 }
 function problem(e){
+  if(page==='works')return p2.error(e);
   const [code,k]=e.message.split(':');
   const why={
     module:tr('Module verification failed. The active version is unchanged.','Modül doğrulanamadı. Etkin sürüm korundu.','Modulprüfung fehlgeschlagen. Aktiver Stand bleibt erhalten.'),
@@ -784,6 +787,12 @@ function engineering(v){
       message('');requestAnimationFrame(()=>save.isConnected&&save.focus({preventScroll:true}))
     },'')
     check.disabled=!named
+    const work=btn('p2-open',tr('Open P2 study','P2 çalışmasını aç','P2-Studie öffnen'),()=>{
+      if(!named||current()!==v||!head.isConnected)throw Error('conflict')
+      return p2.enter(document.documentElement.dataset.p2Example===v.doc.id&&v.doc.revision===2)
+    },'')
+    work.disabled=!named
+    handover.append(work)
     handover.append(check,small(named?tr('Recheck all inputs, capacities and receiving fees before transfer.',
       'Aktarımdan önce tüm girdileri, kapasiteleri ve alım bedellerini yeniden hesapla.',
       'Eingaben, Kapazitäten und Annahmekosten vor Übergabe neu prüfen.'):explanation),out)
@@ -1326,7 +1335,7 @@ function draw(scroll=true){
   root.replaceChildren();
   if(page!=='home'&&page!=='preview'&&page!=='impact'&&page!=='split'&&page!=='investment')root.append(btn('home',tr('All projects','Tüm projeler','Alle Projekte'),home));
   const msg=el('div','','desk-status');msg.id='city-message';msg.setAttribute('role','status');msg.setAttribute('aria-live','polite');root.append(msg);
-  ({board:board.render,links:links.render,dispatch:network.render,capacity:assistant.render,investment:splitView,split:splitView,impact:impactView,home:welcome,edit:editor,joint:jointEditor,routes:routes.editor,flow:flows.editor,tail:tails.editor,plant:plants.editor,preview:review,project})[page]();
+  ({works:p2.render,board:board.render,links:links.render,dispatch:network.render,capacity:assistant.render,investment:splitView,split:splitView,impact:impactView,home:welcome,edit:editor,joint:jointEditor,routes:routes.editor,flow:flows.editor,tail:tails.editor,plant:plants.editor,preview:review,project})[page]();
   root.dataset.page=page;
   const doc=(page==='preview'?preview?.view:current())?.doc;
   root.dataset.project=doc?.id||'';root.dataset.revision=doc?.revision||'';

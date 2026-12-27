@@ -21,7 +21,7 @@ Prioritize the shared engineering workspace. Inspect projectOwner, CityDesk, fac
 
 Group compatible changes into one user task with independently testable rollback boundaries. Keep one ZIP and one Windows CMD. Attach repairs to their original slot. PR43S was accepted after recovery in the final planned slot in [DELIVERY_12](docs/development/DELIVERY_12.md). Never add a thirteenth slot by default. Block on a failed municipal decision, legacy migration, recovery, distribution replay or 98-row register check. Record all unfinished work with its evidence, limit, dependency and next decision. No repeated implementation of accepted work.
 
-**Current work order** · [Seven deliveries](ROADMAP.md) · [GitHub #14](https://github.com/SimplePuddin/openenviro/pull/14). [P1.7 FINAL](docs/development/P1_7.md) is the first delivery. Proceed to [P2](docs/development/P2_HANDOFF.md) using verified, approved input copies only. Never promote transient drafts, projected years, diagram paths or a site suitability claim. Keep P1 corrections within this delivery as FIX. The [P1.6 Windows record](docs/development/P1_6_WINDOWS.json) covers one automatic preview and maintainer shutdown. Manual 24/64, on-device export and deployment remain outside it.
+**Current work order** · [P2](docs/development/P2.md) is delivery 2/7. Keep the [P1.7 Windows evidence](docs/development/P1_7_WINDOWS.json) limited to automatic launch and the restored draft. Recheck P2 against the approved revision, old files, balance oracles, independent DXF reader and browser evidence. Continue with P3, offline Academy. Corrections stay in the affected delivery.
 
 ### Earlier increments
 
