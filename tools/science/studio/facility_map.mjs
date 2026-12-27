@@ -3,7 +3,25 @@
 import {evaluate as shared} from './link_plan.mjs'
 export const version='oe-facility-map/1'
 export const materials=['dry','organic','residual','mixed','unspecified']
-export const roles=['source','transfer','receiver']
+export const multiVersion='oe-facility-map/2'
+export const isMap=p=>p?.schema===version||p?.schema===multiVersion
+export const roles=['source','transfer','separator','receiver']
+export const feeds=['mixed','dry','organic']
+// A physical separation declaration, never a yield prediction. Residual is mandatory.
+export const fractions=material=>material==='mixed'?['dry','organic','residual']:[material,'residual']
+export const basisFor=(p,ctx)=>p.schema===multiVersion?ctx.studyBasis??ctx.basis:ctx.basis
+export const outdated=(p,ctx)=>p.year!==ctx.year||p.basis!==basisFor(p,ctx)
+export function takeoff(ctx){
+  const grams=Math.round(ctx.lineFeed*1e6)
+  if(!Number.isSafeInteger(grams)||grams<=0||grams>999999999999999||grams/1e6!==ctx.lineFeed)return null
+  return tonnes(grams)
+}
+export const schemaFor=nodes=>nodes.some(n=>n.role==='separator')?multiVersion:version
+export function outlets(n){
+  if(n.role==='receiver')return []
+  if(n.role==='separator')return n.outputs
+  return [{id:'out',material:n.material}]
+}
 export const MAX_NODES=24, MAX_ROUTES=64
 const check=(ok,why)=>{if(!ok)throw Error(why)}
 const same=(v,keys)=>v&&typeof v==='object'&&!Array.isArray(v)&&
@@ -12,9 +30,10 @@ const text=(v,n)=>typeof v==='string'&&v.length<=n&&!/[\u0000-\u001f\u007f\u202a
 const tag=s=>typeof s==='string'&&s.length===1&&/[A-X]/.test(s)
 export const canonical=value=>JSON.stringify(value,(_,x)=>x&&typeof x==='object'&&!Array.isArray(x)?
   Object.fromEntries(Object.keys(x).sort().map(k=>[k,x[k]])):x)
-export const route=(from,to,tonnes)=>({from,output:'out',to,input:'in',tonnes})
+export const route=(from,to,tonnes,output='out')=>({from,output,to,input:'in',tonnes})
 export function facility(id,role,material,name='',value='',rate=''){
   const base={id,role,material,name,value,unit:'t/y'}
+  if(role==='separator')return {...base,outputs:fractions(material).map(id=>({id,material:id,tonnes:''}))}
   return role==='receiver'?{...base,rate}:base
 }
 export function empty(ctx){
@@ -31,35 +50,66 @@ export function example(ctx){
     facility('G','receiver','organic','Biyopark','50','44')
   ],edges:[route('A','D','300'),route('B','D','200'),route('D','E','300'),route('D','F','200'),route('C','G','50')]}
 }
+export function separationExample(ctx){
+  const p=example(ctx)
+  p.schema=multiVersion
+  p.basis=basisFor(p,ctx)
+  p.source='OE · P1.5 / '+ctx.year
+  p.nodes[0].material=p.nodes[1].material='mixed'
+  p.nodes[3]=facility('D','separator','mixed','Ayırma','500')
+  for(const [i,v] of ['300','150','50'].entries())p.nodes[3].outputs[i].tonnes=v
+  p.nodes[5]=facility('F','receiver','residual','Bakiye','50','62')
+  p.nodes[6].value='200'
+  p.edges.splice(2,3,route('D','E','300','dry'),route('D','G','150','organic'),
+    route('D','F','50','residual'),route('C','G','50'))
+  return p
+}
 // The draft allows partial numeric strings. No reports, tickets or style data are accepted.
 export function shape(p){
-  check(same(p,['schema','year','basis','days','origin','source','nodes','edges'])&&p.schema===version,'shape')
+  check(same(p,['schema','year','basis','days','origin','source','nodes','edges'])&&isMap(p),'shape')
   check(typeof p.basis==='string'&&p.basis.length===64&&/^[a-f0-9]+$/.test(p.basis)&&
     Number.isInteger(p.year)&&p.year>=1&&p.year<=9999,'basis')
   check(text(p.source,100)&&text(p.days,17)&&['SYNTHETIC','ASSUMPTION'].includes(p.origin),'source')
   check(Array.isArray(p.nodes)&&p.nodes.length<=MAX_NODES&&Array.isArray(p.edges)&&p.edges.length<=MAX_ROUTES,'size')
+  check(p.schema===schemaFor(p.nodes),'shape')
   const ids=new Set()
+  let linked=false
   for(const n of p.nodes){
-    const terminal=n?.role==='receiver'
-    check(same(n,['id','role','material','name','value','unit',...(terminal?['rate']:[])])&&tag(n.id)&&!ids.has(n.id),'node')
+    const terminal=n?.role==='receiver',split=n?.role==='separator'
+    const external=n?.role==='source'&&Object.hasOwn(n,'feedRef')
+    check(same(n,['id','role','material','name','value','unit',...(terminal?['rate']:split?['outputs']:external?['feedRef']:[])])&&tag(n.id)&&!ids.has(n.id),'node')
+    if(external){
+      check(!linked&&p.schema===multiVersion&&n.feedRef==='flow.feed'&&n.material==='mixed'&&n.unit==='t/y','port')
+      linked=true
+    }
+    if(split){
+      const types=fractions(n.material)
+      check(feeds.includes(n.material)&&Array.isArray(n.outputs)&&n.outputs.length===types.length&&
+        types.every((k,i)=>{
+          const port=n.outputs[i]
+          return same(port,['id','material','tonnes'])&&port.id===k&&port.material===k&&text(port.tonnes,17)
+        }),'port')
+    }
     ids.add(n.id)
     check(roles.includes(n.role)&&materials.includes(n.material)&&text(n.name,100)&&text(n.value,17)&&
       (!terminal||text(n.rate,17))&&(n.unit==='t/y'||n.role==='source'&&n.unit==='kg/d'),'node')
   }
   const seen=[]
   for(const e of p.edges){
-    check(same(e,['from','output','to','input','tonnes'])&&e.output==='out'&&e.input==='in'&&text(e.tonnes,17),'port')
-    const why=compatible({nodes:p.nodes,edges:seen},e.from,e.to)
+    check(same(e,['from','output','to','input','tonnes'])&&typeof e.output==='string'&&e.input==='in'&&text(e.tonnes,17),'port')
+    const why=compatible({nodes:p.nodes,edges:seen},e.from,e.to,null,e.output)
     check(!why,why)
     seen.push(e)
   }
 }
-export function compatible(p,from,to,skip=null){
+export function compatible(p,from,to,skip=null,output=skip?.output??'out'){
   const a=p.nodes.find(n=>n.id===from),b=p.nodes.find(n=>n.id===to)
   if(!a||!b||a.role==='receiver'||b.role==='source')return 'port'
-  if(a.material!==b.material)return 'material'
+  const port=outlets(a).find(v=>v.id===output)
+  if(!port)return 'port'
+  if(port.material!==b.material)return 'material'
   const edges=p.edges.filter(e=>e!==skip)
-  if(edges.some(e=>e.from===from&&e.to===to))return 'duplicate'
+  if(edges.some(e=>e.from===from&&e.output===output&&e.to===to))return 'duplicate'
   if(edges.length>=MAX_ROUTES)return 'size'
   const stack=[to],seen=new Set()
   while(stack.length){
@@ -79,10 +129,10 @@ function integer(v,d){
 export const tonnes=g=>(BigInt(g)/1000000n).toString()+String(BigInt(g)%1000000n).padStart(6,'0').replace(/^/,'.').replace(/0+$/,'').replace(/\.$/,'')
 export function inspect(p,ctx){
   shape(p)
-  const rows={},issues=[],names=new Set()
+  const rows={},issues=[],names=new Set(),ports={}
   const issue=(code,id='',field='',grams=0n)=>issues.push({code,id,field,grams:Number(grams)})
   const days=integer(p.days,0)
-  if(ctx.year!==p.year||ctx.basis!==p.basis)issue('stale')
+  if(outdated(p,ctx))issue('stale')
   if(!days||days>366n||days>ctx.days)issue('days','','days')
   if(!p.source.trim())issue('source','','source')
   if(!p.nodes.some(n=>n.role==='source')||!p.nodes.some(n=>n.role==='receiver'))issue('pair')
@@ -92,6 +142,7 @@ export function inspect(p,ctx){
     const name=n.name.normalize('NFC').trim().toLowerCase()
     if(!name||names.has(name))issue('name',id,'name')
     names.add(name)
+    if(n.feedRef&&!ctx.historical&&n.value!==takeoff(ctx))issue('feedChanged',id,'value')
     const daily=unit==='kg/d'
     let value=integer(n.value,daily?3:6)
     if(daily&&value!==null)value=days&&days<=366n?value*days:null
@@ -99,11 +150,20 @@ export function inspect(p,ctx){
     const rate=role==='receiver'?integer(n.rate,2):0n
     if(rate===null)issue('rate',id,'rate')
     rows[id]={input:0n,output:0n,limit:value,rate}
+    if(role==='separator'){
+      ports[id]={}
+      for(const port of n.outputs){
+        const target=integer(port.tonnes,6)
+        if(!target)issue('declare',id,'port-'+port.id)
+        ports[id][port.id]={target,assigned:0n}
+      }
+    }
   }
   for(const [i,e] of p.edges.entries()){
     const g=integer(e.tonnes,6)
     if(!g){issue('amount',e.from,'edge-'+i);continue}
     rows[e.from].output+=g
+    if(ports[e.from])ports[e.from][e.output].assigned+=g
     rows[e.to].input+=g
   }
   for(const {id,role} of p.nodes){
@@ -114,6 +174,19 @@ export function inspect(p,ctx){
       if(limit&&input>limit)issue('capacity',id,'value',input-limit)
     }
     if(role==='receiver'){terminal+=input;weighted+=input*(rate??0n)}
+    else if(role==='separator'){
+      let sum=0n,complete=true
+      for(const [k,port] of Object.entries(ports[id])){
+        const {target,assigned}=port
+        if(target){
+          sum+=target
+          if(assigned!==target)issue(assigned>target?'portExcess':'portMissing',id,'port-'+k,
+            assigned>target?assigned-target:target-assigned)
+        }else complete=false
+        ports[id][k]={target:target?Number(target):null,assigned:Number(assigned)}
+      }
+      if(complete&&sum!==input)issue('splitMass',id,'port-'+Object.keys(ports[id])[0],sum>input?sum-input:input-sum)
+    }
     else {
       const available=role==='source'?limit:input
       if(available!==null&&output!==available)issue(output>available?'double':'remaining',id,'',
@@ -126,7 +199,7 @@ export function inspect(p,ctx){
   if(total>999999999999999n||terminal>999999999999999n||cents>9007199254740991n)issue('range')
   if(!Number.isFinite(ctx.generated)||Number(total)/1e6>ctx.generated)issue('supply')
   if(!issues.length)check(terminal===total&&total>0n,'balance')
-  return {issues,rows,revision:ctx.revision,year:p.year,total:Number(total),terminal:Number(terminal),
+  return {issues,rows,...(p.schema===multiVersion?{ports}:{}),revision:ctx.revision,year:p.year,total:Number(total),terminal:Number(terminal),
     reason:issues[0]?.code||'',cents:issues.length?null:Number(cents)}
 }
 // Only a complete result is projected. The core V1 reader independently checks daily totals.
@@ -137,13 +210,14 @@ export function daily(p,r){
   const nodes=[],routes=[]
   for(const n of p.nodes){
     const {id,role}=n,{input,limit}=r.rows[id]
-    const feed=role==='source',sink=role==='receiver'
+    const feed=role==='source',sink=role==='receiver',plant=role==='transfer'||role==='separator'
     nodes.push({id,kind:feed?'source':sink?'sink':'facility',externalKgPerDay:feed?kg(limit):0,
       externalStreamId:feed?'stream-'+id:null,externalSource:feed?source:null,
-      maxIncomingKgPerDay:role==='transfer'?kg(limit):null,capacitySource:role==='transfer'?source:null,
-      outputs:sink?[]:[{id:'out',kgPerDay:kg(feed?limit:input)}],source})
+      maxIncomingKgPerDay:plant?kg(limit):null,capacitySource:plant?source:null,
+      outputs:outlets(n).map(port=>({id:port.id,kgPerDay:kg(role==='separator'?
+        r.ports[id][port.id].target:feed?limit:input)})),source})
   }
-  for(const e of p.edges)routes.push({fromNode:e.from,fromPort:'out',toNode:e.to,kgPerDay:kg(Number(integer(e.tonnes,6)))})
+  for(const e of p.edges)routes.push({fromNode:e.from,fromPort:e.output,toNode:e.to,kgPerDay:kg(Number(integer(e.tonnes,6)))})
   return {schemaVersion:'openenviro-facility-network-v1',nodes,routes}
 }
 // Only approved allocations can be lifted. Old declarations make no material claim.

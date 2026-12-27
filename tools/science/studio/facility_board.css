@@ -118,3 +118,37 @@ div.fb-guide{padding:4px 16px 10px}
  #cityDesk .fb-add select{flex:1;width:85px}
  .fb-add{width:100%}
 }
+
+/* Materials share a colour across the port buttons, paths, legend and ledger. */
+#cityDesk .fb-wrap{--line-three:#7352a2;--line-two:#975509}
+.fb-wrap [data-material=organic]{--tone:var(--line-two)}
+.fb-wrap [data-material=residual]{--tone:var(--line-three)}
+.fb-wrap [data-material=dry]{--tone:var(--line-one)}
+.fb-plane .fb-arc.fb-three{stroke:var(--line-three)}
+.fb-plane .fb-fill-three{fill:var(--line-three)}
+.fb-plane .fb-halo{stroke:var(--surface);stroke-width:6;fill:none;stroke-linejoin:round}
+.fb-plane g[data-muted=true]{opacity:.085;pointer-events:none}
+.fb-card[data-dim=true]{opacity:.48}
+.fb-card[data-match=yes]{opacity:1}
+.fb-plane g[data-active=true] rect{stroke:var(--accent)}
+#cityDesk .fb-wrap #fb-focus[aria-pressed=true]{background:var(--accent);color:var(--surface)}
+.fb-inspect{gap:10px}
+.fb-fractions,.fb-ledger{display:grid;gap:8px;font-size:14px}
+.fb-ledger{background:var(--surface);padding:14px 16px;border-radius:14px;border:1px solid var(--line)}
+.fb-fractions{border-top:1px solid var(--line);padding-top:10px}
+.fb-fraction,.fb-material{border-inline-start:4px solid var(--tone);padding-left:8px}
+.fb-material{background:var(--soft);padding:6px 11px;font-weight:650}
+.fb-fraction{display:grid;grid-template-columns:1fr 100px;align-items:center;gap:7px}
+#cityDesk .fb-fraction .fb-field{display:grid;grid-template-columns:1fr minmax(60px,1fr);align-items:center;color:var(--tone)}
+#cityDesk .fb-fraction small{text-align:end;color:var(--accent);line-height:1.25}
+#cityDesk .fb-fraction small[data-bad=true]{color:var(--warn)}
+#cityDesk .fb-wrap .fb-port[data-material]{font-weight:700;font-size:14px}
+#cityDesk .fb-inspect .fb-field,.fb-wrap .fb-field input{max-width:100%}
+.fb-inspect .fb-edge{padding-top:6px}
+@media(min-width:901px){
+ .fb-inspect{max-height:calc(clamp(480px,55vh,525px) + 132px);overflow:auto;scrollbar-gutter:stable;scroll-padding:16px}
+}
+@media(min-width:621px) and (max-width:900px){.fb-fractions{grid-column:1/-1}}
+@media(prefers-color-scheme:dark){
+ #cityDesk .fb-wrap{--line-three:#c9adff;--line-two:#ffbc6e}
+}

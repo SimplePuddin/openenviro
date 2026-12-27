@@ -55,7 +55,8 @@ PREVIEW = {'SHA256SUMS', 'profile.oeprofile.json', 'review-input.json', 'profile
            *('study/' + n for n in ('SHA256SUMS', 'annual.csv', 'baseline.openenviro', 'review.html', 'sites.geojson',
               'study-results.json', 'inputs/brief.json', 'inputs/network.json', 'inputs/site.json', 'inputs/shocks.json'))}
 BLOCKED = {'SHA256SUMS', 'profile.oeprofile.json', 'review-input.json', 'profile-binding.json', 'blocked.json', 'baseline.openenviro'}
-STATIC = {'/facility_map.mjs': ('facility_map.mjs', 'text/javascript; charset=utf-8'),
+STATIC = {'/facility_paths.mjs': ('facility_paths.mjs', 'text/javascript; charset=utf-8'),
+          '/facility_map.mjs': ('facility_map.mjs', 'text/javascript; charset=utf-8'),
           '/facility_board.js': ('facility_board.js', 'text/javascript; charset=utf-8'),
           '/facility_board.css': ('facility_board.css', 'text/css; charset=utf-8'),
           '/facility_scene.js': ('facility_scene.js', 'text/javascript; charset=utf-8'),

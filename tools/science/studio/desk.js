@@ -1,5 +1,5 @@
 import {facilityBoard} from './facility_board.js';
-import {version as mapVersion} from './facility_map.mjs';
+import {isMap,inspect as inspectNetwork} from './facility_map.mjs';
 import {linkEditor} from './link_ui.js';
 import {networkPanel} from './dispatch_ui.js';
 import {capacityAssistant} from './capacity_ui.js';
@@ -612,9 +612,47 @@ function conversion(v,prior,approved){
       'Die folgenden Varianten verwenden denselben Input. Kosten getrennt vergleichen.')));
   root.append(tails.result(v,prior,approved),flows.result(v,prior,approved));
 }
+// Navigate through the owner's existing actions. No project copies, new tickets or extra totals.
+function engineering(v){
+  const ctx=v.linkContext,rows=ui('div','eng-grid')
+  const head=ui('section','eng-work',
+    ui('div','eng-title',h(tr('Engineering workspace','Mühendislik çalışma alanı','Technischer Arbeitsbereich')),
+      ui('strong','',ctx.year+' · r'+ctx.revision+' · '+ctx.days+' '+tr('days','gün','Tage'))),rows)
+  head.id='city-engineering'
+  const step=(id,name,detail,status='')=>{
+    const target=$('city-'+id)
+    if(!target)return
+    const b=ui('button','secondary',ui('span','',name+' ↗'),ui('strong','',detail),small(status||tr('Open','Aç','Öffnen')))
+    b.type='button';b.id='eng-'+id;b.disabled=target.disabled
+    b.onclick=()=>{if(current()===v&&target.isConnected)target.click()}
+    rows.append(b)
+    return b
+  }
+  const mass=value=>Number.isFinite(value)?number(value)+' '+yr():'—'
+  const source=kind=>kind?provenance(kind):tr('No study','Çalışma yok','Keine Studie')
+  step('edit',tr('City generation','Şehir üretimi','Stadtaufkommen'),mass(ctx.generated),
+    tr('Project inputs','Proje girdileri','Projekteingaben'))
+  step('route',tr('Routing','Yönlendirme','Verteilung'),v.routeStudy?number(v.routeStudy.design.load)+' '+dt():'—',source(v.routing?.kind))
+  step('flow',tr('Sorting feed','Ayırma beslemesi','Sortierzulauf'),mass(ctx.lineFeed),source(v.flow?.kind))
+  step('tail',tr('Residual intake','Bakiye alımı','Reststoffannahme'),mass(v.tailStudy?.design.accepted),source(v.tail?.kind))
+  step('plant',tr('Composting','Kompost','Kompostierung'),v.plant?.receiver||v.plant?.source||'—',source(v.plant?.kind))
+  const draft=board.draft(),report=draft?inspectNetwork(draft,ctx):v.linkReport
+  const reason=report?.reason
+  const value=reason||!report?'—':report.total!=null?mass(report.total/1e6):mass(report.assigned)
+  const state=reason==='stale'?tr('Inputs changed','Girdiler değişti','Eingaben geändert'):
+    reason?tr('Check inputs','Girdileri denetle','Eingaben prüfen'):
+    draft?tr('Draft','Taslak','Entwurf'):v.links?tr('Approved','Onaylı','Bestätigt'):tr('Start','Başla','Beginnen')
+  const network=step('board',tr('Facility network','Tesis ağı','Anlagennetz'),value,state)
+  network.dataset.status=reason?'blocked':'ready'
+  head.append(small(tr('This revision shares one city. The network describes a subset. Study amounts may overlap.',
+    'Tüm çalışmalar aynı şehir sürümünü kullanır. Ağ bir alt kümedir. Çalışma miktarları örtüşebilir.',
+    'Alle Studien nutzen dieselbe Stadtrevision. Das Netz ist eine Teilmenge. Mengen können sich überschneiden.')))
+  return head
+}
 function project(){
   const v=current(),entry=key();
-  root.append(el('div',short(v.doc),'desk-step'),title(v.doc.title));
+  const heading=title(v.doc.title);
+  root.append(el('div',short(v.doc),'desk-step'),heading);
   const tools=row(btn('edit',tr('Edit inputs','Girdileri düzenle','Eingaben bearbeiten'),()=>{
     raw={...v.fields};note='';step=0;page='edit';save();draw();
   },''),btn('fork',tr('Copy scenario','Senaryoyu kopyala','Szenario kopieren'),()=>stage({op:'fork',...entry})));
@@ -643,7 +681,7 @@ function project(){
        'Beispielnetz für Sortierung und Kompost prüfen · 2031–2050'),()=>stage({op:'connect-plant',...entry})));
   if(v.plant)tools.prepend(btn('dispatch',tr('Run connected facilities','Bağlı tesisleri çalıştır','Verbund berechnen'),network.start,''));
   if(v.routing)tools.prepend(btn('capacity-assistant',tr('Review annual capacity','Yıllık kapasiteyi incele','Jahreskapazität prüfen'),assistant.start,''));
-  const mapped=v.links?.schema===mapVersion;
+  const mapped=isMap(v.links);
   board.overview(tools);
   if(!mapped)tools.prepend(btn('links',tr('Connect facilities','Tesisleri bağla','Anlagen verbinden'),links.start,''));
   const waiting=!mapped&&links.pending();
@@ -715,6 +753,7 @@ function project(){
   }
   right.append(history);
   root.append(ui('div','desk-columns',left,right));
+  heading.after(engineering(v));
 }
 const lineTools={root,ui,el,btn,pair,box,h,p,small,row,title,number,tr,yr,versionId,current,key,
   stage,apiDesk,message,go:next=>{page=next;draw();},provenance,makeTable};

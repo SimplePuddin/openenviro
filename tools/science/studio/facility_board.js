@@ -1,8 +1,14 @@
-import {version,roles,materials,MAX_NODES,example,empty,lift,shape,inspect,canonical,facility,compatible,route,tonnes} from './facility_map.mjs'
+import {isMap,multiVersion,outdated,basisFor,schemaFor,feeds,outlets,separationExample,takeoff,roles,materials,MAX_NODES,example,empty,lift,shape,inspect,canonical,facility,compatible,route,tonnes} from './facility_map.mjs'
 import {scene,layout} from './facility_scene.js'
 
 const terms={
   source:['Source','Kaynak','Quelle'],transfer:['Transfer','Aktarma','Umschlag'],receiver:['Receiver','Alıcı','Abnehmer'],
+  separator:['Separator','Ayırma','Sortierung'],
+  declare:['Declare each positive output.','Her çıkış için pozitif miktar gir.','Jeden Ausgang positiv angeben.'],
+  portMissing:['Output unassigned','Çıkışta kalan','Ausgang nicht zugewiesen'],
+  portExcess:['Output over-allocated','Çıkışta fazla tahsis','Ausgang überbelegt'],
+  splitMass:['Input and declared outputs differ','Giriş ve beyan edilen çıkışlar farklı','Zufluss und Ausgangssumme weichen ab'],
+  feedChanged:['Update the sorting feed.','Ayırma beslemesini güncelle.','Sortierzulauf aktualisieren.'],
   in:['Input','Giriş','Eingang'],out:['Output','Çıkış','Ausgang'],
   organic:['Organic','Organik','Organisch'],dry:['Dry','Kuru','Trocken'],mixed:['Mixed','Karışık','Gemischt'],
   residual:['Residual','Bakiye','Rest'],unspecified:['Unspecified','Belirsiz','Unbestimmt'],
@@ -11,7 +17,7 @@ const terms={
   duplicate:['Route already exists.','Bu hat zaten bağlı.','Verbindung ist bereits vorhanden.'],
   cycle:['Return flow is unsupported.','Geri akış desteklenmiyor.','Kreislauf nicht unterstützt.'],
   size:['Up to 24 nodes and 64 links.','En fazla 24 düğüm ve 64 hat.','Bis zu 24 Knoten und 64 Verbindungen.'],
-  stale:['The city base changed. Check the year and review the inputs.','Şehir değişti. Yılı ve girdileri yeniden incele.','Stadt geändert. Jahr und Eingaben prüfen.'],
+  stale:['Project inputs changed. Review the network.','Proje girdileri değişti. Ağı yeniden incele.','Projektdaten geändert. Netz erneut prüfen.'],
   days:['Check the operating days.','Çalışma gününü kontrol et.','Betriebstage prüfen.'],
   pair:['Add a source and a receiver.','Kaynak ve alıcı ekle.','Quelle und Abnehmer hinzufügen.'],
   name:['Enter a unique name.','Benzersiz bir ad gir.','Eindeutigen Namen eingeben.'],
@@ -58,7 +64,7 @@ export function facilityBoard({root,ui,title,tr:t,current,key,apiDesk,select,mes
       const v=memory.get(slot())||JSON.parse(sessionStorage.getItem(store('draft')))
       if(!v)return null
       shape(v)
-      if(v.year===context().year&&v.basis===context().basis)return structuredClone(v)
+      return structuredClone(v)
     }catch{/* Foreign or corrupt transient data cannot drive the reviewer. */}
     return null
   }
@@ -68,15 +74,28 @@ export function facilityBoard({root,ui,title,tr:t,current,key,apiDesk,select,mes
   }
   function remember(){
     if(!current()||owner!==slot())return
-    try{sessionStorage.setItem(store('layout'),JSON.stringify({pos,scale:view.scale}))}catch{}
+    try{sessionStorage.setItem(store('layout'),JSON.stringify({pos,scale:view.scale,focus:view.focus}))}catch{}
   }
   function persist(){
     memory.set(slot(),structuredClone(p))
     if(memory.size>32)memory.delete(memory.keys().next().value)
     try{sessionStorage.setItem(store('draft'),JSON.stringify(p));disabledStorage=false}catch{disabledStorage=true}
   }
-  const approved=()=>current().links?.schema===version
+  const approved=()=>isMap(current().links)
   const unchanged=()=>approved()&&canonical(p)===canonical(current().links)
+  function earlier(){
+    // A previous draft is never loaded or rebased implicitly. Key by the same project.
+    const {id,revision}=key()
+    for(let i=revision-1;i>=Math.max(1,revision-20);i--){
+      const name=id+'/'+i
+      try{
+        const plan=memory.get(name)||JSON.parse(sessionStorage.getItem('oe-facility-draft/1/'+name))
+        if(!plan)continue
+        shape(plan)
+        if(plan.nodes.length&&canonical(plan)!==canonical(current().links))return {plan:structuredClone(plan),revision:i}
+      }catch{/* Malformed tab data cannot replace this project. */}
+    }
+  }
   function overview(tools){
     const v=current(),draft=saved()
     const open=btn('board',t('Facility network','Tesis ağı','Anlagennetz'),start,'')
@@ -86,6 +105,20 @@ export function facilityBoard({root,ui,title,tr:t,current,key,apiDesk,select,mes
     if(approved()){
       const summary=ui('p','',t('Approved network','Onaylı ağ','Bestätigtes Netz')+' · r'+v.doc.revision+' · '+text(v.links,v.linkReport))
       summary.id='city-allocation-summary';root.append(summary)
+    }
+    const previous=!draft&&earlier()
+    if(previous){
+      const item=ui('section','desk-draft-strip',
+        ui('strong','',t('Earlier draft','Önceki taslak','Früherer Entwurf')+' · r'+previous.revision+' · '+counts(previous.plan)),
+        btn('prior-board',t('Compare in this revision','Bu sürümde karşılaştır','In dieser Revision vergleichen'),()=>{
+          start()
+          ask(t('Copy this earlier draft into the editor? Approval remains separate.',
+            'Önceki taslak düzenleyiciye kopyalansın mı? Onay ayrı bir adımdır.',
+            'Früheren Entwurf in den Editor kopieren? Bestätigung erfolgt separat.'),()=>{
+              apply(()=>{p=previous.plan;selected=p.nodes[0]?.id})
+          })
+        }))
+      item.id='city-prior-network';root.append(item)
     }
     if(draft&&canonical(draft)!==canonical(v.links)){
       const resume=btn('resume-board',t('Resume network','Ağa dön','Netz öffnen'),start,'')
@@ -109,7 +142,7 @@ export function facilityBoard({root,ui,title,tr:t,current,key,apiDesk,select,mes
       try{
         const old=JSON.parse(sessionStorage.getItem(store('layout')))
         if(old&&old.pos&&typeof old.pos==='object'){
-          pos=old.pos
+          pos=old.pos;view.focus=old.focus===true
           if(Number.isFinite(old.scale)&&(old.scale===-1||old.scale>=.25&&old.scale<=1.6))view.scale=old.scale
         }
       }catch{}
@@ -133,6 +166,12 @@ export function facilityBoard({root,ui,title,tr:t,current,key,apiDesk,select,mes
   function apply(change,k='',focus=''){
     const prior=structuredClone(p)
     change()
+    const schema=schemaFor(p.nodes)
+    if(schema!==p.schema){
+      p.schema=schema
+      if(!outdated(prior,context()))p.basis=basisFor(p,context())
+      if(schema!==multiVersion)for(const n of p.nodes)delete n.feedRef
+    }
     try{shape(p)}catch(e){p=prior;rerender();notify(words(e.message),true);return}
     if(canonical(prior)===canonical(p))return
     if(!k||k!==group){
@@ -148,17 +187,18 @@ export function facilityBoard({root,ui,title,tr:t,current,key,apiDesk,select,mes
     revoke();group='';dst.push(p);p=src.pop();persist();rerender(back?'undo':'redo')
   }
   function focusStation(node,k){
-    selected=node;panel();diagram.mark(selected)
+    selected=node;panel();diagram.mark(selected,k?.startsWith('edge-')?Number(k.slice(5)):undefined)
     const field=k&&id(k)
     if(field){field.focus();field.scrollIntoView({block:'nearest'})}
     else if(window.innerWidth<=900)id('inspector').scrollIntoView({block:'nearest'})
   }
-  function join(from,to){
-    const why=compatible(p,from,to)
+  function join(from,to,output='out'){
+    const why=compatible(p,from,to,null,output)
     if(why){notify(from+' → '+to+' · '+words(why),true);return}
     const node=p.nodes.find(n=>n.id===from),row=result.rows[from]
-    const left=(node.role==='source'?row.limit:row.input)-row.output
-    const edge=route(from,to,left>0&&Number.isSafeInteger(left)?tonnes(left):'')
+    const port=result.ports?.[from]?.[output]
+    const left=port?port.target-port.assigned:(node.role==='source'?row.limit:row.input)-row.output
+    const edge=route(from,to,left>0&&Number.isSafeInteger(left)?tonnes(left):'',output)
     selected=from
     apply(()=>p.edges.push(edge))
     focusStation(from,'edge-'+(p.edges.length-1))
@@ -214,25 +254,56 @@ export function facilityBoard({root,ui,title,tr:t,current,key,apiDesk,select,mes
     })
     pick.value=selected
     const attached=p.edges.filter(e=>e.from===selected||e.to===selected)
-    const kind=field('kind',t('Material','Malzeme','Material'),n,'material',0,materials.map(k=>[k,words(k)]))
+    const split=n.role==='separator'
+    const kind=field('kind',split?t('Feed material','Giriş malzemesi','Eingangsmaterial'):t('Material','Malzeme','Material'),
+      n,'material',0,(split?feeds:materials).map(k=>[k,words(k)]),()=>{
+        if(split)n.outputs=facility(n.id,n.role,n.material).outputs
+        delete n.feedRef
+      })
     kind.lastChild.disabled=!!attached.length
     pane.append(tag('line',ui('strong','',selected+' · '+words(n.role)),action('remove',t('Remove','Kaldır','Entfernen'),()=>{
       ask(selected+' · '+t('Remove node and all incident links?','Düğüm ve tüm bağlı hatlar kaldırılsın mı?','Knoten und zugehörige Verbindungen entfernen?')+' ('+attached.length+')',()=>{
         apply(()=>{p.edges=p.edges.filter(e=>!attached.includes(e));p.nodes=p.nodes.filter(v=>v!==n)})
       })
     })),pick,field('name',t('Name','Ad','Name'),n,'name',100),kind)
-    if(attached.length)pane.append(ui('small','',t('Disconnect to change material.','Tür değişikliği için önce bağlantıları ayır.','Für Materialwechsel Verbindungen trennen.')))
+    if(attached.length&&!split)pane.append(ui('small','',t('Disconnect to change material.','Tür değişikliği için önce bağlantıları ayır.','Für Materialwechsel Verbindungen trennen.')))
     const source=n.role==='source'
-    pane.append(tag('pair',field('value',source?t('Supply','Miktar','Menge'):t('Limit','Kapasite','Kapazität')+' · '+unit(),n,'value'),
-      source?field('unit',t('Unit','Birim','Einheit'),n,'unit',0,[['t/y',unit()],['kg/d',t('kg/day','kg/gün','kg/Tag')]],()=>{n.value=''}):
+    pane.append(tag('pair',field('value',source?t('Supply','Miktar','Menge'):t('Limit','Kapasite','Kapazität')+' · '+unit(),n,'value',17,null,()=>{delete n.feedRef;if(id('feed-tag'))id('feed-tag').hidden=true}),
+      source?field('unit',t('Unit','Birim','Einheit'),n,'unit',0,[['t/y',unit()],['kg/d',t('kg/day','kg/gün','kg/Tag')]],()=>{n.value='';delete n.feedRef}):
         n.role==='receiver'?field('rate','EUR/t',n,'rate'):ui('span','')))
+    if(source&&p.schema===multiVersion&&n.material==='mixed'){
+      const feed=takeoff(context()),used=p.nodes.find(x=>x!==n&&x.feedRef)
+      if(n.feedRef)pane.append(named(ui('small','',t('Linked to sorting input','Ayırma girdisine bağlı','Mit Sortierzulauf verknüpft')),'feed-tag'))
+      if(feed&&!used){
+        const label=t('Use sorting feed','Ayırma beslemesini al','Sortierzulauf übernehmen')+' · '+feed+' '+unit()
+        pane.append(action('takeoff',label,()=>ask(t('Use the full sorting feed once? Reconcile all other sources.',
+          'Ayırma beslemesinin tamamı bir kez alınsın mı? Diğer kaynakların çakışmadığını denetle.',
+          'Gesamten Sortierzulauf einmal verwenden? Weitere Quellen abgleichen.'),()=>{
+          apply(()=>{n.value=feed;n.unit='t/y';n.feedRef='flow.feed'},'','value')
+        })))
+      }
+    }
     pane.append(named(tag('balance'),'balance'))
+    if(split){
+      const list=tag('fractions',ui('strong','',t('Declared outputs','Beyan edilen çıkışlar','Deklarierte Ausgänge')+' · '+unit()))
+      for(const [i,port] of n.outputs.entries()){
+        const label=(i+1)+' · '+words(port.material)
+        const item=tag('fraction',field('port-'+port.id,label,port,'tonnes'),named(ui('small',''),'used-'+port.id))
+        item.dataset.material=port.material;list.append(item)
+      }
+      pane.append(list)
+    }
     if(n.role!=='receiver'){
-      const possible=p.nodes.filter(m=>!compatible(p,n.id,m.id))
-      const to=menu('target',t('Target','Hedef','Ziel'),possible.map(m=>[m.id,m.id+' · '+m.name]),()=>{})
-      const link=action('connect',t('Connect','Bağla','Verbinden'),()=>join(selected,to.value))
-      if(possible.length)pane.append(tag('pair',to,link))
-      else pane.append(ui('small','',t('No free compatible input.','Başka uygun giriş yok.','Kein freier passender Eingang.')))
+      for(const port of outlets(n)){
+        const suffix=split?'-'+port.id:''
+        const possible=p.nodes.filter(m=>!compatible(p,n.id,m.id,null,port.id))
+        const label=words(port.material)
+        const to=menu('target'+suffix,t('Target','Hedef','Ziel')+' · '+label,possible.map(m=>[m.id,m.id+' · '+m.name]),()=>{})
+        const link=action('connect'+suffix,t('Connect','Bağla','Verbinden'),()=>join(selected,to.value,port.id))
+        if(possible.length)pane.append(tag('pair',split?ui('label','fb-field',label,to):to,link))
+        else if(!split||!p.edges.some(e=>e.from===n.id&&e.output===port.id))
+          pane.append(ui('small','',label+' · '+t('No free compatible input.','Başka uygun giriş yok.','Kein freier passender Eingang.')))
+      }
     }
     for(const edge of attached){
       const i=p.edges.indexOf(edge)
@@ -242,17 +313,29 @@ export function facilityBoard({root,ui,title,tr:t,current,key,apiDesk,select,mes
       to.value=edge.to
       const cut=action('cut-'+i,'×',()=>{apply(()=>p.edges.splice(i,1),'','node-'+selected)})
       cut.title=t('Disconnect','Bağı kes','Trennen')+' '+edge.from+' → '+edge.to;cut.setAttribute('aria-label',cut.title)
-      pane.append(tag('edge',field('edge-'+i,edge.from+' → '+edge.to+' · '+unit(),edge,'tonnes'),to,cut))
+      const name=edge.from+' → '+edge.to+(edge.output==='out'?'':' · '+words(edge.output))
+      const amount=field('edge-'+i,name+' · '+unit(),edge,'tonnes')
+      amount.lastChild.onfocus=()=>diagram.mark(selected,i)
+      pane.append(tag('edge',amount,to,cut))
     }
     if(result){balance();highlight()}
   }
   function balance(){
     const row=result.rows[selected],box=id('balance')
     if(!row||!box)return
+    for(const [k,port] of Object.entries(result.ports?.[selected]||{})){
+      const target=id('used-'+k)
+      if(!target)continue
+      const remaining=port.target===null?null:port.target-port.assigned
+      target.dataset.bad=String(remaining!==0)
+      target.textContent=(remaining===0?'✓ ':remaining===null?'':remaining>0?'+':'')+
+        (remaining===0?t('Assigned','Tamam','Zugewiesen'):fmt(remaining)+' '+unit()+' '+t('left','kalan','übrig'))
+    }
     box.textContent=words('in')+' '+fmt(row.input)+'  ·  '+words('out')+' '+fmt(row.output)+' '+unit()
   }
   function reportIssue(q){
-    return (q.id?q.id+' · ':'')+words(q.code==='source'?'citation':q.code)+(q.grams?' · '+fmt(q.grams)+' '+unit():'')
+    const port=q.field.startsWith('port-')?words(q.field.slice(5))+' · ':''
+    return (q.id?q.id+' · ':'')+port+words(q.code==='source'?'citation':q.code)+(q.grams?' · '+fmt(q.grams)+' '+unit():'')
   }
   function jump(q){
     if(q.id)focusStation(q.id,q.field||'pick')
@@ -264,8 +347,8 @@ export function facilityBoard({root,ui,title,tr:t,current,key,apiDesk,select,mes
     root.dataset.network=review?'review':n?'blocked':!changed?'approved':'draft'
     const caption=review?t('In review','İncelemede','In Prüfung'):!changed&&!n?t('Approved','Onaylı','Bestätigt'):t('Draft','Taslak','Entwurf')
     id('flag').textContent=caption+' · '+counts(p)
-    id('total').textContent=(result.issues.some(q=>['value','range','days'].includes(q.code))?'—':fmt(result.total))+' '+unit()
-    id('terminal').textContent=(result.issues.some(q=>['range','amount'].includes(q.code))?'—':fmt(result.terminal))+' '+unit()
+    id('total').textContent=(result.issues.some(q=>['value','range','days','stale','feedChanged'].includes(q.code))?'—':fmt(result.total))+' '+unit()
+    id('terminal').textContent=(result.issues.some(q=>['range','amount','stale','feedChanged'].includes(q.code))?'—':fmt(result.terminal))+' '+unit()
     id('cost').textContent=cost(result.cents)
     id('undo').disabled=!undo.length;id('redo').disabled=!redo.length
     id('add').disabled=p.nodes.length>=MAX_NODES
@@ -296,14 +379,31 @@ export function facilityBoard({root,ui,title,tr:t,current,key,apiDesk,select,mes
       const amount=Number(e.tonnes.replace(',','.'))
       const bar=ui('span','fb-meter')
       bar.style.width=(!result.reason&&result.total?Math.min(100,amount*1e8/result.total):0)+'%'
-      row.append(ui('span','',e.from+' · '+n.name+' → '+e.to+' · '+target.name),ui('span','',words(n.material)),
+      row.append(ui('span','',e.from+' · '+n.name+' → '+e.to+' · '+target.name),ui('span','',words(e.output==='out'?n.material:e.output)),
         ui('strong','',(e.tonnes||'—')+' '+unit()),bar)
+      row.onfocus=()=>diagram.mark(selected,i)
+      row.onblur=()=>diagram.mark(selected)
       id('table').append(row)
     }
     if(id('pick'))for(const opt of id('pick').options){
       const node=p.nodes.find(m=>m.id===opt.value);opt.textContent=node.id+' · '+(node.name||words(node.role))
     }
-    diagram.refresh(result);diagram.mark(selected);balance()
+    const active=document.activeElement?.id||''
+    diagram.refresh(result);diagram.mark(selected,active.startsWith('fb-edge-')?Number(active.slice(8)):undefined);balance()
+    const valid=!result.reason
+    const rest=valid?Math.max(0,context().generated-result.total/1e6):null
+    id('coverage').textContent=valid?
+      (result.total/1e4/context().generated).toLocaleString(language(),{maximumFractionDigits:3})+'% · '+
+      rest.toLocaleString(language(),{maximumFractionDigits:6})+' '+unit()+' '+t('outside this network','bu ağın dışında','außerhalb dieses Netzes'):'—'
+    id('material-totals').replaceChildren()
+    if(valid){
+      const masses=new Map()
+      for(const n of p.nodes.filter(n=>n.role==='receiver'))masses.set(n.material,(masses.get(n.material)||0)+result.rows[n.id].input)
+      for(const [k,g] of masses){
+        const item=ui('span','fb-material',words(k)+' · '+fmt(g)+' '+unit())
+        item.dataset.material=k;id('material-totals').append(item)
+      }
+    }
     highlight()
   }
   function highlight(){
@@ -317,7 +417,8 @@ export function facilityBoard({root,ui,title,tr:t,current,key,apiDesk,select,mes
     const view=item.view
     if(!current()||ref!==slot()||!id('status')||canonical(p)!==expected||view.doc.id!==key().id||
        view.doc.revision!==key().revision+1||view.linkReport.reason||canonical(view.links)!==expected||
-       view.linkReport.cents!==result.cents||view.linkReport.terminal!==result.total){
+       view.linkReport.cents!==result.cents||view.linkReport.terminal!==result.total||
+       canonical(view.linkReport.ports)!==canonical(result.ports)){
       await apiDesk({op:'cancel',ticket:item.ticket})
       throw Error('conflict')
     }
@@ -362,7 +463,11 @@ export function facilityBoard({root,ui,title,tr:t,current,key,apiDesk,select,mes
       kpi('terminal',t('Received','Alıcılara ulaşan','Angekommen')),
       kpi('cost',t('Receiving fees','Alım bedeli','Annahmekosten')))
     const label=t('Add a node','Düğüm ekle','Knoten hinzufügen')
-    const role=menu('role',label,roles.map(k=>[k,words(k)]),()=>{})
+    const role=menu('role',label,roles.map(k=>[k,words(k)]),()=>{
+      const old=material.value,split=role.value==='separator'
+      material.replaceChildren(...(split?feeds:materials).map(k=>new Option(words(k),k)))
+      if(!split)material.value=old
+    })
     const material=menu('material',t('Material','Malzeme','Material'),materials.map(k=>[k,words(k)]),()=>{})
     const addButton=action('add',t('+ Add','+ Ekle','+ Hinzufügen'),add)
     addButton.title=label
@@ -374,8 +479,11 @@ export function facilityBoard({root,ui,title,tr:t,current,key,apiDesk,select,mes
     if(!p.nodes.length&&!v.links)tools.append(action('example',t('Load seven nodes','Yedi düğümlü örneği aç','Sieben Knoten laden'),()=>{
       apply(()=>{p=example(ctx);selected='D'})
     },''))
-    if(p.basis!==ctx.basis||p.year!==ctx.year)tools.append(action('rebase',t('Review against current city','Güncel şehirle incele','Mit aktueller Stadt prüfen'),()=>{
-      ask(p.year+' → '+ctx.year+' · '+words('stale'),()=>apply(()=>{p.year=ctx.year;p.basis=ctx.basis}))
+    if(!p.nodes.length&&!v.links)tools.prepend(action('multi',t('Try a separator','Ayırma örneğini aç','Sortierung testen'),()=>{
+      apply(()=>{p=separationExample(ctx);selected='D'})
+    },''))
+    if(outdated(p,ctx))tools.append(action('rebase',t('Review against current city','Güncel şehirle incele','Mit aktueller Stadt prüfen'),()=>{
+      ask(p.year+' → '+ctx.year+' · '+words('stale'),()=>apply(()=>{p.year=ctx.year;p.basis=basisFor(p,ctx)}))
     }))
     const comparison=ui('strong','')
     const inspectBox=named(tag('review',ui('strong','',t('Confirm this network as the city’s allocation?','Şehrin tahsisi bu ağ ile güncellensin mi?','Netz als Zuweisung übernehmen?')+'  r'+ctx.revision+' → r'+(ctx.revision+1)),
@@ -392,7 +500,12 @@ export function facilityBoard({root,ui,title,tr:t,current,key,apiDesk,select,mes
           forget();owner=null;start()
         })
       }))
-    root.append(tag('wrap',bar,head,figures,inspectBox,tools,work,settings,
+    const ledger=tag('ledger',tag('line',ui('strong','',t('Share of city mass','Şehirdeki pay','Anteil der Stadtmenge')),
+      named(ui('span',''),'coverage')),named(tag('row'),'material-totals'),
+      ui('small','',t('Receiving totals by material. Keep transfers and separate studies out of the city total.',
+      'Malzemeye göre alıcı toplamları. Aktarmalar ve ayrı çalışmalar şehir toplamına eklenmez.',
+      'Annahme je Material. Umschläge und separate Studien nicht zum Stadtaufkommen addieren.')))
+    root.append(tag('wrap',bar,head,figures,inspectBox,tools,work,ledger,settings,
       tag('line',ui('h2','',t('Route quantities','Hat miktarları','Verbindungsmengen')+' · '+p.year),
         ui('small','',t('Select a row to edit','Düzenlemek için satırı seç','Zeile zum Bearbeiten wählen'))),
       named(tag('table'),'table'),caveat))
@@ -400,5 +513,5 @@ export function facilityBoard({root,ui,title,tr:t,current,key,apiDesk,select,mes
       t('From the approved allocation. Check unspecified materials and any missing capacity.','Onaylı tahsisten aktarıldı. Belirsiz malzeme türlerini ve eksik kapasiteyi kontrol et.','Aus bestätigter Zuweisung. Unbestimmte Materialien und fehlende Kapazitäten prüfen.')))
     result=null;panel();refresh()
   }
-  return {overview,render,leave}
+  return {overview,render,leave,draft:saved}
 }

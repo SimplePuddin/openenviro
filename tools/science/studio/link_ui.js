@@ -1,3 +1,4 @@
+import {isMap} from './facility_map.mjs'
 import {flowCanvas} from './flow_canvas.js'
 import {draftJournal,redirect} from './link_session.mjs'
 import {draft,edge,rejectEdge,evaluate,addReceiver,removeReceiver} from './link_plan.mjs'
@@ -213,7 +214,7 @@ export function linkEditor({root,ui,h,title,btn,tr,current,key,apiDesk,draw,sele
     for(const k of ['undo','redo']){
       const b=action(k,k==='undo'?str('Undo revision','Sürümü geri al','Revision zurück'):str('Redo revision','Sürümü yinele','Revision vor'),async()=>{
         invalidate();const saved=await apiDesk({op:k,...key()});drafts.clear();select(saved);
-        if(saved.view.links?.schema!=='oe-facility-map/1')start()})
+        if(!isMap(saved.view.links))start()})
       b.disabled=!history()[k];bar.append(b)
     }
     const backup=action('save',str('Save project','Projeyi kaydet','Projekt speichern'),async()=>{

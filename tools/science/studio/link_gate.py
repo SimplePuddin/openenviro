@@ -155,6 +155,92 @@ def refuses(fn):
     except ValueError:return
     raise ValueError('Invalid input accepted')
 
+PROCESS_BAD='header downgrade wrongPort wrongKind missingOutput fee duplicateRoute hiddenResult gram compensation calendar staleFeed'.split()
+
+
+def separation_receipt(case):
+    from decimal import Decimal
+    expected='wrongVersion forged zero missing direction unknown relabel reorder duplicate empty extra fraction cross capacity over unrouted stale wrongFeed repeatedFeed compensate'
+    need(case['negative']==expected.split() and case['geometry']==dict(nodes=24,routes=64,manual=True,cardIntersections=0),
+         'Separation coverage')
+    for trial,receipt in [('network','ledger'),('second','secondLedger')]:
+        ledger=validate_facility_network(case[trial])
+        need(ledger==case[receipt] and abs(ledger['terminalKgPerDay']*300-550000)<1e-7,'Multi-outlet daily parity')
+    p=case['plan']
+    need(p['schema']=='oe-facility-map/2' and p['days']=='300' and len(p['nodes'])==7 and len(p['edges'])==6,'Separation input')
+    mass={o['id']:Decimal(o['tonnes']) for o in p['nodes'][3]['outputs']}
+    need(mass==dict(dry=300,organic=150,residual=50),'Declared ports')
+    terminals={n['id']:n for n in p['nodes'] if n['role']=='receiver'}
+    fees=received=0
+    for edge in p['edges']:
+        q=Decimal(edge['tonnes'])
+        if edge['from']=='D':
+            mass[edge['output']]-=q
+            need(terminals[edge['to']]['material']==edge['output'],'Output material')
+        if edge['to'] in terminals:
+            received+=q
+            fees+=q*Decimal(terminals[edge['to']]['rate'])
+    need(not any(mass.values()) and received==550 and fees==23300,'Independent receiver sum')
+    return dict(ports=3,secondStagePorts=2,tonnes=550,feesEUR=23300,cityHeader=9,staleStudy='BLOCKED',
+                rejected=PROCESS_BAD,negative=len(case['negative']),geometry=case['geometry'])
+
+
+def separation_recovery(case):
+    report=separation_receipt(case)
+    d=CityDesk()
+    v=approve(d,call(d,'tail-example'))
+    key=v['doc']['id']
+    ref=lambda n:dict(id=key,revision=n)
+    p=deepcopy(case['plan'])
+    p['basis']=v['linkContext']['studyBasis']
+    original=approve(d,call(d,'link-preview',**ref(1),plan=p))
+    raw=pack(d.books[key])
+    need(raw.startswith(b'OE-CITY/9\n') and original['linkReport']['cents']==2330000,'Approval')
+    saved=reopen(CityDesk(),raw)
+    need(saved['links']==p and saved['linkReport']==original['linkReport'],'Fresh replay')
+    for test in PROCESS_BAD:
+        data=read_history(raw)
+        q=data['current']['links']
+        if test=='downgrade':q['schema']='oe-facility-map/1'
+        if test=='wrongPort':q['edges'][2]['output']='out'
+        if test=='wrongKind':q['nodes'][3]['material']='organic'
+        if test=='missingOutput':q['nodes'][3]['outputs'].pop()
+        if test=='fee':q['nodes'][3]['outputs'][1]['rate']='3'
+        if test=='duplicateRoute':q['edges'].append(q['edges'][-1])
+        if test=='hiddenResult':q['ledger']={}
+        if test=='gram':q['nodes'][3]['outputs'][2]['tonnes']='50.000001'
+        if test=='compensation':
+            q['edges'][2]['tonnes']='299.999999'
+            q['edges'][3]['tonnes']='150.000001'
+            q['nodes'][6]['value']='201'
+        if test=='calendar':q['days']='0'
+        if test=='staleFeed':q['nodes'][1]['feedRef']='flow.feed'
+        body=encode(data)
+        token=b'OE-CITY/8\n' if test=='header' else b'OE-CITY/9\n'
+        refuses(lambda:reopen(d,token+sha(body).encode()+b'\n'+body))
+        need(pack(d.books[key])==raw and not d.pending and len(d.books)==1,'Atomic separation import')
+    draft=deepcopy(p);draft['nodes'][4]['rate']='39'
+    pending=call(d,'link-preview',**ref(2),plan=draft)
+    stale=approve(d,call(d,'flow',**ref(2),next=dict(original['flow'],fee='5')))
+    refuses(lambda:approve(d,pending))
+    need(stale['linkReport']==dict(reason='stale',revision=3),'Changed study still active')
+    need(reopen(CityDesk(),pack(d.books[key]))['linkReport']==stale['linkReport'],'Stale study replay')
+    need(call(d,'undo',**ref(3))['view']['linkReport']['cents']==2330000,'Study undo')
+    call(d,'undo',**ref(4))
+    raw=pack(d.books[key])
+    need(raw.startswith(b'OE-CITY/9\n') and 'links' not in read_history(raw)['current'],'Future header')
+    need(call(d,'redo',**ref(5))['view']['links']==p,'Future replay')
+    earlier=deepcopy(case['plan'])
+    earlier['schema']='oe-facility-map/1';earlier['basis']=v['linkContext']['basis']
+    earlier['nodes'][3].pop('outputs');earlier['nodes'][3]['role']='transfer'
+    for n in earlier['nodes']:n['material']='mixed'
+    for edge in earlier['edges']:edge['output']='out'
+    approve(d,call(d,'link-preview',**ref(6),plan=earlier))
+    past=pack(d.books[key])
+    need(past.startswith(b'OE-CITY/9\n') and reopen(CityDesk(),past)['links']==earlier,'Past header')
+    return report
+
+
 def rehearsal(vectors,contract,download):
     rows=[]
     for i,item in enumerate(contract['archive'],1):
@@ -373,10 +459,11 @@ def verify(out):
     need(r['mapLayout']==[dict(lang=l,width=w,fits=True,nodes=8,edges=6,labels=True)
         for l in ('tr','en','de') for w in (320,390,768,1024,1280)],'Map layout evidence')
     need(x['network']==map_receipt(contract['map'],files),'Map verification')
-    return dict(status='PASS',scope='CITY_SHARED_RECEIVER',contract=sha(raw),browser=sha(receipt),
+    need(x['separation']==separation_receipt(contract['separation']),'Separation replay evidence')
+    return dict(status='PASS',scope='CITY_SHARED_RECEIVER',separation=x['separation'],contract=sha(raw),browser=sha(receipt),
         recovery=sha(rec),layouts=45,scenarios=len(TASKS),refusals=len(REFUSALS)+len(SPLIT_NEGATIVE),
-        downloads=9,legacyProjects=9,splitCases=10,rejectedImports=34+len(MAP_BAD),
-        cityVersions=8,mapCases=len(MAP_TASKS),mapNegative=27,parityCalendars=6,externalAcceptance='NOT_ASSERTED')
+        downloads=9,legacyProjects=9,splitCases=10,rejectedImports=34+len(MAP_BAD)+len(PROCESS_BAD),
+        cityVersions=9,mapCases=len(MAP_TASKS),mapNegative=27,parityCalendars=6,externalAcceptance='NOT_ASSERTED')
 
 if __name__=='__main__':
     out=Path(sys.argv[1]).resolve()
@@ -396,5 +483,6 @@ if __name__=='__main__':
         result=rehearsal(Path(tmp),contract,read(out/'browser/downloads/municipal.oecity'))
         result['split']=split_recovery({name:read(out/'browser/downloads'/name) for name in FILES},out)
         result['network']=map_recovery(contract['map'],{n:read(out/'browser/downloads'/n) for n in FILES})
+        result['separation']=separation_recovery(contract['separation'])
         (out/'recovery.json').write_bytes(encode(result))
     print(encode(verify(out)).decode())

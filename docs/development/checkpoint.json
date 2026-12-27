@@ -29,20 +29,20 @@
     "localSyncAndPrivateBackup": "MAINTAINER_WINDOWS_RECOVERY_LOG"
   },
   "increment": {
-    "name": "P1.4 / typed facility network in the shared workspace",
+    "name": "P1.5 / multi-output separation and shared engineering workspace",
     "status": "LOCAL_DEVELOPMENT",
     "priorPreview": {
-      "release": "P1.3 AUTO",
+      "release": "P1.4 AUTO",
       "windowsStartup": "PASS_REPORTED",
-      "evidence": "docs/development/P1_3_WINDOWS.json",
+      "evidence": "docs/development/P1_4_WINDOWS.json",
       "scope": "LOCAL_PREVIEW_STARTUP_AND_SYNTHETIC_DRAFT_ONLY"
     },
     "scope": [
-      "Preserve accepted PR43S delivery 12/12 and the existing CityDesk owner.",
-      "Edit a typed directed network, check annual allocations, reject cycles and suppress stale totals.",
-      "Review, approve and replay OE-CITY/8 without changing earlier files. See P1_4.md."
+      "Retain PR43S deployment 12/12. Local preview only.",
+      "Check two and three declared output ports and the annual mass of each route before daily V1 replay.",
+      "Route around facility cards, focus a station, share the city and specialist input basis. Preserve all earlier readers and replay OE-CITY/9. See P1_5.md."
     ],
-    "next": "Exercise dense graphs, process-specific outputs, dependency tracking across specialist modules and independent usability checks. No new installation slot."
+    "next": "Verify Windows preview and manual editing, then study component-level splits, more complex layout and independent usability evidence. No extra installation."
   },
   "scientific": {
     "reference": "OPEN_REFERENCE_DISCREPANCY",

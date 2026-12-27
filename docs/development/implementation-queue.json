@@ -345,11 +345,11 @@
     }
   ],
   "development": {
-    "track": "P1.4",
+    "track": "P1.5",
     "status": "LOCAL_DEVELOPMENT",
     "dependsOn": [
       "OE-470"
     ],
-    "scope": "Typed multi-node facility editor, CityDesk approval and OE-CITY/8 replay. Preserve the single and dual forms and P1.3 Windows draft observation. See P1_4.md. No installation slot."
+    "scope": "Multi-output separation, dense network editing, CityDesk dependencies and OE-CITY/9 input replay. Retain P1.4 Windows preview evidence and all prior checks. See P1_5.md. No installation."
   }
 }

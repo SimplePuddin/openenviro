@@ -52,6 +52,19 @@ def inspect_scope(base=BASE):
           and ref['archiveSha256']=='23c29e9c61929b2e8da1ed43a599c04263bd705486e5248e01a33e18dffa8360'
           and set(observed['outsideScope'])==set('MANUAL_WINDOWS_DRAG ALLOCATION_APPROVAL WINDOWS_EXPORT_AND_REOPEN NATIVE_DEPLOYMENT EXTERNAL_PILOT SCIENTIFIC_ACCEPTANCE'.split()),
           'P1.3 Windows preview boundary')
+    w14=json.loads((d/'P1_4_WINDOWS.json').read_text(encoding='utf8'))
+    check(w14['schema']=='openenviro-local-preview-observation/1' and w14['release']=='P1.4 AUTO'
+          and w14['scope']=='LOCAL_PREVIEW_STARTUP_AND_SYNTHETIC_DRAFT_ONLY'
+          and w14['result']=='PASS_REPORTED' and w14['evidenceSource']=='MAINTAINER_CONFIRMATION'
+          and w14['reported']==dict(browserSignals=['P14_AUTO_READY'],tabsOpened=2,draftOpened=True)
+          and w14['reported']['draftOpened'] is True and 'P14_AUTO_READY' in contents
+          and w14['matchedDevelopmentPackage']==dict(name='OpenEnviro_P1_4_Studio.zip',
+            archiveSha256='2b97ea28db25802ceb2c4cc1372d5fda29a88e8cdc29397bf997e20918edb4a1',
+            commit='08edae953c4aa15c5e006ddde435e14258184b9eba95fa50c4d012060ada845c',
+            tree='7ab069aac49d6d6665d3d1c774d9f9118d3b9c3734a767e78c1d30a0d8b38954',archiveDigestMeasuredOnWindows=False)
+          and w14['matchedDevelopmentPackage']['archiveDigestMeasuredOnWindows'] is False
+          and set(w14['outsideScope'])==set(observed['outsideScope'])|{'RAW_CONSOLE','RETAINED_MODULE_IDENTITY'},
+          'P1.4 Windows confirmation boundary')
     items=[[cell.strip() for cell in row.split('|')[1:-1]] for row in contents.splitlines() if re.match(r'^\| \d\d\.\d\d ',row)]
     check(len(items)==len({row[0] for row in items})==98 and all(len(r)==10 and all(r) for r in items),'98 complete and unique target records')
     check(stable('|'.join(r[:3]) for r in items)==NAMES,'Changed target, title or package')
@@ -61,6 +74,10 @@ def inspect_scope(base=BASE):
     check({r[2] for r in items}=={'P'+str(i) for i in range(1,8)},'Package coverage')
     legacy=re.findall(r'^- \*\*([A-Z]\d\d\.\d\d)\*\*',(d/'technical-backlog.md').read_text(encoding='utf8'),re.M)
     check(len(legacy)==len(set(legacy))==140 and stable(legacy)==LEGACY,'Legacy identity drift')
+    p15=set('08.01 08.02 08.03 08.04 08.05 08.06 08.07 08.09 08.10 09.05 01.01 01.03 01.08 12.03'.split())
+    check({r[0] for r in items if 'P1_4_WINDOWS.json' in r[7]}=={'08.02','08.05','08.09'},'P1.4 confirmation placement')
+    check({r[0] for r in items if 'P1_5.md' in r[7]}==p15 and all(r[5]=='KISMI' for r in items if r[0] in p15),
+          'P1.5 coverage or unreviewed closure')
     for ident,name,package,origin,baseline,tech,ext,ref,residual,test in items:
         check(re.match(r'^P(0[1-9]|1[0-2]) · ',origin) and tech in ('ACIK','KISMI','TEST_GECTI','UYGULANMAZ')
               and ext in ('GEREKMIYOR','BEKLIYOR','DOGRULANDI','REDDEDILDI'),'Unknown scope state '+ident)

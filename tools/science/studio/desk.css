@@ -391,3 +391,23 @@
 #cityDesk .desk-draft-strip strong{font-size:15px}
 
 #cityDesk .desk-status[role=status]{background:var(--soft);color:var(--ink);border-inline-start:3px solid var(--accent)}
+
+/* One revision and its available study actions. */
+#cityDesk .eng-work{border:1px solid var(--line);background:var(--surface);border-radius:16px;padding:18px;display:grid;gap:14px;margin:16px 0 20px}
+#cityDesk .eng-title{display:flex;flex-wrap:wrap;justify-content:space-between;gap:8px;align-items:center}
+#cityDesk .eng-title h2{margin:0}
+#cityDesk .eng-title strong{color:var(--accent);font-size:14px}
+#cityDesk .eng-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(155px,100%),1fr));gap:8px}
+#cityDesk .eng-grid button{min-width:0;display:grid;gap:8px;align-content:start;padding:14px;text-align:left;background:var(--soft);border:1px solid var(--line);border-radius:10px;color:var(--ink)}
+#cityDesk .eng-grid button span{color:var(--accent);font-size:13px}
+#cityDesk .eng-grid button strong{font-size:17px;line-height:1.25;font-variant-numeric:tabular-nums}
+#cityDesk .eng-grid button:hover{border-color:var(--accent)}
+#cityDesk .eng-grid button[data-status=ready]{background:#133e40;color:#fff}
+#cityDesk .eng-grid button[data-status=ready] :is(span,small){color:#b4efdc}
+#cityDesk .eng-grid button[data-status=blocked]{border-color:var(--warn);color:var(--warn)}
+@media(max-width:580px){
+ #cityDesk .eng-grid{grid-template-columns:repeat(2,minmax(0,1fr))}
+ #cityDesk .eng-work{padding:10px}
+ #cityDesk .eng-grid button{padding:9px}
+ #cityDesk .eng-grid button strong{font-size:14px}
+}
