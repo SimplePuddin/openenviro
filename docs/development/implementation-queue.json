@@ -345,11 +345,22 @@
     }
   ],
   "development": {
-    "track": "P1.6",
+    "track": "P1.7 FINAL",
     "status": "LOCAL_DEVELOPMENT",
     "dependsOn": [
       "OE-470"
     ],
-    "scope": "CityDesk annual study browser, draft differences and traceable dense connections. P1.5 Windows confirmation is limited to two tabs and the draft. See P1_6.md and V31_SCOPE.md. No additional installation."
+    "scope": "First of seven local deliveries. See P1_7.md, P2_HANDOFF.md, V31_SCOPE.md and roadmap PR #14. Review the validated city inputs before P2. No additional installation.",
+    "order": [
+      "P1.7 FINAL",
+      "P2",
+      "P3",
+      "P4",
+      "P5",
+      "P6",
+      "P7"
+    ],
+    "next": "P2",
+    "fixPolicy": "same delivery"
   }
 }

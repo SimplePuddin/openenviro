@@ -79,6 +79,10 @@ def inspect_scope(base=BASE):
           and w15['matchedDevelopmentPackage']['archiveDigestMeasuredOnWindows'] is False
           and set(w15['outsideScope'])==set(observed['outsideScope'])|{'RAW_CONSOLE','RETAINED_MODULE_IDENTITY'},
           'P1.5 Windows confirmation boundary')
+    w16=json.loads((d/'P1_6_WINDOWS.json').read_text(encoding='utf8'))
+    check(sha256(json.dumps(w16,sort_keys=True,ensure_ascii=False).encode('utf8')).hexdigest()==
+          'e7e4e5f5dab5d6b368f153cd1d615bcc0fbce368091a3a221e4d5eec9c69b70a' and
+          'P16_AUTO_READY' in contents and 'Ctrl+C' in contents,'P1.6 Windows evidence differs')
     items=[[cell.strip() for cell in row.split('|')[1:-1]] for row in contents.splitlines() if re.match(r'^\| \d\d\.\d\d ',row)]
     check(len(items)==len({row[0] for row in items})==98 and all(len(r)==10 and all(r) for r in items),'98 complete and unique target records')
     check(stable('|'.join(r[:3]) for r in items)==NAMES,'Changed target, title or package')
@@ -88,15 +92,30 @@ def inspect_scope(base=BASE):
     check({r[2] for r in items}=={'P'+str(i) for i in range(1,8)},'Package coverage')
     legacy=re.findall(r'^- \*\*([A-Z]\d\d\.\d\d)\*\*',(d/'technical-backlog.md').read_text(encoding='utf8'),re.M)
     check(len(legacy)==len(set(legacy))==140 and stable(legacy)==LEGACY,'Legacy identity drift')
+    # Explicitly reviewed local checks. Historical status and outside dependencies are immutable.
+    reviewed=set('08.02 08.03 08.04 08.05 08.06 08.07 08.10 09.05'.split())
+    def expected(k):
+        return 'TEST_GECTI' if k in reviewed else 'KISMI'
+    p1=reviewed|{'08.01','08.08','08.09'}
+    observed16=set('08.01 08.02 08.05 08.07 08.09 01.01 01.03 01.08'.split())
+    check({r[0] for r in items if 'P1_6_WINDOWS.json' in r[7]}==
+          {r[0] for r in items if '[P1.6 Windows](P1_6_WINDOWS.json)' in r[7]}==observed16,'P1.6 placement')
+    check({r[0] for r in items if '[P1.7 FINAL](P1_7.md)' in r[7]}==p1 and
+          {r[0] for r in items if 'P2_HANDOFF.md' in r[7]}=={'01.01','01.03','01.08','12.03'} and
+          {r[0] for r in items if r[5]=='TEST_GECTI' and r[4]!='Korunan'}==reviewed and
+          all('P1.7' in r[8] for r in items if r[0] in p1),'P1.7 reviewed coverage')
+    work=json.loads((d/'implementation-queue.json').read_text(encoding='utf8'))['development']
+    check(work['order']==['P1.7 FINAL','P2','P3','P4','P5','P6','P7'] and work['next']=='P2' and
+          work['track']==work['order'][0] and work['fixPolicy']=='same delivery','Seven delivery order')
     p15=set('08.01 08.02 08.03 08.04 08.05 08.06 08.07 08.09 08.10 09.05 01.01 01.03 01.08 12.03'.split())
     check({r[0] for r in items if 'P1_4_WINDOWS.json' in r[7]}=={'08.02','08.05','08.09'},'P1.4 confirmation placement')
-    check({r[0] for r in items if 'P1_5.md' in r[7]}==p15 and all(r[5]=='KISMI' for r in items if r[0] in p15),
+    check({r[0] for r in items if 'P1_5.md' in r[7]}==p15 and all(r[5]==expected(r[0]) for r in items if r[0] in p15),
           'P1.5 coverage or unreviewed closure')
     p16=set('08.01 08.02 08.03 08.04 08.05 08.06 08.07 08.09 08.10 09.05 01.01 01.08 12.03'.split())
     check({r[0] for r in items if '[P1.5 Windows](P1_5_WINDOWS.json)' in r[7]}==
           {r[0] for r in items if 'P1_5_WINDOWS.json' in r[7]}=={'08.02','08.05','08.09'},'P1.5 confirmation placement')
     check({r[0] for r in items if '[P1.6](P1_6.md)' in r[7]}==p16 and
-          all(r[5]=='KISMI' and 'P1.6' in r[8] for r in items if r[0] in p16),'P1.6 coverage or unreviewed closure')
+          all(r[5]==expected(r[0]) and 'P1.6' in r[8] for r in items if r[0] in p16),'P1.6 coverage or unreviewed closure')
     for ident,name,package,origin,baseline,tech,ext,ref,residual,test in items:
         check(re.match(r'^P(0[1-9]|1[0-2]) · ',origin) and tech in ('ACIK','KISMI','TEST_GECTI','UYGULANMAZ')
               and ext in ('GEREKMIYOR','BEKLIYOR','DOGRULANDI','REDDEDILDI'),'Unknown scope state '+ident)
@@ -105,13 +124,13 @@ def inspect_scope(base=BASE):
         if ident in ('10.02','10.04'):check(baseline=='Korunan' and 'PR43R' in ref,'Missing Academy regression')
         if baseline=='Korunan':check(tech=='TEST_GECTI' and 'Kilit' in residual,'Lost regression '+ident)
         if ident in ('08.01','08.04','08.05','08.06','08.07','09.05','12.03'):
-            check('P1_2.md' in ref and tech=='KISMI','Unreviewed P1 boundary '+ident)
+            check('P1_2.md' in ref and tech==expected(ident),'Unreviewed P1 boundary '+ident)
         if ident in ('08.01','08.02','08.03','08.04','08.05','08.06','08.07','08.09','09.05','12.03'):
-            check('P1_3.md' in ref and tech=='KISMI','Missing map evidence or unreviewed closure '+ident)
+            check('P1_3.md' in ref and tech==expected(ident),'Missing map evidence or unreviewed closure '+ident)
         if ident in ('08.02','08.05','08.07','08.09'):
             check('P1_3_WINDOWS.json' in ref,'Missing P1.3 Windows observation '+ident)
         if ident in ('08.01','08.02','08.03','08.04','08.05','08.06','08.07','08.09','08.10','09.05','12.03'):
-            check('P1_4.md' in ref and tech=='KISMI','Missing network evidence or unreviewed closure '+ident)
+            check('P1_4.md' in ref and tech==expected(ident),'Missing network evidence or unreviewed closure '+ident)
         if ident in ('08.05','08.06','01.08','12.03','12.04'):check('PR43S' in ref,'Missing delivery evidence')
         check(len(residual)>20 and len(test)>20 and '](' in ref,'Unexplained goal '+ident)
     for path in re.findall(r'\]\(([^)]+)\)',contents):

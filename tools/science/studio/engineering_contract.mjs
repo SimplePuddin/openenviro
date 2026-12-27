@@ -1,12 +1,37 @@
 import assert from 'node:assert/strict'
 import {calendar,allocation,traceRoutes,denseExample} from './engineering_model.mjs'
-import {inspect,separationExample} from './facility_map.mjs'
+import {ribbons} from './flow_balance.mjs'
+import {inspect,separationExample,convertSupply} from './facility_map.mjs'
 import {layout} from './facility_scene.js'
 import {routeGeometry} from './facility_paths.mjs'
 
 export function engineeringCases(){
   const ctx={basis:'b'.repeat(64),studyBasis:'c'.repeat(64),year:2031,days:365,revision:2,generated:36500}
   const approved=separationExample(ctx)
+  const source=approved.nodes[0]
+  assert.deepEqual(convertSupply(source,'300'),{value:'300',unit:'t/y'})
+  assert.deepEqual(convertSupply({...source,value:'300',unit:'t/y'},'300'),{unit:'kg/d',value:'1000'})
+  assert.equal(convertSupply({...source,value:'300,000001',unit:'t/y'},'300'),null)
+  assert.equal(convertSupply({...source,value:'1e3'},'300'),null)
+  assert.equal(convertSupply({...source,feedRef:'flow.feed'},'300'),null)
+  for(const candidate of [approved,denseExample(ctx)]){
+    const model=ribbons(candidate,ctx)
+    assert.equal(model.flows.length,candidate.edges.length)
+    for(const f of model.flows){
+      assert.ok(f.parts.every(e=>e.to.rank===e.from.rank+1))
+      assert.match(f.d,/^M[0-9.e+ -]+C/)
+      assert.ok(!/NaN|Infinity/.test(f.d))
+      assert.ok(Math.abs(f.thickness*model.total-230*f.grams)<.0001)
+    }
+    for(const n of model.nodes)for(const side of ['ins','outs']){
+      if(n[side].length)assert.equal(n[side].reduce((sum,e)=>sum+e.grams,0),n.grams)
+    }
+  }
+  assert.equal(ribbons(approved,ctx).flows[5].parts.length,2)
+  assert.equal(ribbons(approved,{...ctx,year:2032}).flows.length,0)
+  const missing=structuredClone(approved)
+  missing.edges[3].tonnes='149,999999'
+  assert.equal(ribbons(missing,ctx).flows.length,0)
   const v={linkContext:ctx,series:[[2031,36500],[2032,37000],[2033,38000]],links:approved,
     linkReport:inspect(approved,ctx),
     routeStudy:{years:[{year:2032,load:110,status:'ok',limits:[]},{year:2031,load:100,status:'ok',limits:[]}]},

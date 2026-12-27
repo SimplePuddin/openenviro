@@ -244,3 +244,17 @@ export function lift(old,ctx){
   shape(p)
   return p
 }
+
+// Convert only when the new representation preserves every gram.
+export function convertSupply(n,calendar){
+  if(n.role!=='source'||n.feedRef)return null
+  const days=integer(calendar,0)
+  if(!days||days>366n)return null
+  const kg=n.unit==='kg/d'
+  const raw=integer(n.value,kg?3:6)
+  if(!raw)return null
+  const annual=kg?raw*days:raw
+  if(annual>999999999999999n||annual%days)return null
+  const value=kg?tonnes(annual):tonnes((annual/days)*1000n)
+  return integer(value,kg?6:3)?{value,unit:kg?'t/y':'kg/d'}:null
+}

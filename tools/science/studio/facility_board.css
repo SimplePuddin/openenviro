@@ -175,3 +175,34 @@ div.fb-guide{padding:4px 16px 10px}
 #cityDesk .fb-plane[data-compact=true] .fb-kind:after{font-size:24px}
 #cityDesk .fb-plane[data-compact=true] .fb-body strong{font-size:23px}
 #cityDesk .fb-plane[data-compact=true] .fb-load{position:absolute;clip-path:inset(50%);width:1px;height:1px}
+/* A single mass scale applies to every stage. */
+#cityDesk .mass-section{border:1px solid var(--line);background:var(--surface);padding:16px;border-radius:16px;display:grid;gap:14px;overflow-wrap:anywhere}
+#cityDesk .mass-head,#cityDesk .mass-heading{display:flex;align-items:center;gap:10px;flex-wrap:wrap;justify-content:space-between}
+#cityDesk .mass-layout{display:grid;grid-template-columns:minmax(0,1fr) minmax(240px,25%);gap:16px}
+#cityDesk .mass-viewport,#cityDesk .mass-scroll{overflow:auto;max-height:65vh;border:1px solid var(--line);border-radius:10px}
+#cityDesk .mass-viewport svg{display:block;width:100%;height:auto}
+.mass-viewport text{fill:var(--ink);font:600 13px system-ui;paint-order:stroke;stroke:var(--surface);stroke-width:5;stroke-linejoin:round}
+.mass-viewport rect{fill:var(--ink)}
+.mass-viewport path{stroke:#66849d;opacity:.38;cursor:pointer}
+.mass-viewport path[data-mat=dry]{stroke:#3182be}
+.mass-viewport path[data-mat=organic]{stroke:#198366}
+.mass-viewport path[data-mat=residual]{stroke:#c37125}
+.mass-viewport path[data-mat=mixed]{stroke:#7a72bd}
+.mass-viewport path:hover,.mass-viewport path[data-selected=true]{opacity:.97}
+#cityDesk .mass-read{display:flex;flex-direction:column;gap:14px;align-self:start;border-radius:12px;background:var(--soft);padding:16px}
+#cityDesk .mass-read .mass-heading{font-size:18px;line-height:1.4}
+#cityDesk .mass-read .mass-heading strong+strong{font-size:15px}
+#cityDesk .mass-breakdown{display:grid;font-size:14px;gap:7px}
+#cityDesk .mass-breakdown span{padding:9px 10px;border-left:3px solid #319980;background:var(--surface)}
+#cityDesk .mass-list{border-collapse:collapse;width:100%;min-width:530px}
+#cityDesk .mass-list caption{text-align:left;font-weight:650;padding:12px}
+#cityDesk .mass-list :is(th,td){text-align:left;padding:6px 10px;border-bottom:1px solid var(--line);font-size:14px}
+#cityDesk .mass-list :is(th,td):nth-last-child(-n+2){text-align:right}
+#cityDesk .mass-list button[aria-pressed=true],#cityDesk #fb-ribbons[aria-pressed=true]{background:#135c57;color:white}
+#cityDesk .mass-list tr:has([aria-pressed=true]){background:var(--soft)}
+#cityDesk .fb-problems{background:var(--soft);padding:10px;border-radius:10px}
+#cityDesk .fb-problems summary{cursor:pointer;font-weight:600}
+#cityDesk .fb-problems button{margin:6px 6px 0 0}
+@media(max-width:1030px){#cityDesk .mass-layout{grid-template-columns:minmax(0,1fr)}}
+@media(max-width:530px){#cityDesk .mass-section{padding:10px}}
+.fb-plane g[data-route]{touch-action:none}

@@ -100,7 +100,7 @@ const icons={
   transfer:'M3 7h17l-4-4m4 4-4 4M21 17H4l4 4m-4-4 4-4',
   receiver:'M3 20V9l9-5 9 5v11H3Zm5 0v-8h8v8m-8-4h8'
 }
-export function scene({p,ui,t,action,fmt,words,pos,view,select,choose,link,notify,remember}){
+export function scene({p,ui,t,action,fmt,words,pos,view,select,choose,link,reroute,notify,remember}){
   const plane=ui('div','fb-plane'),frame=ui('div','fb-frame',plane),scroll=ui('div','fb-scroll',frame)
   scroll.id='fb-scroll';scroll.tabIndex=0;scroll.role='region'
   scroll.setAttribute('aria-label',t('Facility network','Tesis ağı','Anlagennetz'))
@@ -123,7 +123,30 @@ export function scene({p,ui,t,action,fmt,words,pos,view,select,choose,link,notif
     const halo=svg('path',{class:'fb-halo'})
     g.dataset.output=e.output
     g.append(title,halo,line,chip);ink.append(g)
-    g.onclick=()=>choose(i)
+    let moved=false
+    g.onpointerdown=evt=>{
+      if(gesture||!evt.isPrimary||evt.button!==0)return
+      moved=false
+      gesture={mode:'redirect',pointer:evt.pointerId,x:evt.clientX,y:evt.clientY}
+      g.setPointerCapture(evt.pointerId)
+    }
+    g.onpointermove=evt=>{
+      if(gesture?.pointer!==evt.pointerId||gesture.mode!=='redirect')return
+      if(!moved&&Math.hypot(gesture.x-evt.clientX,gesture.y-evt.clientY)<6)return
+      moved=true
+      arm(e.from,e.output,e)
+      const rect=plane.getBoundingClientRect()
+      guide.setAttribute('d','M'+(gesture.x-rect.left)/zoom+' '+(gesture.y-rect.top)/zoom+
+        ' L'+(evt.clientX-rect.left)/zoom+' '+(evt.clientY-rect.top)/zoom)
+    }
+    g.onpointerup=evt=>{
+      if(gesture?.pointer!==evt.pointerId)return
+      const target=document.elementFromPoint(evt.clientX,evt.clientY)?.closest('[data-station]')
+      cancel()
+      if(moved&&target)reroute(i,target.dataset.station)
+    }
+    g.onlostpointercapture=g.onpointercancel=evt=>{if(gesture?.pointer===evt.pointerId)cancel()}
+    g.onclick=()=>{if(!moved)choose(i)}
     return {line,chip,label,back,e,g,halo,title,mat}
   })
   ink.append(guide)
@@ -261,15 +284,17 @@ export function scene({p,ui,t,action,fmt,words,pos,view,select,choose,link,notif
       })
     }
   }
-  function arm(id,output='out'){
+  function arm(id,output='out',skip=null){
     armed=id;port=output
-    desc.textContent=id?id+(port==='out'?'':' · '+words(port))+' · '+t('Choose a highlighted input. Esc cancels.','Vurgulanan bir giriş seç. Esc ile iptal et.','Markierten Eingang wählen. Esc bricht ab.'):
-      t('Drag a card or use arrow keys. Drag an output to a target, or select both ports. Labels use t/yr.',
-        'Kartı sürükle veya yön tuşlarını kullan. Çıkışı hedefe bırak ya da iki noktayı sırayla seç. Oklar t/yıl gösterir.',
-        'Karte ziehen oder Pfeiltasten nutzen. Ausgang zum Ziel ziehen oder beide Anschlüsse wählen. Angaben in t/Jahr.')
+    // Pointer coordinates refer to the canvas below these instructions.
+    // Changing their line count mid-drag could silently change the receiver.
+    if(!gesture)desc.textContent=id?id+(port==='out'?'':' · '+words(port))+' · '+t('Choose a highlighted input. Esc cancels.','Vurgulanan bir giriş seç. Esc ile iptal et.','Markierten Eingang wählen. Esc bricht ab.'):
+      t('Drag a card or use arrow keys. Drag an output to a target, or select both ports. Drag a line to reroute it. Labels use t/yr.',
+        'Kartı sürükle veya yön tuşlarını kullan. Çıkışı hedefe bırak ya da iki noktayı sırayla seç. Hattı yeni hedefe sürükle. Oklar t/yıl gösterir.',
+        'Karte ziehen oder Pfeiltasten nutzen. Ausgang zum Ziel ziehen oder beide Anschlüsse wählen. Linie zum neuen Ziel ziehen. Angaben in t/Jahr.')
     for(const [k,{card,buttons,input}] of Object.entries(cards)){
       for(const [key,button] of buttons)button.setAttribute('aria-pressed',String(id===k&&key===port))
-      const why=id&&input?compatible(p,id,k,null,port):''
+      const why=id&&input?compatible(p,id,k,skip,port):''
       card.dataset.match=id&&input?(why?'no':'yes'):''
       if(input)input.title=why?words(why):words('in')+' '+k
     }
@@ -445,11 +470,11 @@ export function scene({p,ui,t,action,fmt,words,pos,view,select,choose,link,notif
       if(pointer!==undefined&&e.target.hasPointerCapture?.(pointer))e.target.releasePointerCapture(pointer)
     }
   }
-  scroll.addEventListener('keydown',esc)
+  document.addEventListener('keydown',esc)
   const watch=new ResizeObserver(()=>{if(!stopped&&!gesture)draw()})
   watch.observe(scroll)
   arm('')
   return {scroll,tools,trace,desc,mark,refresh,locate,anchor(id){
     view.anchor=id;cursor=undefined
-  },stop(){stopped=true;watch.disconnect();cancel()}}
+  },stop(){stopped=true;document.removeEventListener('keydown',esc);watch.disconnect();cancel()}}
 }

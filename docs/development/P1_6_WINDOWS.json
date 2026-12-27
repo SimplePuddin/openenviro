@@ -1,0 +1,77 @@
+{
+  "schema": "openenviro-local-preview-observation/1",
+  "recordedOn": "2026-12-26",
+  "release": "P1.6 AUTO",
+  "scope": "LOCAL_WINDOWS_AUTO_WORKSPACE_AND_SYNTHETIC_DRAFT_ONLY",
+  "result": "PASS_REPORTED",
+  "evidenceSource": "MAINTAINER_SUPPLIED_WINDOWS_CONSOLE",
+  "reported": {
+    "commitPrefix": "3799ebd52860",
+    "sourceFilesVerified": 1501,
+    "retainedModulesVerified": "PR43S",
+    "scope": {
+      "packages": 7,
+      "goals": 98,
+      "pendingExternal": 22
+    },
+    "example": {
+      "origin": "SYNTHETIC",
+      "language": "tr",
+      "year": 2031,
+      "tonnesPerDay": 100,
+      "tonnesPerYear": 36500,
+      "nodes": 7,
+      "links": 6,
+      "receivers": 3
+    },
+    "workspace": {
+      "years": 20,
+      "designYear": 2031,
+      "directionFilter": true,
+      "materialFilter": true
+    },
+    "outputs": {
+      "station": "D",
+      "tonnesPerYear": [
+        300,
+        150,
+        50
+      ],
+      "organicRefused": "F",
+      "organicConnected": "G"
+    },
+    "draft": {
+      "inputTonnesPerYear": 550,
+      "outputTonnesPerYear": 550,
+      "costEUR": 23300,
+      "approved": false
+    },
+    "browserSignals": [
+      "KAPSAM_READY",
+      "STUDIO_READY",
+      "WORKSPACE_READY",
+      "OUTPUTS_READY",
+      "DRAFT_ONLY",
+      "P16_AUTO_READY"
+    ],
+    "tabsOpened": 2,
+    "shutdown": "MAINTAINER_CTRL_C",
+    "installationAndRepositoryReportedUnchanged": true
+  },
+  "matchedDevelopmentPackage": {
+    "name": "OpenEnviro_P1_6_Studio.zip",
+    "archiveSha256": "f0b4d7aad538d9694c902fbfae28b3a39da3f11a7efb27081feff52bf0b77891",
+    "commit": "3799ebd52860ad3b2bd9a23d0456ff8b322c9cfcce6272b59b038d868317273c",
+    "tree": "ba640dd8b24c71553feff8f158898fbf7532e104c4d1e2c1114f9802d2a1fc93",
+    "archiveDigestMeasuredOnWindows": false
+  },
+  "outsideScope": [
+    "MANUAL_WINDOWS_DRAG",
+    "MANUAL_24_64",
+    "ALLOCATION_APPROVAL",
+    "WINDOWS_EXPORT_AND_REOPEN",
+    "NATIVE_DEPLOYMENT",
+    "EXTERNAL_PILOT",
+    "SCIENTIFIC_ACCEPTANCE"
+  ]
+}

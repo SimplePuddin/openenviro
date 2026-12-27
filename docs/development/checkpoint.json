@@ -29,20 +29,20 @@
     "localSyncAndPrivateBackup": "MAINTAINER_WINDOWS_RECOVERY_LOG"
   },
   "increment": {
-    "name": "P1.6 / shared study years, draft comparison and dense route tracing",
+    "name": "P1.7 FINAL / 1 of 7 / shared city workspace and P2 intake",
     "status": "LOCAL_DEVELOPMENT",
     "priorPreview": {
-      "release": "P1.5 AUTO",
+      "release": "P1.6 AUTO",
       "windowsStartup": "PASS_REPORTED",
-      "evidence": "docs/development/P1_5_WINDOWS.json",
-      "scope": "LOCAL_PREVIEW_STARTUP_AND_SYNTHETIC_DRAFT_ONLY"
+      "evidence": "docs/development/P1_6_WINDOWS.json",
+      "scope": "LOCAL_WINDOWS_AUTO_WORKSPACE_AND_SYNTHETIC_DRAFT_ONLY"
     },
     "scope": [
-      "Retain the 12 accepted deliveries and input formats. No promotion.",
-      "Compare annual study rows by year and design-year network revisions. Withhold invalid deltas.",
-      "Track paths separately from material accounting. Keep layout reversible and the 24-node exercise opt-in. See P1_6.md."
+      "Seven deliveries, PR #14. Keep the twelve accepted installations separate.",
+      "Shared CityDesk tasks, year-specific scenario with fresh review, material Sankey and exact P2 input replay.",
+      "Run PR43S module checks in preview memory. Keep committed data separate from view settings."
     ],
-    "next": "Verify Windows startup, manual dense routing, calendar navigation and recovery. Investigate year-specific allocation and component tracing independently."
+    "next": "P2 / facility chains, by-products and site geometry. Follow P2_HANDOFF.md. Keep P1 defects on P1.7 FINAL as FIX."
   },
   "scientific": {
     "reference": "OPEN_REFERENCE_DISCREPANCY",

@@ -55,7 +55,8 @@ PREVIEW = {'SHA256SUMS', 'profile.oeprofile.json', 'review-input.json', 'profile
            *('study/' + n for n in ('SHA256SUMS', 'annual.csv', 'baseline.openenviro', 'review.html', 'sites.geojson',
               'study-results.json', 'inputs/brief.json', 'inputs/network.json', 'inputs/site.json', 'inputs/shocks.json'))}
 BLOCKED = {'SHA256SUMS', 'profile.oeprofile.json', 'review-input.json', 'profile-binding.json', 'blocked.json', 'baseline.openenviro'}
-STATIC = {'/engineering_model.mjs': ('engineering_model.mjs', 'text/javascript; charset=utf-8'),
+STATIC = {'/flow_balance.mjs': ('flow_balance.mjs', 'text/javascript; charset=utf-8'),
+          '/engineering_model.mjs': ('engineering_model.mjs', 'text/javascript; charset=utf-8'),
           '/facility_paths.mjs': ('facility_paths.mjs', 'text/javascript; charset=utf-8'),
           '/facility_map.mjs': ('facility_map.mjs', 'text/javascript; charset=utf-8'),
           '/facility_board.js': ('facility_board.js', 'text/javascript; charset=utf-8'),
@@ -379,6 +380,8 @@ class Handler(BaseHTTPRequestHandler):
             need(type(data) is dict,'Object required')
             if self.path=='/api/desk':
                 r=w.desk.request(data,w)
+            elif self.path=='/api/session-modules' and hasattr(self.server, 'extension'):
+                r=self.server.extension.change(self.server,data)
             elif self.path=='/api/methane-compare':
                 from methane_service import analyze
                 r=analyze(data)

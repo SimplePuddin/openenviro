@@ -1,4 +1,5 @@
-import {isMap,multiVersion,outdated,basisFor,schemaFor,feeds,outlets,separationExample,takeoff,roles,materials,MAX_NODES,example,empty,lift,shape,inspect,canonical,facility,compatible,route,tonnes} from './facility_map.mjs'
+import {flowBalance} from './flow_balance.mjs'
+import {convertSupply,isMap,multiVersion,outdated,basisFor,schemaFor,feeds,outlets,separationExample,takeoff,roles,materials,MAX_NODES,example,empty,lift,shape,inspect,canonical,facility,compatible,route,tonnes} from './facility_map.mjs'
 import {denseExample} from './engineering_model.mjs'
 import {scene,layout} from './facility_scene.js'
 
@@ -276,6 +277,15 @@ export function facilityBoard({root,ui,title,tr:t,current,key,apiDesk,select,mes
     focusStation(from,'edge-'+(p.edges.length-1))
     notify(from+' → '+to+' · '+(edge.tonnes?edge.tonnes+' '+unit():words('amount')))
   }
+  function reroute(i,to){
+    const edge=p.edges[i]
+    if(to===edge.to)return
+    const why=compatible(p,edge.from,to,edge)
+    if(why){notify(edge.from+' → '+to+' · '+words(why),true);return}
+    selected=edge.from
+    apply(()=>{edge.to=to},'','to-'+i)
+    diagram.locate(i)
+  }
   function add(){
     if(p.nodes.length>=MAX_NODES)return notify(words('size'),true)
     const role=id('role').value,material=id('material').value
@@ -343,6 +353,16 @@ export function facilityBoard({root,ui,title,tr:t,current,key,apiDesk,select,mes
     pane.append(tag('pair',field('value',source?t('Supply','Miktar','Menge'):t('Limit','Kapasite','Kapazität')+' · '+unit(),n,'value',17,null,()=>{delete n.feedRef;if(id('feed-tag'))id('feed-tag').hidden=true}),
       source?field('unit',t('Unit','Birim','Einheit'),n,'unit',0,[['t/y',unit()],['kg/d',t('kg/day','kg/gün','kg/Tag')]],()=>{n.value='';delete n.feedRef}):
         n.role==='receiver'?field('rate','EUR/t',n,'rate'):ui('span','')))
+    if(source&&!n.feedRef){
+      const swap=action('convert',t('Convert exactly','Tam değeri dönüştür','Exakt umrechnen'),()=>{
+        const converted=convertSupply(n,p.days)
+        if(!converted){notify(t('No exact conversion. Check days and precision.','Tam dönüşüm yapılamıyor. Gün ve hassasiyeti kontrol et.','Keine exakte Umrechnung. Tage und Genauigkeit prüfen.'),true);return}
+        apply(()=>Object.assign(n,converted),'','convert')
+      })
+      pane.append(swap,ui('small','',t('Changing unit manually clears the amount. Undo restores it.',
+        'Birimi elle değiştirirsen miktar temizlenir. Geri al ile geri getirebilirsin.',
+        'Manueller Einheitenwechsel leert den Wert. Rückgängig stellt ihn wieder her.')))
+    }
     if(source&&p.schema===multiVersion&&n.material==='mixed'){
       const feed=takeoff(context()),used=p.nodes.find(x=>x!==n&&x.feedRef)
       if(n.feedRef)pane.append(named(ui('small','',t('Linked to sorting input','Ayırma girdisine bağlı','Mit Sortierzulauf verknüpft')),'feed-tag'))
@@ -381,7 +401,7 @@ export function facilityBoard({root,ui,title,tr:t,current,key,apiDesk,select,mes
       const i=p.edges.indexOf(edge)
       const options=p.nodes.filter(m=>!compatible(p,edge.from,m.id,edge))
       const to=menu('to-'+i,t('Reroute','Yönlendir','Umleiten')+' '+edge.from+' → '+edge.to,
-        options.map(m=>[m.id,'→ '+m.id]),k=>{selected=edge.from;apply(()=>{edge.to=k},'','to-'+i)})
+        options.map(m=>[m.id,'→ '+m.id]),k=>reroute(i,k))
       to.value=edge.to
       const cut=action('cut-'+i,'×',()=>{apply(()=>p.edges.splice(i,1),'','node-'+selected)})
       cut.title=t('Disconnect','Bağı kes','Trennen')+' '+edge.from+' → '+edge.to;cut.setAttribute('aria-label',cut.title)
@@ -433,6 +453,21 @@ export function facilityBoard({root,ui,title,tr:t,current,key,apiDesk,select,mes
       const before=prior&&!prior.reason?(approved()?cost(prior.cents):cost(Math.round(prior.costs.selection*100))):'—'
       id('comparison').textContent=t('Receiving fees','Alım bedelleri','Annahmekosten')+' · '+before+' → '+cost(result.cents)
     }
+    const problems=id('problems')
+    problems.hidden=!n
+    problems.replaceChildren()
+    if(n){
+      problems.append(ui('summary','',t('All input checks','Tüm girdi uyarıları','Alle Eingabehinweise')+' · '+n))
+      for(const [i,q] of result.issues.entries()){
+        problems.append(action('problem-'+i,reportIssue(q)+' ↗',()=>{
+          if(q.code==='stale')id('rebase')?.focus()
+          else if(q.code==='supply')focusStation(p.nodes.find(m=>m.role==='source')?.id,'value')
+          else if(!q.id&&!q.field)id('role').focus()
+          else jump(q)
+        }))
+      }
+    }
+    id('ribbons').disabled=!!n
     id('status').dataset.bad=String(n>0)
     id('status').replaceChildren()
     const issue=result.issues[0]
@@ -519,7 +554,7 @@ export function facilityBoard({root,ui,title,tr:t,current,key,apiDesk,select,mes
     pos=layout(p,pos)
 
     diagram=scene({p,ui,t,action,fmt,words,pos,view,select:focusStation,choose:i=>focusStation(p.edges[i].from,'edge-'+i),
-      link:join,notify,remember})
+      link:join,reroute,notify,remember})
     const home=document.getElementById('city-home')
     const back=btn('board-back',t('← Project','← Proje','← Projekt'),()=>navigate('project'))
     const checking=btn('board-review',t('Review network','Ağı incele','Netz prüfen'),preview,'')
@@ -556,6 +591,9 @@ export function facilityBoard({root,ui,title,tr:t,current,key,apiDesk,select,mes
       dense.title=t('Synthetic network','Sentetik tesis ağı','Beispielnetz')
       addTools.append(dense)
     }
+    const switcher=action('ribbons',t('Mass flow','Kütle akışı','Massenstrom'),toggleFlow)
+    switcher.setAttribute('aria-pressed','false')
+    checking.before(switcher)
     const controls=tag('toolbar',addTools,diagram.tools)
     const guide=tag('guide',diagram.desc,notifyRegion)
     const sidebar=named(tag('inspect'),'inspector')
@@ -590,7 +628,31 @@ export function facilityBoard({root,ui,title,tr:t,current,key,apiDesk,select,mes
       ui('small','',t('Receiving totals by material. Keep transfers and separate studies out of the city total.',
       'Malzemeye göre alıcı toplamları. Aktarmalar ve ayrı çalışmalar şehir toplamına eklenmez.',
       'Annahme je Material. Umschläge und separate Studien nicht zum Stadtaufkommen addieren.')))
-    root.append(tag('wrap',bar,head,figures,inspectBox,tools,work,ledger,settings,
+    const problems=named(ui('details','fb-problems'),'problems')
+    const flowSlot=tag('flow-area')
+    flowSlot.hidden=true
+    function closeFlow(){
+      flowSlot.replaceChildren()
+      flowSlot.hidden=true;work.hidden=false;settings.hidden=false
+      switcher.setAttribute('aria-pressed','false')
+      switcher.focus()
+    }
+    function toggleFlow(){
+      if(!flowSlot.hidden){closeFlow();return}
+      if(result.reason)return
+      const content=flowBalance({ui,t,words,fmt,unit,plan:p,ctx,back:closeFlow,edit:i=>{
+        closeFlow()
+        id('reset-routes').click()
+        focusStation(p.edges[i].from,'edge-'+i)
+        diagram.locate(i)
+        id('edge-'+i).scrollIntoView({block:'nearest'})
+      }})
+      flowSlot.replaceChildren(content)
+      flowSlot.hidden=false;work.hidden=true;settings.hidden=true
+      switcher.setAttribute('aria-pressed','true')
+      document.getElementById('mass-back').focus({preventScroll:true})
+    }
+    root.append(tag('wrap',bar,head,figures,inspectBox,problems,tools,flowSlot,work,ledger,settings,
       tag('line',ui('h2','',t('Route quantities','Hat miktarları','Verbindungsmengen')+' · '+p.year),
         ui('small','',t('Select a row to edit','Düzenlemek için satırı seç','Zeile zum Bearbeiten wählen'))),
       named(tag('table'),'table'),caveat))
@@ -598,5 +660,16 @@ export function facilityBoard({root,ui,title,tr:t,current,key,apiDesk,select,mes
       t('From the approved allocation. Check unspecified materials and any missing capacity.','Onaylı tahsisten aktarıldı. Belirsiz malzeme türlerini ve eksik kapasiteyi kontrol et.','Aus bestätigter Zuweisung. Unbestimmte Materialien und fehlende Kapazitäten prüfen.')))
     result=null;panel();refresh()
   }
-  return {overview,render,leave,draft:saved,reconcile}
+  function openScenario(source){
+    const next=structuredClone(source),ctx=context()
+    if(current().links||saved()||next.year===ctx.year)throw Error('conflict')
+    next.year=ctx.year;next.basis=basisFor(next,ctx)
+    shape(next)
+    start()
+    apply(()=>{p=next;selected=next.nodes[0].id})
+    notify(t('Copied inputs only. Check operating days, flows and tariffs before approval.',
+      'Girdiler kopyalandı. Onaydan önce çalışma gününü, hatları ve tarifeleri incele.',
+      'Eingaben kopiert. Vor Bestätigung Tage, Mengen und Preise prüfen.'))
+  }
+  return {overview,render,leave,draft:saved,reconcile,openScenario}
 }

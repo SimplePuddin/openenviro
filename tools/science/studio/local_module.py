@@ -51,3 +51,52 @@ def load(folder, web, pin=None):
     static['/openenviro/'] = static['/openenviro/index.html']
     return {k:(v,MIME.get(Path(k).suffix,'application/octet-stream') if not k.endswith('/') else 'text/html')
             for k,v in static.items()}
+
+
+class SessionModules:
+    """Attach only the pinned local build to this process. No disk mutation."""
+    def __init__(self, folder, web, pin):
+        self.source = (folder, web, pin)
+        self.generation = 1
+        self.previous = None
+        self.candidate = None
+
+    def change(self, server, data):
+        import secrets
+        op = data.get('op')
+        if op == 'status':
+            require(set(data) == {'op'})
+        else:
+            require(type(data.get('generation')) is int and data['generation'] == self.generation)
+            if op == 'check':
+                require(set(data) == {'op', 'generation'})
+                self.candidate = None
+                try:
+                    files = load(*self.source)
+                except (OSError, ValueError, KeyError, TypeError):
+                    raise ValueError('module') from None
+                self.candidate = (secrets.token_hex(16), files)
+            elif op in ('apply', 'cancel'):
+                require(set(data) == {'op', 'generation', 'ticket'} and self.candidate is not None
+                        and data['ticket'] == self.candidate[0])
+                if op == 'apply':
+                    self.previous = server.modules
+                    server.modules = self.candidate[1]
+                    self.generation += 1
+                self.candidate = None
+            else:
+                require(set(data) == {'op', 'generation'} and op in ('detach', 'undo'))
+                if op == 'detach':
+                    require(bool(server.modules))
+                    self.previous, server.modules = server.modules, {}
+                else:
+                    require(self.previous is not None)
+                    server.modules, self.previous = self.previous, None
+                self.generation += 1
+                self.candidate = None
+        state = dict(active=bool(server.modules), generation=self.generation,
+                     canUndo=self.previous is not None, pin=self.source[2])
+        if op == 'check':
+            state.update(ticket=self.candidate[0], size=sum(len(v[0]) for k,v in self.candidate[1].items()
+                                                          if k != '/openenviro/'))
+        return state
