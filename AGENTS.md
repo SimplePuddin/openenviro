@@ -21,7 +21,9 @@ Prioritize the shared engineering workspace. Inspect projectOwner, CityDesk, fac
 
 Group compatible changes into one user task with independently testable rollback boundaries. Keep one ZIP and one Windows CMD. Attach repairs to their original slot. PR43S was accepted after recovery in the final planned slot in [DELIVERY_12](docs/development/DELIVERY_12.md). Never add a thirteenth slot by default. Block on a failed municipal decision, legacy migration, recovery, distribution replay or 98-row register check. Record all unfinished work with its evidence, limit, dependency and next decision. No repeated implementation of accepted work.
 
-**Current work order** · [P2](docs/development/P2.md) is delivery 2/7. Keep the [P1.7 Windows evidence](docs/development/P1_7_WINDOWS.json) limited to automatic launch and the restored draft. Recheck P2 against the approved revision, old files, balance oracles, independent DXF reader and browser evidence. Continue with P3, offline Academy. Corrections stay in the affected delivery.
+**Current work order** · [P3](docs/development/P3.md), delivery 3/7. The [P2 Windows confirmation](docs/development/P2_WINDOWS.json) covers launch only. Keep the student export independent of the instructor answer key. Automation is never evidence of a participant. Preserve the two protected workshop checks. P4 follows with LCA, regional data and logistics.
+
+**Historical work order** · [P2](docs/development/P2.md) is delivery 2/7. Keep the [P1.7 Windows evidence](docs/development/P1_7_WINDOWS.json) limited to automatic launch and the restored draft. Recheck P2 against the approved revision, old files, balance oracles, independent DXF reader and browser evidence. Continue with P3, offline Academy. Corrections stay in the affected delivery.
 
 ### Earlier increments
 

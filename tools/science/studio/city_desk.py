@@ -108,6 +108,9 @@ class CityDesk:
 
     def request(self, q, workspace):
         op = q.get('op')
+        if op in ('academy','academy-file'):
+            from academy import request
+            return request(q)
         if op == 'workshop':
             from workshop import download
             return download(q)

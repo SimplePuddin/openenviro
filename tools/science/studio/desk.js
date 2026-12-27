@@ -1,3 +1,4 @@
+import {acApp} from './academy_ui.mjs';
 import {works} from './p2_ui.mjs';
 import {facilityBoard} from './facility_board.js';
 import {isMap} from './facility_map.mjs';
@@ -203,6 +204,31 @@ function cover(){
   art.append(svg('path',{d:'M 4 86 Q 90 25 155 70 T 353 16',stroke:'#ddf7e6','stroke-width':3,fill:'none'}));
   return art;
 }
+let school
+async function enterAcademy(){
+  if(!school){
+    const link=el('link')
+    link.rel='stylesheet';link.href='/academy.css'
+    const loaded=new Promise((ok,fail)=>{link.onload=ok;link.onerror=()=>fail(Error('stylesheet'))})
+    document.head.append(link)
+    const [data]=await Promise.all([apiDesk({op:'academy',language:lang}),loaded])
+    const demo=document.documentElement.dataset.p2Example
+    const openPlant=demo?()=>execute(async()=>{
+      if(saved())throw Error('conflict')
+      const s=await read({id:demo,revision:2})
+      if(s.view.doc.id!==demo||s.view.doc.revision!==2||saved()||page!=='academy')throw Error('conflict')
+      select(s)
+      await p2.enter(true)
+    }):null
+    school=acApp(data,{openPlant,download:async language=>(await apiDesk({op:'academy-file',language})).html})
+  }
+  page='academy';draw()
+}
+function academy(){
+  const holder=ui('div','')
+  root.append(holder)
+  school.render(holder,lang)
+}
 function welcome(){
   const goals=row();
   for(const [value,text] of [['city',tr('Waste forecast','Atık tahmini','Abfallprognose')],['facility',tr('Compare facilities','Tesisleri karşılaştır','Anlagen vergleichen')]]){
@@ -227,6 +253,7 @@ function welcome(){
     small(tr('Trace a compost contract with three sets of synthetic terms. The exercise contains no project data.',
       'Aynı tesiste üç sentetik sözleşmeyi incele. Alıştırma proje verilerini içermez.',
       'Drei synthetische Verträge in derselben Anlage untersuchen. Die Übung enthält keine Projektdaten.')),
+    btn('academy',tr('Open Academy','Akademiyi aç','Akademie öffnen'),enterAcademy,''),
     btn('workshop',tr('Download the compost workshop · HTML','Kompost atölyesini indir · HTML','Kompostwerkstatt laden · HTML'),async()=>{
       const {html}=await apiDesk({op:'workshop',language:lang});
       const link=el('a');
@@ -1335,7 +1362,7 @@ function draw(scroll=true){
   root.replaceChildren();
   if(page!=='home'&&page!=='preview'&&page!=='impact'&&page!=='split'&&page!=='investment')root.append(btn('home',tr('All projects','Tüm projeler','Alle Projekte'),home));
   const msg=el('div','','desk-status');msg.id='city-message';msg.setAttribute('role','status');msg.setAttribute('aria-live','polite');root.append(msg);
-  ({works:p2.render,board:board.render,links:links.render,dispatch:network.render,capacity:assistant.render,investment:splitView,split:splitView,impact:impactView,home:welcome,edit:editor,joint:jointEditor,routes:routes.editor,flow:flows.editor,tail:tails.editor,plant:plants.editor,preview:review,project})[page]();
+  ({academy,works:p2.render,board:board.render,links:links.render,dispatch:network.render,capacity:assistant.render,investment:splitView,split:splitView,impact:impactView,home:welcome,edit:editor,joint:jointEditor,routes:routes.editor,flow:flows.editor,tail:tails.editor,plant:plants.editor,preview:review,project})[page]();
   root.dataset.page=page;
   const doc=(page==='preview'?preview?.view:current())?.doc;
   root.dataset.project=doc?.id||'';root.dataset.revision=doc?.revision||'';

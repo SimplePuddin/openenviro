@@ -29,21 +29,20 @@
     "localSyncAndPrivateBackup": "MAINTAINER_WINDOWS_RECOVERY_LOG"
   },
   "increment": {
-    "name": "P2 / 2 of 7 / facilities, by-products and site geometry",
+    "name": "P3 / 3 of 7 / Offline Academy",
     "status": "LOCAL_DEVELOPMENT",
     "priorPreview": {
-      "release": "P1.7 FINAL AUTO",
+      "release": "P2 AUTO",
       "windowsStartup": "PASS_REPORTED",
-      "evidence": "docs/development/P1_7_WINDOWS.json",
-      "scope": "WINDOWS_AUTO_FLOW_AND_DRAFT_ONLY",
-      "commit": "5cd6e6f417500d527a2bdc62237ad9c4b47e04e27fe6ad1df0942481c516d43d"
+      "evidence": "docs/development/P2_WINDOWS.json",
+      "scope": "WINDOWS_STARTUP_AND_FACILITY_VIEW_ONLY",
+      "commit": "7772fd32ecc56615139ccba56935ab3a47d5f32248fbb7dcfc253cb3b6a14d24"
     },
     "scope": [
-      "Approved imported CityDesk inputs, screening only. Preserve the annual design revision.",
-      "19 V3.1 targets. Recheck the six protected targets and retain external prerequisites.",
-      "Track module and cross-lab limits separately. Keep the original 12 installations."
+      "10.01 to 10.07, including protected 10.02 and 10.04.",
+      "Technical evidence for the pilot tools only. Two human cohorts still required."
     ],
-    "next": "P3 / offline Academy. Handle P2 defects as FIX within delivery two."
+    "next": "P4 / LCA, regional data and logistics. Keep P3 fixes within this delivery."
   },
   "scientific": {
     "reference": "OPEN_REFERENCE_DISCREPANCY",

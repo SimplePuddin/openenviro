@@ -89,6 +89,10 @@ STATIC = {'/flow_balance.mjs': ('flow_balance.mjs', 'text/javascript; charset=ut
           '/p2_ui.mjs': ('p2_ui.mjs', 'text/javascript; charset=utf-8'),
           '/p2_view.mjs': ('p2_view.mjs', 'text/javascript; charset=utf-8'),
           '/p2.css': ('p2.css', 'text/css; charset=utf-8'),
+          '/academy.css': ('academy.css', 'text/css; charset=utf-8'),
+          '/academy_core.mjs': ('academy_core.mjs', 'text/javascript; charset=utf-8'),
+          '/academy_ui.mjs': ('academy_ui.mjs', 'text/javascript; charset=utf-8'),
+          '/academy_task.mjs': ('academy_task.mjs', 'text/javascript; charset=utf-8'),
           '/desk.js': ('desk.js', 'text/javascript; charset=utf-8'),
           '/desk.css': ('desk.css', 'text/css; charset=utf-8'),
           '/finance.js': ('finance.js', 'text/javascript; charset=utf-8'), '/': ('index.html', 'text/html; charset=utf-8'), '/studio.css': ('studio.css', 'text/css; charset=utf-8'), '/studio.js': ('studio.js', 'text/javascript; charset=utf-8')}

@@ -1,0 +1,33 @@
+{
+  "schema": "openenviro-local-preview-observation/1",
+  "recordedOn": "2026-12-26",
+  "release": "P2 AUTO",
+  "scope": "WINDOWS_STARTUP_AND_FACILITY_VIEW_ONLY",
+  "result": "PASS_REPORTED",
+  "evidenceSource": "MAINTAINER_CONFIRMATION",
+  "reported": {
+    "browserSignals": [
+      "P2_AUTO_READY"
+    ],
+    "tabsOpened": 2,
+    "facilityStudyOpened": true
+  },
+  "matchedDevelopmentPackage": {
+    "name": "OpenEnviro_P2_Studio.zip",
+    "archiveSha256": "8e57bb46a019eab50d838f55bfa27e09a554f064e32d1df304d1c5c8d72e8289",
+    "commit": "7772fd32ecc56615139ccba56935ab3a47d5f32248fbb7dcfc253cb3b6a14d24",
+    "tree": "27f0f68fcf1e82cfaec5a0ada18435d38c36d1b4f8823c115c1007e02bae2620",
+    "archiveDigestMeasuredOnWindows": false
+  },
+  "outsideScope": [
+    "WINDOWS_CONSOLE_DETAILS",
+    "MANUAL_RESULTS",
+    "CAD_INTEROPERABILITY",
+    "WINDOWS_EXPORT_AND_REOPEN",
+    "PROJECT_APPROVAL",
+    "MEASURED_FIELD_DATA",
+    "PILOT",
+    "DEPLOYMENT",
+    "P3_WINDOWS"
+  ]
+}

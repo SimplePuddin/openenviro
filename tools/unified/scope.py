@@ -105,6 +105,15 @@ def inspect_scope(base=BASE):
     check(p2=={r[0] for r in items if r[2]=='P2'}=={r[0] for r in items if '[P2](P2.md)' in r[7]} and
           all(r[5]=='TEST_GECTI' and r[8].startswith('P2 ·') for r in items if r[0] in p2),'P2 target evidence')
     reviewed.update(r[0] for r in items if r[0] in p2 and r[4]!='Korunan')
+    w2=json.loads((d/'P2_WINDOWS.json').read_bytes())
+    check(sha256(json.dumps(w2,sort_keys=True,ensure_ascii=False).encode('utf8')).hexdigest()=='aa55dde7506a7ef42de0cc2c42bd17363b808a095dfa5c6587739c0222ffb9fa'
+          and 'P2_AUTO_READY' in contents,'P2 Windows confirmation boundary')
+    check({r[0] for r in items if 'P2_WINDOWS.json' in r[7]}==set('01.01 09.02 09.06'.split()),'P2 Windows placement')
+    p3={'10.0'+str(i) for i in range(1,8)}
+    check(p3=={r[0] for r in items if r[2]=='P3'}=={r[0] for r in items if '[P3](P3.md)' in r[7]} and
+          all(r[5]=='TEST_GECTI' and r[8].startswith('P3 ·') for r in items if r[0] in p3),'P3 scope')
+    check(any(r[0]=='10.07' and r[6]=='BEKLIYOR' and 'altyapısı' in r[8] for r in items),'No participant acceptance')
+    reviewed.update(p3-{'10.02','10.04'})
     observed16=set('08.01 08.02 08.05 08.07 08.09 01.01 01.03 01.08'.split())
     check({r[0] for r in items if 'P1_6_WINDOWS.json' in r[7]}==
           {r[0] for r in items if '[P1.6 Windows](P1_6_WINDOWS.json)' in r[7]}==observed16,'P1.6 placement')
@@ -113,8 +122,8 @@ def inspect_scope(base=BASE):
           {r[0] for r in items if r[5]=='TEST_GECTI' and r[4]!='Korunan'}==reviewed and
           all('P1.7' in r[8] for r in items if r[0] in p1),'P1.7 reviewed coverage')
     work=json.loads((d/'implementation-queue.json').read_text(encoding='utf8'))['development']
-    check(work['order']==['P1.7 FINAL','P2','P3','P4','P5','P6','P7'] and work['next']=='P3' and
-          work['track']==work['order'][1] and work['fixPolicy']=='same delivery','Seven delivery order')
+    check(work['order']==['P1.7 FINAL','P2','P3','P4','P5','P6','P7'] and work['next']=='P4' and
+          work['track']==work['order'][2] and work['fixPolicy']=='same delivery','Seven delivery order')
     p15=set('08.01 08.02 08.03 08.04 08.05 08.06 08.07 08.09 08.10 09.05 01.01 01.03 01.08 12.03'.split())
     check({r[0] for r in items if 'P1_4_WINDOWS.json' in r[7]}=={'08.02','08.05','08.09'},'P1.4 confirmation placement')
     check({r[0] for r in items if 'P1_5.md' in r[7]}==p15 and all(r[5]==expected(r[0]) for r in items if r[0] in p15),
