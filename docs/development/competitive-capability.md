@@ -1,6 +1,6 @@
 # Comparative capability program (APEX V2)
 
-Status: planned acceptance program, not a claim of parity or superiority. The technical backlog retains its existing work-item identities. Evidence and model/data rights must precede implementation and publication. Keep the offline deterministic engineering core, EN/TR/DE, older archive compatibility, current security and bundle budgets, and the interim rights policy.
+Status: planned acceptance program, not a claim of parity or superiority. The technical backlog retains its existing work-item identities. Evidence and model/data rights must precede implementation and publication. Keep the offline deterministic engineering core, EN/TR/DE, older archive compatibility, current security and bundle budgets, and project and third-party licenses.
 
 ## Sequence
 

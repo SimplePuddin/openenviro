@@ -38,7 +38,7 @@ def metadata(blob: bytes, version: str) -> None:
     require(msg['Name'] == 'openenviro', 'Unexpected distribution name')
     require(msg['Version'] == version, 'Unexpected version')
     require(msg['Requires-Python'] == '>=3.11', 'Unexpected Python requirement')
-    require(msg['License-Expression'] == 'MIT AND LicenseRef-OpenEnviro-Interim', 'Missing scoped license expression')
+    require(msg['License-Expression'] == 'MIT', 'Missing scoped license expression')
     require('LICENSE' in msg.get_all('License-File', []), 'Missing License-File metadata')
     require(not msg.get_all('Requires-Dist', []), 'Unexpected runtime dependencies')
     require(msg['Description-Content-Type'] == 'text/markdown', 'Missing Markdown description')
@@ -147,13 +147,13 @@ def main() -> int:
     args = parser.parse_args()
     try:
         project = tomllib.loads((PACKAGE/'pyproject.toml').read_text(encoding='utf-8'))['project']
-        require(project['name'] == 'openenviro' and project['license'] == 'MIT AND LicenseRef-OpenEnviro-Interim', 'Unexpected project metadata')
+        require(project['name'] == 'openenviro' and project['license'] == 'MIT', 'Unexpected project metadata')
         version_text = (PACKAGE/'src/openenviro/_version.py').read_text(encoding='utf-8')
         match = re.search(r'^__version__\s*=\s*"([0-9]+\.[0-9]+\.[0-9]+)"\s*$', version_text, re.M)
         require(match is not None, 'Cannot read SDK version')
         version = match[1]
         license_bytes = (ROOT/'LICENSE').read_bytes()
-        require(b'OpenEnviro - Interim rights notice' in license_bytes and b'Original MIT notice for previously MIT-licensed material' in license_bytes and b'Permission is hereby granted' in license_bytes, 'Scoped license or prior MIT notice missing')
+        require(license_bytes.startswith(b'MIT License') and b'Permission is hereby granted' in license_bytes, 'MIT notice missing')
         require((PACKAGE/'LICENSE').read_bytes() == license_bytes, 'Copy the root LICENSE into packages/python/LICENSE first')
         dist = args.dist.resolve()
         wheel, sdist = verify_archives(dist, version, license_bytes)

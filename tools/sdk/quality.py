@@ -150,7 +150,7 @@ def check_npm_archive(path, expected_license):
             require(m.name in ('package/package.json','package/LICENSE','package/README.md','package/API.json') or re.fullmatch(r'package/dist/[A-Za-z0-9_/]+(?:\.d\.ts|\.js)',m.name),'Unexpected npm archive entry: '+m.name)
         require(len(names)==len(set(names)),'Duplicate npm archive members')
         data=json.load(t.extractfile('package/package.json'))
-        require(data['name']=='@simplepuddin/openenviro-core' and data['version']=='0.1.0-alpha.1' and data['type']=='module' and data['license']=='SEE LICENSE IN LICENSE' and data.get('private') is True,'Unexpected npm metadata')
+        require(data['name']=='@simplepuddin/openenviro-core' and data['version']=='0.1.0-alpha.1' and data['type']=='module' and data['license']=='MIT' and data.get('private') is True,'Unexpected npm metadata')
         require(not any(data.get(k) for k in ('dependencies','devDependencies','optionalDependencies','peerDependencies','scripts','bin')),'Unexpected package dependency or script')
         require(t.extractfile('package/LICENSE').read()==expected_license,'npm license mismatch')
         for spec,targets in data['exports'].items():

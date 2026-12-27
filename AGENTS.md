@@ -39,7 +39,7 @@ Preserve [P1.3](docs/development/P1_3.md) on an isolated development branch. Ret
 
 ## Licensing and provenance
 
-The project is public and the official application is free to use. Follow [the interim rights notice](LICENSE) and [licensing procedure](docs/development/licensing.md). Preserve all prior MIT grants and third-party notices; do not issue a blanket MIT grant for new protected material. Document external contributions and applicable permissions. Do not publish new registry artifacts or select the final license without authorization.
+Follow the [MIT License](LICENSE) and [third-party terms](docs/development/licensing.md). Preserve existing grants and attribution. Document external contributions and applicable permissions. Registry publication still requires authorization.
 
 ## Engineering contracts
 

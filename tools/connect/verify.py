@@ -388,7 +388,7 @@ class Verifier:
         self.report["runtime"] = {"node": node_version, "python": sys.version.split()[0], "platform": sys.platform}
         package = read_json(self.root / "packages/connect/package.json")
         require(package["name"] == PACKAGE_NAME and package["version"] == PACKAGE_VERSION, "Unexpected Connect package identity")
-        require(package.get("license") == "SEE LICENSE IN LICENSE" and package.get("private") is True, "Unexpected Connect source license metadata")
+        require(package.get("license") == "MIT" and package.get("private") is True, "Unexpected Connect source license metadata")
         self.write_report()
 
     def runtime_barrier(self) -> None:
@@ -470,7 +470,7 @@ console.log(JSON.stringify({status:'PASS',checks:passed,fetchMarker:globalThis.f
         self.run("build-package", [self.node, self.root / "tools/connect/build.mjs", self.root, candidate], timeout=240)
         require(read_json(candidate / "TOOL_CATALOG.json") == source_catalog, "Built catalog differs from source catalog")
         require((candidate / "LICENSE").read_bytes() == (self.root / "LICENSE").read_bytes(), "Built Connect rights notice differs")
-        require(read_json(candidate / "package.json").get("license") == "SEE LICENSE IN LICENSE", "Built Connect license metadata differs")
+        require(read_json(candidate / "package.json").get("license") == "MIT", "Built Connect license metadata differs")
         tarballs = self.output / "tarballs"
         tarballs.mkdir()
         pack_env = dict(self.base_env)
@@ -496,7 +496,7 @@ console.log(JSON.stringify({status:'PASS',checks:passed,fetchMarker:globalThis.f
         require(installed.resolve().is_relative_to(install.resolve()), "Installed package resolves outside the clean installation")
         require(read_json(installed / "TOOL_CATALOG.json") == source_catalog, "Installed catalog differs from source catalog")
         require((installed / "LICENSE").read_bytes() == (self.root / "LICENSE").read_bytes(), "Installed Connect rights notice differs")
-        require(read_json(installed / "package.json").get("license") == "SEE LICENSE IN LICENSE", "Installed Connect license metadata differs")
+        require(read_json(installed / "package.json").get("license") == "MIT", "Installed Connect license metadata differs")
         self.report["installation"] = {"offline": True, "freshCache": True, "ignoreScripts": True, "path": installed.relative_to(self.output).as_posix(), "artifactSha256": self.report["package"]["sha256"]}
         self.write_report()
         return installed
