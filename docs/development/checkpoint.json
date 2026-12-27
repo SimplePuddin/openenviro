@@ -40,21 +40,23 @@
     },
     "scope": [
       "17 technical checks, including 6 protected cases.",
-      "External clearance pending for 03.05, 03.07, 04.02, 07.01, 07.06."
+      "External clearance pending for 03.05, 03.07, 04.02, 07.01, 07.06.",
+      "WasteStream/1 at receiving gates, Kütahya collection estimate, L10 with explicit R10 replay."
     ],
-    "next": "P5 / Investment and uncertainty. Keep repairs in P4."
+    "next": "Open scientific core. Prioritize process balances after WasteStream/1. P5 deferred."
   },
   "scientific": {
     "reference": "OPEN_REFERENCE_DISCREPANCY",
     "archive": "ARCHIVE_PENDING_EXTERNAL_REVIEW",
-    "stable": "BLOCKED_EXTERNAL_ACCEPTANCE"
+    "stable": "BLOCKED_EXTERNAL_ACCEPTANCE",
+    "sdkTiming": "FOD-L10/1. Printed series regression only. Original 3.02 workbook unverified."
   },
   "compatibility": {
-    "webBytesFrozen": true,
+    "webBytesFrozen": false,
     "archives": "V1-V9",
     "connect": "0.1.0-alpha.9 local candidate, 27 read-only tools; no registry publication",
     "publishedTagsUnchanged": true,
     "rename": "deferred until approved final migration",
-    "license": "INTERIM_PUBLIC_SOURCE_NEW_RIGHTS_RESERVED_PRIOR_MIT_PRESERVED"
+    "license": "MIT_PROJECT_CODE_SEPARATE_THIRD_PARTY_TERMS"
   }
 }

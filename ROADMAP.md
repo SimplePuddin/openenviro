@@ -1,8 +1,12 @@
 # Roadmap
 
-## V3.1 · Yedi büyük teslimat
+## Şimdiki öncelik · Açık bilimsel çekirdek
 
-27 Aralık 2026 · **P4 · 4/7, ardından P5.** [P3 Windows teyidi](docs/development/P3_WINDOWS.json) ve [P4 çalışma alanı](docs/development/P4.md). [P2 Windows teyidi](docs/development/P2_WINDOWS.json) ve [Academy](docs/development/P3.md). [P1.7 Windows kaydı](docs/development/P1_7_WINDOWS.json) ve [P2 denetimleri](docs/development/P2.md). P1.2–P1.6 aynı çalışma alanının ara önizlemeleridir. P1.7 FINAL ilk teslimatı toplar. Yeni bir P1.x dizisi açılmaz. Doğrulamayı engelleyen hata aynı teslimatın FIX kaydında çözülür. Kullanıcı her teslimatta tek ZIP’i tek Windows CMD satırıyla çalıştırır.
+[Çalışan Kütahya örneği](README.md#run-the-kütahya-2024-example) ve iki dilde kütle, enerji ve metan denetimleri öncelikli. Sırada tesis girişlerinden proses çıkışlarına izlenebilir aktarım ve tek bir karşılaştırma modeliyle bağımsız sınama var. Kantar ve laboratuvar sonuçları geldiğinde örnek kalibre edilebilir. P5, yeni dersler ve yapay zekâ kapsamı beklemede.
+
+## V3.1 · Yedi teslimatın geçmişi
+
+27 Aralık 2026 · **P4 · 4/7 tarihsel durum.** [P3 Windows teyidi](docs/development/P3_WINDOWS.json) ve [P4 çalışma alanı](docs/development/P4.md). [P2 Windows teyidi](docs/development/P2_WINDOWS.json) ve [Academy](docs/development/P3.md). [P1.7 Windows kaydı](docs/development/P1_7_WINDOWS.json) ve [P2 denetimleri](docs/development/P2.md). P1.2–P1.6 aynı çalışma alanının ara önizlemeleridir. P1.7 FINAL ilk teslimatı toplar. Yeni bir P1.x dizisi açılmaz. Doğrulamayı engelleyen hata aynı teslimatın FIX kaydında çözülür. Kullanıcı her teslimatta tek ZIP’i tek Windows CMD satırıyla çalıştırır.
 
 | Sıra | Teslimat | Hedefler | Geçişte aranacak sonuç |
 | --- | --- | --- | --- |

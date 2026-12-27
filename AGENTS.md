@@ -21,7 +21,9 @@ Prioritize the shared engineering workspace. Inspect projectOwner, CityDesk, fac
 
 Group compatible changes into one user task with independently testable rollback boundaries. Keep one ZIP and one Windows CMD. Attach repairs to their original slot. PR43S was accepted after recovery in the final planned slot in [DELIVERY_12](docs/development/DELIVERY_12.md). Never add a thirteenth slot by default. Block on a failed municipal decision, legacy migration, recovery, distribution replay or 98-row register check. Record all unfinished work with its evidence, limit, dependency and next decision. No repeated implementation of accepted work.
 
-**Current work order** · [P4](docs/development/P4.md) covers delivery 4/7. [P3 Windows](docs/development/P3_WINDOWS.json) confirms opening the Academy only. Separate provisional impacts, access scenarios, local rights and market assumptions from external acceptance. P5 follows with investment and uncertainty.
+**Current work order** · Prioritize the open scientific core, forward fraction routing and reproducible model comparisons. Run `python -B tools/science/golden.py` against the public Kütahya example. Keep P5, new Academy content and AI expansion deferred. Preserve prior coverage and Windows evidence as history.
+
+**Historical work order** · [P4](docs/development/P4.md) covers delivery 4/7. [P3 Windows](docs/development/P3_WINDOWS.json) confirms opening the Academy only. Separate provisional impacts, access scenarios, local rights and market assumptions from external acceptance.
 
 **Historical work order** · [P3](docs/development/P3.md), delivery 3/7. The [P2 Windows confirmation](docs/development/P2_WINDOWS.json) covers launch only. Keep the student export independent of the instructor answer key. Automation is never evidence of a participant. Preserve the two protected workshop checks. P4 follows with LCA, regional data and logistics.
 

@@ -1,12 +1,20 @@
 # OpenEnviro
 
-Public-source environmental engineering simulation and education software. Free to use.
+Open-source engineering models for municipal waste, energy and environmental screening.
 
 [![Web CI](https://github.com/SimplePuddin/openenviro/actions/workflows/ci.yml/badge.svg)](https://github.com/SimplePuddin/openenviro/actions/workflows/ci.yml) [![SDK CI](https://github.com/SimplePuddin/openenviro/actions/workflows/sdk-readiness.yml/badge.svg)](https://github.com/SimplePuddin/openenviro/actions/workflows/sdk-readiness.yml) [![Rights](https://img.shields.io/badge/license-MIT-blue)](LICENSE)
 
 **[Launch the application](https://simplepuddin.github.io/openenviro/)** · [Optional studios](https://simplepuddin.github.io/openenviro/studios/) · [Documentation](docs/README.md) · [Releases](https://github.com/SimplePuddin/openenviro/releases) · [Roadmap](ROADMAP.md)
 
 OpenEnviro helps students and practitioners explore municipal solid-waste systems, compare scenarios and estimate conceptual infrastructure requirements. Calculations run locally in the browser. No application account is required.
+
+## Run the Kütahya 2024 example
+
+From a checkout with Python 3.11 or later, run `python -B tools/science/studio/waste_case.py`. Use `--json` for the complete [WasteStream/1](docs/schemas/waste-stream-v1.schema.json) inputs, gate feeds and residuals. Use `--summer-days 184` to change the assumed summer period. No installation or service is needed for this example.
+
+The [input file](examples/kutahya-2024/inputs.json) separates municipal collection rates, regional composition and illustrative separation and material assumptions. With 183 days per season, the collection estimate is 86,205.81 wet tonnes. S0 sends everything to landfill, S1 splits sorting, composting and residual feeds, S2 separates digestion, fuel preparation and residual feeds, and S3 sends the full stream to thermal treatment. The 45–60% moisture and 6–9 MJ/kg wet heating values are paired sensitivity inputs. The calculation ends at facility gates. It does not establish total city generation, net electricity, emissions or a preferred option.
+
+Run `python -B tools/science/golden.py` with Node 24 and Python jsonschema to compare both SDKs. Direct landfill gas calculations now default to [L10](docs/models/landgem-evidence.md). Set `legacy_R10` to true for earlier direct calls. Existing versioned replay paths keep their original timing.
 
 ## What you can do
 
