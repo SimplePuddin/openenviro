@@ -14,7 +14,18 @@ export async function checkCity({capture,click,input,evaljs,until,pass,screensho
     "document.getElementById('cityDesk').dataset.page==='"+page+"'&&document.getElementById('cityDesk').getAttribute('aria-busy')==='false'&&("+condition+")"),page)
   const go=async(id,page,test)=>{await click('city-'+id);await ready(page,test)}
   const value=k=>evaljs("document.getElementById('city-"+k+"').value")
-  await viewport(1280);await input('lang','en');await click('deskOpen');await ready('home')
+  await viewport(1280);await input('lang','en');await click('deskOpen')
+  try {
+    await ready('home')
+  } catch (error) {
+    // Report the failed stage without logging a session URL or project input.
+    const state = await evaljs(`(()=>{
+      const desk=document.getElementById('cityDesk')
+      return {visible:!desk.hidden,busy:desk.getAttribute('aria-busy'),page:desk.dataset.page,
+        modules:performance.getEntriesByType('resource').filter(r=>r.initiatorType==='script').length}
+    })()`)
+    throw new Error('Studio home did not open: '+JSON.stringify(state),{cause:error})
+  }
   await screenshot('city-home.png')
   await go('blank','edit');assert.equal(await value('title'),'')
   await go('mode-2','edit')

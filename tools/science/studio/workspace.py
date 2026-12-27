@@ -432,8 +432,15 @@ class Handler(BaseHTTPRequestHandler):
             self.reply(400,encode({'error':str(e)[:600]}))
 
 
+class StudioServer(HTTPServer):
+    # Chromium requests the editor and its JS modules in bursts. Leave space
+    # for speculative sockets while the current request is served. Workspace
+    # edits must still run serially on the single loopback handler.
+    request_queue_size = 32
+
+
 def server(folder):
-    s=HTTPServer(('127.0.0.1',0),Handler);s.host='127.0.0.1:'+str(s.server_port);s.token=secrets.token_urlsafe(32);s.workspace=Workspace(folder);s.modules={};return s
+    s=StudioServer(('127.0.0.1',0),Handler);s.host='127.0.0.1:'+str(s.server_port);s.token=secrets.token_urlsafe(32);s.workspace=Workspace(folder);s.modules={};return s
 
 
 def main():
