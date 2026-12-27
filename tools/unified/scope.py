@@ -130,7 +130,7 @@ def inspect_scope(base=BASE):
           {r[0] for r in items if r[5]=='TEST_GECTI' and r[4]!='Korunan'}==reviewed and
           all('P1.7' in r[8] for r in items if r[0] in p1),'P1.7 reviewed coverage')
     work=json.loads((d/'implementation-queue.json').read_text(encoding='utf8'))['development']
-    check(work['order']==['P1.7 FINAL','P2','P3','P4','P5','P6','P7'] and work['next']=='P5' and
+    check(work['order']==['P1.7 FINAL','P2','P3','P4','P5','P6','P7'] and work['next']=='Scientific core and process balances before P5' and
           work['track']==work['order'][3] and work['fixPolicy']=='same delivery','Seven delivery order')
     p15=set('08.01 08.02 08.03 08.04 08.05 08.06 08.07 08.09 08.10 09.05 01.01 01.03 01.08 12.03'.split())
     check({r[0] for r in items if 'P1_4_WINDOWS.json' in r[7]}=={'08.02','08.05','08.09'},'P1.4 confirmation placement')
