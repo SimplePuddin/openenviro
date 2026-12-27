@@ -254,6 +254,7 @@ class CityDesk:
             updated = dict(snapshot(v), links=q['plan'])
             view=adapter(op='link-plan', **updated)
             need(view['linkReport']['revision']==rev+1,'revision')
+            pack(dict(current=view, past=(book['past']+[snapshot(v)])[-HISTORY:], future=[]))
             return self.stage(view,(key,rev))
         if op=='connect-plant':
             fields(q,common)

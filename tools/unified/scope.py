@@ -34,6 +34,24 @@ def inspect_scope(base=BASE):
           and package['archiveSha256']=='940faf739452a0ead27a62a9c308009a3f8446b365ce53bc1871b32282293416'
           and package['archiveDigestMeasuredOnWindows'] is False
           and 'P1_2_FIX1_WINDOWS.json' in contents,'FIX1 preview evidence boundary')
+    observed=json.loads((d/'P1_3_WINDOWS.json').read_text(encoding='utf8'))
+    item=observed['reported']
+    ref=observed['matchedDevelopmentPackage']
+    check(observed['release']=='P1.3 AUTO' and observed['result']=='PASS_REPORTED'
+          and observed['scope']=='LOCAL_PREVIEW_STARTUP_AND_SYNTHETIC_DRAFT_ONLY'
+          and observed['evidenceSource']=='MAINTAINER_SUPPLIED_WINDOWS_CONSOLE'
+          and item['example']==reported['example'] and item['scope']==reported['scope']
+          and item['retainedModulesVerified']=='PR43S' and item['sourceFilesVerified']==1486
+          and item['browserSignals']==['KAPSAM_READY','STUDIO_READY','MAP_READY','DRAFT_ONLY','P13_AUTO_READY']
+          and item['draft']==dict(source='B',receiver='S',tonnesPerYear=50,initialLimitTonnesPerYear=40,
+              initialExcessTonnesPerYear=10,revisedLimitTonnesPerYear=50,costEUR=21200,approved=False)
+          and item['draft']['approved'] is False and ref['archiveDigestMeasuredOnWindows'] is False
+          and item['commitPrefix']==ref['commit'][:12]=='781ca5360212'
+          and ref['commit']=='781ca5360212115b7e7e13175b2072bbc5a678289503d0c1fe7afba3b6ebc765'
+          and ref['tree']=='e9fc5f8babe288ff20dca31540cff5dc96fd8cd45999d673d4d6edf11cd993c1'
+          and ref['archiveSha256']=='23c29e9c61929b2e8da1ed43a599c04263bd705486e5248e01a33e18dffa8360'
+          and set(observed['outsideScope'])==set('MANUAL_WINDOWS_DRAG ALLOCATION_APPROVAL WINDOWS_EXPORT_AND_REOPEN NATIVE_DEPLOYMENT EXTERNAL_PILOT SCIENTIFIC_ACCEPTANCE'.split()),
+          'P1.3 Windows preview boundary')
     items=[[cell.strip() for cell in row.split('|')[1:-1]] for row in contents.splitlines() if re.match(r'^\| \d\d\.\d\d ',row)]
     check(len(items)==len({row[0] for row in items})==98 and all(len(r)==10 and all(r) for r in items),'98 complete and unique target records')
     check(stable('|'.join(r[:3]) for r in items)==NAMES,'Changed target, title or package')
@@ -54,6 +72,10 @@ def inspect_scope(base=BASE):
             check('P1_2.md' in ref and tech=='KISMI','Unreviewed P1 boundary '+ident)
         if ident in ('08.01','08.02','08.03','08.04','08.05','08.06','08.07','08.09','09.05','12.03'):
             check('P1_3.md' in ref and tech=='KISMI','Missing map evidence or unreviewed closure '+ident)
+        if ident in ('08.02','08.05','08.07','08.09'):
+            check('P1_3_WINDOWS.json' in ref,'Missing P1.3 Windows observation '+ident)
+        if ident in ('08.01','08.02','08.03','08.04','08.05','08.06','08.07','08.09','08.10','09.05','12.03'):
+            check('P1_4.md' in ref and tech=='KISMI','Missing network evidence or unreviewed closure '+ident)
         if ident in ('08.05','08.06','01.08','12.03','12.04'):check('PR43S' in ref,'Missing delivery evidence')
         check(len(residual)>20 and len(test)>20 and '](' in ref,'Unexplained goal '+ident)
     for path in re.findall(r'\]\(([^)]+)\)',contents):

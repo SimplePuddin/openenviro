@@ -30,6 +30,102 @@ FILES=['municipal.oecity','decision.txt','reopened.oecity','redo.oecity','dual.o
 CHECKS=['legacy-project-copies','city-history-1-5','cold-restart','invalid-file-atomic',
         'changed-input-stale','rejected-stale-ticket','undo-recomputed','source-unchanged']
 
+MAP_TASKS=('network-retains-legacy-declarations network-move-and-reject network-route-gram-keyboard '
+           'network-add-redirect-cycle-delete network-revoke-resume-layout network-confirm-export-history network-reopen').split()
+TASKS+=MAP_TASKS
+SHOTS+=['network.png']
+FILES+=['network.oecity','network-redo.oecity']
+MAP_BAD='version forged port material cycle extra duplicate days mass capacity missing name rate'.split()
+
+
+def map_receipt(data,files):
+    from decimal import Decimal
+    need(data['invalid']=='version extra forged duplicate badDirection incompatible self unknown fromSink toSource invalidNode edgePrice duplicateId cycle'.split()
+         and data['blocked']=='gram rate zero double gap missing duplicateName badDay stale precision evidence partial huge'.split()
+         and data['chain']==24 and data['wide']==64,'Map refusal coverage')
+    ledger=validate_facility_network(data['network'])
+    need(ledger==data['ledger'] and abs(ledger['terminalKgPerDay']*300-550000)<1e-8,'Daily projection parity')
+    raw=files['network.oecity']
+    hist=read_history(raw)
+    future=read_history(files['network-redo.oecity'])
+    now=hist['current']
+    need(raw.startswith(b'OE-CITY/8\n') and files['network-redo.oecity'].startswith(b'OE-CITY/8\n') and
+         future['future']==[now] and 'links' not in future['current'] and
+         future['current']['doc']['id']==now['doc']['id'] and 'links' not in hist['past'][-1],'Map history')
+    plan=now['links']
+    need(set(plan)==set('schema basis year days source origin nodes edges'.split()) and
+         plan['schema']=='oe-facility-map/1' and plan['days']=='300' and plan['year']==2031 and
+         plan['origin']=='SYNTHETIC' and len(plan['nodes'])==8 and len(plan['edges'])==6,'Map input shape')
+    rows={n['id']:n for n in plan['nodes']}
+    mass={k:[Decimal(0),Decimal(0)] for k in rows}
+    links={('A','H'):300,('H','D'):300,('B','D'):200,('C','G'):50,('D','E'):300,('D','F'):200}
+    for e in plan['edges']:
+        a,b=e['from'],e['to']
+        q=Decimal(e['tonnes'])
+        need(e['input']=='in' and e['output']=='out' and q==links.pop((a,b)) and
+             rows[a]['material']==rows[b]['material']==('organic' if b=='G' else 'dry'),'Typed transfer')
+        mass[a][1]+=q
+        mass[b][0]+=q
+    total=received=fees=0
+    for k,(i,o) in mass.items():
+        node=rows[k]
+        cap=Decimal(node['value'])*(Decimal('0.3') if k=='A' else 1)
+        if k in 'ABC':
+            need(not i and o==cap and node['role']=='source' and node['unit']==('kg/d' if k=='A' else 't/y'),'Input')
+            total+=o
+        elif k in 'DH':
+            need(i==o==cap and node['role']=='transfer','Transfer')
+        else:
+            need(not o and i==cap and node['role']=='receiver','Terminal')
+            received+=i
+            fees+=i*Decimal(node['rate'])
+    need(total==received==550 and fees==21200 and not links,'Independent map totals')
+    return dict(current=sha(raw),future=sha(files['network-redo.oecity']),annualTonnes=int(total),feesEUR=int(fees),
+                rejected=MAP_BAD,changedCity='STALE',freshReplay=True,staleTicket='REFUSED')
+
+
+def map_recovery(data,files):
+    receipt=map_receipt(data,files)
+    raw=files['network.oecity']
+    d=CityDesk()
+    current=reopen(d,raw)
+    key=current['doc']['id']
+    ref=dict(id=key,revision=current['doc']['revision'])
+    need(pack(d.books[key])==raw and current['linkReport']['cents']==2120000,'Cold replay')
+    for issue in MAP_BAD:
+        hist=read_history(raw)
+        plan=hist['current']['links']
+        if issue=='version':plan['schema']='oe-facility-map/2'
+        if issue=='forged':plan['cents']=1
+        if issue=='port':plan['edges'][0]['output']='in'
+        if issue=='material':plan['nodes'][0]['material']='organic'
+        if issue=='cycle':plan['edges'].append(dict(plan['edges'][0],**{'from':'D','to':'H'}))
+        if issue=='extra':plan['nodes'][0]['x']=1
+        if issue=='duplicate':plan['edges'].append(plan['edges'][0])
+        if issue=='days':plan['days']='366'
+        if issue=='mass':plan['edges'][0]['tonnes']='300.000001'
+        if issue=='capacity':plan['nodes'][3]['value']='499.999999'
+        if issue=='missing':plan['edges'].pop()
+        if issue=='name':plan['nodes'][1]['name']=plan['nodes'][0]['name']
+        if issue=='rate':plan['nodes'][4]['rate']=''
+        body=encode(hist)
+        refuses(lambda:reopen(d,b'OE-CITY/8\n'+sha(body).encode()+b'\n'+body))
+        need(list(d.books)==[key] and pack(d.books[key])==raw and not d.pending,'Atomic map import')
+    change=deepcopy(current['links'])
+    change['nodes'][4]['rate']='39'
+    pending=call(d,'link-preview',**ref,plan=change)
+    need(pending['view']['linkReport']['cents']==2150000,'Tariff update')
+    stale=approve(d,call(d,'edit',**ref,fields={**current['fields'],'basePopulation':'100001'},note='Synthetic change'))
+    refuses(lambda:approve(d,pending))
+    need(stale['linkReport']==dict(revision=ref['revision']+1,reason='stale'),'Old network total visible')
+    backup=pack(d.books[key])
+    need(reopen(CityDesk(),backup)['linkReport']==stale['linkReport'],'Stale on restore')
+    restored=call(d,'undo',id=key,revision=ref['revision']+1)['view']
+    need(restored['linkReport']['cents']==2120000,'Recompute after undo')
+    return receipt
+
+
+
 def parity(contract):
     need([a['kind'] for a in contract['archive']]==KINDS and
          [a['version'] for a in contract['archive']]==list(range(1,10)), 'Project versions')
@@ -233,7 +329,7 @@ def verify(out):
             bytes=size,sha256=sha(files[n])) and e['total'] in (0,size) and e['guid'] and e['guid'] not in guids,'Download')
         guids.add(e['guid'])
     original=files[FILES[0]]
-    for selected,(label,name) in zip(r['selections'],[('municipal','municipal.oecity'),('dual','dual.oecity')],strict=True):
+    for selected,(label,name) in zip(r['selections'],[('municipal','municipal.oecity'),('dual','dual.oecity'),('network','network.oecity')],strict=True):
         attempts=selected['attempts'];meta=dict(bytes=len(files[name]),sha256=sha(files[name]))
         need(selected==dict(label=label,attempts=attempts,**meta) and 1<=len(attempts)<=3 and
              attempts[-1]==dict(ok=True,**meta) and all(a==dict(ok=False,error='NotReadableError') for a in attempts[:-1]),'File choice')
@@ -274,10 +370,13 @@ def verify(out):
         past=sha(past),negativeImports=21,staleSuppressed=True) and
         removed['current']['links']==plan and removed['past']==[*dual['past'],now]
         and removed['future']==[],'Split replay evidence')
+    need(r['mapLayout']==[dict(lang=l,width=w,fits=True,nodes=8,edges=6,labels=True)
+        for l in ('tr','en','de') for w in (320,390,768,1024,1280)],'Map layout evidence')
+    need(x['network']==map_receipt(contract['map'],files),'Map verification')
     return dict(status='PASS',scope='CITY_SHARED_RECEIVER',contract=sha(raw),browser=sha(receipt),
-        recovery=sha(rec),layouts=30,scenarios=len(TASKS),refusals=len(REFUSALS)+len(SPLIT_NEGATIVE),
-        downloads=7,legacyProjects=9,splitCases=10,rejectedImports=34,
-        cityVersions=7,parityCalendars=6,externalAcceptance='NOT_ASSERTED')
+        recovery=sha(rec),layouts=45,scenarios=len(TASKS),refusals=len(REFUSALS)+len(SPLIT_NEGATIVE),
+        downloads=9,legacyProjects=9,splitCases=10,rejectedImports=34+len(MAP_BAD),
+        cityVersions=8,mapCases=len(MAP_TASKS),mapNegative=27,parityCalendars=6,externalAcceptance='NOT_ASSERTED')
 
 if __name__=='__main__':
     out=Path(sys.argv[1]).resolve()
@@ -296,5 +395,6 @@ if __name__=='__main__':
         need(proc.returncode==0,'Connections browser failed, inspect browser.log')
         result=rehearsal(Path(tmp),contract,read(out/'browser/downloads/municipal.oecity'))
         result['split']=split_recovery({name:read(out/'browser/downloads'/name) for name in FILES},out)
+        result['network']=map_recovery(contract['map'],{n:read(out/'browser/downloads'/n) for n in FILES})
         (out/'recovery.json').write_bytes(encode(result))
     print(encode(verify(out)).decode())

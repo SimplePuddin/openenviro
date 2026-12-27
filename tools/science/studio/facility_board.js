@@ -1,0 +1,404 @@
+import {version,roles,materials,MAX_NODES,example,empty,lift,shape,inspect,canonical,facility,compatible,route,tonnes} from './facility_map.mjs'
+import {scene,layout} from './facility_scene.js'
+
+const terms={
+  source:['Source','Kaynak','Quelle'],transfer:['Transfer','Aktarma','Umschlag'],receiver:['Receiver','Alıcı','Abnehmer'],
+  in:['Input','Giriş','Eingang'],out:['Output','Çıkış','Ausgang'],
+  organic:['Organic','Organik','Organisch'],dry:['Dry','Kuru','Trocken'],mixed:['Mixed','Karışık','Gemischt'],
+  residual:['Residual','Bakiye','Rest'],unspecified:['Unspecified','Belirsiz','Unbestimmt'],
+  material:['Material types differ.','Malzeme türleri uyuşmuyor.','Materialarten stimmen nicht überein.'],
+  port:['Select an output and an input.','Bir çıkış ve bir giriş seç.','Ausgang und Eingang auswählen.'],
+  duplicate:['Route already exists.','Bu hat zaten bağlı.','Verbindung ist bereits vorhanden.'],
+  cycle:['Return flow is unsupported.','Geri akış desteklenmiyor.','Kreislauf nicht unterstützt.'],
+  size:['Up to 24 nodes and 64 links.','En fazla 24 düğüm ve 64 hat.','Bis zu 24 Knoten und 64 Verbindungen.'],
+  stale:['The city base changed. Check the year and review the inputs.','Şehir değişti. Yılı ve girdileri yeniden incele.','Stadt geändert. Jahr und Eingaben prüfen.'],
+  days:['Check the operating days.','Çalışma gününü kontrol et.','Betriebstage prüfen.'],
+  pair:['Add a source and a receiver.','Kaynak ve alıcı ekle.','Quelle und Abnehmer hinzufügen.'],
+  name:['Enter a unique name.','Benzersiz bir ad gir.','Eindeutigen Namen eingeben.'],
+  value:['Enter a positive amount.','Pozitif miktar gir.','Positive Menge eingeben.'],
+  rate:['Set the tariff in EUR/t.','Tarifeyi EUR/t olarak gir.','Preis in EUR/t eingeben.'],
+  amount:['Set a positive flow.','Pozitif akış miktarı gir.','Positiven Fluss eingeben.'],
+  incoming:['No incoming stream.','Giriş akışı eksik.','Zufluss fehlt.'],
+  capacity:['Over capacity','Kapasite aşımı','Kapazität überschritten'],
+  double:['Over-allocated','Fazla tahsis','Überbelegung'],
+  remaining:['Unassigned','Hedef bekliyor','Nicht zugewiesen'],
+  supply:['Inputs exceed city generation.','Girdi şehir üretimini aşıyor.','Zufluss über Stadtaufkommen.'],
+  range:['Value outside the supported range.','Değer desteklenen aralığın dışında.','Wert außerhalb des Bereichs.'],
+  overlap:['Place the card in free space.','Kartı boş bir alana taşı.','Karte auf einer freien Fläche ablegen.'],
+  shape:['Check the input.','Girdiyi kontrol et.','Eingabe prüfen.'],
+  citation:['Identify the data source.','Veri kaynağını yaz.','Datenquelle angeben.']
+}
+export function facilityBoard({root,ui,title,tr:t,current,key,apiDesk,select,message,btn,navigate,draw}){
+  const words=k=>t(...(terms[k]||terms.shape))
+  const id=k=>document.getElementById('fb-'+k)
+  const named=(el,k)=>{el.id='fb-'+k;return el}
+  const tag=(cls,...kids)=>ui('div','fb-'+cls,...kids)
+  const action=(k,label,fn,cls='secondary')=>{
+    const b=named(ui('button',cls,label),k)
+    b.type='button';b.onclick=fn
+    return b
+  }
+  const language=()=>t('en','tr','de')
+  const fmt=g=>Number.isSafeInteger(g)?(g/1e6).toLocaleString(language(),{maximumFractionDigits:6}):'—'
+  const cost=c=>{
+    if(c===null)return '—'
+    const frac=c%100
+    return (BigInt(c)/100n).toLocaleString(language())+(frac?(language()==='en'?'.':',')+String(frac).padStart(2,'0'):'')+' EUR'
+  }
+  const unit=()=>t('t/yr','t/yıl','t/Jahr')
+  const counts=p=>p.nodes.length+t(' nodes',' düğüm',' Knoten')+' · '+p.edges.length+t(' links',' hat',' Verbindungen')
+  const context=()=>current().linkContext
+  const slot=()=>key().id+'/'+key().revision
+  const store=k=>'oe-facility-'+k+'/1/'+slot()
+  const memory=new Map()
+  let p,diagram,result,selected,owner,review,group,disabledStorage,dialog
+  let pos={},view={},undo=[],redo=[]
+  function saved(){
+    try{
+      const v=memory.get(slot())||JSON.parse(sessionStorage.getItem(store('draft')))
+      if(!v)return null
+      shape(v)
+      if(v.year===context().year&&v.basis===context().basis)return structuredClone(v)
+    }catch{/* Foreign or corrupt transient data cannot drive the reviewer. */}
+    return null
+  }
+  function forget(){
+    memory.delete(slot())
+    try{sessionStorage.removeItem(store('draft'))}catch{}
+  }
+  function remember(){
+    if(!current()||owner!==slot())return
+    try{sessionStorage.setItem(store('layout'),JSON.stringify({pos,scale:view.scale}))}catch{}
+  }
+  function persist(){
+    memory.set(slot(),structuredClone(p))
+    if(memory.size>32)memory.delete(memory.keys().next().value)
+    try{sessionStorage.setItem(store('draft'),JSON.stringify(p));disabledStorage=false}catch{disabledStorage=true}
+  }
+  const approved=()=>current().links?.schema===version
+  const unchanged=()=>approved()&&canonical(p)===canonical(current().links)
+  function overview(tools){
+    const v=current(),draft=saved()
+    const open=btn('board',t('Facility network','Tesis ağı','Anlagennetz'),start,'')
+    tools.prepend(open)
+    const text=(plan,report)=>counts(plan)+' · '+(report.reason?words(report.reason==='source'?'citation':report.reason):
+      fmt(report.total)+' '+unit()+' · '+cost(report.cents))
+    if(approved()){
+      const summary=ui('p','',t('Approved network','Onaylı ağ','Bestätigtes Netz')+' · r'+v.doc.revision+' · '+text(v.links,v.linkReport))
+      summary.id='city-allocation-summary';root.append(summary)
+    }
+    if(draft&&canonical(draft)!==canonical(v.links)){
+      const resume=btn('resume-board',t('Resume network','Ağa dön','Netz öffnen'),start,'')
+      const item=ui('section','desk-draft-strip',ui('strong','',t('Draft','Taslak','Entwurf')+' · r'+v.doc.revision+' · '+text(draft,inspect(draft,context()))),resume)
+      item.id='city-network-draft';root.append(item)
+    }
+  }
+  function revoke(){
+    if(review){apiDesk({op:'cancel',ticket:review.ticket}).catch(()=>{});review=null}
+  }
+  function leave(){
+    revoke();diagram?.stop();diagram=null;dialog?.remove();dialog=null
+    delete root.dataset.network
+  }
+  function start(){
+    const v=current()
+    leave()
+    if(owner!==slot()){
+      owner=slot();undo=[];redo=[];group=''
+      pos={};view={scale:0};disabledStorage=false
+      try{
+        const old=JSON.parse(sessionStorage.getItem(store('layout')))
+        if(old&&old.pos&&typeof old.pos==='object'){
+          pos=old.pos
+          if(Number.isFinite(old.scale)&&(old.scale===-1||old.scale>=.25&&old.scale<=1.6))view.scale=old.scale
+        }
+      }catch{}
+    }
+    const restored=saved()
+    p=restored||(approved()?structuredClone(v.links):v.links&&!v.linkReport.reason?lift(v.links,context()):empty(context()))
+    selected=p.nodes.some(n=>n.id===selected)?selected:p.nodes[0]?.id
+    navigate('board')
+  }
+  function notify(s,bad=false){
+    const hint=id('notice')
+    if(hint){hint.textContent=s;hint.dataset.bad=String(bad)}
+  }
+  function rerender(focus){
+    const scroll=id('scroll'),x=scroll?.scrollLeft,y=scroll?.scrollTop
+    draw(false)
+    const next=id('scroll')
+    if(next){next.scrollLeft=x||0;next.scrollTop=y||0}
+    if(focus)id(focus)?.focus({preventScroll:true})
+  }
+  function apply(change,k='',focus=''){
+    const prior=structuredClone(p)
+    change()
+    try{shape(p)}catch(e){p=prior;rerender();notify(words(e.message),true);return}
+    if(canonical(prior)===canonical(p))return
+    if(!k||k!==group){
+      undo.push(prior)
+      if(undo.length>32)undo.shift()
+    }
+    group=k;redo=[];revoke();persist()
+    if(k){notify('');refresh()}else rerender(focus)
+  }
+  function travel(back){
+    const src=back?undo:redo,dst=back?redo:undo
+    if(!src.length)return
+    revoke();group='';dst.push(p);p=src.pop();persist();rerender(back?'undo':'redo')
+  }
+  function focusStation(node,k){
+    selected=node;panel();diagram.mark(selected)
+    const field=k&&id(k)
+    if(field){field.focus();field.scrollIntoView({block:'nearest'})}
+    else if(window.innerWidth<=900)id('inspector').scrollIntoView({block:'nearest'})
+  }
+  function join(from,to){
+    const why=compatible(p,from,to)
+    if(why){notify(from+' → '+to+' · '+words(why),true);return}
+    const node=p.nodes.find(n=>n.id===from),row=result.rows[from]
+    const left=(node.role==='source'?row.limit:row.input)-row.output
+    const edge=route(from,to,left>0&&Number.isSafeInteger(left)?tonnes(left):'')
+    selected=from
+    apply(()=>p.edges.push(edge))
+    focusStation(from,'edge-'+(p.edges.length-1))
+    notify(from+' → '+to+' · '+(edge.tonnes?edge.tonnes+' '+unit():words('amount')))
+  }
+  function add(){
+    if(p.nodes.length>=MAX_NODES)return notify(words('size'),true)
+    const role=id('role').value,material=id('material').value
+    selected=[...'ABCDEFGHIJKLMNOPQRSTUVWX'].find(k=>!p.nodes.some(n=>n.id===k))
+    apply(()=>p.nodes.push(facility(selected,role,material,words(role)+' '+selected)))
+    id('node-'+selected)?.scrollIntoView({block:'nearest',inline:'nearest'})
+    focusStation(selected,'name')
+  }
+  function ask(label,fn){
+    const back=document.activeElement
+    const close=()=>{dialog.close();dialog.remove();dialog=null;back?.focus()}
+    dialog=ui('dialog','fb-confirm',ui('strong','',label),tag('row',
+      action('cancel',t('Cancel','İptal','Abbrechen'),close),
+      action('continue',t('Continue','Devam et','Weiter'),()=>{close();fn()},'')))
+    dialog.setAttribute('aria-label',label)
+    dialog.oncancel=e=>{e.preventDefault();close()}
+    root.append(dialog);dialog.showModal()
+  }
+  function field(k,label,obj,name,max=17,items=null,after=null){
+    const input=named(ui(items?'select':'input',''),k)
+    if(items)for(const [v,s] of items)input.add(new Option(s,v))
+    else{input.type='text';input.maxLength=max;input.autocomplete='off';if(max===17)input.inputMode='decimal'}
+    input.value=obj[name]
+    input[items?'onchange':'oninput']=()=>{
+      const value=input.value
+      apply(()=>{obj[name]=value;after?.()},items?'':k,items?k:'')
+    }
+    input.onblur=()=>{group=''}
+    return ui('label','fb-field',label,input)
+  }
+  function menu(k,label,items,onchange){
+    const input=named(ui('select',''),k)
+    for(const [v,s] of items)input.add(new Option(s,v))
+    input.setAttribute('aria-label',label)
+    input.onchange=()=>onchange(input.value)
+    return input
+  }
+  function panel(){
+    const pane=id('inspector')
+    pane.replaceChildren()
+    const n=p.nodes.find(n=>n.id===selected)
+    if(!n){
+      pane.append(ui('strong','',words('pair')),ui('span','',t('Start with the example or add a node.','Örneği aç veya bir düğüm ekle.','Beispiel öffnen oder Knoten hinzufügen.')))
+      return
+    }
+    const pick=menu('pick',t('Station','Tesis','Anlage'),p.nodes.map(m=>[m.id,m.id+' · '+(m.name||words(m.role))]),k=>{
+      focusStation(k);id('node-'+k).scrollIntoView({block:'nearest',inline:'nearest'});id('pick').focus({preventScroll:true})
+    })
+    pick.value=selected
+    const attached=p.edges.filter(e=>e.from===selected||e.to===selected)
+    const kind=field('kind',t('Material','Malzeme','Material'),n,'material',0,materials.map(k=>[k,words(k)]))
+    kind.lastChild.disabled=!!attached.length
+    pane.append(tag('line',ui('strong','',selected+' · '+words(n.role)),action('remove',t('Remove','Kaldır','Entfernen'),()=>{
+      ask(selected+' · '+t('Remove node and all incident links?','Düğüm ve tüm bağlı hatlar kaldırılsın mı?','Knoten und zugehörige Verbindungen entfernen?')+' ('+attached.length+')',()=>{
+        apply(()=>{p.edges=p.edges.filter(e=>!attached.includes(e));p.nodes=p.nodes.filter(v=>v!==n)})
+      })
+    })),pick,field('name',t('Name','Ad','Name'),n,'name',100),kind)
+    if(attached.length)pane.append(ui('small','',t('Disconnect to change material.','Tür değişikliği için önce bağlantıları ayır.','Für Materialwechsel Verbindungen trennen.')))
+    const source=n.role==='source'
+    pane.append(tag('pair',field('value',source?t('Supply','Miktar','Menge'):t('Limit','Kapasite','Kapazität')+' · '+unit(),n,'value'),
+      source?field('unit',t('Unit','Birim','Einheit'),n,'unit',0,[['t/y',unit()],['kg/d',t('kg/day','kg/gün','kg/Tag')]],()=>{n.value=''}):
+        n.role==='receiver'?field('rate','EUR/t',n,'rate'):ui('span','')))
+    pane.append(named(tag('balance'),'balance'))
+    if(n.role!=='receiver'){
+      const possible=p.nodes.filter(m=>!compatible(p,n.id,m.id))
+      const to=menu('target',t('Target','Hedef','Ziel'),possible.map(m=>[m.id,m.id+' · '+m.name]),()=>{})
+      const link=action('connect',t('Connect','Bağla','Verbinden'),()=>join(selected,to.value))
+      if(possible.length)pane.append(tag('pair',to,link))
+      else pane.append(ui('small','',t('No free compatible input.','Başka uygun giriş yok.','Kein freier passender Eingang.')))
+    }
+    for(const edge of attached){
+      const i=p.edges.indexOf(edge)
+      const options=p.nodes.filter(m=>!compatible(p,edge.from,m.id,edge))
+      const to=menu('to-'+i,t('Reroute','Yönlendir','Umleiten')+' '+edge.from+' → '+edge.to,
+        options.map(m=>[m.id,'→ '+m.id]),k=>{selected=edge.from;apply(()=>{edge.to=k},'','to-'+i)})
+      to.value=edge.to
+      const cut=action('cut-'+i,'×',()=>{apply(()=>p.edges.splice(i,1),'','node-'+selected)})
+      cut.title=t('Disconnect','Bağı kes','Trennen')+' '+edge.from+' → '+edge.to;cut.setAttribute('aria-label',cut.title)
+      pane.append(tag('edge',field('edge-'+i,edge.from+' → '+edge.to+' · '+unit(),edge,'tonnes'),to,cut))
+    }
+    if(result){balance();highlight()}
+  }
+  function balance(){
+    const row=result.rows[selected],box=id('balance')
+    if(!row||!box)return
+    box.textContent=words('in')+' '+fmt(row.input)+'  ·  '+words('out')+' '+fmt(row.output)+' '+unit()
+  }
+  function reportIssue(q){
+    return (q.id?q.id+' · ':'')+words(q.code==='source'?'citation':q.code)+(q.grams?' · '+fmt(q.grams)+' '+unit():'')
+  }
+  function jump(q){
+    if(q.id)focusStation(q.id,q.field||'pick')
+    else if(q.field)id(q.field)?.focus()
+  }
+  function refresh(){
+    result=inspect(p,context())
+    const changed=!unchanged(),n=result.issues.length
+    root.dataset.network=review?'review':n?'blocked':!changed?'approved':'draft'
+    const caption=review?t('In review','İncelemede','In Prüfung'):!changed&&!n?t('Approved','Onaylı','Bestätigt'):t('Draft','Taslak','Entwurf')
+    id('flag').textContent=caption+' · '+counts(p)
+    id('total').textContent=(result.issues.some(q=>['value','range','days'].includes(q.code))?'—':fmt(result.total))+' '+unit()
+    id('terminal').textContent=(result.issues.some(q=>['range','amount'].includes(q.code))?'—':fmt(result.terminal))+' '+unit()
+    id('cost').textContent=cost(result.cents)
+    id('undo').disabled=!undo.length;id('redo').disabled=!redo.length
+    id('add').disabled=p.nodes.length>=MAX_NODES
+    const preview=document.getElementById('city-board-review')
+    preview.disabled=!!n||!changed;preview.hidden=!!review
+    document.getElementById('city-board-confirm').hidden=!review
+    id('inspect').hidden=!review
+    if(review){
+      const prior=current().linkReport
+      const before=prior&&!prior.reason?(approved()?cost(prior.cents):cost(Math.round(prior.costs.selection*100))):'—'
+      id('comparison').textContent=t('Receiving fees','Alım bedelleri','Annahmekosten')+' · '+before+' → '+cost(result.cents)
+    }
+    id('status').dataset.bad=String(n>0)
+    id('status').replaceChildren()
+    const issue=result.issues[0]
+    if(n){
+      const first=action('issue',reportIssue(issue)+' ↗',()=>jump(issue))
+      id('status').append(first)
+      if(n>1)id('status').append(ui('small','',' +'+(n-1)))
+    }else id('status').textContent=review?t('Mass verified by the city.','Şehir hesabı dengeyi doğruladı.','Stadtbilanz bestätigt.'):
+      t('Mass balanced','Kütle dengede','Bilanz ausgeglichen')
+    if(disabledStorage)id('storage').textContent=t('Tab storage unavailable.','Sekme kaydı kullanılamıyor.','Tab-Speicher nicht verfügbar.')
+    id('table').replaceChildren()
+    for(const [i,e] of p.edges.entries()){
+      const n=p.nodes.find(x=>x.id===e.from)
+      const target=p.nodes.find(x=>x.id===e.to)
+      const row=action('flow-'+i,'',()=>focusStation(e.from,'edge-'+i),'fb-flow')
+      const amount=Number(e.tonnes.replace(',','.'))
+      const bar=ui('span','fb-meter')
+      bar.style.width=(!result.reason&&result.total?Math.min(100,amount*1e8/result.total):0)+'%'
+      row.append(ui('span','',e.from+' · '+n.name+' → '+e.to+' · '+target.name),ui('span','',words(n.material)),
+        ui('strong','',(e.tonnes||'—')+' '+unit()),bar)
+      id('table').append(row)
+    }
+    if(id('pick'))for(const opt of id('pick').options){
+      const node=p.nodes.find(m=>m.id===opt.value);opt.textContent=node.id+' · '+(node.name||words(node.role))
+    }
+    diagram.refresh(result);diagram.mark(selected);balance()
+    highlight()
+  }
+  function highlight(){
+    for(const el of id('inspector').querySelectorAll('input'))el.setAttribute('aria-invalid',String(result.issues.some(q=>q.id===selected&&'fb-'+q.field===el.id)))
+  }
+
+  async function preview(){
+    const expected=canonical(p),ref=owner,plan=structuredClone(p)
+    if(result.reason||unchanged()||review||ref!==slot())throw Error('conflict')
+    const item=await apiDesk({op:'link-preview',...key(),plan})
+    const view=item.view
+    if(!current()||ref!==slot()||!id('status')||canonical(p)!==expected||view.doc.id!==key().id||
+       view.doc.revision!==key().revision+1||view.linkReport.reason||canonical(view.links)!==expected||
+       view.linkReport.cents!==result.cents||view.linkReport.terminal!==result.total){
+      await apiDesk({op:'cancel',ticket:item.ticket})
+      throw Error('conflict')
+    }
+    review={input:expected,ticket:item.ticket}
+    refresh();message('')
+    requestAnimationFrame(()=>document.getElementById('city-board-confirm')?.focus())
+  }
+  async function confirm(){
+    if(owner!==slot()||!review||review.input!==canonical(p))throw Error('conflict')
+    const ticket=review.ticket
+    review=null;refresh()
+    const next=await apiDesk({op:'commit',ticket,confirm:true})
+    forget()
+    select(next)
+    message(t('Network approved. Save a recovery file to keep it.','Ağ onaylandı. Kalıcı kopya için kurtarma dosyasını indir.','Netz bestätigt. Sicherung herunterladen.'))
+  }
+  function render(){
+    diagram?.stop()
+    if(!id('css')){
+      const sheet=named(ui('link',''),'css');sheet.rel='stylesheet';sheet.href='/facility_board.css'
+      document.head.append(sheet)
+    }
+    const v=current(),ctx=context()
+    if(!p.nodes.some(n=>n.id===selected))selected=p.nodes[0]?.id
+    pos=layout(p,pos)
+
+    diagram=scene({p,ui,t,action,fmt,words,pos,view,select:focusStation,choose:i=>focusStation(p.edges[i].from,'edge-'+i),
+      link:join,notify,remember})
+    const home=document.getElementById('city-home')
+    const back=btn('board-back',t('← Project','← Proje','← Projekt'),()=>navigate('project'))
+    const checking=btn('board-review',t('Review network','Ağı incele','Netz prüfen'),preview,'')
+    const approve=btn('board-confirm',t('Confirm revision','Sürümü onayla','Revision bestätigen'),confirm,'')
+    const bar=tag('line',tag('row',back,home),ui('strong','',v.doc.title+' · '+v.doc.id.slice(-8)+'  /  '+ctx.year+'  ·  r'+ctx.revision+'  ·  '+ctx.generated.toLocaleString(language())+' '+unit()))
+    const head=tag('line',title(t('Facility network','Tesis ağı','Anlagennetz')),tag('row',
+      action('undo',t('↶ Undo','↶ Geri al','↶ Zurück'),()=>travel(true)),
+      action('redo',t('↷ Redo','↷ Yinele','↷ Vor'),()=>travel(false)),checking,approve))
+    const kpi=(k,label)=>tag('kpi',ui('span','',label),named(ui('strong',''),k))
+    const notifyRegion=named(tag('notice'),'notice');notifyRegion.role='status'
+    const badge=named(tag('status'),'status');badge.role='status'
+    const figures=tag('figures',tag('caption',named(ui('strong',''),'flag'),badge),
+      kpi('total',t('Source mass','Kaynak miktarı','Quellmenge')),
+      kpi('terminal',t('Received','Alıcılara ulaşan','Angekommen')),
+      kpi('cost',t('Receiving fees','Alım bedeli','Annahmekosten')))
+    const label=t('Add a node','Düğüm ekle','Knoten hinzufügen')
+    const role=menu('role',label,roles.map(k=>[k,words(k)]),()=>{})
+    const material=menu('material',t('Material','Malzeme','Material'),materials.map(k=>[k,words(k)]),()=>{})
+    const addButton=action('add',t('+ Add','+ Ekle','+ Hinzufügen'),add)
+    addButton.title=label
+    const controls=tag('toolbar',tag('add',role,material,addButton),diagram.tools)
+    const guide=tag('guide',diagram.desc,notifyRegion)
+    const sidebar=named(tag('inspect'),'inspector')
+    const work=tag('work',tag('canvas',controls,guide,diagram.scroll),sidebar)
+    const tools=tag('row')
+    if(!p.nodes.length&&!v.links)tools.append(action('example',t('Load seven nodes','Yedi düğümlü örneği aç','Sieben Knoten laden'),()=>{
+      apply(()=>{p=example(ctx);selected='D'})
+    },''))
+    if(p.basis!==ctx.basis||p.year!==ctx.year)tools.append(action('rebase',t('Review against current city','Güncel şehirle incele','Mit aktueller Stadt prüfen'),()=>{
+      ask(p.year+' → '+ctx.year+' · '+words('stale'),()=>apply(()=>{p.year=ctx.year;p.basis=ctx.basis}))
+    }))
+    const comparison=ui('strong','')
+    const inspectBox=named(tag('review',ui('strong','',t('Confirm this network as the city’s allocation?','Şehrin tahsisi bu ağ ile güncellensin mi?','Netz als Zuweisung übernehmen?')+'  r'+ctx.revision+' → r'+(ctx.revision+1)),
+      ui('span','',t('Replaces the previous allocation. Only declared receiver fees count.','Önceki tahsisin yerini alır. Yalnızca beyan edilen alım bedelleri dahildir.','Ersetzt die bisherige Zuweisung. Nur deklarierte Annahmekosten.')),
+      named(comparison,'comparison'),action('dismiss',t('Back to draft','Taslağa dön','Zum Entwurf'),()=>{revoke();refresh()})),'inspect')
+    const settings=tag('settings',field('days',t('Operating days','Çalışma günü','Betriebstage')+' ≤ '+ctx.days,p,'days'),
+      field('origin',t('Origin','Veri türü','Herkunft'),p,'origin',0,[['SYNTHETIC',t('Synthetic','Sentetik','Synthetisch')],['ASSUMPTION',t('Assumption','Varsayım','Annahme')]]),
+      field('source',t('Data source','Veri kaynağı','Datenquelle'),p,'source',100))
+    const caveat=tag('foot',ui('span','',t('Subset of city waste. Transfers preserve material. Receiving fees only. No process yields or suitability checks.',
+      'Şehir atığının bir alt kümesi. Aktarma malzemeyi değiştirmez. Yalnızca alım bedelleri dahildir. Proses verimi ve tesis uygunluğu değerlendirilmez.',
+      'Teilmenge des Stadtaufkommens. Material bleibt beim Umschlag erhalten. Nur Annahmekosten. Keine Prozessausbeute oder Eignungsprüfung.')),
+      named(ui('span',''),'storage'),action('discard',t('Discard draft','Taslağı bırak','Entwurf verwerfen'),()=>{
+        ask(t('Discard all network edits?','Tüm ağ düzenlemeleri bırakılsın mı?','Alle Netzänderungen verwerfen?'),()=>{
+          forget();owner=null;start()
+        })
+      }))
+    root.append(tag('wrap',bar,head,figures,inspectBox,tools,work,settings,
+      tag('line',ui('h2','',t('Route quantities','Hat miktarları','Verbindungsmengen')+' · '+p.year),
+        ui('small','',t('Select a row to edit','Düzenlemek için satırı seç','Zeile zum Bearbeiten wählen'))),
+      named(tag('table'),'table'),caveat))
+    if(v.links&&!approved())tools.append(ui('small','',v.linkReport.reason?words('stale'):
+      t('From the approved allocation. Check unspecified materials and any missing capacity.','Onaylı tahsisten aktarıldı. Belirsiz malzeme türlerini ve eksik kapasiteyi kontrol et.','Aus bestätigter Zuweisung. Unbestimmte Materialien und fehlende Kapazitäten prüfen.')))
+    result=null;panel();refresh()
+  }
+  return {overview,render,leave}
+}

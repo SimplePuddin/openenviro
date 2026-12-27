@@ -1,3 +1,4 @@
+import {cases as mapCases} from './map_contract.mjs'
 import {draftJournal,readDraft,redirect} from './link_session.mjs'
 /** Independent vectors for the explicit calendar, approval and legacy daily network. */
 import assert from 'node:assert/strict'
@@ -165,4 +166,4 @@ assert.equal(evaluate(moved,ctx).costs,null)
 assert.equal(redirect(moved,'A','R').outputs[0].offer,'300')
 
 
-console.log(JSON.stringify({splits,archive,paired,negative:Object.keys(cases),network:daily,ledger,cycle:circ.cycle}))
+console.log(JSON.stringify({map:mapCases(),splits,archive,paired,negative:Object.keys(cases),network:daily,ledger,cycle:circ.cycle}))

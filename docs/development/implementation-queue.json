@@ -345,11 +345,11 @@
     }
   ],
   "development": {
-    "track": "P1.3",
+    "track": "P1.4",
     "status": "LOCAL_DEVELOPMENT",
     "dependsOn": [
       "OE-470"
     ],
-    "scope": "Shared city draft, bounded map placement, route editing and explicit approval. Keep P1.2 and the FIX1 startup record. See P1_3.md. No installation slot."
+    "scope": "Typed multi-node facility editor, CityDesk approval and OE-CITY/8 replay. Preserve the single and dual forms and P1.3 Windows draft observation. See P1_4.md. No installation slot."
   }
 }

@@ -1,4 +1,5 @@
 /** Local city adapter. Only core readers may open a project or issue derived values. */
+import {version as mapVersion,inspect,daily} from './facility_map.mjs'
 import {evaluate,toDaily} from './link_plan.mjs'
 import {validateFacilityNetwork} from '../../../packages/core/src/facilityNetwork.ts'
 import {compostExample} from './plant_example.mjs'
@@ -96,6 +97,14 @@ function context(doc,run){
   return {basis,year:row.year,days:row.daysInYear,generated:row.annualGenerated,revision:doc.revision}
 }
 function replayLinks(plan,ctx){
+  if(plan?.schema===mapVersion){
+    const stale=plan.basis!==ctx.basis||plan.year!==ctx.year
+    // Historical inputs must still be well-formed. Never issue totals against an obsolete city.
+    const result=inspect(plan,stale?{...ctx,year:plan.year,basis:plan.basis,generated:1e9,days:366}:ctx)
+    check(!result.reason,result.reason)
+    const ledger=validateFacilityNetwork(daily(plan,result))
+    return stale?{revision:ctx.revision,reason:'stale'}:{...result,ledger}
+  }
   const result=evaluate(plan,ctx)
   if(result.reason==='stale')return {revision:ctx.revision,reason:'stale'}
   check(!result.reason,result.reason)

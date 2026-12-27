@@ -29,20 +29,20 @@
     "localSyncAndPrivateBackup": "MAINTAINER_WINDOWS_RECOVERY_LOG"
   },
   "increment": {
-    "name": "P1.3 / facility map and shared city draft",
+    "name": "P1.4 / typed facility network in the shared workspace",
     "status": "LOCAL_DEVELOPMENT",
     "priorPreview": {
-      "release": "P1.2 AUTO FIX1",
+      "release": "P1.3 AUTO",
       "windowsStartup": "PASS_REPORTED",
-      "evidence": "docs/development/P1_2_FIX1_WINDOWS.json",
-      "scope": "LOCAL_PREVIEW_STARTUP_ONLY"
+      "evidence": "docs/development/P1_3_WINDOWS.json",
+      "scope": "LOCAL_PREVIEW_STARTUP_AND_SYNTHETIC_DRAFT_ONLY"
     },
     "scope": [
-      "Keep PR43S 12/12, the shared city owner and both annual allocation contracts intact.",
-      "Move cards and edit routes by pointer or keyboard. Guard conflicting offers. Re-evaluate draft changes before approval.",
-      "Return from the project to an isolated tab draft at the same revision. Keep view state out of OE-CITY/1–7. See P1_3.md."
+      "Preserve accepted PR43S delivery 12/12 and the existing CityDesk owner.",
+      "Edit a typed directed network, check annual allocations, reject cycles and suppress stale totals.",
+      "Review, approve and replay OE-CITY/8 without changing earlier files. See P1_4.md."
     ],
-    "next": "Check explicit port compatibility and larger maps, extend revision invalidation to other specialist tools and assess accessibility. No published or stable release assigned."
+    "next": "Exercise dense graphs, process-specific outputs, dependency tracking across specialist modules and independent usability checks. No new installation slot."
   },
   "scientific": {
     "reference": "OPEN_REFERENCE_DISCREPANCY",

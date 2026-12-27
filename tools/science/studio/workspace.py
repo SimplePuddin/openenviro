@@ -55,7 +55,11 @@ PREVIEW = {'SHA256SUMS', 'profile.oeprofile.json', 'review-input.json', 'profile
            *('study/' + n for n in ('SHA256SUMS', 'annual.csv', 'baseline.openenviro', 'review.html', 'sites.geojson',
               'study-results.json', 'inputs/brief.json', 'inputs/network.json', 'inputs/site.json', 'inputs/shocks.json'))}
 BLOCKED = {'SHA256SUMS', 'profile.oeprofile.json', 'review-input.json', 'profile-binding.json', 'blocked.json', 'baseline.openenviro'}
-STATIC = {'/flow_canvas.js': ('flow_canvas.js', 'text/javascript; charset=utf-8'),
+STATIC = {'/facility_map.mjs': ('facility_map.mjs', 'text/javascript; charset=utf-8'),
+          '/facility_board.js': ('facility_board.js', 'text/javascript; charset=utf-8'),
+          '/facility_board.css': ('facility_board.css', 'text/css; charset=utf-8'),
+          '/facility_scene.js': ('facility_scene.js', 'text/javascript; charset=utf-8'),
+          '/flow_canvas.js': ('flow_canvas.js', 'text/javascript; charset=utf-8'),
           '/link_session.mjs': ('link_session.mjs', 'text/javascript; charset=utf-8'),
           '/link_plan.mjs': ('link_plan.mjs', 'text/javascript; charset=utf-8'),
           '/link_ui.js': ('link_ui.js', 'text/javascript; charset=utf-8'),

@@ -212,7 +212,8 @@ export function linkEditor({root,ui,h,title,btn,tr,current,key,apiDesk,draw,sele
       span(str('Generated','Üretilen','Aufkommen')+'  '+amount(ctx.generated)))
     for(const k of ['undo','redo']){
       const b=action(k,k==='undo'?str('Undo revision','Sürümü geri al','Revision zurück'):str('Redo revision','Sürümü yinele','Revision vor'),async()=>{
-        invalidate();const saved=await apiDesk({op:k,...key()});drafts.clear();select(saved);start()})
+        invalidate();const saved=await apiDesk({op:k,...key()});drafts.clear();select(saved);
+        if(saved.view.links?.schema!=='oe-facility-map/1')start()})
       b.disabled=!history()[k];bar.append(b)
     }
     const backup=action('save',str('Save project','Projeyi kaydet','Projekt speichern'),async()=>{
