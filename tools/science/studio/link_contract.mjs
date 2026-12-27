@@ -1,3 +1,4 @@
+import {draftJournal,readDraft,redirect} from './link_session.mjs'
 /** Independent vectors for the explicit calendar, approval and legacy daily network. */
 import assert from 'node:assert/strict'
 import {writeFileSync,readFileSync} from 'node:fs'
@@ -117,5 +118,51 @@ const tiny=structuredClone(cent)
 tiny.secondary.offers.B='0.000001';tiny.secondary.rate='44.15'
 project('one-gram',tiny)
 const splits={refusals:Object.keys(badSplits),cases:splitCases}
+
+// A tab buffer can restore partial input only within the same revision and basis.
+const rawDraft=JSON.stringify(two)
+assert.deepEqual(readDraft(rawDraft,ctx),two)
+for(const tampered of [
+  {...two,year:2030},{...two,basis:'c'.repeat(64)},{...two,approved:true},{...two,ticket:'foreign'},
+  {...two,edges:[edge('A'),edge('A')]},{...two,edges:[{...edge('A'),input:'other'}]},
+  {...two,edges:[...two.edges,{...edge('B','S'),output:'reject'}]},{...two,source:'a'.repeat(257)},
+  {...two,secondary:{...two.secondary,offers:{A:0,B:'50'}}}
+])assert.equal(readDraft(JSON.stringify(tampered),ctx),undefined)
+assert.equal(readDraft('{',ctx),undefined)
+const cache=new Map()
+const buffer=()=>draftJournal(()=>({getItem:k=>cache.get(k),setItem:(k,v)=>cache.set(k,v),removeItem:k=>cache.delete(k)}))
+const journal=buffer(),name='test/12'
+const edited=journal.open(name,ctx,two)
+edited.secondary.capacity='49,'
+journal.edit(edited,'limit')
+edited.secondary.capacity='49,999999'
+journal.edit(edited,'limit')
+assert.deepEqual(buffer().open(name,ctx,doc),edited)
+assert.deepEqual(buffer().open('other/12',ctx,doc),doc)
+assert.deepEqual(buffer().open('test/13',ctx,doc),doc)
+assert.deepEqual(journal.move(true).plan,two)
+assert.equal(journal.available(true),false)
+assert.deepEqual(journal.move(false).plan,edited)
+journal.move(true);journal.edit({...two,days:'251'})
+assert.equal(journal.available(false),false)
+for(let i=0;i<50;i++)journal.edit({...two,days:String(100+i)})
+for(let i=0;i<32;i++)assert.ok(journal.move(true))
+assert.equal(journal.available(true),false)
+journal.clear()
+assert.deepEqual(buffer().open(name,ctx,doc),doc)
+const offline=draftJournal(()=>{throw Error('Storage denied')})
+offline.open(name,ctx,two)
+assert.equal(offline.edit(edited),false)
+assert.deepEqual(offline.open(name,ctx,doc),edited)
+const reroute=structuredClone(two)
+reroute.edges=reroute.edges.filter(e=>e.to!=='S')
+assert.equal(redirect(reroute,'B','S'),undefined)
+const moved=redirect(reroute,'A','S')
+assert.equal(moved.secondary.offers.A,'300')
+assert.equal(reroute.secondary.offers.A,'')
+assert.equal(redirect(two,'B','R'),undefined)
+assert.equal(evaluate(moved,ctx).costs,null)
+assert.equal(redirect(moved,'A','R').outputs[0].offer,'300')
+
 
 console.log(JSON.stringify({splits,archive,paired,negative:Object.keys(cases),network:daily,ledger,cycle:circ.cycle}))

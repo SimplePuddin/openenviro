@@ -29,14 +29,20 @@
     "localSyncAndPrivateBackup": "MAINTAINER_WINDOWS_RECOVERY_LOG"
   },
   "increment": {
-    "name": "P1.2 / two receiving facilities and a traceable split",
+    "name": "P1.3 / facility map and shared city draft",
     "status": "LOCAL_DEVELOPMENT",
+    "priorPreview": {
+      "release": "P1.2 AUTO FIX1",
+      "windowsStartup": "PASS_REPORTED",
+      "evidence": "docs/development/P1_2_FIX1_WINDOWS.json",
+      "scope": "LOCAL_PREVIEW_STARTUP_ONLY"
+    },
     "scope": [
-      "Keep the accepted P1.0 and P1.1 decision and all twelve delivery gates as regressions.",
-      "Allocate part of a declared output to S, track both limits and trace every annual destination to the city inputs.",
-      "Keep the V1 daily ledger. Preserve OE-CITY/1–6 and select /7 only when a second receiver occurs in the history. See P1_2.md."
+      "Keep PR43S 12/12, the shared city owner and both annual allocation contracts intact.",
+      "Move cards and edit routes by pointer or keyboard. Guard conflicting offers. Re-evaluate draft changes before approval.",
+      "Return from the project to an isolated tab draft at the same revision. Keep view state out of OE-CITY/1–7. See P1_3.md."
     ],
-    "next": "Exercise the next P1 boundaries in V31_SCOPE.md. No additional installation, promotion or stable release is scheduled."
+    "next": "Check explicit port compatibility and larger maps, extend revision invalidation to other specialist tools and assess accessibility. No published or stable release assigned."
   },
   "scientific": {
     "reference": "OPEN_REFERENCE_DISCREPANCY",

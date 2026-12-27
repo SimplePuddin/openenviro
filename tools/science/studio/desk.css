@@ -386,3 +386,6 @@
 #cityDesk #fr-note,#cityDesk #fr-summary{overflow-wrap:anywhere}
 #cityDesk #fr-file{max-width:100%;width:100%;min-height:44px}
 #cityDesk #fr-summary .desk-kpi{flex-wrap:wrap}
+
+#cityDesk .desk-draft-strip{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:10px;margin:14px 0;padding:12px 16px;background:var(--surface);border:1px solid var(--line);border-inline-start:4px solid var(--accent);border-radius:9px}
+#cityDesk .desk-draft-strip strong{font-size:15px}

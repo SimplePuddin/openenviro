@@ -24,6 +24,7 @@ REFUSALS=('version forged revision process calendar fractional overCalendar zero
           'wrongYear target extraResult invalidPrice').split()
 TASKS+=('dual-pointer-overflow dual-keyboard-gram dual-trace-revokes dual-locales-approval '
         'dual-undo-download dual-reopen example-from-workspace').split()
+TASKS+=['map-layout-pointer-keyboard','map-route-transfer-and-undo','map-draft-resume-revoke']
 SHOTS=['limit.png','review-390.png','review-1280.png','dual-limit.png','trace.png','dual-390.png','dual-1280.png']
 FILES=['municipal.oecity','decision.txt','reopened.oecity','redo.oecity','dual.oecity','dual.txt','dual-copy.oecity']
 CHECKS=['legacy-project-copies','city-history-1-5','cold-restart','invalid-file-atomic',

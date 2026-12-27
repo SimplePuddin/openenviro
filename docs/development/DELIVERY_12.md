@@ -29,4 +29,4 @@ Count PR43H as the first installation. The maintainer has set a ceiling of twelv
 | Distribution | Candidate and main handoffs match. 79 core files including the manifest and 8 optional files matched the hosted bytes. | No dependency redistribution or license change. |
 | Scope | [V3.1](V31_SCOPE.md) retains 98 unique goals, 7 work packages, 12 capability groups and 140 historical IDs. | External decisions remain separate. |
 
-Preserve every prior gate. The current budget is exhausted. Continue [P1 development](P1_2.md) separately. A new installation needs a new decision. No stable release, participant results, external scientific acceptance, trademark, licensing or publishing authority follows from this acceptance.
+Preserve every prior gate. The current budget is exhausted. Continue [P1 development](P1_3.md) separately. [FIX1 on Windows](P1_2_FIX1_WINDOWS.json) records a local preview only. A new installation needs a new decision. No stable release, participant results, external scientific acceptance, trademark, licensing or publishing authority follows from this acceptance.

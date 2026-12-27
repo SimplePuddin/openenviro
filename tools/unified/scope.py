@@ -21,6 +21,19 @@ def stable(items):return sha256(('\n'.join(sorted(items))+'\n').encode('utf8')).
 def inspect_scope(base=BASE):
     d=base/'docs/development'
     contents=(d/'V31_SCOPE.md').read_text(encoding='utf8')
+    observation=json.loads((d/'P1_2_FIX1_WINDOWS.json').read_text(encoding='utf8'))
+    reported=observation['reported']
+    package=observation['matchedDevelopmentPackage']
+    check(observation['scope']=='LOCAL_PREVIEW_STARTUP_ONLY' and observation['result']=='PASS_REPORTED'
+          and observation['evidenceSource']=='MAINTAINER_SUPPLIED_WINDOWS_CONSOLE'
+          and reported['browserSignals']==['KAPSAM_READY','STUDIO_READY','AUTO_FIX1_READY']
+          and reported['scope']=={'packages':7,'goals':98,'pendingExternal':22}
+          and reported['sourceFilesVerified']==1482 and reported['retainedModulesVerified']=='PR43S'
+          and reported['example']==dict(origin='SYNTHETIC',language='tr',year=2031,tonnesPerDay=100,tonnesPerYear=36500,receivers=2)
+          and reported['commitPrefix']==package['commit'][:12]=='b4ae5b5949b8'
+          and package['archiveSha256']=='940faf739452a0ead27a62a9c308009a3f8446b365ce53bc1871b32282293416'
+          and package['archiveDigestMeasuredOnWindows'] is False
+          and 'P1_2_FIX1_WINDOWS.json' in contents,'FIX1 preview evidence boundary')
     items=[[cell.strip() for cell in row.split('|')[1:-1]] for row in contents.splitlines() if re.match(r'^\| \d\d\.\d\d ',row)]
     check(len(items)==len({row[0] for row in items})==98 and all(len(r)==10 and all(r) for r in items),'98 complete and unique target records')
     check(stable('|'.join(r[:3]) for r in items)==NAMES,'Changed target, title or package')
@@ -39,6 +52,8 @@ def inspect_scope(base=BASE):
         if baseline=='Korunan':check(tech=='TEST_GECTI' and 'Kilit' in residual,'Lost regression '+ident)
         if ident in ('08.01','08.04','08.05','08.06','08.07','09.05','12.03'):
             check('P1_2.md' in ref and tech=='KISMI','Unreviewed P1 boundary '+ident)
+        if ident in ('08.01','08.02','08.03','08.04','08.05','08.06','08.07','08.09','09.05','12.03'):
+            check('P1_3.md' in ref and tech=='KISMI','Missing map evidence or unreviewed closure '+ident)
         if ident in ('08.05','08.06','01.08','12.03','12.04'):check('PR43S' in ref,'Missing delivery evidence')
         check(len(residual)>20 and len(test)>20 and '](' in ref,'Unexplained goal '+ident)
     for path in re.findall(r'\]\(([^)]+)\)',contents):

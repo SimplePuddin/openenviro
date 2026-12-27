@@ -99,3 +99,83 @@
 @media(max-width:1000px){.lp-figures{grid-template-columns:1fr;gap:12px}}
 @media(max-width:740px){.lp-board.lp-dual:after{content:"↓  R  /  S"}.lp-dual .lp-values label:last-child{grid-column:auto}.lp-rates{grid-template-columns:1fr 1fr}.lp-trace{padding:12px}.lp-axis span{font-size:11px}.lp-chart{grid-template-columns:24% 52% 24%}#cityDesk .lp-mass{font-size:12px}#cityDesk .lp-mass :is(td,th){padding-inline:2px}}
 @media(prefers-color-scheme:dark){#cityDesk .lp{--second:#96bffa;--remainder:#eabf83}}
+
+/* The map, its controls and the numerical forms share one city draft. */
+.fm{container-type:inline-size}
+.fm-head,.fm-tools,.fm-top,.fm-qtyrow,.fm-routes,.fm-edge{display:flex;align-items:center}
+.fm-head,.fm-tools,.fm-routes{flex-wrap:wrap;gap:8px}
+.fm-head,.fm-qtyrow{justify-content:space-between}
+.fm-state{font-size:15px;letter-spacing:-.015em}
+#cityDesk .lp .fm button{font-size:14px;padding:7px 11px;min-width:44px}
+#cityDesk .lp .fm-tools button{font-size:13px}
+.fm-help,.fm-notice{font-size:14px;line-height:1.5;color:var(--muted);margin:8px 0}
+.fm-help{max-width:74ch}
+.fm-notice{min-height:21px;font-weight:650;color:var(--ink)}
+.fm-scene{position:relative;height:336px;isolation:isolate}
+.fm-paths{position:absolute;inset:0;width:100%;height:100%;overflow:visible;pointer-events:none}
+.fm-paths path{fill:none;stroke:var(--border);stroke-width:1.6;stroke-dasharray:4 6}
+.fm-paths path.fm-live{stroke:var(--accent);stroke-dasharray:none;stroke-width:3}
+.fm-paths path.fm-pending{stroke:var(--ink);stroke-width:3}
+.fm-blue{--accent:var(--second)}
+.fm-bad{--accent:var(--danger)}
+.fm-card{position:absolute;width:min(32%,206px);height:110px;background:var(--base);border:1px solid var(--border);border-radius:12px;box-shadow:0 2px 5px #0c30290c;display:grid;grid-template-rows:50px 1fr}
+.fm-in{border:2px solid var(--accent)}
+.fm-card.fm-bad{background:var(--alert);border-color:var(--danger)}
+.fm-card.fm-moving,.fm-card.fm-armed,.fm-card.fm-drop{outline:2px dashed var(--accent);outline-offset:3px}
+.fm-card.fm-moving,.fm-card.fm-hit{outline-style:solid;z-index:2;box-shadow:0 7px 22px #00292330}
+.fm-card.fm-hit{background:var(--status)}
+.fm-top{border-bottom:1px solid var(--border)}
+#cityDesk .lp .fm :is(.fm-grip,.fm-name,.fm-cut,.fm-shift,.fm-edit){border:0;background:transparent;color:var(--accent);line-height:1.3}
+#cityDesk .lp .fm :is(.fm-grip,.fm-name,.fm-cut,.fm-shift,.fm-edit):hover{background:var(--paper)}
+#cityDesk .lp .fm button.fm-grip{font-size:24px;line-height:1;padding:0;cursor:grab;color:var(--muted);touch-action:none}
+#cityDesk .lp .fm button.fm-name{flex:1;display:flex;text-align:left;align-items:center;gap:10px;min-width:0;padding:5px 8px 5px 0}
+.fm-name strong{font-size:18px}
+.fm-label,.fm-qty{white-space:nowrap;overflow:hidden;text-overflow:ellipsis;display:block}
+.fm-label{color:var(--ink);font-size:15px;font-weight:650}
+.fm-qtyrow{padding:3px 6px 3px 12px;gap:6px}
+.fm-qty{font-size:14px;letter-spacing:-.02em}
+#cityDesk .lp .fm .fm-port{background:var(--accent);color:var(--base);font-size:20px;line-height:1;padding:4px;border:0}
+#cityDesk .lp .fm .fm-out .fm-port{cursor:crosshair;touch-action:none}
+.fm-in .fm-qtyrow{flex-direction:row-reverse;padding-inline:6px 12px}
+.fm-routes{gap:8px;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));align-items:stretch}
+.fm-edge{background:var(--base);border:1px dashed var(--border);border-radius:9px}
+.fm-edge.fm-live{border-style:solid;border-inline-start:4px solid var(--accent)}
+.fm-edge.fm-proposed{border-color:var(--accent)}
+.fm-edge.fm-bad{background:var(--alert)}
+#cityDesk .lp .fm-edge .fm-edit{flex:1;text-align:left;overflow-wrap:anywhere}
+#cityDesk .lp .fm-edge .fm-cut{font-size:22px;padding:0}
+#cityDesk .lp .fm-edge .fm-shift{white-space:nowrap;padding-inline:6px}
+#cityDesk .lp-draft-state{color:var(--muted);font-size:14px;line-height:1.4}
+.lp-draft-state:empty{display:none}
+.lp-left>.lp-head{border-top:1px solid var(--border);padding-top:17px;margin-top:8px}
+#cityDesk .lp-left>.lp-head h2{margin:0}
+#cityDesk .lp .lp-left .lp-head button{padding-inline:10px}
+#cityDesk .lp-layout>.lp-left:first-child{padding-bottom:0}
+#cityDesk .lp-layout>.lp-fields{padding-top:0}
+@media(min-width:1121px){
+ .lp-side{grid-column:2;grid-row:1/3;align-self:start;gap:12px}
+ .lp-fields{grid-column:1}
+ .lp-layout{overflow:visible}
+ .lp-left{border-top-left-radius:14px}
+ .lp-fields{border-radius:0 0 0 14px}
+}
+@media(min-width:1121px) and (min-height:880px){.lp-side{position:sticky;top:8px}}
+@media(max-width:1120px){.lp-side .lp-draft-state{grid-column:1/-1}}
+@container (max-width:620px){
+ .fm-tools{gap:5px}
+ #cityDesk .lp .fm .fm-tools button{padding-inline:7px}
+ .fm-scene{height:388px}
+ .fm-card{width:calc(44% - 7px);height:145px}
+ .fm-qtyrow,.fm-in .fm-qtyrow{flex-direction:column;padding:5px 4px;gap:4px;justify-content:center}
+ .fm-qty{font-size:13px;max-width:100%}
+ #cityDesk .lp .fm .fm-port{width:100%}
+ .fm-routes{grid-template-columns:1fr}
+}
+@container (max-width:385px){
+ .fm-card{width:calc(50% - 19px)}
+ #cityDesk .lp .fm button.fm-name{gap:1px;flex-direction:column;align-items:start;padding:2px}
+ .fm-label{font-size:12px;max-width:100%}
+ .fm-name strong{font-size:15px}
+ .fm-qty{font-size:12px}
+ .fm-qtyrow,.fm-in .fm-qtyrow{gap:2px}
+}

@@ -345,11 +345,11 @@
     }
   ],
   "development": {
-    "track": "P1.2",
+    "track": "P1.3",
     "status": "LOCAL_DEVELOPMENT",
     "dependsOn": [
       "OE-470"
     ],
-    "scope": "Review and trace one split across R, S and the other route. See P1_2.md. No installation slot."
+    "scope": "Shared city draft, bounded map placement, route editing and explicit approval. Keep P1.2 and the FIX1 startup record. See P1_3.md. No installation slot."
   }
 }

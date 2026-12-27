@@ -72,7 +72,7 @@ if(updates)updates.onmessage=({data})=>{
   if(linked?.id===data.id&&linked.revision<data.revision){retireLinked();}
   if(current()?.doc.id!==data.id||current().doc.revision>=data.revision)return;
   if(page==='capacity'||page==='dispatch'||page==='links'){
-    network.leave();assistant.leave();page='home';recent=[];state=null;draw();
+    network.leave();assistant.leave();if(page==='links')links.leave();page='home';recent=[];state=null;draw();
     home().then(()=>message(tr('Project changed. Reopen the current revision.',
       'Proje değişti. Güncel sürümü yeniden aç.','Projekt geändert. Aktuelle Revision öffnen.'),true)).catch(problem);
     return;
@@ -146,6 +146,7 @@ async function execute(fn){
 }
 async function read(v){return apiDesk({op:'read',id:v.id,revision:v.revision});}
 async function home(){
+  if(page==='links')links.leave();
   if(page==='dispatch')network.leave();
   if(page==='capacity')assistant.leave();
   recent=(await apiDesk({op:'list'})).recent;page='home';preview=null;draw();
@@ -639,6 +640,12 @@ function project(){
   if(v.plant)tools.prepend(btn('dispatch',tr('Run connected facilities','Bağlı tesisleri çalıştır','Verbund berechnen'),network.start,''));
   if(v.routing)tools.prepend(btn('capacity-assistant',tr('Review annual capacity','Yıllık kapasiteyi incele','Jahreskapazität prüfen'),assistant.start,''));
   tools.prepend(btn('links',tr('Connect facilities','Tesisleri bağla','Anlagen verbinden'),links.start,''));
+  const waiting=links.pending();
+  if(waiting){
+    const resume=btn('resume-links',tr('Resume draft','Taslağa dön','Entwurf fortsetzen'),links.start,'');
+    const strip=ui('section','desk-draft-strip',ui('strong','',waiting),resume);
+    strip.id='city-link-draft';root.append(strip);
+  }
   if(v.links){
     const result=v.linkReport;
     const summary=p(result.reason?tr('Connections need review.','Bağlantıları yeniden incele.','Verbindungen erneut prüfen.'):
@@ -1030,6 +1037,8 @@ function impactView(){
 }
 
 function draw(scroll=true){
+  if(page!=='links'&&root.dataset.page==='links')links.leave();
+  if(page!=='links')delete root.dataset.linkBuffer;
   if(page!=='impact'&&page!=='split'&&page!=='investment'&&rendering)releaseImpact();
   root.replaceChildren();
   if(page!=='home'&&page!=='preview'&&page!=='impact'&&page!=='split'&&page!=='investment')root.append(btn('home',tr('All projects','Tüm projeler','Alle Projekte'),home));

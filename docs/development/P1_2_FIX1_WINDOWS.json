@@ -1,0 +1,34 @@
+{
+  "schema": "openenviro-local-preview-observation/1",
+  "recordedOn": "2026-12-26",
+  "release": "P1.2 AUTO FIX1",
+  "scope": "LOCAL_PREVIEW_STARTUP_ONLY",
+  "evidenceSource": "MAINTAINER_SUPPLIED_WINDOWS_CONSOLE",
+  "result": "PASS_REPORTED",
+  "reported": {
+    "commitPrefix": "b4ae5b5949b8",
+    "sourceFilesVerified": 1482,
+    "retainedModulesVerified": "PR43S",
+    "example": {
+      "origin": "SYNTHETIC",
+      "language": "tr",
+      "year": 2031,
+      "tonnesPerDay": 100,
+      "tonnesPerYear": 36500,
+      "receivers": 2
+    },
+    "scope": {"packages": 7, "goals": 98, "pendingExternal": 22},
+    "browserSignals": ["KAPSAM_READY", "STUDIO_READY", "AUTO_FIX1_READY"]
+  },
+  "matchedDevelopmentPackage": {
+    "name": "OpenEnviro_P1_2_FIX1.zip",
+    "archiveSha256": "940faf739452a0ead27a62a9c308009a3f8446b365ce53bc1871b32282293416",
+    "commit": "b4ae5b5949b89a6ab585d952306c6fa12a515b88ebe218ae7086b41398b926f6",
+    "tree": "9bcdaac41d392f4be55dc289aa7f9e60a7106355bf2a380e9649179a92a89d93",
+    "archiveDigestMeasuredOnWindows": false
+  },
+  "outsideScope": [
+    "WINDOWS_DRAG_OR_APPROVAL", "WINDOWS_REPLAY", "P1_3_EXECUTION",
+    "NATIVE_DEPLOYMENT", "EXTERNAL_PILOT", "SCIENTIFIC_ACCEPTANCE"
+  ]
+}
