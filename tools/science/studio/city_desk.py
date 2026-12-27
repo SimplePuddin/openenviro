@@ -88,6 +88,8 @@ class CityDesk:
             need(item['capacity'][1] == reviewed, 'preview')
         v, base = item['view'], item['base']
         key = v['doc']['id']
+        if 'year_source' in item:
+            self.current(*item['year_source'])
         if base:
             book = self.current(*base)
             need(key==base[0] and v['doc']['revision']==base[1]+1, 'revision')
@@ -106,6 +108,9 @@ class CityDesk:
 
     def request(self, q, workspace):
         op = q.get('op')
+        if op in ('academy','academy-file'):
+            from academy import request
+            return request(q)
         if op == 'workshop':
             from workshop import download
             return download(q)
@@ -245,15 +250,49 @@ class CityDesk:
         book = self.current(key,rev)
         v = book['current']
         common = 'op id revision'
+        if op in ('p4-start','p4-run','p4-export','p4-import'):
+            from p4_study import request as review_p4
+            return review_p4(self,book,q)
+        if op in ('p2-start','p2-defaults','p2-study','p2-restore'):
+            from p2_study import study
+            return study(book,q)
         if op in ('capacity-preview','capacity-apply'):
             from capacity_proposal import preview, apply_review
             return (preview if op=='capacity-preview' else apply_review)(self, book, q)
+        if op == 'year-preview':
+            fields(q, common+' year')
+            year = q['year']
+            need(type(year) is int and year != v['linkContext']['year'] and
+                 any(r[0] == year for r in v['series']), 'year')
+            need(v.get('links', {}).get('schema') in ('oe-facility-map/1', 'oe-facility-map/2')
+                 and not v['linkReport']['reason'], 'conflict')
+            # The original allocation is not an approval for another year.
+            inputs = snapshot(v)
+            del inputs['links']
+            year_view = adapter(op='edit', **inputs, fields=dict(v['fields'], designYear=str(year)),
+                                note=f"Scenario {year} / {key} r{rev}")
+            fork = adapter(op='fork', id=new_id(), **snapshot(year_view))
+            need(fork['linkContext']['year'] == year and 'links' not in fork, 'year')
+            result = self.stage(fork, parent=brief(v))
+            self.pending[result['ticket']]['year_source'] = (key, rev)
+            return result
+        if op in ('p2-review', 'p2-copy'):
+            from p2_intake import replay
+            fields(q, common + (' sha256' if op == 'p2-copy' else ''))
+            raw = pack(book)
+            result = replay(raw)
+            need(result['city'] == key and result['revision'] == rev, 'conflict')
+            if op == 'p2-review':
+                return result
+            need(result['fileSha256'] == q['sha256'], 'conflict')
+            return dict(data=base64.b64encode(raw).decode('ascii'), sha256=result['fileSha256'])
         if op=='link-preview':
             fields(q,common+' plan')
             need(type(q['plan']) is dict and q['plan']!=v.get('links'), 'unchanged')
             updated = dict(snapshot(v), links=q['plan'])
             view=adapter(op='link-plan', **updated)
             need(view['linkReport']['revision']==rev+1,'revision')
+            pack(dict(current=view, past=(book['past']+[snapshot(v)])[-HISTORY:], future=[]))
             return self.stage(view,(key,rev))
         if op=='connect-plant':
             fields(q,common)

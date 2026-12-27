@@ -54,18 +54,23 @@ class LandfillGasWasteYear:
     annual_landfill: float
 
 
-def landgem_first_year_factor(decay_rate: float) -> float:
+def landgem_first_year_factor(decay_rate: float, *, legacy_R10: bool = False) -> float:
+    """First contributing year at ages 0.0–0.9, or 0.1–1.0 for archived runs."""
+    if type(legacy_R10) is not bool:
+        raise ValidationError('Expected boolean legacy_R10')
+    start = int(legacy_R10)
     k=nn(decay_rate,'Decay rate'); average=0.
-    for j in range(1,11): average+=exp(-k*(j/10))/10
+    for j in range(start, start+10): average+=exp(-k*(j/10))/10
     return nn(k*average,'First-year factor')
 
 
-def project_landfill_gas(waste: Sequence[LandfillGasWasteYear], decay_rate: float, methane_potential: float, methane_fraction: float=.5, end_year: int|None=None) -> dict:
+def project_landfill_gas(waste: Sequence[LandfillGasWasteYear], decay_rate: float, methane_potential: float, methane_fraction: float=.5, end_year: int|None=None, *, legacy_R10: bool = False) -> dict:
+    """Generated methane. New runs use FOD-L10/1. Replay FOD-R10/1 explicitly."""
     years=_years(waste); k=nn(decay_rate,'Decay rate'); l0=nn(methane_potential,'Methane potential'); f=fraction(methane_fraction,'Methane fraction')
     if f==0: raise ValidationError('Methane fraction must be positive')
     masses=[nn(_get(r,'annual_landfill'),'Annual mass') for r in waste]; total=nn(sum(masses),'Total accepted mass'); end=year(years[-1]+50 if end_year is None else end_year)
     if end<years[-1]: raise ValidationError('Projection end cannot precede closure')
-    ultimate=nn(total*l0,'Ultimate potential'); first=landgem_first_year_factor(k); decay=exp(-k); q=cumulative=0.; rows=[]
+    ultimate=nn(total*l0,'Ultimate potential'); first=landgem_first_year_factor(k, legacy_R10=legacy_R10); decay=exp(-k); q=cumulative=0.; rows=[]
     for i,y in enumerate(range(years[0],end+1)):
         accepted=masses[i] if i<len(masses) else 0.; previous=masses[i-1] if 0<i<=len(masses) else 0.
         q=nn(q*decay+previous*l0*first,'Annual methane'); gas=nn(q/f,'Total gas'); co=gas-q; cumulative=nn(cumulative+q,'Cumulative methane')

@@ -386,3 +386,70 @@
 #cityDesk #fr-note,#cityDesk #fr-summary{overflow-wrap:anywhere}
 #cityDesk #fr-file{max-width:100%;width:100%;min-height:44px}
 #cityDesk #fr-summary .desk-kpi{flex-wrap:wrap}
+
+#cityDesk .desk-draft-strip{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:10px;margin:14px 0;padding:12px 16px;background:var(--surface);border:1px solid var(--line);border-inline-start:4px solid var(--accent);border-radius:9px}
+#cityDesk .desk-draft-strip strong{font-size:15px}
+
+#cityDesk .desk-status[role=status]{background:var(--soft);color:var(--ink);border-inline-start:3px solid var(--accent)}
+
+/* One revision and its available study actions. */
+#cityDesk .eng-work{border:1px solid var(--line);background:var(--surface);border-radius:16px;padding:18px;display:grid;gap:14px;margin:16px 0 20px}
+#cityDesk .eng-title{display:flex;flex-wrap:wrap;justify-content:space-between;gap:8px;align-items:center}
+#cityDesk .eng-title h2{margin:0}
+#cityDesk .eng-title strong{color:var(--accent);font-size:14px}
+#cityDesk .eng-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(155px,100%),1fr));gap:8px}
+#cityDesk .eng-grid button{min-width:0;display:grid;gap:8px;align-content:start;padding:14px;text-align:left;background:var(--soft);border:1px solid var(--line);border-radius:10px;color:var(--ink)}
+#cityDesk .eng-grid button span{color:var(--accent);font-size:13px}
+#cityDesk .eng-grid button strong{font-size:17px;line-height:1.25;font-variant-numeric:tabular-nums}
+#cityDesk .eng-grid button:hover{border-color:var(--accent)}
+#cityDesk .eng-grid button[data-status=ready]{background:#133e40;color:#fff}
+#cityDesk .eng-grid button[data-status=ready] :is(span,small){color:#b4efdc}
+#cityDesk .eng-grid button[data-status=blocked]{border-color:var(--warn);color:var(--warn)}
+@media(max-width:580px){
+ #cityDesk .eng-grid{grid-template-columns:repeat(2,minmax(0,1fr))}
+ #cityDesk .eng-work{padding:10px}
+ #cityDesk .eng-grid button{padding:9px}
+ #cityDesk .eng-grid button strong{font-size:14px}
+}
+/* One temporary calendar choice, independent of the project design year. */
+#cityDesk .eng-work *{min-width:0;overflow-wrap:anywhere}
+#cityDesk :is(.eng-calendar,.eng-calendar label,.eng-alerts,.eng-tools,.eng-totals){display:flex;gap:8px;align-items:center;flex-wrap:wrap}
+#cityDesk .eng-calendar label{font-size:14px;font-weight:650}
+#cityDesk .eng-calendar select{margin:0;width:auto;min-height:38px;font-variant-numeric:tabular-nums}
+#cityDesk .eng-work :is(.eng-alerts,.eng-calendar,.eng-tools,.eng-capacity) button{margin:0;padding:8px 12px;min-height:38px;font-size:14px;text-align:start;width:auto;line-height:1.35}
+#cityDesk .eng-grid [data-status=check]{box-shadow:inset 0 -3px #b87a20}
+#cityDesk .eng-alerts button{background:var(--warnbg);border:1px solid var(--line);color:var(--warn)}
+#cityDesk .eng-check{display:grid;gap:10px;border-top:1px solid var(--line);padding-top:14px}
+#cityDesk .eng-totals{font-size:14px;gap:8px 20px;font-variant-numeric:tabular-nums}
+#cityDesk .eng-totals strong{color:var(--accent);font-size:16px}
+#cityDesk .eng-capacity{margin:0;box-shadow:none;border:0;background:transparent;padding:0}
+#cityDesk .eng-capacity summary{cursor:pointer;font-weight:650;color:var(--accent);font-size:15px;padding:8px 0}
+#cityDesk .eng-capacity button{width:100%;display:grid;grid-template-columns:2fr 2fr 1fr 1fr;gap:12px;margin:3px 0;align-items:center;font-variant-numeric:tabular-nums}
+#cityDesk .eng-capacity button:hover,#cityDesk .eng-work button:focus-visible{border-color:var(--accent);background:var(--soft);color:var(--ink)}
+#cityDesk .eng-work button[data-status=ready]:focus-visible :is(span,small){color:var(--accent)}
+#cityDesk .eng-details:empty,#cityDesk .eng-tools:empty{display:none}
+@media(max-width:720px){
+ #cityDesk .eng-capacity button{grid-template-columns:1fr 1fr;gap:6px}
+ #cityDesk .eng-work{gap:10px}
+ #cityDesk .eng-alerts button{flex:auto}
+}
+#cityDesk :is(.eng-steps,.eng-intake):empty{display:none}
+#cityDesk .eng-modes{display:flex;border-radius:12px;background:var(--soft);padding:4px;flex-wrap:wrap;gap:3px}
+#cityDesk :is(.eng-next,.eng-modes,.eng-guide,.eng-sources) button{margin:0;padding:9px 13px;min-height:40px;font-size:14px;width:auto;line-height:1.35}
+#cityDesk .eng-modes button{background:transparent;color:var(--ink);border:0;border-radius:9px}
+#cityDesk .eng-modes button[aria-pressed=true],#cityDesk .eng-sources button[aria-pressed=true]{background:#175950;color:white}
+#cityDesk .eng-next{display:grid;gap:12px;grid-template-columns:auto 1fr;align-items:center;border-top:1px solid var(--line);padding-top:13px}
+#cityDesk .eng-intake{grid-column:1/-1;display:grid;gap:8px;padding:18px;background:var(--soft);border-radius:12px;font-variant-numeric:tabular-nums}
+#cityDesk .eng-intake button{justify-self:start}
+#cityDesk .eng-guide{display:grid;gap:10px;grid-template-columns:repeat(3,1fr)}
+#cityDesk .eng-guide button{display:grid;gap:6px;text-align:start}
+#cityDesk .eng-sources{padding:10px 12px;border-radius:8px;background:var(--soft);margin:6px 0;box-shadow:none}
+#cityDesk .eng-sources summary{cursor:pointer;color:var(--accent);font-weight:600}
+#cityDesk .eng-sources button{display:grid;width:100%;grid-template-columns:1fr 3fr 3fr 2fr;gap:8px;text-align:start;margin:6px 0}
+#cityDesk .eng-work [disabled]{cursor:not-allowed}
+#cityDesk .eng-work :focus-visible{outline:3px solid var(--accent);outline-offset:3px}
+@media(max-width:680px){
+ #cityDesk .eng-guide,#cityDesk .eng-next{grid-template-columns:minmax(0,1fr)}
+ #cityDesk .eng-sources button{grid-template-columns:1fr 1fr}
+ #cityDesk .eng-modes button{padding:8px}
+}

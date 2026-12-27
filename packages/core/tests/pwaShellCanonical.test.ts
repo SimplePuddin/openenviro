@@ -9,7 +9,7 @@ const fixture = async (crlf=false) => {
   const root=await mkdtemp(join(tmpdir(),'oe-eol-'))
   for (const d of ['assets','icons','templates']) await mkdir(join(root,d))
   const text = (s:string) => crlf?s.replace(/\n/g,'\r\n'):s
-  for (const [p,s] of Object.entries({'index.html':text('<html>\n<body>Su · Wasser</body>\n</html>\n'),'manifest.webmanifest':text('{\n"name":"OpenEnviro"\n}\n'),'license.txt':text('Interim rights\nPrior MIT preserved\n'),'icons.svg':text('<svg>\n<symbol id="water"/>\n</svg>\n'),'assets/main.js':'app','icons/icon-192.png':'x','icons/icon-512.png':'y','favicon.svg':text('<svg>\n<!-- Ö -->\n</svg>\n'),'templates/population.csv':text('year,population\n2020,1000\n'),'templates/population.xlsx':'PK\r\n\u0000','assets/unrelated.txt':'unchanged\r\n'})) await writeFile(join(root,p),s)
+  for (const [p,s] of Object.entries({'index.html':text('<html>\n<body>Su · Wasser</body>\n</html>\n'),'manifest.webmanifest':text('{\n"name":"OpenEnviro"\n}\n'),'license.txt':text('MIT License\nPermission\n'),'icons.svg':text('<svg>\n<symbol id="water"/>\n</svg>\n'),'assets/main.js':'app','icons/icon-192.png':'x','icons/icon-512.png':'y','favicon.svg':text('<svg>\n<!-- Ö -->\n</svg>\n'),'templates/population.csv':text('year,population\n2020,1000\n'),'templates/population.xlsx':'PK\r\n\u0000','assets/unrelated.txt':'unchanged\r\n'})) await writeFile(join(root,p),s)
   return root
 }
 const template='const SHELL = /*__OE_SHELL__*/null;\n// test\n'

@@ -19,11 +19,12 @@ import remote_gate
 
 # Exact HTML accepted on Windows and Ubuntu in SDK Readiness #97. A future
 # studio change must update this identity through real studio acceptance.
-STUDIO_SHA = '8236d33570ba76c4660e1f263d26bfaa2cd5ae54d343c979f14187eb3ce79ea5'
-STUDIO_BYTES = 251229
-# OE-110 FIX2 native laboratory bytes; candidate SDK and hosted gates remain mandatory.
-MATERIAL_SHA = '3c6d89cff5f954527c1a7d5d7f40fbb6ca6368dfcce7b9d98e4be88d5655c038'
-MATERIAL_BYTES = 599001
+# MIT license refresh. Replacing only the embedded notice reproduces the earlier SHA.
+STUDIO_SHA = '4f34511ab6b8e603458da4b05e3245afb0ef2e26b514c05364c0f0b0fb76331f'
+STUDIO_BYTES = 248744
+# MIT license refresh. Substitution of the prior notice reproduces the OE-110 FIX2 hash.
+MATERIAL_SHA = '6c787bebf5affd47b979311eedbfefbe69ce6fe55d23209a7e16ad51790fd944'
+MATERIAL_BYTES = 596516
 # Exact offline workspace accepted on both OS jobs in PR38EF.
 RESIDUE_SHA = '4a1a7acca17f5c2991d112bb4549c2fd20d55933c6e940c5ac9829be62b50134'
 RESIDUE_BYTES = 40351

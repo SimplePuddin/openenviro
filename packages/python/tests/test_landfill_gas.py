@@ -108,11 +108,11 @@ class GasTests(unittest.TestCase):
             with self.assertRaises(ValidationError): calculate_buswell([bad])
     def test_buswell_ash_uncertainty(self):
         self.assertGreater(calculate_buswell(sakarya_landfill_materials(1,.5))['methane_potential'],calculate_buswell(sakarya_landfill_materials(1,0))['methane_potential'])
-    def test_first_year_factor(self): self.assertAlmostEqual(landgem_first_year_factor(.05),.05*sum(math.exp(-.05*j/10) for j in range(1,11))/10)
+    def test_first_year_factor(self): self.assertAlmostEqual(landgem_first_year_factor(.05, legacy_R10=True),.05*sum(math.exp(-.05*j/10) for j in range(1,11))/10)
     def test_acceptance_next_year(self):
         r=project_landfill_gas([LandfillGasWasteYear(2031,100)],.05,100,end_year=2033); self.assertEqual(r['rows'][0]['methane_volume'],0); self.assertAlmostEqual(r['rows'][1]['methane_volume'],10000*landgem_first_year_factor(.05)); self.assertAlmostEqual(r['rows'][2]['methane_volume'],r['rows'][1]['methane_volume']*math.exp(-.05))
     def test_reference_peak(self):
-        r=project_landfill_gas(REF,.05,100,end_year=2110); self.assertEqual(r['peak']['year'],2061); self.assertAlmostEqual(r['peak']['total_gas_volume'],36607857.7044618,places=5); self.assertAlmostEqual(r['total_accepted_mass'],S.total_landfill_mass,places=6)
+        r=project_landfill_gas(REF,.05,100,end_year=2110, legacy_R10=True); self.assertEqual(r['peak']['year'],2061); self.assertAlmostEqual(r['peak']['total_gas_volume'],36607857.7044618,places=5); self.assertAlmostEqual(r['total_accepted_mass'],S.total_landfill_mass,places=6)
     def test_fod_zero_decay_and_potential(self):
         for k,l0 in ((0,100),(.05,0)):
             r=project_landfill_gas(W,k,l0); self.assertIsNone(r['peak']); self.assertEqual(r['cumulative_methane_volume'],0)

@@ -15,6 +15,18 @@ Count PR43H as the first installation. The maintainer has set a ceiling of twelv
 | 9 · PR43P FIX1 | 08 | [Check regional profiles, units, permissions and geography](PR43P_REGIONAL.md). Connect routes, siting exclusions and fleet costs. Exercise offline and missing data. Accepted on GitHub. | F02, F09 |
 | 10 · PR43Q | 09 | [Connect geometric quantities and decisions to one traceable, accessible report](PR43Q_REPORT.md). Check dimensions, source dates, language, print and export replay. Accepted on GitHub. | E05, F05, F11 |
 | 11 · PR43R accepted | 07, 10, 11 | [Exercise lessons, accessible end-to-end tasks, assistant boundaries and independent benchmarks](PR43R_WORKSHOP.md). Record real participant or reviewer evidence only when supplied. | F04, F06, F10, F11, F12 |
-| 12 · PR43S candidate | 01–12 | Rehearse a full municipal decision, migration, recovery and reproducible distribution. Publish a scope matrix with remaining limitations and decisions. | B00, F01, R00 |
+| 12 · PR43S accepted | 01–12 | Rehearse a full municipal decision, migration, recovery and reproducible distribution. Publish a scope matrix with remaining limitations and decisions. | B00, F01, R00 |
 
-PR43R was recovered on the original commit. [PR43S](PR43S_LINKS.md) must pass P1.0, P1.1 and all five mandatory exit checks. The seven work packages in the [scope matrix](V31_SCOPE.md) do not add installations. Preserve the existing checks on every delivery. Promote a candidate only after the exact branch and main checks, hosted bytes, native receipt, local synchronization and private backup succeed. The budget alone confers no external scientific acceptance, pilot results, trademark, licensing or publishing authority. Keep the relevant external gate pending if the corresponding reviewer evidence or owner authorization is missing. Avoid splitting any row into extra installation targets.
+## Acceptance of the final planned slot
+
+[PR43S](PR43S_LINKS.md) completed the Windows recovery on the same candidate. Its [native receipt](https://github.com/SimplePuddin/openenviro/blob/4e01b9eda1c486a812a4b1245fc9a06b09df222c1355f241fd23b195405b553d/receipts/297e54dafd88d858662a94f4f0528375e0f8d9c13d69b04db519915be908dae6.json) and the maintainer's separate final Windows log establish acceptance for the bounded P1.0 and P1.1 decision.
+
+| Required check | Observed result | Boundary |
+| --- | --- | --- |
+| Municipal decision | In a synthetic city with 36,500 wet t/year, route 300 and 250 to a 500 limit. Reject 50 over capacity. Confirm 300 and 200, keep 50 on the other route, compare EUR 33,000 with EUR 22,000 and reopen the report inputs. | This 550 t/year screen is a subset of the city. |
+| Migration | Nine V1–V9 project examples and OE-CITY/1–6 histories passed. | City inputs migrate. Retain specialist originals. |
+| Recovery | A fresh desk rebuilt the downloaded decision, rejected 13 bad imports atomically and replayed undo. The Windows kit recovered on the retained candidate. | Specific interruption paths only. |
+| Distribution | Candidate and main handoffs match. 79 core files including the manifest and 8 optional files matched the hosted bytes. | No dependency redistribution or license change. |
+| Scope | [V3.1](V31_SCOPE.md) retains 98 unique goals, 7 work packages, 12 capability groups and 140 historical IDs. | External decisions remain separate. |
+
+Preserve every prior gate. The current budget is exhausted. Continue [P1 development](P1_4.md) separately. [P1.3 on Windows](P1_3_WINDOWS.json) covers a synthetic draft. [FIX1 on Windows](P1_2_FIX1_WINDOWS.json) records a local preview only. A new installation needs a new decision. No stable release, participant results, external scientific acceptance, trademark, licensing or publishing authority follows from this acceptance.

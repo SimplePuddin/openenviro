@@ -32,9 +32,9 @@ def assess(case, ts, py):
 
 def run_report(root, compiled=None, wheel_site=None):
     ts_dir = compiled or root/'packages/core/src'; ext = '.js' if compiled else '.ts'
-    paths = [(ts_dir/(name+ext)).resolve().as_uri() for name in ('landfillGas','fleetEconomics','climateImpact')]
+    paths = [(ts_dir/(name+ext)).resolve().as_uri() for name in ('landfillGasV2','fleetEconomics','climateImpact')]
     script = '''const [g,f,c]=await Promise.all(URLS.map(p=>import(p)));const cases=CASES;
-const results=cases.map(x=>{const waste=Array.from({length:x.end-x.start+1},(_,i)=>({year:x.start+i,annualLandfill:x.start+i<=2000?100000:200000}));return g.projectLandfillGas({waste,decayRate:.05,methanePotential:170,endYear:2021}).rows.at(-1).methaneVolume});
+const results=cases.map(x=>{const waste=Array.from({length:x.end-x.start+1},(_,i)=>({year:x.start+i,annualLandfill:x.start+i<=2000?100000:200000}));return g.projectLandfillGas({legacy_R10:true,waste,decayRate:.05,methanePotential:170,endYear:2021}).rows.at(-1).methaneVolume});
 console.log(JSON.stringify({results,diesel:f.DIESEL_CO2_KG_PER_LITRE*3.785411784,gwp:c.BIOGENIC_METHANE_GWP.ar6Corrected2025}));'''.replace('URLS',json.dumps(paths)).replace('CASES',json.dumps(CASES))
     node = ['node']
     if not compiled and int(subprocess.check_output(['node','-p','process.versions.node.split(".")[0]'],text=True).strip())<24:
@@ -44,7 +44,7 @@ console.log(JSON.stringify({results,diesel:f.DIESEL_CO2_KG_PER_LITRE*3.785411784
 from openenviro.landfill_gas import project_landfill_gas, LandfillGasWasteYear
 from openenviro.climate import BIOGENIC_METHANE_GWP
 cases=CASES
-out=[project_landfill_gas([LandfillGasWasteYear(y,100000 if y<=2000 else 200000) for y in range(c['start'],c['end']+1)],.05,170,end_year=2021)['rows'][-1]['methane_volume'] for c in cases]
+out=[project_landfill_gas([LandfillGasWasteYear(y,100000 if y<=2000 else 200000) for y in range(c['start'],c['end']+1)],.05,170,end_year=2021, legacy_R10=True)['rows'][-1]['methane_volume'] for c in cases]
 print(json.dumps({'results':out,'gwp':BIOGENIC_METHANE_GWP['ar6_corrected_2025']}))'''.replace('CASES',repr(CASES))
     env=os.environ.copy();env['PYTHONPATH']=str((wheel_site or root/'packages/python/src').resolve());env['PYTHONDONTWRITEBYTECODE']='1'
     py=json.loads(subprocess.check_output([sys.executable,'-B','-c',py_script],cwd=root,env=env,text=True,encoding='utf-8',timeout=60))

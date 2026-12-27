@@ -7,7 +7,7 @@ class GateTests(unittest.TestCase):
     def setUp(self):
         self.tmp=tempfile.TemporaryDirectory(); self.root=Path(self.tmp.name); self.dist=self.root/'dist'; self.dist.mkdir()
         self.template=self.root/'worker.txt'; self.template.write_bytes(b'const SHELL = /*__OE_SHELL__*/null;\r\n')
-        self.files={'index.html':b'<link rel="manifest" href="/openenviro/manifest.webmanifest"><script src="/openenviro/assets/app.js"></script>', 'manifest.webmanifest':b'{}','icons/icon-192.png':b'icon1','icons/icon-512.png':b'icon2','templates/population.csv':b'year,population','templates/population.xlsx':b'xlsx','license.txt':b'Interim rights notice','assets/app.js':b'export {}'}
+        self.files={'index.html':b'<link rel="manifest" href="/openenviro/manifest.webmanifest"><script src="/openenviro/assets/app.js"></script>', 'manifest.webmanifest':b'{}','icons/icon-192.png':b'icon1','icons/icon-512.png':b'icon2','templates/population.csv':b'year,population','templates/population.xlsx':b'xlsx','license.txt':b'MIT License','assets/app.js':b'export {}'}
         self.make_shell()
     def tearDown(self): self.tmp.cleanup()
     def make_shell(self):
@@ -69,7 +69,7 @@ class GateTests(unittest.TestCase):
     def test_duplicate_tap_summary(self):
         with self.assertRaises(ValueError): node_count(self.tap()*2)
     def archive(self, *, extra=None, meta=None, license=b'MIT'):
-        d={'name':'@simplepuddin/openenviro-core','version':'0.1.0-alpha.1','type':'module','private':True,'license':'SEE LICENSE IN LICENSE','exports':{'.':{'types':'./dist/index.d.ts','import':'./dist/index.js'}}}
+        d={'name':'@simplepuddin/openenviro-core','version':'0.1.0-alpha.1','type':'module','private':True,'license':'MIT','exports':{'.':{'types':'./dist/index.d.ts','import':'./dist/index.js'}}}
         d.update(meta or {})
         files={'package/package.json':json.dumps(d).encode(),'package/LICENSE':license,'package/README.md':b'# Test','package/API.json':b'[]','package/dist/index.d.ts':b'export {}','package/dist/index.js':b'export {}'}
         files.update(extra or {}); path=self.root/'test.tgz'
@@ -86,7 +86,7 @@ class GateTests(unittest.TestCase):
     def test_npm_missing_export(self):
         with self.assertRaisesRegex(ValueError,'Missing exported'): check_npm_archive(self.archive(meta={'exports':{'.':{'import':'./dist/missing.js'}}}),b'MIT')
     def test_npm_legacy_metadata_rejected(self):
-        with self.assertRaisesRegex(ValueError,'npm metadata'): check_npm_archive(self.archive(meta={'license':'MIT'}),b'MIT')
+        with self.assertRaisesRegex(ValueError,'npm metadata'): check_npm_archive(self.archive(meta={'license':'SEE LICENSE IN LICENSE'}),b'MIT')
     def test_npm_nonprivate_metadata_rejected(self):
         with self.assertRaisesRegex(ValueError,'npm metadata'): check_npm_archive(self.archive(meta={'private':False}),b'MIT')
     def test_npm_license(self):

@@ -1,6 +1,6 @@
 # Connect two facilities to one receiver
 
-**PR43S · OE470 · candidate for slot 12/12.** [Scope and remaining decisions](V31_SCOPE.md) · [Acceptance order](DELIVERY_12.md) · [Prior workshop](PR43R_WORKSHOP.md)
+**PR43S · OE470 · accepted in slot 12/12.** [Scope and remaining decisions](V31_SCOPE.md) · [Acceptance order](DELIVERY_12.md) · [Prior workshop](PR43R_WORKSHOP.md)
 
 ## Rehearse a decision
 
@@ -32,6 +32,14 @@ Save a pre-change recovery file before using the new layer. Returning to an olde
 The project owner, archive, daily ledger, annual demand screen and multi-process solver existed before this increment. The new task adds shared allocation, visual and keyboard interaction, decision comparison and a replayable revision. The current scope excludes a general-purpose graph editor, custom process execution, converged recirculation, a full cost model, hosted editing, live user studies and formal accessibility certification.
 
 ## Acceptance evidence
+
+### PR43S recovery and acceptance
+
+[Candidate CI/CD](https://github.com/SimplePuddin/openenviro/actions/runs/51829086492) and [candidate SDK](https://github.com/SimplePuddin/openenviro/actions/runs/51829086515) passed. The first kit then compared a methane directory path with the expected municipal file digests. That variable reuse caused the stop before promotion. Recovery checked the original files, repeated the independent rehearsal and retained the same commit. [Main deployment](https://github.com/SimplePuddin/openenviro/actions/runs/51837173446) and [main SDK](https://github.com/SimplePuddin/openenviro/actions/runs/51837173414) passed.
+
+[Commit](https://github.com/SimplePuddin/openenviro/commit/297e54dafd88d858662a94f4f0528375e0f8d9c13d69b04db519915be908dae6) `297e54dafd88d858662a94f4f0528375e0f8d9c13d69b04db519915be908dae6` has tree `e2baa6b0b56c2b10fcc7d26fbba8aaf95d2dcd7a72dfd270dbe2bca39aa11170`. [Validation](https://github.com/SimplePuddin/openenviro/blob/4e01b9eda1c486a812a4b1245fc9a06b09df222c1355f241fd23b195405b553d/receipts/297e54dafd88d858662a94f4f0528375e0f8d9c13d69b04db519915be908dae6.json) at `4e01b9eda1c486a812a4b1245fc9a06b09df222c1355f241fd23b195405b553d` records DEPLOYED_VERIFIED, 4,033 TypeScript tests, 448 Python tests in each environment, 248 browser checks and the same shell. The [main handoff](https://github.com/SimplePuddin/openenviro/actions/runs/51837173446/artifacts/17868747066) matches the candidate's 1,481-file inventory and source archive. Hosted core and optional catalogs were compared separately. The final Windows log confirms local HEAD, tree and the private backup result. The public receipt does not attest to the private archive. Keep that archive and its digest outside source control.
+
+### Earlier baseline
 
 [PR43R main](https://github.com/SimplePuddin/openenviro/commit/76f4b4d3c51f77d77fd19703922d8c81fa5b450cb8616d818c06cbcad7c01ae8) has tree `bf42a0d1c145b516e2de60bddbc766fe94d45ec72d897facb3e365467abd4fc6`. Both [candidate web](https://github.com/SimplePuddin/openenviro/actions/runs/51747219385) and [candidate SDK](https://github.com/SimplePuddin/openenviro/actions/runs/51747219257) passed. [Main deployment](https://github.com/SimplePuddin/openenviro/actions/runs/51749980079) passed. The [first Windows job](https://github.com/SimplePuddin/openenviro/actions/runs/51749980098/job/159980397758) timed out waiting for city idle. The [same-commit retry](https://github.com/SimplePuddin/openenviro/actions/runs/51749980098/job/160169943053) passed. The cause remains open. [Validation](https://github.com/SimplePuddin/openenviro/blob/ad18e9fda5556f0443fa25e8ede8c37beadb94e7c4f93ed9dc52bcb658ede5d7/receipts/76f4b4d3c51f77d77fd19703922d8c81fa5b450cb8616d818c06cbcad7c01ae8.json) confirms the native result. The maintainer’s final recovery log separately reports local synchronization, post-sync checks and a verified private backup. Private paths and backup files stay outside the repository.
 

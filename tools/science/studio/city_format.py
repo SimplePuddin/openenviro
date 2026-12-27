@@ -8,9 +8,19 @@ HEADER, ROUTED, SORTED, DOWNSTREAM, COMPOST = (f'OE-CITY/{n}\n'.encode('ascii') 
 
 
 LINKED = b'OE-CITY/6\n'
+DUAL = b'OE-CITY/7\n'
 
 
 def header(states):
+    if any(type(item.get('links')) is dict and item['links'].get('schema') == 'oe-facility-map/2'
+           for item in states):
+        return b'OE-CITY/9\n'
+    if any(type(item.get('links')) is dict and item['links'].get('schema') == 'oe-facility-map/1'
+           for item in states):
+        return b'OE-CITY/8\n'
+    if any(type(item.get('links')) is dict and item['links'].get('schema') == 'oe-shared-receiver/2'
+           for item in states):
+        return DUAL
     if any('links' in item for item in states):
         return LINKED
     # Undo and redo may still require a layer removed from the current revision.

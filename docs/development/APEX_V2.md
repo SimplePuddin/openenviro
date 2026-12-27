@@ -4,7 +4,7 @@ The end-to-end task is to take one municipality from population and waste projec
 
 ## How to read this register
 
-The accepted baseline is [PR43R OE460](https://github.com/SimplePuddin/openenviro/commit/76f4b4d3c51f77d77fd19703922d8c81fa5b450cb8616d818c06cbcad7c01ae8). [PR43S](PR43S_LINKS.md) is the final candidate under the [twelve-delivery budget](DELIVERY_12.md). The [V3.1 matrix](V31_SCOPE.md) maps 98 goals to seven work packages, with the original twelve capability groups and 140 historical IDs retained. Require the Academy restore, scenario library and MCP shutdown checks before acceptance. Check the [current checkpoint](checkpoint.json), [implementation queue](implementation-queue.json), exact push runs and [acceptance procedure](handoff.md) before advancing a status. The [roadmap](../../ROADMAP.md) retains prior decisions. A new candidate can change several rows. Record the evidence, remaining boundary and next observable task for each change.
+The accepted baseline is [PR43S OE470](https://github.com/SimplePuddin/openenviro/commit/297e54dafd88d858662a94f4f0528375e0f8d9c13d69b04db519915be908dae6). [Recovery](PR43S_LINKS.md) closed the [twelve-delivery budget](DELIVERY_12.md). [P1.2](P1_2.md) remains local development. The [V3.1 matrix](V31_SCOPE.md) maps 98 goals to seven work packages, with the original twelve capability groups and 140 historical IDs retained. Require the Academy restore, scenario library and MCP shutdown checks before acceptance. Check the [current checkpoint](checkpoint.json), [implementation queue](implementation-queue.json), exact push runs and [acceptance procedure](handoff.md) before advancing a status. The [roadmap](../../ROADMAP.md) retains prior decisions. A new candidate can change several rows. Record the evidence, remaining boundary and next observable task for each change.
 
 | Status | Evidence required |
 | --- | --- |
@@ -47,7 +47,7 @@ Statuses apply to the capability in each row. A passed software check establishe
 | PR43P | [Inspect regional haul and fleet requirements](PR43P_REGIONAL.md). | Check a closure reversal, separate round trips, buffers, missing inputs, annual fleet costs and controlled local replay. |
 | PR43Q | [Trace geometry and investment](PR43Q_REPORT.md). | Check a dimensional benchmark, missing heights, ledger closure, offline print and reproducible exchanges. |
 | PR43R | [Learn from a compost contract](PR43R_WORKSHOP.md). | Predict outcomes, review a fixed proposal and recover private progress. Compare all years with a rational benchmark. |
-| PR43S | [Connect shared facility outputs](PR43S_LINKS.md). | Check the municipal decision, migration, recovery, byte replay and scope matrix. |
+| PR43S accepted | [Connect shared facility outputs](PR43S_LINKS.md). | Preserve the municipal decision, migration, recovery, byte replay and scope checks. |
 
 The sequence sets priorities, without fixing release counts. Keep interface design, assistive access, reproducibility and independent checks in each increment. PR42W leaves the wider comparison, education, assistant, data and external release work below in scope.
 

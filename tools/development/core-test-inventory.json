@@ -4452,7 +4452,7 @@
     "packages/core/tests/projectStarterCompatibility.test.ts": "c84fff4bf283ea2fb70d991bb27954e2ea860f61800db764963a1db40a827bb2",
     "packages/core/tests/projectTransactions.test.ts": "80b69c08d5f66838b766f7dfc00c00ff2b5cb809aa319c7a15ce93675036e80e",
     "packages/core/tests/pwaShell.test.ts": "64312b6aa0a5d4cba52cfcd6146ff9e9a072dacfc72756f5806c3d5535227c68",
-    "packages/core/tests/pwaShellCanonical.test.ts": "b1e28d023cae6d923d8cd54efffa9205a89ac49135e879b5b14af66bff735ac1",
+    "packages/core/tests/pwaShellCanonical.test.ts": "2f2acf21e53baba12a141a05544b4728cd4f726f7b115803bad838388feb886c",
     "packages/core/tests/pwaWorker.test.ts": "407789385e01cad9330901fa99afdf796ac2560ab6e943ad607b3f4e54e41372",
     "packages/core/tests/scenarioComparison.test.ts": "0e5d441556360dda9bae848dc07bd44e696f21d9b603ee6dd4e03e87ae625bce",
     "packages/core/tests/scenarioLibrary.test.ts": "52afd59a6777c9e3f7d87b4a0d91665dd20f50db5af3f5b18fca717a4326b5c3",

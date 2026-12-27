@@ -1,0 +1,198 @@
+{
+  "name": "Kütahya-2024-Public-Baseline",
+  "year": 2024,
+  "report": "https://webdosya.csb.gov.tr/db/ced/icerikler/2024-kutahya-icdr-1-20251126094927.pdf#page=72",
+  "collection": {
+    "source_type": "official_public",
+    "reference": "Kütahya 2024 İÇDR, Çizelge 33, Kütahya Bel.",
+    "population": 256952,
+    "summer_t_day": 238.68,
+    "winter_t_day": 232.39
+  },
+  "composition": {
+    "source_type": "regional_proxy",
+    "reference": "Kütahya 2024 İÇDR, Grafik 38 (KÜKAB, 2025). Municipality-specific sampling not established.",
+    "percent": {
+      "kitchen": 54.28,
+      "plastic": 17.97,
+      "other": 8.99,
+      "bulkyCardboard": 6.55,
+      "glass": 6.49,
+      "paper": 4.22,
+      "metal": 0.86,
+      "cardboard": 0.64,
+      "ash": 0
+    }
+  },
+  "properties": {
+    "source_type": "scenario_assumption",
+    "reference": "Illustrative dry solids and fraction weights for routing tests. No local measurements. Wet LHV and moisture are paired sensitivity targets.",
+    "profiles": {
+      "dry": {
+        "moisture": 0.45,
+        "LHV": 9
+      },
+      "middle": {
+        "moisture": 0.525,
+        "LHV": 7.5
+      },
+      "wet": {
+        "moisture": 0.6,
+        "LHV": 6
+      }
+    },
+    "rows": {
+      "kitchen": {
+        "VS": 0.9,
+        "C_bio": 0.42,
+        "C_fos": 0,
+        "N": 0.025,
+        "fd": 0.75,
+        "moisture_weights": [
+          0.7,
+          0.87
+        ],
+        "heat_weight": 14
+      },
+      "plastic": {
+        "VS": 0.95,
+        "C_bio": 0,
+        "C_fos": 0.7,
+        "N": 0,
+        "fd": 0,
+        "moisture_weights": [
+          0.1,
+          0.26
+        ],
+        "heat_weight": 30
+      },
+      "other": {
+        "VS": 0.45,
+        "C_bio": 0.14,
+        "C_fos": 0.1,
+        "N": 0.01,
+        "fd": 0.2,
+        "moisture_weights": [
+          0.3,
+          0.54
+        ],
+        "heat_weight": 8
+      },
+      "bulkyCardboard": {
+        "VS": 0.91,
+        "C_bio": 0.42,
+        "C_fos": 0,
+        "N": 0.003,
+        "fd": 0.5,
+        "moisture_weights": [
+          0.17,
+          0.28
+        ],
+        "heat_weight": 15
+      },
+      "glass": {
+        "VS": 0,
+        "C_bio": 0,
+        "C_fos": 0,
+        "N": 0,
+        "fd": 0,
+        "moisture_weights": [
+          0.02,
+          0.04
+        ],
+        "heat_weight": 0
+      },
+      "paper": {
+        "VS": 0.86,
+        "C_bio": 0.39,
+        "C_fos": 0,
+        "N": 0.004,
+        "fd": 0.55,
+        "moisture_weights": [
+          0.24,
+          0.36
+        ],
+        "heat_weight": 14
+      },
+      "metal": {
+        "VS": 0,
+        "C_bio": 0,
+        "C_fos": 0,
+        "N": 0,
+        "fd": 0,
+        "moisture_weights": [
+          0.02,
+          0.04
+        ],
+        "heat_weight": 0
+      },
+      "cardboard": {
+        "VS": 0.91,
+        "C_bio": 0.42,
+        "C_fos": 0,
+        "N": 0.003,
+        "fd": 0.5,
+        "moisture_weights": [
+          0.17,
+          0.28
+        ],
+        "heat_weight": 15
+      },
+      "ash": {
+        "VS": 0,
+        "C_bio": 0,
+        "C_fos": 0,
+        "N": 0,
+        "fd": 0,
+        "moisture_weights": [
+          0,
+          0
+        ],
+        "heat_weight": 0
+      }
+    }
+  },
+  "routing": {
+    "source_type": "scenario_assumption",
+    "reference": "Hypothetical collection and separation yields at plant gates, before treatment.",
+    "scenarios": {
+      "S0": {
+        "landfill": {
+          "all": 1
+        }
+      },
+      "S1": {
+        "mrf": {
+          "plastic": 0.65,
+          "paper": 0.7,
+          "cardboard": 0.7,
+          "bulkyCardboard": 0.7,
+          "glass": 0.8,
+          "metal": 0.85
+        },
+        "compost": {
+          "kitchen": 0.65
+        },
+        "landfill": "remainder"
+      },
+      "S2": {
+        "ad": {
+          "kitchen": 0.8
+        },
+        "rdf": {
+          "plastic": 0.8,
+          "paper": 0.65,
+          "cardboard": 0.65,
+          "bulkyCardboard": 0.65,
+          "other": 0.15
+        },
+        "landfill": "remainder"
+      },
+      "S3": {
+        "wte": {
+          "all": 1
+        }
+      }
+    }
+  }
+}

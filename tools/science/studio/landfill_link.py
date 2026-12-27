@@ -11,7 +11,7 @@ import subprocess
 
 from bounds import ROOT, encode, fields, need, parse, sha
 from bridge import digest
-from methane_comparison import _worksheet, REFERENCE
+from methane_comparison import REFERENCE
 from network_dispatch import _run, _bus
 from city_desk import snapshot
 from openenviro.errors import ValidationError
@@ -269,13 +269,14 @@ def _gas(years,c,network):
     city=network['years']
     masses=[y['placed'] for y in years[:len(city)]]
     intake=[LandfillGasWasteYear(y['year'],m) for y,m in zip(city,masses,strict=True)]
-    gas=project_landfill_gas(intake,c['k'],c['l0'],end_year=years[-1]['year'])
+    gas=project_landfill_gas(intake,c['k'],c['l0'],end_year=years[-1]['year'], legacy_R10=True)
+    worksheet=project_landfill_gas(intake,c['k'],c['l0'],end_year=years[-1]['year'])
     _balance(fsum(masses),gas['total_accepted_mass'])
     legacy=c['mode']==MODES[0]
     lefts,operations,results=[],[],[]
     for i,(y,r) in enumerate(zip(years,gas['rows'],strict=True)):
         _balance(y['placed'],r['accepted_mass'])
-        left=_worksheet(masses,i,c['k'],c['l0'])
+        left=worksheet['rows'][i]['methane_volume']
         lefts.append(left)
         right=r['methane_volume']
         selected=right if legacy else left

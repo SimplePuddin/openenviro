@@ -127,3 +127,6 @@ __all__ += ['make_thermal_record', 'replay_thermal_record', 'parse_thermal_json'
 
 from .facility_network import FACILITY_NETWORK_VERSION, validate_facility_network, make_thermal_facility_network
 __all__ += ['FACILITY_NETWORK_VERSION', 'validate_facility_network', 'make_thermal_facility_network']
+
+from .waste_stream import stream_totals, split_stream
+__all__ += ['stream_totals', 'split_stream']

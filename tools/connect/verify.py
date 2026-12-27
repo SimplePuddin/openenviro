@@ -388,7 +388,7 @@ class Verifier:
         self.report["runtime"] = {"node": node_version, "python": sys.version.split()[0], "platform": sys.platform}
         package = read_json(self.root / "packages/connect/package.json")
         require(package["name"] == PACKAGE_NAME and package["version"] == PACKAGE_VERSION, "Unexpected Connect package identity")
-        require(package.get("license") == "SEE LICENSE IN LICENSE" and package.get("private") is True, "Unexpected Connect source license metadata")
+        require(package.get("license") == "MIT" and package.get("private") is True, "Unexpected Connect source license metadata")
         self.write_report()
 
     def runtime_barrier(self) -> None:
@@ -470,7 +470,7 @@ console.log(JSON.stringify({status:'PASS',checks:passed,fetchMarker:globalThis.f
         self.run("build-package", [self.node, self.root / "tools/connect/build.mjs", self.root, candidate], timeout=240)
         require(read_json(candidate / "TOOL_CATALOG.json") == source_catalog, "Built catalog differs from source catalog")
         require((candidate / "LICENSE").read_bytes() == (self.root / "LICENSE").read_bytes(), "Built Connect rights notice differs")
-        require(read_json(candidate / "package.json").get("license") == "SEE LICENSE IN LICENSE", "Built Connect license metadata differs")
+        require(read_json(candidate / "package.json").get("license") == "MIT", "Built Connect license metadata differs")
         tarballs = self.output / "tarballs"
         tarballs.mkdir()
         pack_env = dict(self.base_env)
@@ -496,7 +496,7 @@ console.log(JSON.stringify({status:'PASS',checks:passed,fetchMarker:globalThis.f
         require(installed.resolve().is_relative_to(install.resolve()), "Installed package resolves outside the clean installation")
         require(read_json(installed / "TOOL_CATALOG.json") == source_catalog, "Installed catalog differs from source catalog")
         require((installed / "LICENSE").read_bytes() == (self.root / "LICENSE").read_bytes(), "Installed Connect rights notice differs")
-        require(read_json(installed / "package.json").get("license") == "SEE LICENSE IN LICENSE", "Installed Connect license metadata differs")
+        require(read_json(installed / "package.json").get("license") == "MIT", "Installed Connect license metadata differs")
         self.report["installation"] = {"offline": True, "freshCache": True, "ignoreScripts": True, "path": installed.relative_to(self.output).as_posix(), "artifactSha256": self.report["package"]["sha256"]}
         self.write_report()
         return installed
@@ -559,7 +559,7 @@ console.log(JSON.stringify({status:'PASS',resolved,catalog:catalog()}));
         digest = sha256(raw)
         expected = {"sha256": digest, "bytes": len(raw), "deltaWet": [-65, 75, 0, -10], "deltaWater": [-19, 24, 0, -5], "application": "NOT_APPLIED"}
         browser = read_json(report_file)
-        require(browser.get("status") == "PASS" and browser.get("scope") == "MATERIAL_ROUTING_STANDALONE_FILE_OFFLINE" and browser.get("checks") == 21 and browser.get("labSha256") == "06bcbb5ee7c2a814d1151a1d13e071cc6edd8792fca38bf3266632d54afb11b1" and browser.get("decisionReplay") == expected, "Browser replay report differs from fresh downloaded record")
+        require(browser.get("status") == "PASS" and browser.get("scope") == "MATERIAL_ROUTING_STANDALONE_FILE_OFFLINE" and browser.get("checks") == 21 and browser.get("labSha256") == "6a2c3541e6c2e3db5b86f5a2d44029e6d401afd7217a364f79250374163a8f60" and browser.get("decisionReplay") == expected, "Browser replay report differs from fresh downloaded record")
         require(digest == "1704c587627dd0810251ba424199f05105a7d5134cd1f80110e6d75d2e8317d4" and raw == fixture.read_bytes(), "Synthetic browser decision differs from accepted exact fixture")
         parsed = read_json(decision)
         require(parsed["basis"]["archiveSha256"] == sha256(archive.read_bytes()) and parsed["application"] == "NOT_APPLIED" and parsed["authenticity"] == "NOT_ESTABLISHED" and [row["delta"]["wetMass"] for row in parsed["boundaries"]] == expected["deltaWet"] and [row["delta"]["waterMass"] for row in parsed["boundaries"]] == expected["deltaWater"], "Independent decision oracle mismatch")

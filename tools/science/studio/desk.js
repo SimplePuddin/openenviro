@@ -1,3 +1,9 @@
+import {acApp} from './academy_ui.mjs';
+import {atlasPanel} from './p4_ui.mjs';
+import {works} from './p2_ui.mjs';
+import {facilityBoard} from './facility_board.js';
+import {isMap} from './facility_map.mjs';
+import {calendar,allocation} from './engineering_model.mjs';
 import {linkEditor} from './link_ui.js';
 import {networkPanel} from './dispatch_ui.js';
 import {capacityAssistant} from './capacity_ui.js';
@@ -44,9 +50,14 @@ const btn=(id,text,fn,c='secondary')=>{const b=el('button',text,c);b.type='butto
 const apiDesk=q=>api('desk',q);
 let state=null,recent=[],seed=null,raw=null,note='',preview=null,page='home',mode=0,step=0,search='',goal='city',compare=null,linked=null,error='',loading=false;
 const current=()=>state?.view, key=()=>({id:current().doc.id,revision:current().doc.revision});
+const p4=atlasPanel({root,ui,title,tr,apiDesk,current,key,go:(where,scroll=true)=>{page=where;draw(scroll)},btn,message,
+  plant:async()=>{page='project';draw();await p2.enter(document.documentElement.dataset.p2Example===key().id&&key().revision===2)}});
+const p2=works({startP4:settings=>p4.enter(settings),root,ui,title,tr,apiDesk,current,key,go:(where,scroll=true)=>{page=where;draw(scroll)},btn,message});
 const short=v=>v.title+' · r'+v.revision+' · '+v.id;
 const dt=()=>tr('t/day','t/gün','t/Tag'),yr=()=>tr('t/year','t/yıl','t/Jahr');
 const storeKey='oe-city-draft/1';
+const board=facilityBoard({root,ui,title,tr,current,key,apiDesk,select,message,btn,
+  navigate:where=>{page=where;draw()},draw});
 const links=linkEditor({root,ui,h,title,btn,tr,current,key,apiDesk,draw,select,message,
   navigate:where=>{page=where;draw()},history:()=>state});
 const assistant=capacityAssistant({root,ui,box,row,h,p,small,pair,btn,title,label,unit,tr,current,key,
@@ -71,8 +82,8 @@ const updates=typeof BroadcastChannel==='function'?new BroadcastChannel('oe-city
 if(updates)updates.onmessage=({data})=>{
   if(linked?.id===data.id&&linked.revision<data.revision){retireLinked();}
   if(current()?.doc.id!==data.id||current().doc.revision>=data.revision)return;
-  if(page==='capacity'||page==='dispatch'||page==='links'){
-    network.leave();assistant.leave();page='home';recent=[];state=null;draw();
+  if(page==='atlas'||page==='works'||page==='capacity'||page==='dispatch'||page==='links'||page==='board'){
+    network.leave();assistant.leave();if(page==='links')links.leave();page='home';recent=[];state=null;draw();
     home().then(()=>message(tr('Project changed. Reopen the current revision.',
       'Proje değişti. Güncel sürümü yeniden aç.','Projekt geändert. Aktuelle Revision öffnen.'),true)).catch(problem);
     return;
@@ -90,8 +101,11 @@ function message(text,bad=false){
   if(bad)x.scrollIntoView({block:'nearest'});
 }
 function problem(e){
+  if(page==='atlas')return p4.error(e);
+  if(page==='works')return p2.error(e);
   const [code,k]=e.message.split(':');
   const why={
+    module:tr('Module verification failed. The active version is unchanged.','Modül doğrulanamadı. Etkin sürüm korundu.','Modulprüfung fehlgeschlagen. Aktiver Stand bleibt erhalten.'),
     MISSING:tr('Required field.','Bu alan gerekli.','Pflichtfeld.'),
     missing:tr('Enter a value or identify its source.','Değeri veya kaynağını gir.','Wert oder Quelle angeben.'),
     number:tr('Enter one decimal separator, without grouping.','Binlik ayırıcı kullanmadan tek ondalık ayırıcıyla gir.','Dezimalzahl ohne Tausendertrennzeichen eingeben.'),
@@ -146,6 +160,7 @@ async function execute(fn){
 }
 async function read(v){return apiDesk({op:'read',id:v.id,revision:v.revision});}
 async function home(){
+  if(page==='links')links.leave();
   if(page==='dispatch')network.leave();
   if(page==='capacity')assistant.leave();
   recent=(await apiDesk({op:'list'})).recent;page='home';preview=null;draw();
@@ -193,6 +208,31 @@ function cover(){
   art.append(svg('path',{d:'M 4 86 Q 90 25 155 70 T 353 16',stroke:'#ddf7e6','stroke-width':3,fill:'none'}));
   return art;
 }
+let school
+async function enterAcademy(){
+  if(!school){
+    const link=el('link')
+    link.rel='stylesheet';link.href='/academy.css'
+    const loaded=new Promise((ok,fail)=>{link.onload=ok;link.onerror=()=>fail(Error('stylesheet'))})
+    document.head.append(link)
+    const [data]=await Promise.all([apiDesk({op:'academy',language:lang}),loaded])
+    const demo=document.documentElement.dataset.p2Example
+    const openPlant=demo?()=>execute(async()=>{
+      if(saved())throw Error('conflict')
+      const s=await read({id:demo,revision:2})
+      if(s.view.doc.id!==demo||s.view.doc.revision!==2||saved()||page!=='academy')throw Error('conflict')
+      select(s)
+      await p2.enter(true)
+    }):null
+    school=acApp(data,{openPlant,download:async language=>(await apiDesk({op:'academy-file',language})).html})
+  }
+  page='academy';draw()
+}
+function academy(){
+  const holder=ui('div','')
+  root.append(holder)
+  school.render(holder,lang)
+}
 function welcome(){
   const goals=row();
   for(const [value,text] of [['city',tr('Waste forecast','Atık tahmini','Abfallprognose')],['facility',tr('Compare facilities','Tesisleri karşılaştır','Anlagen vergleichen')]]){
@@ -217,6 +257,7 @@ function welcome(){
     small(tr('Trace a compost contract with three sets of synthetic terms. The exercise contains no project data.',
       'Aynı tesiste üç sentetik sözleşmeyi incele. Alıştırma proje verilerini içermez.',
       'Drei synthetische Verträge in derselben Anlage untersuchen. Die Übung enthält keine Projektdaten.')),
+    btn('academy',tr('Open Academy','Akademiyi aç','Akademie öffnen'),enterAcademy,''),
     btn('workshop',tr('Download the compost workshop · HTML','Kompost atölyesini indir · HTML','Kompostwerkstatt laden · HTML'),async()=>{
       const {html}=await apiDesk({op:'workshop',language:lang});
       const link=el('a');
@@ -574,7 +615,18 @@ function review(){
     if(x.id!==v.doc.id)action.append(p(tr('Already open. Restore to a new ID.','Proje açık. Yeni kimlikle kurtarılacak.','Bereits geöffnet. Neue Kennung wird vergeben.')));
   }
   if(preview.evidence)action.append(historyPlan(preview.evidence));
-  action.append(row(btn('approve',tr('Save local copy','Yerel kopyayı kaydet','Lokale Kopie speichern'),async()=>select(await apiDesk({op:'commit',ticket:preview.ticket,confirm:true})),''),btn('cancel',tr('Cancel','İptal','Abbrechen'),async()=>{
+  if(preview.yearCase){
+    action.append(h(prior.linkContext.year+' → '+v.linkContext.year),p(tr(
+      'The original stays intact. Only network inputs are copied into a draft. Confirm the new year separately.',
+      'Özgün proje korunur. Ağ girdileri taslak olarak kopyalanır. Yeni yılın tahsisini ayrıca onaylaman gerekir.',
+      'Das Original bleibt erhalten. Netzeingaben werden als Entwurf kopiert. Das neue Jahr separat bestätigen.')))
+  }
+  action.append(row(btn('approve',tr('Save local copy','Yerel kopyayı kaydet','Lokale Kopie speichern'),async()=>{
+    const source=preview.yearCase?prior.links:null
+    const result=await apiDesk({op:'commit',ticket:preview.ticket,confirm:true})
+    select(result)
+    if(source)board.openScenario(source)
+  },''),btn('cancel',tr('Cancel','İptal','Abbrechen'),async()=>{
     await apiDesk({op:'cancel',ticket:preview.ticket});page=preview.from;preview=null;draw();
   })));
   const left=ui('div','',action,changes(v,prior)),right=ui('div','',metrics(v,prior));
@@ -607,9 +659,235 @@ function conversion(v,prior,approved){
       'Die folgenden Varianten verwenden denselben Input. Kosten getrennt vergleichen.')));
   root.append(tails.result(v,prior,approved),flows.result(v,prior,approved));
 }
+// Read the current owner's calculated years without editing its design year.
+const modes=new Map();
+const browseYears=new Map()
+function engineering(v){
+  const ctx=v.linkContext,calendarRows=calendar(v),slot=versionId(v)
+  const yearLabel=tr('View year','Görünüm yılı','Ansichtsjahr')
+  const design=tr('Design year','Tasarım yılı','Auslegungsjahr')
+  const picker=ui('select','')
+  picker.id='eng-year'
+  const text=tr('Engineering workspace','Mühendislik çalışma alanı','Technischer Arbeitsbereich')
+  const rows=ui('div','eng-grid'),details=ui('div','eng-details'),alerts=ui('div','eng-alerts')
+  const timeline=ui('div','eng-calendar'),reset=ui('button','secondary',design+' · '+ctx.year)
+  reset.type='button';reset.id='eng-design'
+  for(const r of calendarRows)picker.add(new Option(String(r.year),String(r.year)))
+  picker.value=String(browseYears.get(slot)??ctx.year)
+  if(picker.selectedIndex<0)picker.value=String(ctx.year)
+  timeline.append(ui('label','',yearLabel,picker),reset)
+  const head=ui('section','eng-work',
+    ui('div','eng-title',h(text),timeline),rows,alerts,details)
+  head.id='city-engineering'
+  const foot=small('')
+  foot.id='eng-context'
+  alerts.id='eng-alerts';alerts.role='status'
+  const steps=ui('div','eng-steps'),handover=ui('div','eng-next')
+  steps.id='eng-steps';handover.id='eng-next'
+  const options=ui('div','eng-modes')
+  options.role='group';options.setAttribute('aria-label',text)
+  for(const [kind,name] of [['guide',tr('Guide','Başlangıç','Einstieg')],['project',tr('Project','Proje','Projekt')],['expert',tr('Expert','Uzman','Experte')]]){
+    const b=ui('button','secondary',name)
+    b.id='eng-mode-'+kind;b.type='button'
+    b.onclick=()=>{
+      modes.set(v.doc.id,kind)
+      if(modes.size>32)modes.delete(modes.keys().next().value)
+      refresh()
+    }
+    options.append(b)
+  }
+  head.querySelector('.eng-title h2').after(options)
+  rows.before(steps)
+  head.append(handover,foot)
+  const more=ui('div','eng-tools')
+  for(const id of ['capacity-assistant','dispatch','impact','split','investment']){
+    const action=$(id==='investment'||id==='split'?'desk-'+id:'city-'+id)
+    if(action)more.append(action)
+  }
+  head.append(more)
+  function shortcut(target,id,...parts){
+    const b=ui('button','secondary',...parts)
+    b.type='button';b.id='eng-'+id;b.disabled=target.disabled
+    b.onclick=()=>{if(current()===v&&target.isConnected)target.click()}
+    return b
+  }
+  const draft=board.draft(),data=allocation(v,draft)
+  const names={
+    edit:tr('City generation','Şehir üretimi','Stadtaufkommen'),route:tr('Routing','Yönlendirme','Verteilung'),
+    flow:tr('Sorting feed','Ayırma beslemesi','Sortierzulauf'),tail:tr('Residual intake','Bakiye alımı','Reststoffannahme'),
+    plant:tr('Compost feed','Kompost beslemesi','Kompostzulauf'),board:tr('Facility network','Tesis ağı','Anlagennetz')
+  }
+  const labels={
+    review:tr('Check limits','Sınırları incele','Grenzen prüfen'),
+    bypass:tr('Bypass','İşlem dışı','Bypass'),
+    unresolved:tr('Unresolved','Belirsiz','Ungeklärt'),
+    overflow:tr('Overflow','Taşma','Überlauf')
+  }
+  const mass=value=>Number.isFinite(value)?number(value)+' '+yr():'—'
+  const source=(raw,value)=>!raw?tr('No study','Çalışma yok','Keine Studie'):
+    value===null?tr('Year unavailable','Bu yıl yok','Jahr fehlt'):provenance(raw.kind)
+  function navigateStudies(r,networkStatus){
+    const selected=modes.get(v.doc.id)??'project'
+    head.dataset.mode=selected
+    for(const button of options.children)button.setAttribute('aria-pressed',String(button.id==='eng-mode-'+selected))
+    steps.replaceChildren()
+    if(selected==='project')return
+    if(selected==='guide'){
+      const list=ui('div','eng-guide')
+      for(const [i,[target,name,detail]] of [
+        ['edit',tr('Check inputs','Girdileri kontrol et','Eingaben prüfen'),ctx.year+' · '+ctx.days+tr(' days',' gün',' Tage')],
+        ['board',tr('Assign flows','Akışları bağla','Ströme zuordnen'),networkStatus],
+        ['backup',tr('Save revision','Sürümü kaydet','Revision sichern'),tr('Approved inputs only','Yalnız onaylı girdiler','Nur bestätigte Eingaben')]
+      ].entries()){
+        const control=$('city-'+target)
+        if(control)list.append(shortcut(control,'step-'+target,ui('strong','',(i+1)+' · '+name+' ↗'),small(detail)))
+      }
+      steps.append(list)
+      return
+    }
+    const sourceLabel=tr('Input sources','Girdi kaynakları','Eingabequellen')
+    const group=ui('details','eng-sources',ui('summary','',sourceLabel+' · '+v.doc.id+' · r'+ctx.revision))
+    for(const [field,input] of Object.entries(v.doc.parameters)){
+      const src=v.doc.sources.find(x=>x.id===input.sourceId)
+      group.append(pair(label(field)+' · '+(v.fields[field]||'—')+' '+(unit(field)||''),src?.title??'—'))
+    }
+    const trends=ui('details','eng-sources',ui('summary','',tr('Study years','Çalışma yılları','Studienjahre')+' · '+calendarRows.length))
+    for(const year of calendarRows){
+      const b=ui('button','secondary',ui('strong','',String(year.year)),ui('span','',names.edit+' · '+mass(year.generated)),
+        ui('span','',names.flow+' · '+mass(year.feed)),ui('span','',labels.review+' · '+year.warnings.length))
+      b.id='eng-view-'+year.year;b.type='button';b.setAttribute('aria-pressed',String(r.year===year.year))
+      b.onclick=()=>{picker.value=String(year.year);picker.onchange();picker.focus()}
+      trends.append(b)
+    }
+    steps.append(group,trends)
+  }
+  function actionPanel(r){
+    handover.replaceChildren()
+    const ok=isMap(v.links)&&!v.linkReport?.reason&&!data?.changed
+    const named=ok&&!v.links.nodes.some(n=>n.material==='unspecified')
+    const explanation=tr('P2 requires a current, approved network with named materials. Finish the draft or return to approved inputs.',
+      'P2 için malzemeleri belirtilmiş güncel ve onaylı ağ gerekir. Taslağı tamamla veya onaylı girdilere dön.',
+      'P2 benötigt das aktuelle bestätigte Netz mit Materialangaben. Entwurf abschließen oder zum bestätigten Stand zurückkehren.')
+    if(!r.design){
+      const scenario=btn('year-preview',tr('Preview a separate scenario','Ayrı senaryo önizle','Eigenes Szenario prüfen')+' · '+r.year,async()=>{
+        const year=r.year
+        if(current()!==v||Number(picker.value)!==year||!ok)throw Error('conflict')
+        const item=await apiDesk({op:'year-preview',...key(),year})
+        if(current()!==v||page!=='project'||!head.isConnected||item.view.linkContext.year!==year||
+           item.view.links||item.parent.id!==v.doc.id||item.parent.revision!==ctx.revision){
+          await apiDesk({op:'cancel',ticket:item.ticket});throw Error('conflict')
+        }
+        preview={...item,from:page,yearCase:true};page='preview';draw()
+      })
+      scenario.disabled=!ok
+      handover.append(scenario,small(ok?tr('Creates a new city copy after review. Recheck network inputs separately.',
+        'İnceleme sonrasında yeni şehir kopyası açılır. Ağ girdilerini ayrıca doğrula.',
+        'Nach Prüfung entsteht eine eigene Kopie. Netzeingaben getrennt prüfen.'):explanation))
+      return
+    }
+    const out=ui('div','eng-intake')
+    const check=btn('p2-review',tr('Check P2 inputs','P2 girdilerini denetle','P2-Eingaben prüfen'),async()=>{
+      if(!named||current()!==v||!head.isConnected)throw Error('conflict')
+      out.replaceChildren()
+      const ref=key()
+      const a=await apiDesk({op:'p2-review',...ref})
+      if(!out.isConnected||current()!==v||a.city!==ref.id||a.revision!==ref.revision||a.year!==ctx.year||
+        a.basis!==v.links.basis||a.grams!==v.linkReport.total||a.receiverFeeCents!==v.linkReport.cents||
+        a.routes.length!==v.links.edges.length||a.scope!=='INPUT_REPLAY_ONLY')throw Error('conflict')
+      const save=btn('p2-copy',tr('Download P2 inputs','P2 girdilerini indir','P2-Eingaben speichern')+' · .oecity',async()=>{
+        const file=await apiDesk({op:'p2-copy',...ref,sha256:a.fileSha256})
+        if(!out.isConnected||current()!==v||file.sha256!==a.fileSha256)throw Error('conflict')
+        const bytes=Uint8Array.from(atob(file.data),c=>c.charCodeAt(0))
+        const digest=Array.from(new Uint8Array(await crypto.subtle.digest('SHA-256',bytes)),n=>n.toString(16).padStart(2,'0')).join('')
+        if(digest!==a.fileSha256||!out.isConnected||current()!==v)throw Error('conflict')
+        const anchor=el('a')
+        anchor.href=URL.createObjectURL(new Blob([bytes],{type:'application/octet-stream'}))
+        anchor.download='OpenEnviro_P2_'+a.year+'_r'+a.revision+'.oecity'
+        document.body.append(anchor);anchor.click();anchor.remove()
+        setTimeout(()=>URL.revokeObjectURL(anchor.href),30000);message('SHA-256 · '+digest)
+      },'')
+      const grams=g=>(g/1e6).toLocaleString(lang,{maximumFractionDigits:6})+' '+yr()
+      out.append(ui('strong','',tr('Inputs replayed','Girdiler yeniden hesaplandı','Eingaben nachgerechnet')+' · '+a.year+' · r'+a.revision),
+        small(a.source+' · '+a.origin+' · '+a.days+tr(' days',' gün',' Tage')+' · '+a.routes.length+tr(' routes',' hat',' Verbindungen')),
+        pair(tr('Received','Alınan','Annahme'),grams(a.grams)+' · '+(a.receiverFeeCents/100).toLocaleString(lang,{maximumFractionDigits:2})+' EUR'))
+      for(const row of a.receivers){
+        const n=v.links.nodes.find(n=>n.id===row.id)
+        out.append(pair(row.id+' · '+n.name,grams(row.grams)+' · '+tr('Free','Boş','Frei')+' '+grams(row.freeGrams)))
+      }
+      out.append(small('SHA-256 · '+a.fileSha256),save)
+      message('');requestAnimationFrame(()=>save.isConnected&&save.focus({preventScroll:true}))
+    },'')
+    check.disabled=!named
+    const work=btn('p2-open',tr('Open P2 study','P2 çalışmasını aç','P2-Studie öffnen'),()=>{
+      if(!named||current()!==v||!head.isConnected)throw Error('conflict')
+      return p2.enter(document.documentElement.dataset.p2Example===v.doc.id&&v.doc.revision===2)
+    },'')
+    work.disabled=!named
+    const atlasButton=btn('p4-open',tr('Open P4 study','P4 çalışmasını aç','P4-Studie öffnen'),()=>{
+      if(!named||current()!==v||!head.isConnected)throw Error('conflict')
+      return p4.enter()
+    },'')
+    atlasButton.disabled=!named
+    handover.append(work,atlasButton)
+    handover.append(check,small(named?tr('Recheck all inputs, capacities and receiving fees before transfer.',
+      'Aktarımdan önce tüm girdileri, kapasiteleri ve alım bedellerini yeniden hesapla.',
+      'Eingaben, Kapazitäten und Annahmekosten vor Übergabe neu prüfen.'):explanation),out)
+  }
+  function refresh(){
+    const r=calendarRows.find(q=>q.year===Number(picker.value))
+    rows.replaceChildren();alerts.replaceChildren();details.replaceChildren()
+    reset.disabled=r.design
+    const step=(id,value,status)=>{
+      const target=$('city-'+id)
+      if(!target)return
+      const b=shortcut(target,id,ui('span','',names[id]+' ↗'),ui('strong','',value),small(status))
+      b.dataset.year=r.year
+      if(r.warnings.some(w=>w.area===id))b.dataset.status='check'
+      rows.append(b)
+      return b
+    }
+    step('edit',mass(r.generated),'r'+ctx.revision+' · '+ctx.days+' '+tr('days','gün','Tage'))
+    step('route',r.load===null?'—':number(r.load)+' '+dt(),source(v.routing,r.load))
+    step('flow',mass(r.feed),source(v.flow,r.feed))
+    step('tail',mass(r.accepted),source(v.tail,r.accepted))
+    step('plant',mass(r.compost),source(v.plant,r.compost))
+    const report=data??v.linkReport
+    const state=report?.reason==='stale'?tr('Inputs changed','Girdiler değişti','Eingaben geändert'):
+      report?.reason?tr('Check inputs','Girdileri denetle','Eingaben prüfen'):
+      data?.changed?tr('Draft','Taslak','Entwurf'):v.links?tr('Approved','Onaylı','Bestätigt'):tr('Start','Başla','Beginnen')
+    navigateStudies(r,state);actionPanel(r)
+    const value=!r.design||report?.reason?'—':data?mass(data.current.total/1e6):mass(v.linkReport?.assigned)
+    const b=step('board',value,r.design?state:design+' · '+ctx.year)
+    if(b)b.dataset.status=r.design&&report?.reason?'blocked':r.design?'ready':'outside'
+    for(const [i,w] of r.warnings.entries()){
+      const title=names[w.area]+' · '+labels[w.kind]+(w.amount===null?'':' '+mass(w.amount))
+      const button=$('city-'+w.area)
+      if(button)alerts.append(shortcut(button,'alert-'+i,title+' ↗'))
+    }
+    if(!r.warnings.length)alerts.append(small(tr('No reported limits for the displayed studies.',
+      'Gösterilen çalışmalarda sınır uyarısı yok.','Keine gemeldeten Grenzen in den angezeigten Studien.')))
+    if(r.design&&data)details.append(board.reconcile(data))
+    foot.textContent='r'+ctx.revision+' · '+r.year+' · '+(r.design?
+      tr('Study amounts may overlap. Keep the network separate from city generation.',
+        'Çalışma miktarları örtüşebilir. Ağı şehir üretimine ekleme.',
+        'Studienmengen können sich überschneiden. Netz nicht zum Stadtaufkommen addieren.'):
+      tr('Read-only year. The network and editors use the design year.',
+        'Yalnızca bu görünüm yılı değişti. Ağ ve düzenleyiciler tasarım yılını kullanır.',
+        'Nur das Anzeigejahr ändert sich. Netz und Editoren verwenden das Auslegungsjahr.'))
+  }
+  picker.onchange=()=>{
+    browseYears.set(slot,Number(picker.value))
+    if(browseYears.size>32)browseYears.delete(browseYears.keys().next().value)
+    refresh()
+  }
+  reset.onclick=()=>{picker.value=String(ctx.year);picker.onchange();picker.focus()}
+  refresh()
+  return head
+}
 function project(){
   const v=current(),entry=key();
-  root.append(el('div',short(v.doc),'desk-step'),title(v.doc.title));
+  const heading=title(v.doc.title);
+  root.append(el('div',short(v.doc),'desk-step'),heading);
   const tools=row(btn('edit',tr('Edit inputs','Girdileri düzenle','Eingaben bearbeiten'),()=>{
     raw={...v.fields};note='';step=0;page='edit';save();draw();
   },''),btn('fork',tr('Copy scenario','Senaryoyu kopyala','Szenario kopieren'),()=>stage({op:'fork',...entry})));
@@ -638,11 +916,27 @@ function project(){
        'Beispielnetz für Sortierung und Kompost prüfen · 2031–2050'),()=>stage({op:'connect-plant',...entry})));
   if(v.plant)tools.prepend(btn('dispatch',tr('Run connected facilities','Bağlı tesisleri çalıştır','Verbund berechnen'),network.start,''));
   if(v.routing)tools.prepend(btn('capacity-assistant',tr('Review annual capacity','Yıllık kapasiteyi incele','Jahreskapazität prüfen'),assistant.start,''));
-  tools.prepend(btn('links',tr('Connect facilities','Tesisleri bağla','Anlagen verbinden'),links.start,''));
-  if(v.links){
+  const mapped=isMap(v.links);
+  board.overview(tools);
+  if(!mapped)tools.prepend(btn('links',tr('Connect facilities','Tesisleri bağla','Anlagen verbinden'),links.start,''));
+  const waiting=!mapped&&links.pending();
+  if(waiting){
+    const resume=btn('resume-links',tr('Resume draft','Taslağa dön','Entwurf fortsetzen'),links.start,'');
+    const strip=ui('section','desk-draft-strip',ui('strong','',waiting),resume);
+    strip.id='city-link-draft';root.append(strip);
+  }
+  if(v.links&&!mapped){
     const result=v.linkReport;
-    root.append(p(result.reason?tr('Connections need review.','Bağlantıları yeniden incele.','Verbindungen erneut prüfen.'):
-      tr('Receiver','Alıcı','Abnehmer')+' · '+v.links.receiver.name+' · '+number(result.assigned)+' / '+number(result.capacity)+' '+yr()+' · r'+result.revision));
+    const summary=p(result.reason?tr('Connections need review.','Bağlantıları yeniden incele.','Verbindungen erneut prüfen.'):
+      tr('Receiver','Alıcı','Abnehmer')+' · '+v.links.receiver.name+' · '+number(result.assigned)+' / '+number(result.capacity)+' '+yr()+' · r'+result.revision);
+    if(!result.reason&&result.secondary){
+      const fmt=new Intl.NumberFormat(lang,{maximumFractionDigits:6});
+      const load=(label,values)=>label+' · '+fmt.format(values.assigned)+' / '+fmt.format(values.capacity)+' '+yr();
+      summary.textContent=[result.year+' · r'+result.revision,load('R '+v.links.receiver.name,result),
+        load('S '+v.links.secondary.name,result.secondary),
+        tr('Other','Diğer','Andere')+' '+fmt.format(result.other)+' '+yr(),fmt.format(result.costs.selection)+' EUR'].join('   ·   ');
+    }
+    summary.id='city-allocation-summary';root.append(summary);
   }
   if(v.tail)root.append(tools);
   conversion(v,compare,true);
@@ -694,6 +988,9 @@ function project(){
   }
   right.append(history);
   root.append(ui('div','desk-columns',left,right));
+  const shared=engineering(v)
+  heading.after(shared)
+  if(document.documentElement.dataset.localManager==='1')shared.append(modulePanel())
 }
 const lineTools={root,ui,el,btn,pair,box,h,p,small,row,title,number,tr,yr,versionId,current,key,
   stage,apiDesk,message,go:next=>{page=next;draw();},provenance,makeTable};
@@ -701,7 +998,52 @@ const flows=flowUI(lineTools),tails=tailUI(lineTools),plants=plantUI(lineTools);
 const routes=routingUI({root,ui,el,btn,pair,box,h,p,small,row,title,number,tr,dt,caption,unit,
   cityKeys,versionId,short,current,key,stage,apiDesk,message,go:next=>{page=next;draw();},provenance,makeTable});
 // Optional local React views share the authenticated Studio host and CityDesk.
-const integrated=document.documentElement.dataset.engineering==='1';
+let integrated=document.documentElement.dataset.engineering==='1'
+const modulesBus=typeof BroadcastChannel==='function'?new BroadcastChannel('oe-session-modules/1'):null
+if(modulesBus)modulesBus.onmessage=async()=>{
+  if(document.documentElement.dataset.localManager!=='1')return
+  try{
+    const info=await api('session-modules',{op:'status'})
+    integrated=info.active
+    if(!loading&&['home','project'].includes(page))draw(false)
+  }catch{/* A closed session cannot be resumed from a broadcast. */}
+}
+function modulePanel(){
+  const box=ui('details','eng-sources',ui('summary','',tr('Offline modules','Çevrimdışı modüller','Offline-Module')+' · PR43S'))
+  box.id='eng-modules'
+  const panel=row()
+  box.append(small(tr('Applies to all tabs in this preview. Installed files and city inputs stay in place.',
+    'Bu önizlemenin tüm sekmelerini etkiler. Kurulu dosyalar ve şehir verileri korunur.',
+    'Gilt für alle Tabs dieser Vorschau. Installierte Dateien und Stadteingaben bleiben erhalten.')),panel)
+  async function request(op,state){
+    const q={op}
+    if(state)q.generation=state.generation
+    if(['cancel','apply'].includes(op))q.ticket=state.ticket
+    const info=await api('session-modules',q)
+    integrated=info.active
+    if(['apply','detach','undo'].includes(op)){
+      modulesBus?.postMessage({generation:info.generation})
+      if(box.isConnected){draw(false);$('eng-modules').open=true}
+      return
+    }
+    message('')
+    if(!box.isConnected)return
+    const button=(id,...label)=>btn('module-'+id,tr(...label),()=>request(id,info))
+    panel.replaceChildren(ui('strong','',info.active?tr('Active','Etkin','Aktiv'):tr('Detached','Devre dışı','Getrennt')),
+      small('SHA-256 · '+info.pin.slice(0,16)+'…'))
+    if(info.ticket){
+      panel.append(small(info.size.toLocaleString(lang)+' B'),button('apply','Attach verified copy','Doğrulanmış kopyayı bağla','Geprüfte Kopie verbinden'),
+        button('cancel','Cancel','İptal','Abbrechen'))
+    }else{
+      panel.append(button('check','Verify local copy','Yerel kopyayı doğrula','Lokale Kopie prüfen'))
+      if(info.active)panel.append(button('detach','Detach from preview','Önizlemeden ayır','Von Vorschau trennen'))
+      if(info.canUndo)panel.append(button('undo','Restore previous state','Önceki duruma dön','Vorigen Stand herstellen'))
+    }
+    if(op!=='status')requestAnimationFrame(()=>panel.querySelector('button')?.focus())
+  }
+  box.ontoggle=()=>{if(box.open)request('status').catch(problem)}
+  return box
+}
 let inbox=null, impact=null, detached=null, slot=null, rendering=null;
 function openWeb(){
   inbox?.close();
@@ -1022,11 +1364,14 @@ function impactView(){
 }
 
 function draw(scroll=true){
+  if(page!=='board'&&root.dataset.page==='board')board.leave();
+  if(page!=='links'&&root.dataset.page==='links')links.leave();
+  if(page!=='links')delete root.dataset.linkBuffer;
   if(page!=='impact'&&page!=='split'&&page!=='investment'&&rendering)releaseImpact();
   root.replaceChildren();
   if(page!=='home'&&page!=='preview'&&page!=='impact'&&page!=='split'&&page!=='investment')root.append(btn('home',tr('All projects','Tüm projeler','Alle Projekte'),home));
   const msg=el('div','','desk-status');msg.id='city-message';msg.setAttribute('role','status');msg.setAttribute('aria-live','polite');root.append(msg);
-  ({links:links.render,dispatch:network.render,capacity:assistant.render,investment:splitView,split:splitView,impact:impactView,home:welcome,edit:editor,joint:jointEditor,routes:routes.editor,flow:flows.editor,tail:tails.editor,plant:plants.editor,preview:review,project})[page]();
+  ({academy,atlas:p4.render,works:p2.render,board:board.render,links:links.render,dispatch:network.render,capacity:assistant.render,investment:splitView,split:splitView,impact:impactView,home:welcome,edit:editor,joint:jointEditor,routes:routes.editor,flow:flows.editor,tail:tails.editor,plant:plants.editor,preview:review,project})[page]();
   root.dataset.page=page;
   const doc=(page==='preview'?preview?.view:current())?.doc;
   root.dataset.project=doc?.id||'';root.dataset.revision=doc?.revision||'';

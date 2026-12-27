@@ -92,7 +92,7 @@ class Study:
         g=site['gas']
         self.tail=g['afterYears']
         self.unit=[x['methane_volume'] for x in project_landfill_gas(
-            [LandfillGasWasteYear(1,1)],g['k'],1,g['methaneFraction'],h+self.tail)['rows']]
+            [LandfillGasWasteYear(1,1)],g['k'],1,g['methaneFraction'],h+self.tail, legacy_R10=True)['rows']]
         u=recovery(g,1)
         self.kwh=u['netKWh']
         self.kg=u['emittedKg']

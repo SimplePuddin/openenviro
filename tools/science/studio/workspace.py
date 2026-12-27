@@ -55,7 +55,16 @@ PREVIEW = {'SHA256SUMS', 'profile.oeprofile.json', 'review-input.json', 'profile
            *('study/' + n for n in ('SHA256SUMS', 'annual.csv', 'baseline.openenviro', 'review.html', 'sites.geojson',
               'study-results.json', 'inputs/brief.json', 'inputs/network.json', 'inputs/site.json', 'inputs/shocks.json'))}
 BLOCKED = {'SHA256SUMS', 'profile.oeprofile.json', 'review-input.json', 'profile-binding.json', 'blocked.json', 'baseline.openenviro'}
-STATIC = {'/link_plan.mjs': ('link_plan.mjs', 'text/javascript; charset=utf-8'),
+STATIC = {'/flow_balance.mjs': ('flow_balance.mjs', 'text/javascript; charset=utf-8'),
+          '/engineering_model.mjs': ('engineering_model.mjs', 'text/javascript; charset=utf-8'),
+          '/facility_paths.mjs': ('facility_paths.mjs', 'text/javascript; charset=utf-8'),
+          '/facility_map.mjs': ('facility_map.mjs', 'text/javascript; charset=utf-8'),
+          '/facility_board.js': ('facility_board.js', 'text/javascript; charset=utf-8'),
+          '/facility_board.css': ('facility_board.css', 'text/css; charset=utf-8'),
+          '/facility_scene.js': ('facility_scene.js', 'text/javascript; charset=utf-8'),
+          '/flow_canvas.js': ('flow_canvas.js', 'text/javascript; charset=utf-8'),
+          '/link_session.mjs': ('link_session.mjs', 'text/javascript; charset=utf-8'),
+          '/link_plan.mjs': ('link_plan.mjs', 'text/javascript; charset=utf-8'),
           '/link_ui.js': ('link_ui.js', 'text/javascript; charset=utf-8'),
           '/links.css': ('links.css', 'text/css; charset=utf-8'),
           '/folio_ui.js': ('folio_ui.js', 'text/javascript; charset=utf-8'),
@@ -77,6 +86,15 @@ STATIC = {'/link_plan.mjs': ('link_plan.mjs', 'text/javascript; charset=utf-8'),
           '/term_ui.js': ('term_ui.js', 'text/javascript; charset=utf-8'),
           '/reservation_ui.js': ('reservation_ui.js', 'text/javascript; charset=utf-8'),
           '/needs_ui.js': ('needs_ui.js', 'text/javascript; charset=utf-8'),
+          '/p2_ui.mjs': ('p2_ui.mjs', 'text/javascript; charset=utf-8'),
+          '/p4_ui.mjs': ('p4_ui.mjs', 'text/javascript; charset=utf-8'),
+          '/p2_view.mjs': ('p2_view.mjs', 'text/javascript; charset=utf-8'),
+          '/p2.css': ('p2.css', 'text/css; charset=utf-8'),
+          '/p4.css': ('p4.css', 'text/css; charset=utf-8'),
+          '/academy.css': ('academy.css', 'text/css; charset=utf-8'),
+          '/academy_core.mjs': ('academy_core.mjs', 'text/javascript; charset=utf-8'),
+          '/academy_ui.mjs': ('academy_ui.mjs', 'text/javascript; charset=utf-8'),
+          '/academy_task.mjs': ('academy_task.mjs', 'text/javascript; charset=utf-8'),
           '/desk.js': ('desk.js', 'text/javascript; charset=utf-8'),
           '/desk.css': ('desk.css', 'text/css; charset=utf-8'),
           '/finance.js': ('finance.js', 'text/javascript; charset=utf-8'), '/': ('index.html', 'text/html; charset=utf-8'), '/studio.css': ('studio.css', 'text/css; charset=utf-8'), '/studio.js': ('studio.js', 'text/javascript; charset=utf-8')}
@@ -371,6 +389,8 @@ class Handler(BaseHTTPRequestHandler):
             need(type(data) is dict,'Object required')
             if self.path=='/api/desk':
                 r=w.desk.request(data,w)
+            elif self.path=='/api/session-modules' and hasattr(self.server, 'extension'):
+                r=self.server.extension.change(self.server,data)
             elif self.path=='/api/methane-compare':
                 from methane_service import analyze
                 r=analyze(data)
@@ -412,8 +432,15 @@ class Handler(BaseHTTPRequestHandler):
             self.reply(400,encode({'error':str(e)[:600]}))
 
 
+class StudioServer(HTTPServer):
+    # Chromium requests the editor and its JS modules in bursts. Leave space
+    # for speculative sockets while the current request is served. Workspace
+    # edits must still run serially on the single loopback handler.
+    request_queue_size = 32
+
+
 def server(folder):
-    s=HTTPServer(('127.0.0.1',0),Handler);s.host='127.0.0.1:'+str(s.server_port);s.token=secrets.token_urlsafe(32);s.workspace=Workspace(folder);s.modules={};return s
+    s=StudioServer(('127.0.0.1',0),Handler);s.host='127.0.0.1:'+str(s.server_port);s.token=secrets.token_urlsafe(32);s.workspace=Workspace(folder);s.modules={};return s
 
 
 def main():

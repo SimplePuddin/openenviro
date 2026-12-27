@@ -21,15 +21,26 @@ export function draft(year,basis,sample=false){
     outputs:['A','B'].map((id,i)=>({id,port:'out',process:'declared-transfer/1',name:v(id+'-01'),
       value:v(i?'250':'1000'),unit:i?'t/y':'kg/d',offer:v(i?'250':'300')})),edges:[]}
 }
-export const edge=id=>({id:id+'-R',from:id,output:'out',to:'R',input:'in'})
+export const dual='oe-shared-receiver/2'
+export function addReceiver(plan){
+  fail(plan.schema===schema&&!Object.hasOwn(plan,'secondary'),'version')
+  return {...structuredClone(plan),schema:dual,secondary:{id:'S',input:'in',name:'',capacity:'',rate:'',offers:{A:'',B:''}}}
+}
+export function removeReceiver(plan){
+  fail(plan.schema===dual,'version')
+  const {secondary,...base}=structuredClone(plan)
+  return {...base,schema,edges:base.edges.filter(e=>e.to!=='S')}
+}
+export const edge=(id,to='R')=>({id:id+'-'+to,from:id,output:'out',to,input:'in'})
 export const rejectEdge=()=>({id:'R-A',from:'R',output:'reject',to:'A',input:'return'})
 // Edge membership follows reachability, including returns. No convergence flags are read.
-function topology(edges){
-  fail(Array.isArray(edges)&&edges.length<=3,'edges')
+function topology(edges,two){
+  fail(Array.isArray(edges)&&edges.length<=(two?5:3),'edges')
   const ids=new Set()
   for(const e of edges){
     fields(e,'id from output to input')
-    const expected=e.from==='R'?rejectEdge():edge(e.from)
+    if(e.from!=='R')fail(e.to==='R'||(two&&e.to==='S'),'port')
+    const expected=e.from==='R'?rejectEdge():edge(e.from,e.to)
     fail(['A','B','R'].includes(e.from)&&Object.keys(expected).every(k=>e[k]===expected[k]),'port')
     fail(!ids.has(e.id),'double')
     ids.add(e.id)
@@ -41,8 +52,9 @@ function topology(edges){
   return edges.filter(e=>reaches(e.to,e.from,new Set())).map(e=>e.id).sort()
 }
 export function evaluate(plan,context){
-  fields(plan,'schema year basis days origin source capacity unit rate alternative receiver outputs edges')
-  fail(plan.schema===schema&&plan.unit==='t/y'&&typeof plan.basis==='string'&&/^[a-f0-9]{64}$/.test(plan.basis),'version')
+  const two=plan?.schema===dual
+  fields(plan,'schema year basis days origin source capacity unit rate alternative receiver outputs edges'+(two?' secondary':''))
+  fail((two||plan.schema===schema)&&plan.unit==='t/y'&&typeof plan.basis==='string'&&/^[a-f0-9]{64}$/.test(plan.basis),'version')
   fail(Number.isInteger(plan.year)&&plan.year>=1&&plan.year<=9999,'year')
   fields(plan.receiver,'id input name')
   fail(plan.receiver.id==='R'&&plan.receiver.input==='in'&&label(plan.receiver.name),'receiver')
@@ -51,7 +63,18 @@ export function evaluate(plan,context){
   fail(days>0n&&days<=366n,'days')
   const cap=decimal(plan.capacity,6,'capacity'), fee=decimal(plan.rate,2,'rate'), alt=decimal(plan.alternative,2,'alternative')
   fail(Array.isArray(plan.outputs)&&plan.outputs.length===2,'shape')
-  const cycles=topology(plan.edges)
+  const cycles=topology(plan.edges,two)
+  const names=[plan.receiver.name]
+  let capS=0n,feeS=0n,offeredS=0n
+  if(two){
+    const s=plan.secondary
+    fields(s,'id input name capacity rate offers')
+    fields(s.offers,'A B')
+    fail(s.id==='S'&&s.input==='in'&&label(s.name),'receiverS')
+    names.push(s.name)
+    capS=decimal(s.capacity,6,'capacityS')
+    feeS=decimal(s.rate,2,'rateS')
+  }
   let offered=0n,available=0n
   const parts=plan.outputs.map((p,i)=>{
     fields(p,'id port process name value unit offer')
@@ -59,32 +82,43 @@ export function evaluate(plan,context){
     fail(['kg/d','t/y'].includes(p.unit),'unit')
     const g=p.unit==='t/y'?decimal(p.value,6,'value'):decimal(p.value,3,'value')*days
     const request=decimal(p.offer,6,'offer')
-    const linked=plan.edges.some(e=>e.from===p.id)
+    names.push(p.name)
+    const linked=plan.edges.some(e=>e.from===p.id&&e.to==='R')
     fail(g<=999999999999999n&&request<=g&&(!linked||request>0n),'quantity')
     const assigned=linked?request:0n
-    offered+=assigned; available+=g
-    return {id:p.id,linked,tonnes:Number(g)/1e6,assigned:Number(assigned)/1e6,other:Number(g-assigned)/1e6}
+    const linkedS=two&&plan.edges.some(e=>e.from===p.id&&e.to==='S')
+    const raw=two?plan.secondary.offers[p.id]:''
+    // An empty, disconnected offer is inactive. A connected port always requires a declaration.
+    const q=raw===''&&!linkedS?0n:decimal(raw,6,'offerS'+p.id)
+    const second=linkedS?q:0n
+    fail(!linkedS||second>0n,'offerS'+p.id)
+    fail(q<=g&&assigned+second<=g,'split'+p.id)
+    offered+=assigned; offeredS+=second; available+=g
+    return {id:p.id,linked,tonnes:Number(g)/1e6,assigned:Number(assigned)/1e6,
+      ...(two?{linkedS,second:Number(second)/1e6}:{}),other:Number(g-assigned-second)/1e6}
   })
-  fail(new Set([...plan.outputs.map(x=>x.name),plan.receiver.name].map(x=>x.trim().toLowerCase())).size===3,'node')
+  fail(new Set(names.map(x=>x.trim().toLowerCase())).size===names.length,'node')
   const stale=context.basis!==plan.basis||context.year!==plan.year
   const closed=cycles.length>0
   const over=offered>cap?offered-cap:0n
-  const cost=g=>{const value=g*fee+(available-g)*alt
-    // Cent rounding on the total of both routes, once.
+  const overS=offeredS>capS?offeredS-capS:0n
+  const cost=(g,s=0n)=>{const value=g*fee+s*feeS+(available-g-s)*alt
+    // Round only after summing all routes in gram-cents.
     const cents=(value+500000n)/1000000n
     fail(cents<=9007199254740991n,'rate')
     return Number(cents)/100}
   const reason=closed?'cycle':plan.edges.some(e=>e.from==='R')?'reject':
     stale?'stale':Number(days)>context.days?'days':Number(available)/1e6>context.generated?'supply':
-    offered===0n?'connect':over?'over':''
+    offered+offeredS===0n?'connect':over?'over':overS?'overS':two&&!offeredS?'connectS':''
   const revision=context.revision
   return {revision,year:plan.year,parts,capacity:Number(cap)/1e6,assigned:Number(offered)/1e6,
-    other:Number(available-offered)/1e6,totalOutput:Number(available)/1e6,
+    ...(two?{secondary:{assigned:Number(offeredS)/1e6,capacity:Number(capS)/1e6,excess:Number(overS)/1e6}}:{}),
+    other:Number(available-offered-offeredS)/1e6,totalOutput:Number(available)/1e6,
     excess:Number(over)/1e6,reason,cycle:{revision,edges:cycles,convergence:closed?'UNSUPPORTED':'NOT_REQUIRED'},
-    costs:reason?null:{alternative:cost(0n),selection:cost(offered)}}
+    costs:reason?null:{alternative:cost(0n),selection:cost(offered,offeredS)}}
 }
 /** Expand a feasible allocation to V1 at the declared common calendar.
- * Outputs outside R are allocated to the explicit other destination, never discarded. */
+ * Unassigned outputs are allocated to the explicit other destination, never discarded. */
 export function toDaily(plan,r){
   fail(r.reason===''&&r.costs,'blocked')
   const source={kind:plan.origin,citation:plan.source}
@@ -99,12 +133,21 @@ export function toDaily(plan,r){
     nodes.push(node(p.id,'facility',0,null,[port('out',p.tonnes)]))
     link('city',p.id,p.id,p.tonnes)
     if(p.linked)link(p.id,'out','R',p.assigned)
-    if(p.other||!p.linked)link(p.id,'out','other',p.other)
+    if(p.linkedS)link(p.id,'out','S',p.second)
+    if(p.other||(!p.linked&&!p.linkedS))link(p.id,'out','other',p.other)
   }
   // The exact annual comparison above owns the limit. Sum once in the same order as V1 at equality.
   const limit=r.assigned===r.capacity?r.parts.reduce((s,p)=>s+q(p.assigned),0):q(r.capacity)
-  nodes.push(node('R','facility',0,limit,[port('received',r.assigned)]),node('end','sink',0,null,[]))
+  // V1 rejects a receiver with no incoming route. Preserve its declaration in the plan only.
+  if(r.assigned)nodes.push(node('R','facility',0,limit,[port('received',r.assigned)]))
+  nodes.push(node('end','sink',0,null,[]))
   if(routes.some(x=>x.toNode==='other'))nodes.push(node('other','sink',0,null,[]))
-  link('R','received','end',r.assigned)
+  if(r.assigned)link('R','received','end',r.assigned)
+  if(r.secondary){
+    const s=r.secondary
+    const limitS=s.assigned===s.capacity?r.parts.reduce((v,p)=>v+q(p.second),0):q(s.capacity)
+    nodes.push(node('S','facility',0,limitS,[port('received',s.assigned)]))
+    link('S','received','end',s.assigned)
+  }
   return {schemaVersion:'openenviro-facility-network-v1',nodes,routes}
 }

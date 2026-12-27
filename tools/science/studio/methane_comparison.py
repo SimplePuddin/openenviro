@@ -1,11 +1,10 @@
 """Opt-in comparison of annual generation, independent of saved city results.
 
-The legacy column calls the existing Python SDK. The other column evaluates
+Both columns use the Python SDK. The default column evaluates
 the ten age offsets observed in LandGEM 3.03 METHANE and 3.1 A5-METHANE.
 See docs/models/landgem-evidence.md for the pinned XML review. This is not
 the v3.1 Emission Inventory model or a recalculation of a 3.02 workbook.
 """
-from math import exp, fsum
 from pathlib import Path
 import sys
 
@@ -30,15 +29,6 @@ def _scope():
     )
 
 
-def _worksheet(masses, elapsed, k, l0):
-    """Annual contribution of each earlier intake, 10 equal shares per cohort."""
-    def cohort(index, mass):
-        age = elapsed - index - 1
-        return fsum(k * l0 * mass * exp(-k * (age + j / 10)) for j in range(10)) / 10
-
-    return fsum(cohort(i, mass) for i, mass in enumerate(masses[:elapsed]))
-
-
 def compare(q):
     """Read a consecutive schedule. Intake is zero after the last supplied year."""
     fields(q, 'start end masses k l0 source')
@@ -54,11 +44,12 @@ def compare(q):
     l0 = num(q['l0'], 0, 1000, 'methane potential')
     waste = [LandfillGasWasteYear(start + i, num(m, 0, 1e9, 'annual mass'))
              for i, m in enumerate(masses)]
-    history = project_landfill_gas(waste, k, l0, end_year=end)
+    history = project_landfill_gas(waste, k, l0, end_year=end, legacy_R10=True)
+    default = project_landfill_gas(waste, k, l0, end_year=end)
     years = []
     for elapsed, row in enumerate(history['rows']):
         legacy = row['methane_volume']
-        left = _worksheet(masses, elapsed, k, l0)
+        left = default['rows'][elapsed]['methane_volume']
         years.append(dict(year=row['year'], accepted=row['accepted_mass'], legacy=legacy,
                           worksheet=left, delta=left - legacy))
     return dict(schema='oe-methane-comparison/1', inputs=dict(q, masses=list(masses)),

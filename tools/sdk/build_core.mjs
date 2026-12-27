@@ -12,7 +12,7 @@ if (!isAbsolute(rel) && !rel.startsWith('..'+sep) && rel !== '..') throw new Err
 const require = createRequire(join(root,'apps/web/package.json'));
 const ts = require('typescript');
 // Subpath exports keep distinct model contracts separate and avoid ambiguous barrel names.
-const required = ['population','waste','landfillWaste','landfillGas','landfillCapacity','cityScenario','checkedWaste'];
+const required = ['wasteStream','population','waste','landfillWaste','landfillGasV2','landfillCapacity','cityScenario','checkedWaste'];
 const optional = ['wasteAllocation','wasteCharacterization','wasteComposition','composition','fleet','fleetCollection','collectionFleet','fleetHcs','fleetScs','hcsFleet','scsFleet','fleetTransfer','collection','hcs','scs','transfer','transferStation','transferNetwork','fleetEconomics','compost','composting','compostMix','compostMaterials','compostConditioning','compostWindrow','windrowGeometry','windrowCapacity','compostAeration','compostFacility','windrow','landfillGeometry','landfillSizing','landfillScenario','landfillPhases','buswell','methane','methaneManagement','energyRecovery','climate','climateImpact','gasScenario','citySimulation','cityEngineering','scenarioComparison','populationCsv','populationCsvDraft','populationTemplates','localizedNumber','leachate','mrf','anaerobicDigestion','adMrfLink','adRecord','wasteToEnergy','wteRecord','thermalConversion','thermalRecord','facilityNetwork'];
 for (const name of required) if(!existsSync(join(source,name+'.ts'))) throw new Error('Required engineering module missing: '+name);
 const selected = [...new Set([...required,...optional.filter(name=>existsSync(join(source,name+'.ts')))])].sort();
@@ -60,15 +60,18 @@ for(const name of compiled){
   const p=join(dest,name+'.js');
   if(!existsSync(join(dest,name+'.d.ts')))throw new Error('Missing declaration '+name);
   const mod=await import(pathToFileURL(p).href);
-  exportsMap['./'+name]={types:'./dist/'+name+'.d.ts',import:'./dist/'+name+'.js'};
-  docs.push({module:name,exports:Object.keys(mod).sort()});
+  // Historical internal modules keep relative V1 imports. All public gas calls enter V2.
+  if (name === 'landfillGas') continue;
+  const publicName = name === 'landfillGasV2' ? 'landfillGas' : name;
+  exportsMap['./'+publicName]={types:'./dist/'+name+'.d.ts',import:'./dist/'+name+'.js'};
+  docs.push({module:publicName,exports:Object.keys(mod).sort()});
 }
 if(existsSync(join(dest,'index.js'))) throw new Error('Existing index module conflicts with SDK facade');
 const facade="export { projectPopulation } from './population.js';\nexport { dailyWaste } from './waste.js';\n";
 writeFileSync(join(dest,'index.js'),facade);writeFileSync(join(dest,'index.d.ts'),facade);
-const packageJson={name:'@simplepuddin/openenviro-core',version:'0.1.0-alpha.1',description:'OpenEnviro environmental engineering calculation SDK (alpha)',type:'module',private:true,license:'SEE LICENSE IN LICENSE',author:{name:'Hikmet Emre Kurtbay',url:'https://github.com/SimplePuddin'},engines:{node:'>=24'},exports:exportsMap,types:'./dist/index.d.ts',files:['dist','LICENSE','README.md','API.json'],repository:{type:'git',url:'git+https://github.com/SimplePuddin/openenviro.git',directory:'packages/core'},homepage:'https://simplepuddin.github.io/openenviro/',bugs:{url:'https://github.com/SimplePuddin/openenviro/issues'}};
+const packageJson={name:'@simplepuddin/openenviro-core',version:'0.1.0-alpha.1',description:'OpenEnviro environmental engineering calculation SDK (alpha)',type:'module',private:true,license:'MIT',author:{name:'Hikmet Emre Kurtbay',url:'https://github.com/SimplePuddin'},engines:{node:'>=24'},exports:exportsMap,types:'./dist/index.d.ts',files:['dist','LICENSE','README.md','API.json'],repository:{type:'git',url:'git+https://github.com/SimplePuddin/openenviro.git',directory:'packages/core'},homepage:'https://simplepuddin.github.io/openenviro/',bugs:{url:'https://github.com/SimplePuddin/openenviro/issues'}};
 writeFileSync(join(output,'package.json'),JSON.stringify(packageJson,null,2)+'\n');
 copyFileSync(join(root,'LICENSE'),join(output,'LICENSE'));
 writeFileSync(join(output,'API.json'),JSON.stringify(docs,null,2)+'\n');
-writeFileSync(join(output,'README.md'),`# OpenEnviro Core (Alpha)\n\nA dependency-free ESM engineering SDK. This is a local distribution candidate, not a claim of registry publication. Node 24+.\n\n\`import { dailyWaste, projectPopulation } from '@simplepuddin/openenviro-core';\`\n\nAdditional engineering model entry points: ${Object.keys(exportsMap).filter(x=>x!=='.').map(x=>'\n- `'+x+'`').join('')}\n\nSee API.json for runtime exports and dist/*.d.ts for signatures. Scientific screening only; no field validation or regulatory approval. See LICENSE for the interim rights notice and preserved prior MIT grant.\n`);
+writeFileSync(join(output,'README.md'),`# OpenEnviro Core (Alpha)\n\nA dependency-free ESM engineering SDK. This is a local distribution candidate, not a claim of registry publication. Node 24+.\n\n\`import { dailyWaste, projectPopulation } from '@simplepuddin/openenviro-core';\`\n\nAdditional engineering model entry points: ${Object.keys(exportsMap).filter(x=>x!=='.').map(x=>'\n- `'+x+'`').join('')}\n\nSee API.json for runtime exports and dist/*.d.ts for signatures. Scientific screening only; no field validation or regulatory approval. See LICENSE for the project MIT license.\n`);
 console.log('SDK compile and import PASS:',docs.length,'module subpaths');

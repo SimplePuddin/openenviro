@@ -36,7 +36,7 @@ def calculate_gas_scenario(data: GasScenarioInput) -> dict:
     l0=potential['methane_potential'] if data.potential_mode=='buswell' else data.methane_potential
     if data.potential_mode=='buswell' and l0==0 and potential['carbon_dioxide_volume']>0: raise ValidationError('CO2-only Buswell yield cannot be represented by methane-based FOD')
     f=(potential['methane_fraction'] if potential['methane_fraction'] is not None else .5) if data.potential_mode=='buswell' else data.methane_fraction
-    gas=project_landfill_gas(data.waste,data.decay_rate,l0,f,_get(data.waste[-1],'year')+post)
+    gas=project_landfill_gas(data.waste,data.decay_rate,l0,f,_get(data.waste[-1],'year')+post, legacy_R10=True)
     density=data.climate.methane_density_kg_per_m3
     management=project_methane_management(gas['rows'],data.management,data.collection_start_year,data.collection_end_year,methane_density_kg_per_m3=density)
     energy=project_energy_recovery(management['rows'],data.energy,density)

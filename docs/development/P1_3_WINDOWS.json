@@ -1,0 +1,58 @@
+{
+  "schema": "openenviro-local-preview-observation/1",
+  "recordedOn": "2026-12-26",
+  "release": "P1.3 AUTO",
+  "scope": "LOCAL_PREVIEW_STARTUP_AND_SYNTHETIC_DRAFT_ONLY",
+  "evidenceSource": "MAINTAINER_SUPPLIED_WINDOWS_CONSOLE",
+  "result": "PASS_REPORTED",
+  "reported": {
+    "commitPrefix": "781ca5360212",
+    "sourceFilesVerified": 1486,
+    "retainedModulesVerified": "PR43S",
+    "example": {
+      "origin": "SYNTHETIC",
+      "language": "tr",
+      "year": 2031,
+      "tonnesPerDay": 100,
+      "tonnesPerYear": 36500,
+      "receivers": 2
+    },
+    "scope": {
+      "packages": 7,
+      "goals": 98,
+      "pendingExternal": 22
+    },
+    "browserSignals": [
+      "KAPSAM_READY",
+      "STUDIO_READY",
+      "MAP_READY",
+      "DRAFT_ONLY",
+      "P13_AUTO_READY"
+    ],
+    "draft": {
+      "source": "B",
+      "receiver": "S",
+      "tonnesPerYear": 50,
+      "initialLimitTonnesPerYear": 40,
+      "initialExcessTonnesPerYear": 10,
+      "revisedLimitTonnesPerYear": 50,
+      "costEUR": 21200,
+      "approved": false
+    }
+  },
+  "matchedDevelopmentPackage": {
+    "name": "OpenEnviro_P1_3_Studio.zip",
+    "archiveSha256": "23c29e9c61929b2e8da1ed43a599c04263bd705486e5248e01a33e18dffa8360",
+    "commit": "781ca5360212115b7e7e13175b2072bbc5a678289503d0c1fe7afba3b6ebc765",
+    "tree": "e9fc5f8babe288ff20dca31540cff5dc96fd8cd45999d673d4d6edf11cd993c1",
+    "archiveDigestMeasuredOnWindows": false
+  },
+  "outsideScope": [
+    "MANUAL_WINDOWS_DRAG",
+    "ALLOCATION_APPROVAL",
+    "WINDOWS_EXPORT_AND_REOPEN",
+    "NATIVE_DEPLOYMENT",
+    "EXTERNAL_PILOT",
+    "SCIENTIFIC_ACCEPTANCE"
+  ]
+}

@@ -1,5 +1,31 @@
 # Roadmap
 
+## Şimdiki öncelik · Açık bilimsel çekirdek
+
+[Çalışan Kütahya örneği](README.md#run-the-kütahya-2024-example) ve iki dilde kütle, enerji ve metan denetimleri öncelikli. Sırada tesis girişlerinden proses çıkışlarına izlenebilir aktarım ve tek bir karşılaştırma modeliyle bağımsız sınama var. Kantar ve laboratuvar sonuçları geldiğinde örnek kalibre edilebilir. P5, yeni dersler ve yapay zekâ kapsamı beklemede.
+
+## V3.1 · Yedi teslimatın geçmişi
+
+27 Aralık 2026 · **P4 · 4/7 tarihsel durum.** [P3 Windows teyidi](docs/development/P3_WINDOWS.json) ve [P4 çalışma alanı](docs/development/P4.md). [P2 Windows teyidi](docs/development/P2_WINDOWS.json) ve [Academy](docs/development/P3.md). [P1.7 Windows kaydı](docs/development/P1_7_WINDOWS.json) ve [P2 denetimleri](docs/development/P2.md). P1.2–P1.6 aynı çalışma alanının ara önizlemeleridir. P1.7 FINAL ilk teslimatı toplar. Yeni bir P1.x dizisi açılmaz. Doğrulamayı engelleyen hata aynı teslimatın FIX kaydında çözülür. Kullanıcı her teslimatta tek ZIP’i tek Windows CMD satırıyla çalıştırır.
+
+| Sıra | Teslimat | Hedefler | Geçişte aranacak sonuç |
+| --- | --- | --- | --- |
+| 1 | P1.7 FINAL · Ortak mühendislik alanı | 11 · 08.01–08.10, 09.05 | Aynı revizyonda girdi, düzenleme, yıl, akış, onay ve dosyadan geri açma sınanır. P2 yalnızca doğrulanmış onaylı girdilerle başlar. |
+| 2 | P2 · Tesisler ve saha geometrisi | 19 · 01.01–01.08, 02.01–02.06, 09.01–09.04, 09.06 | Tesisten tesise akış, yan ürün, kapasite, takvim ve saha sınırları bağımsız dengeyle karşılaştırılır. |
+| 3 | P3 · Çevrimdışı Academy | 7 · 10.01–10.07 | Ders, eğitmen ve öğrenci görevleri çevrimdışı yeniden oynatılır. 10.02 ve 10.04 korunur. |
+| 4 | P4 · LCA, bölgesel veri ve lojistik | 17 · 03.01–03.08, 04.02, 07.01–07.08 | Kaynak, lisans, coğrafi kapsam ve rota varsayımları girdiden sonuca izlenir. |
+| 5 | P5 · Yatırım ve belirsizlik | 14 · 04.01, 04.03–04.06, 05.01–05.09 | Uygulanabilir seçenekler, fiyat tarihi, nakit akışı ve duyarlılık bağımsız örnekle doğrulanır. |
+| 6 | P6 · Mühendislik asistanı ve raporlama | 11 · 06.01–06.09, 09.07–09.08 | Öneri, açık onay, geri alma ve tekrar üretilebilir rapor aynı girdileri kullanır. |
+| 7 | P7 · Bilimsel inceleme, uyumluluk ve yayın | 19 · 02.07–02.08, 11.01–11.08, 12.01–12.09 | Önceki altı teslimatın kanıtları, eski dosyalar, izinler, bağımsız inceleme ve yayın kararı birlikte değerlendirilir. |
+
+**Toplam 98 hedef.** 12 tarihsel APEX grubu ve 140 iş kimliği korunur. 22 dış koşul ayrı izlenir. Her teslimatta sınanan kapsam, kalan bağımlılık ve sonraki sorumlu kaydedilir. Deneyler saha pilotu, bağımsız bilimsel kabul veya yayın izni sağlamaz.
+
+**Kabul sınırı.** PR43S / OE-470 özgün kurulum planını 12/12 tamamladı. Yedi geliştirme teslimatı bu sayacı değiştirmez. P1.6 Windows yerel önizlemesinde iki sekme, 20 yıllık görünüm ve yedi düğümlü sentetik taslak doğrulandı. 24 düğüm ve 64 hatlı ağın Windows üzerinde elle düzenlenmesi bu kaydın dışında kalır. P1.7 FINAL adı P1 teslimatının sınırını belirtir. Canlı sürüm ve bilimsel kabul ayrı kararlardır.
+
+[Plan on GitHub](https://github.com/SimplePuddin/openenviro/pull/14) · [P1.7 FINAL](docs/development/P1_7.md) · [P1.6 Windows](docs/development/P1_6_WINDOWS.json) · [P2 intake](docs/development/P2_HANDOFF.md) · [98 goals](docs/development/V31_SCOPE.md)
+
+## Product direction
+
 OpenEnviro is a research and education platform for transparent environmental engineering screening. The roadmap prioritizes a usable, reproducible product rather than the number of commits or tests. The [checkpoint](docs/development/checkpoint.json) records the accepted baseline and next increment; the [technical backlog](docs/development/technical-backlog.md) preserves original work-item identities and details. Historical items are not necessarily still open in their entirety.
 
 | Track | Scope and next work | Acceptance |
@@ -16,9 +42,17 @@ OpenEnviro is a research and education platform for transparent environmental en
 
 ## Current baseline and direction
 
-[PR43R OE460](https://github.com/SimplePuddin/openenviro/commit/76f4b4d3c51f77d77fd19703922d8c81fa5b450cb8616d818c06cbcad7c01ae8) is the accepted parent. [CI/CD](https://github.com/SimplePuddin/openenviro/actions/runs/51749980079), [SDK Readiness](https://github.com/SimplePuddin/openenviro/actions/runs/51749980098) and the [native record](https://github.com/SimplePuddin/openenviro/blob/ad18e9fda5556f0443fa25e8ede8c37beadb94e7c4f93ed9dc52bcb658ede5d7/receipts/76f4b4d3c51f77d77fd19703922d8c81fa5b450cb8616d818c06cbcad7c01ae8.json) agree on the same commit. Retain [private briefs](docs/development/PR43H_BRIEF.md), [fixed decisions](docs/development/PR43G_REGRET.md), [start years](docs/development/PR43F_TIMING.md), [contract periods](docs/development/PR43E_TERM.md), [reservation pricing](docs/development/PR43D_RESERVATION.md), [capacity review](docs/development/PR43C_NEEDS.md), [price and distance sensitivity](docs/development/PR43B_RANGES.md) and [download checks](docs/development/windows-browser-downloads.md).
+[PR43S OE470](https://github.com/SimplePuddin/openenviro/commit/297e54dafd88d858662a94f4f0528375e0f8d9c13d69b04db519915be908dae6) closed delivery 12 of 12 on the original candidate. [Main CI/CD](https://github.com/SimplePuddin/openenviro/actions/runs/51837173446), [SDK](https://github.com/SimplePuddin/openenviro/actions/runs/51837173414) and the [native receipt](https://github.com/SimplePuddin/openenviro/blob/4e01b9eda1c486a812a4b1245fc9a06b09df222c1355f241fd23b195405b553d/receipts/297e54dafd88d858662a94f4f0528375e0f8d9c13d69b04db519915be908dae6.json) identify the same source. The maintainer separately confirmed Windows synchronization and private backup. See the [five acceptance checks](docs/development/DELIVERY_12.md) and [recovery record](docs/development/PR43S_LINKS.md). Keep the [P1.0 and P1.1 task](docs/development/PR43S_LINKS.md) reproducible.
 
-**PR43S OE470 · delivery 12 of 12, candidate.** [Connect two facilities](docs/development/PR43S_LINKS.md) in one approved city revision. Require a municipal decision, legacy migration, cold recovery, reproducible offline distribution and the [98-goal scope matrix](docs/development/V31_SCOPE.md). Keep the scientific and publication decisions separate.
+**P1.6 local development.** [Browse one revision across years and trace dense routes](docs/development/P1_6.md). Keep draft and accepted figures distinct. [P1.5 Windows](docs/development/P1_5_WINDOWS.json) covers two tabs and the initial draft. Continue with year-specific allocation evidence, manual editing and usability checks before expanding limits.
+
+**P1.5 local development.** [Reconcile each output and inspect dense connections](docs/development/P1_5.md) with the same reviewed CityDesk inputs. The [P1.4 Windows confirmation](docs/development/P1_4_WINDOWS.json) covers two tabs and the synthetic draft. Keep [all 98 targets](docs/development/V31_SCOPE.md) and the 12 existing deliveries. Multi-material component characterization and independent field validation remain open.
+
+**P1.4 local development.** [Edit a typed facility network](docs/development/P1_4.md) against the existing city revision. Review exact annual balances and capacity before approval. Replay OE-CITY/8 from inputs. Retain all [98 goals](docs/development/V31_SCOPE.md). The [P1.3 Windows report](docs/development/P1_3_WINDOWS.json) covers the automatic synthetic walkthrough only. Multi-output transformations, dense layout, specialist invalidation and independent review remain open.
+
+**P1.3 local development.** [Move facility cards and edit allocations](docs/development/P1_3.md) within one city revision. Keep layout changes independent of engineering inputs. Restore an unfinished tab draft by project, revision and input basis. Resolve conflicts before review. Preserve the [two-receiver calculation](docs/development/P1_2.md) and the [98 goals](docs/development/V31_SCOPE.md).
+
+The [P1.2 FIX1 Windows observation](docs/development/P1_2_FIX1_WINDOWS.json) confirms the two preview tabs opened. Keep both previews separate from deployment evidence. There is no new installation slot or stable release.
 
 **V3.1 work order.** P1 begins with the project contract and accessible visual editor. P2 connects facility processes and site geometry. P3 extends the offline Academy. P4 handles inventories and regional logistics. P5 covers investment and uncertainty. P6 connects assistance to accountable reporting. P7 maintains evidence, compatibility and release decisions across all six areas. These seven work packages share the [existing delivery budget](docs/development/DELIVERY_12.md).
 

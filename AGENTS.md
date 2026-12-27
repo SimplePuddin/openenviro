@@ -19,11 +19,29 @@ Use [V3.1](docs/development/V31_SCOPE.md) as a permanent coverage register. Pres
 
 Prioritize the shared engineering workspace. Inspect projectOwner, CityDesk, facilityNetwork V1, annual dispatch and input archives before changing storage. Extend the existing owner. Require an explicit operating calendar, material balance and a new revision after approval. Replay from inputs. Report unsupported loops and stale results. Check equivalent pointer and keyboard actions, undo, language changes, offline recovery and accessible alternatives together.
 
-Group compatible changes into one user task with independently testable rollback boundaries. Keep one ZIP and one Windows CMD. Attach repairs to their original slot. PR43S uses the final planned slot in [DELIVERY_12](docs/development/DELIVERY_12.md). Never add a thirteenth slot by default. Block on a failed municipal decision, legacy migration, recovery, distribution replay or 98-row register check. Record all unfinished work with its evidence, limit, dependency and next decision. No repeated implementation of accepted work.
+Group compatible changes into one user task with independently testable rollback boundaries. Keep one ZIP and one Windows CMD. Attach repairs to their original slot. PR43S was accepted after recovery in the final planned slot in [DELIVERY_12](docs/development/DELIVERY_12.md). Never add a thirteenth slot by default. Block on a failed municipal decision, legacy migration, recovery, distribution replay or 98-row register check. Record all unfinished work with its evidence, limit, dependency and next decision. No repeated implementation of accepted work.
+
+**Current work order** · Prioritize the open scientific core, forward fraction routing and reproducible model comparisons. Run `python -B tools/science/golden.py` against the public Kütahya example. Keep P5, new Academy content and AI expansion deferred. Preserve prior coverage and Windows evidence as history.
+
+**Historical work order** · [P4](docs/development/P4.md) covers delivery 4/7. [P3 Windows](docs/development/P3_WINDOWS.json) confirms opening the Academy only. Separate provisional impacts, access scenarios, local rights and market assumptions from external acceptance.
+
+**Historical work order** · [P3](docs/development/P3.md), delivery 3/7. The [P2 Windows confirmation](docs/development/P2_WINDOWS.json) covers launch only. Keep the student export independent of the instructor answer key. Automation is never evidence of a participant. Preserve the two protected workshop checks. P4 follows with LCA, regional data and logistics.
+
+**Historical work order** · [P2](docs/development/P2.md) is delivery 2/7. Keep the [P1.7 Windows evidence](docs/development/P1_7_WINDOWS.json) limited to automatic launch and the restored draft. Recheck P2 against the approved revision, old files, balance oracles, independent DXF reader and browser evidence. Continue with P3, offline Academy. Corrections stay in the affected delivery.
+
+### Earlier increments
+
+Continue [P1.6](docs/development/P1_6.md) from the isolated development branch. Preserve the [P1.5 Windows observation](docs/development/P1_5_WINDOWS.json) as reported startup only. Check annual views against each study’s own year, capacity deltas, failure focus, keyboard route tracing, reversible arrangement and the explicit 24/64 example. Do not project a design-year network into other years or use graph reachability as a source allocation. Keep the accepted 12/12 delivery and all input readers intact.
+
+Preserve [P1.5](docs/development/P1_5.md) on an isolated development branch. Keep [P1.4 Windows](docs/development/P1_4_WINDOWS.json) as a maintainer confirmation of two tabs and a draft. Check each outlet independently, including compensating errors of one gram. Recheck study invalidation, selective reuse of an annual sorting feed, manual routing around cards, the 24-node / 64-route case and history-only OE-CITY/9. Preserve the nine older project readers and OE-CITY/1–8. No synthetic exercise authorizes deployment.
+
+Continue [P1.4](docs/development/P1_4.md) on an isolated development branch. Preserve typed material compatibility, dry and organic transfers, both legacy allocation forms, exact annual mass, non-additive city totals and approval by CityDesk. Recheck the eight-node task, oldest compatible file header across all history states, stale approvals, pointer and keyboard equivalence and [P1.3 Windows preview boundary](docs/development/P1_3_WINDOWS.json). Do not infer site suitability from a matching port.
+
+Preserve [P1.3](docs/development/P1_3.md) on an isolated development branch. Retain the [P1.2](docs/development/P1_2.md) regressions. Keep coordinates, incomplete drafts and tab history separate from the city file and approval ticket. Test pointer and keyboard placement, refusal of conflicting reroutes, tab recovery, stale revisions and revocation after undo. Treat the FIX1 Windows observation as launch evidence only. Test the one-receiver and two-receiver tasks together. Keep the daily V1 fields and each old file header intact. Select the narrowest supported reader across current, undo and redo states. Use distinct variables and typed checks for municipal file digests and independent replay paths. Keep preview evidence separate from release evidence. An additional installation requires an explicit budget decision.
 
 ## Licensing and provenance
 
-The project is public and the official application is free to use. Follow [the interim rights notice](LICENSE) and [licensing procedure](docs/development/licensing.md). Preserve all prior MIT grants and third-party notices; do not issue a blanket MIT grant for new protected material. Document external contributions and applicable permissions. Do not publish new registry artifacts or select the final license without authorization.
+Follow the [MIT License](LICENSE) and [third-party terms](docs/development/licensing.md). Preserve existing grants and attribution. Document external contributions and applicable permissions. Registry publication still requires authorization.
 
 ## Engineering contracts
 

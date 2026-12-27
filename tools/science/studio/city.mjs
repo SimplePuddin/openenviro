@@ -1,4 +1,5 @@
 /** Local city adapter. Only core readers may open a project or issue derived values. */
+import {isMap,inspect,daily,outdated} from './facility_map.mjs'
 import {evaluate,toDaily} from './link_plan.mjs'
 import {validateFacilityNetwork} from '../../../packages/core/src/facilityNetwork.ts'
 import {compostExample} from './plant_example.mjs'
@@ -89,13 +90,26 @@ async function imported(bytes){
   facilityNumbers(p.draft)
   return {doc:p.base,facility:p.draft,origin:'profile'}
 }
-function context(doc,run){
+function context(doc,run,studies){
   const row=run.annual.find(x=>x.year===doc.parameters.designYear.value)
   const order=(k,v)=>v&&typeof v==='object'&&!Array.isArray(v)?Object.fromEntries(Object.keys(v).sort().map(name=>[name,v[name]])):v
   const basis=sha(JSON.stringify({parameters:doc.parameters,location:doc.location},order))
-  return {basis,year:row.year,days:row.daysInYear,generated:row.annualGenerated,revision:doc.revision}
+  // Keep historical hashes intact. Multi-output studies also rely on the reviewed
+  // process inputs, never the revision, drawing, derived totals or tickets.
+  const {routing=null,flow=null,tail=null,plant=null,facility=null}=studies
+  const studyBasis=sha(JSON.stringify({basis,routing,flow,tail,plant,facility},order))
+  const lineFeed=studies.flowStudy?.design?.feed??null
+  return {basis,studyBasis,lineFeed,year:row.year,days:row.daysInYear,generated:row.annualGenerated,revision:doc.revision}
 }
 function replayLinks(plan,ctx){
+  if(isMap(plan)){
+    const stale=outdated(plan,ctx)
+    // Historical inputs must still be well-formed. Never issue totals against an obsolete city.
+    const result=inspect(plan,stale?{...ctx,year:plan.year,basis:plan.basis,studyBasis:plan.basis,historical:true,generated:1e9,days:366}:ctx)
+    check(!result.reason,result.reason)
+    const ledger=validateFacilityNetwork(daily(plan,result))
+    return stale?{revision:ctx.revision,reason:'stale'}:{...result,ledger}
+  }
   const result=evaluate(plan,ctx)
   if(result.reason==='stale')return {revision:ctx.revision,reason:'stale'}
   check(!result.reason,result.reason)
@@ -113,9 +127,9 @@ async function main(q){
       const base=parseProjectDocument(item.doc)
       const replay=replayKernelProject(base)
       check(replay.status==='READY','history')
-      if(Object.hasOwn(item,'links'))replayLinks(item.links,context(base,replay))
       const allocation=item.routing===undefined?null:routeStudy(base,replay,item.routing)
       const line=item.flow===undefined?null:flowStudy(base,item.routing,allocation,item.flow)
+      if(Object.hasOwn(item,'links'))replayLinks(item.links,context(base,replay,{...item,flowStudy:line}))
       const residual=item.tail===undefined?null:tailStudy(base,item.routing,allocation,item.flow,line,item.tail)
       if(item.plant!==undefined)plantStudy(base,item.routing,item.flow,item.tail,residual,item.plant)
       if(item.facility!==null){
@@ -226,7 +240,7 @@ async function main(q){
         plan:best?{cost:best.npCost,wet:best.wetTDay,annualOpex:best.annualOpex,capex:best.capex}:null}
     }
   }
-  view.linkContext=context(doc,run)
+  view.linkContext=context(doc,run,view)
   if(Object.hasOwn(q,'links')){
     view.links=q.links
     view.linkReport=replayLinks(q.links,view.linkContext)

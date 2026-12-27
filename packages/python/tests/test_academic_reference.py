@@ -8,7 +8,7 @@ from openenviro.climate import BIOGENIC_METHANE_GWP
 class AcademicReferenceTests(unittest.TestCase):
     def compare_case(self, start, end, published, rounding, baseline):
         waste = [LandfillGasWasteYear(y, 100000 if y <= 2000 else 200000) for y in range(start, end + 1)]
-        result = project_landfill_gas(waste, .05, 170, end_year=2021)
+        result = project_landfill_gas(waste, .05, 170, end_year=2021, legacy_R10=True)
         current = result['rows'][-1]['methane_volume']
         self.assertAlmostEqual(current, baseline, delta=1e-5)
         self.assertGreater(abs(current - published), rounding, 'Re-evaluate external reference status')

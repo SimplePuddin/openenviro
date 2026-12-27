@@ -1,14 +1,14 @@
 {
   "schemaVersion": 1,
   "acceptedBaseline": {
-    "commit": "76f4b4d3c51f77d77fd19703922d8c81fa5b450cb8616d818c06cbcad7c01ae8",
-    "tree": "bf42a0d1c145b516e2de60bddbc766fe94d45ec72d897facb3e365467abd4fc6",
-    "sourceCount": 1472,
+    "commit": "297e54dafd88d858662a94f4f0528375e0f8d9c13d69b04db519915be908dae6",
+    "tree": "e2baa6b0b56c2b10fcc7d26fbba8aaf95d2dcd7a72dfd270dbe2bca39aa11170",
+    "sourceCount": 1481,
     "nativeStatus": "DEPLOYED_VERIFIED",
-    "sourceZipSha256": "44545fdfd0207612dc5ddc34ed5151e6e112dfe3b6e6c7e48e3994fdf9efd3d4",
+    "sourceZipSha256": "bf45416c42500ca86f933b745bbe5b88284870c8b2fb8c36fb0e8cf4e1c538ac",
     "ciRuns": {
-      "web": 51749980079,
-      "sdk": 51749980098
+      "web": 51837173446,
+      "sdk": 51837173414
     },
     "typescriptTests": 4033,
     "pythonTests": 448,
@@ -16,31 +16,47 @@
     "connectTools": 27,
     "shell": "f85ea79a4619a8fa4b3eaf54caed48a4",
     "sourceZipScope": "CI_DEVELOPMENT_HANDOFF",
-    "sourceArtifactId": 17834203237,
-    "nativeReceiptPublished": true
+    "sourceArtifactId": 17868747066,
+    "nativeReceiptPublished": true,
+    "candidateRuns": {
+      "web": 51829086492,
+      "sdk": 51829086515
+    },
+    "validationTip": "4e01b9eda1c486a812a4b1245fc9a06b09df222c1355f241fd23b195405b553d",
+    "delivery": "PR43S / OE-470",
+    "acceptedInstallations": 12,
+    "plannedInstallations": 12,
+    "localSyncAndPrivateBackup": "MAINTAINER_WINDOWS_RECOVERY_LOG"
   },
   "increment": {
-    "name": "PR43S / OE-470 municipal decision and shared receiver",
-    "status": "CANDIDATE_UNTIL_EXACT_COMMIT_EVIDENCE",
+    "name": "P4 / 4 of 7 / LCA, regional data and logistics",
+    "status": "LOCAL_DEVELOPMENT",
+    "priorPreview": {
+      "release": "P3 AUTO",
+      "windowsStartup": "PASS_REPORTED",
+      "evidence": "docs/development/P3_WINDOWS.json",
+      "scope": "WINDOWS_STARTUP_AND_ACADEMY_VIEW_ONLY",
+      "commit": "838fa3c8f391b3d32476fd18441a8ab702f9e923c7b7b436d3c06b199a8ccbdc"
+    },
     "scope": [
-      "Delivery 12 of 12. PR43H through PR43R accepted. Keep corrections in this slot.",
-      "P1.0 city-bound annual flow contract, V1 mass ledger and explicit cycle refusal.",
-      "P1.1 connect by pointer or keyboard, review capacity, compare, approve, undo and replay.",
-      "Gate migration, interrupted recovery, distribution and all 98 V3.1 goals. See PR43S_LINKS.md and V31_SCOPE.md."
+      "17 technical checks, including 6 protected cases.",
+      "External clearance pending for 03.05, 03.07, 04.02, 07.01, 07.06.",
+      "WasteStream/1 at receiving gates, Kütahya collection estimate, L10 with explicit R10 replay."
     ],
-    "next": "Require exact native, candidate, main, Pages, validation, local sync and private backup evidence. Track all residual limits in V31_SCOPE.md. No automatic new delivery or stable release."
+    "next": "Open scientific core. Prioritize process balances after WasteStream/1. P5 deferred."
   },
   "scientific": {
     "reference": "OPEN_REFERENCE_DISCREPANCY",
     "archive": "ARCHIVE_PENDING_EXTERNAL_REVIEW",
-    "stable": "BLOCKED_EXTERNAL_ACCEPTANCE"
+    "stable": "BLOCKED_EXTERNAL_ACCEPTANCE",
+    "sdkTiming": "FOD-L10/1. Printed series regression only. Original 3.02 workbook unverified."
   },
   "compatibility": {
-    "webBytesFrozen": true,
+    "webBytesFrozen": false,
     "archives": "V1-V9",
     "connect": "0.1.0-alpha.9 local candidate, 27 read-only tools; no registry publication",
     "publishedTagsUnchanged": true,
     "rename": "deferred until approved final migration",
-    "license": "INTERIM_PUBLIC_SOURCE_NEW_RIGHTS_RESERVED_PRIOR_MIT_PRESERVED"
+    "license": "MIT_PROJECT_CODE_SEPARATE_THIRD_PARTY_TERMS"
   }
 }
