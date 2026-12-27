@@ -1,4 +1,5 @@
 import {acApp} from './academy_ui.mjs';
+import {atlasPanel} from './p4_ui.mjs';
 import {works} from './p2_ui.mjs';
 import {facilityBoard} from './facility_board.js';
 import {isMap} from './facility_map.mjs';
@@ -49,7 +50,9 @@ const btn=(id,text,fn,c='secondary')=>{const b=el('button',text,c);b.type='butto
 const apiDesk=q=>api('desk',q);
 let state=null,recent=[],seed=null,raw=null,note='',preview=null,page='home',mode=0,step=0,search='',goal='city',compare=null,linked=null,error='',loading=false;
 const current=()=>state?.view, key=()=>({id:current().doc.id,revision:current().doc.revision});
-const p2=works({root,ui,title,tr,apiDesk,current,key,go:(where,scroll=true)=>{page=where;draw(scroll)},btn,message});
+const p4=atlasPanel({root,ui,title,tr,apiDesk,current,key,go:(where,scroll=true)=>{page=where;draw(scroll)},btn,message,
+  plant:async()=>{page='project';draw();await p2.enter(document.documentElement.dataset.p2Example===key().id&&key().revision===2)}});
+const p2=works({startP4:settings=>p4.enter(settings),root,ui,title,tr,apiDesk,current,key,go:(where,scroll=true)=>{page=where;draw(scroll)},btn,message});
 const short=v=>v.title+' · r'+v.revision+' · '+v.id;
 const dt=()=>tr('t/day','t/gün','t/Tag'),yr=()=>tr('t/year','t/yıl','t/Jahr');
 const storeKey='oe-city-draft/1';
@@ -79,7 +82,7 @@ const updates=typeof BroadcastChannel==='function'?new BroadcastChannel('oe-city
 if(updates)updates.onmessage=({data})=>{
   if(linked?.id===data.id&&linked.revision<data.revision){retireLinked();}
   if(current()?.doc.id!==data.id||current().doc.revision>=data.revision)return;
-  if(page==='works'||page==='capacity'||page==='dispatch'||page==='links'||page==='board'){
+  if(page==='atlas'||page==='works'||page==='capacity'||page==='dispatch'||page==='links'||page==='board'){
     network.leave();assistant.leave();if(page==='links')links.leave();page='home';recent=[];state=null;draw();
     home().then(()=>message(tr('Project changed. Reopen the current revision.',
       'Proje değişti. Güncel sürümü yeniden aç.','Projekt geändert. Aktuelle Revision öffnen.'),true)).catch(problem);
@@ -98,6 +101,7 @@ function message(text,bad=false){
   if(bad)x.scrollIntoView({block:'nearest'});
 }
 function problem(e){
+  if(page==='atlas')return p4.error(e);
   if(page==='works')return p2.error(e);
   const [code,k]=e.message.split(':');
   const why={
@@ -819,7 +823,12 @@ function engineering(v){
       return p2.enter(document.documentElement.dataset.p2Example===v.doc.id&&v.doc.revision===2)
     },'')
     work.disabled=!named
-    handover.append(work)
+    const atlasButton=btn('p4-open',tr('Open P4 study','P4 çalışmasını aç','P4-Studie öffnen'),()=>{
+      if(!named||current()!==v||!head.isConnected)throw Error('conflict')
+      return p4.enter()
+    },'')
+    atlasButton.disabled=!named
+    handover.append(work,atlasButton)
     handover.append(check,small(named?tr('Recheck all inputs, capacities and receiving fees before transfer.',
       'Aktarımdan önce tüm girdileri, kapasiteleri ve alım bedellerini yeniden hesapla.',
       'Eingaben, Kapazitäten und Annahmekosten vor Übergabe neu prüfen.'):explanation),out)
@@ -1362,7 +1371,7 @@ function draw(scroll=true){
   root.replaceChildren();
   if(page!=='home'&&page!=='preview'&&page!=='impact'&&page!=='split'&&page!=='investment')root.append(btn('home',tr('All projects','Tüm projeler','Alle Projekte'),home));
   const msg=el('div','','desk-status');msg.id='city-message';msg.setAttribute('role','status');msg.setAttribute('aria-live','polite');root.append(msg);
-  ({academy,works:p2.render,board:board.render,links:links.render,dispatch:network.render,capacity:assistant.render,investment:splitView,split:splitView,impact:impactView,home:welcome,edit:editor,joint:jointEditor,routes:routes.editor,flow:flows.editor,tail:tails.editor,plant:plants.editor,preview:review,project})[page]();
+  ({academy,atlas:p4.render,works:p2.render,board:board.render,links:links.render,dispatch:network.render,capacity:assistant.render,investment:splitView,split:splitView,impact:impactView,home:welcome,edit:editor,joint:jointEditor,routes:routes.editor,flow:flows.editor,tail:tails.editor,plant:plants.editor,preview:review,project})[page]();
   root.dataset.page=page;
   const doc=(page==='preview'?preview?.view:current())?.doc;
   root.dataset.project=doc?.id||'';root.dataset.revision=doc?.revision||'';

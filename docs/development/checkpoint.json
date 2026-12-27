@@ -29,20 +29,20 @@
     "localSyncAndPrivateBackup": "MAINTAINER_WINDOWS_RECOVERY_LOG"
   },
   "increment": {
-    "name": "P3 / 3 of 7 / Offline Academy",
+    "name": "P4 / 4 of 7 / LCA, regional data and logistics",
     "status": "LOCAL_DEVELOPMENT",
     "priorPreview": {
-      "release": "P2 AUTO",
+      "release": "P3 AUTO",
       "windowsStartup": "PASS_REPORTED",
-      "evidence": "docs/development/P2_WINDOWS.json",
-      "scope": "WINDOWS_STARTUP_AND_FACILITY_VIEW_ONLY",
-      "commit": "7772fd32ecc56615139ccba56935ab3a47d5f32248fbb7dcfc253cb3b6a14d24"
+      "evidence": "docs/development/P3_WINDOWS.json",
+      "scope": "WINDOWS_STARTUP_AND_ACADEMY_VIEW_ONLY",
+      "commit": "838fa3c8f391b3d32476fd18441a8ab702f9e923c7b7b436d3c06b199a8ccbdc"
     },
     "scope": [
-      "10.01 to 10.07, including protected 10.02 and 10.04.",
-      "Technical evidence for the pilot tools only. Two human cohorts still required."
+      "17 technical checks, including 6 protected cases.",
+      "External clearance pending for 03.05, 03.07, 04.02, 07.01, 07.06."
     ],
-    "next": "P4 / LCA, regional data and logistics. Keep P3 fixes within this delivery."
+    "next": "P5 / Investment and uncertainty. Keep repairs in P4."
   },
   "scientific": {
     "reference": "OPEN_REFERENCE_DISCREPANCY",

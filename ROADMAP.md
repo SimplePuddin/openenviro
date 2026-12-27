@@ -2,7 +2,7 @@
 
 ## V3.1 · Yedi büyük teslimat
 
-26 Aralık 2026 · **P3 · 3/7, ardından P4.** [P2 Windows teyidi](docs/development/P2_WINDOWS.json) ve [Academy](docs/development/P3.md). [P1.7 Windows kaydı](docs/development/P1_7_WINDOWS.json) ve [P2 denetimleri](docs/development/P2.md). P1.2–P1.6 aynı çalışma alanının ara önizlemeleridir. P1.7 FINAL ilk teslimatı toplar. Yeni bir P1.x dizisi açılmaz. Doğrulamayı engelleyen hata aynı teslimatın FIX kaydında çözülür. Kullanıcı her teslimatta tek ZIP’i tek Windows CMD satırıyla çalıştırır.
+27 Aralık 2026 · **P4 · 4/7, ardından P5.** [P3 Windows teyidi](docs/development/P3_WINDOWS.json) ve [P4 çalışma alanı](docs/development/P4.md). [P2 Windows teyidi](docs/development/P2_WINDOWS.json) ve [Academy](docs/development/P3.md). [P1.7 Windows kaydı](docs/development/P1_7_WINDOWS.json) ve [P2 denetimleri](docs/development/P2.md). P1.2–P1.6 aynı çalışma alanının ara önizlemeleridir. P1.7 FINAL ilk teslimatı toplar. Yeni bir P1.x dizisi açılmaz. Doğrulamayı engelleyen hata aynı teslimatın FIX kaydında çözülür. Kullanıcı her teslimatta tek ZIP’i tek Windows CMD satırıyla çalıştırır.
 
 | Sıra | Teslimat | Hedefler | Geçişte aranacak sonuç |
 | --- | --- | --- | --- |

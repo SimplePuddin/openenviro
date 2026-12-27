@@ -1,0 +1,32 @@
+{
+  "schema": "openenviro-local-preview-observation/1",
+  "recordedOn": "2026-12-27",
+  "release": "P3 AUTO",
+  "scope": "WINDOWS_STARTUP_AND_ACADEMY_VIEW_ONLY",
+  "result": "PASS_REPORTED",
+  "evidenceSource": "MAINTAINER_CONFIRMATION",
+  "reported": {
+    "browserSignals": [
+      "P3_AUTO_READY"
+    ],
+    "tabsOpened": 2,
+    "academyOpened": true
+  },
+  "matchedDevelopmentPackage": {
+    "name": "OpenEnviro_P3_Studio.zip",
+    "archiveSha256": "7a7f500e641351bb43f6d668ef8c2ab11b06f815d220212a688eb98cfabeedd6",
+    "commit": "838fa3c8f391b3d32476fd18441a8ab702f9e923c7b7b436d3c06b199a8ccbdc",
+    "tree": "66ab07197da3932c8435fb10ccd264879cd3f68812b41d3afd98308da9cc83e2",
+    "archiveDigestMeasuredOnWindows": false
+  },
+  "outsideScope": [
+    "WINDOWS_CONSOLE_DETAILS",
+    "LESSON_RESULTS",
+    "WINDOWS_EXPORT_AND_REOPEN",
+    "PROJECT_APPROVAL",
+    "MEASURED_FIELD_DATA",
+    "PILOT",
+    "DEPLOYMENT",
+    "P4_WINDOWS"
+  ]
+}

@@ -37,7 +37,7 @@ const groups=['Özet|Overview|Übersicht','Akışlar|Flows|Ströme','Ayırma|Sor
 const opts={years:'1–20',growth:'%/a',ramp:'%/a',capS:'t/d',capO:'t/d',capM:'t/d',sale:'EUR/t',sortFee:'EUR/t',sortPower:'kWh/t',hotCap:'t/d',
  width:'m',depth:'m',top:'m',hallW:'m',hallD:'m',hallH:'m',density:'t/m³',capDepth:'m',after:'1–30',rain:'mm/a',evap:'mm/a',cod:'mg/L',nitrogen:'mg/L',capacity:'m³/d',k:'1/a',l0:'Nm³/t',
  closure:'EUR/m²',care:'EUR/a',monitor:'EUR/a',treatFee:'EUR/m³',gasFee:'EUR/Nm³',placeFee:'EUR/t',invest:'EUR',densityCH4:'kg/Nm³',gwp:'kg CO₂e/kg CH₄',electricPrice:'EUR/kWh',elevations:'m',order:'',datum:'',survey:'',source:''}
-export function works({root,ui,title,tr,apiDesk,current,key,go,btn,message}){
+export function works({startP4,root,ui,title,tr,apiDesk,current,key,go,btn,message}){
  const t=(a,b,c)=>tr(b,a,c), local=s=>t(...s.split('|')), name=k=>local(words[k]||[k,k,k].join('|'))
  const css=document.createElement('link')
  css.rel='stylesheet';css.href='/p2.css'
@@ -139,6 +139,12 @@ export function works({root,ui,title,tr,apiDesk,current,key,go,btn,message}){
    activeYear.onchange=()=>{st.index=Number(activeYear.value);refresh();document.getElementById('pw-year').focus()}
    const intro=n('div','pw-lead',n('div','',n('div','pw-kicker','P2    ·    2 / 7    ·    '+sub),title(t('Tesisler ve saha','Facilities and site','Anlagen und Gelände')),
      tag(a.year+'  ·  r'+a.revision+'  ·  '+fmt(a.grams/1e6,6)+' '+annual+'  ·  '+a.days+' '+days+'  ·  '+a.routes.length+' '+t('hat','routes','Verbindungen'))),line(back,n('label','',yr,activeYear),run))
+   const nextP4=btn('pw-atlas',t('Tasarım yılını P4’e aktar','Use design year in P4','Auslegungsjahr in P4 übernehmen'),()=>{
+     if(!r||st.report!==r||current()!==v)throw Error('conflict')
+     return startP4(structuredClone(st.settings))
+   })
+   nextP4.disabled=!r||!r.geometry.ready
+   intro.append(nextP4)
    const tabs=n('div','pw-switch')
    for(const [i,l] of groups.entries()){
      const b=simple('tab-'+i,local(l),()=>selectTab(i))
@@ -167,7 +173,7 @@ export function works({root,ui,title,tr,apiDesk,current,key,go,btn,message}){
        if(field.value===s[k])return
        s[k]=field.value
        field.removeAttribute('aria-invalid')
-       st.dirty=true;st.report=null;host.dataset.ready='no'
+       st.dirty=true;st.report=null;nextP4.disabled=true;host.dataset.ready='no'
        activeYear.disabled=true;output.replaceChildren();save.replaceChildren();feedback();message('')
      }
      field.oninput=update;field.onchange=update

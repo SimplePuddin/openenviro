@@ -114,6 +114,14 @@ def inspect_scope(base=BASE):
           all(r[5]=='TEST_GECTI' and r[8].startswith('P3 ·') for r in items if r[0] in p3),'P3 scope')
     check(any(r[0]=='10.07' and r[6]=='BEKLIYOR' and 'altyapısı' in r[8] for r in items),'No participant acceptance')
     reviewed.update(p3-{'10.02','10.04'})
+    w3=json.loads((d/'P3_WINDOWS.json').read_bytes())
+    check(sha256(json.dumps(w3,sort_keys=True,ensure_ascii=False).encode('utf8')).hexdigest()=='2bc177a8c5e7682c6619a2c33bc5d3c4a62c61cecefe61643488297e2469b526'
+          and 'P3_AUTO_READY' in contents,'P3 Windows confirmation boundary')
+    check({r[0] for r in items if 'P3_WINDOWS.json' in r[7]}=={'10.01'},'P3 Windows placement')
+    p4=set('03.01 03.02 03.03 03.04 03.05 03.06 03.07 03.08 04.02 07.01 07.02 07.03 07.04 07.05 07.06 07.07 07.08'.split())
+    check(p4=={r[0] for r in items if r[2]=='P4'}=={r[0] for r in items if '[P4](P4.md)' in r[7]} and
+          all(r[5]=='TEST_GECTI' and r[8].startswith('P4 ·') for r in items if r[0] in p4),'P4 scope')
+    reviewed.update(p4-{'03.02','03.04','03.06','07.04','07.05','07.08'})
     observed16=set('08.01 08.02 08.05 08.07 08.09 01.01 01.03 01.08'.split())
     check({r[0] for r in items if 'P1_6_WINDOWS.json' in r[7]}==
           {r[0] for r in items if '[P1.6 Windows](P1_6_WINDOWS.json)' in r[7]}==observed16,'P1.6 placement')
@@ -122,8 +130,8 @@ def inspect_scope(base=BASE):
           {r[0] for r in items if r[5]=='TEST_GECTI' and r[4]!='Korunan'}==reviewed and
           all('P1.7' in r[8] for r in items if r[0] in p1),'P1.7 reviewed coverage')
     work=json.loads((d/'implementation-queue.json').read_text(encoding='utf8'))['development']
-    check(work['order']==['P1.7 FINAL','P2','P3','P4','P5','P6','P7'] and work['next']=='P4' and
-          work['track']==work['order'][2] and work['fixPolicy']=='same delivery','Seven delivery order')
+    check(work['order']==['P1.7 FINAL','P2','P3','P4','P5','P6','P7'] and work['next']=='P5' and
+          work['track']==work['order'][3] and work['fixPolicy']=='same delivery','Seven delivery order')
     p15=set('08.01 08.02 08.03 08.04 08.05 08.06 08.07 08.09 08.10 09.05 01.01 01.03 01.08 12.03'.split())
     check({r[0] for r in items if 'P1_4_WINDOWS.json' in r[7]}=={'08.02','08.05','08.09'},'P1.4 confirmation placement')
     check({r[0] for r in items if 'P1_5.md' in r[7]}==p15 and all(r[5]==expected(r[0]) for r in items if r[0] in p15),

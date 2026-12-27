@@ -250,6 +250,9 @@ class CityDesk:
         book = self.current(key,rev)
         v = book['current']
         common = 'op id revision'
+        if op in ('p4-start','p4-run','p4-export','p4-import'):
+            from p4_study import request as review_p4
+            return review_p4(self,book,q)
         if op in ('p2-start','p2-defaults','p2-study','p2-restore'):
             from p2_study import study
             return study(book,q)

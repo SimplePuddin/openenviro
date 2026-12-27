@@ -345,12 +345,12 @@
     }
   ],
   "development": {
-    "track": "P3",
+    "track": "P4",
     "status": "LOCAL_DEVELOPMENT",
     "dependsOn": [
       "OE-470"
     ],
-    "scope": "Delivery 3 of 7. Offline Academy. Check P3.md, P2_WINDOWS.json and V31_SCOPE.md. Participant evidence pending.",
+    "scope": "Delivery 4 of 7. See P4.md, P3_WINDOWS.json and V31_SCOPE.md. Keep external permissions, parity and field observations separate.",
     "order": [
       "P1.7 FINAL",
       "P2",
@@ -360,7 +360,7 @@
       "P6",
       "P7"
     ],
-    "next": "P4",
+    "next": "P5",
     "fixPolicy": "same delivery"
   }
 }

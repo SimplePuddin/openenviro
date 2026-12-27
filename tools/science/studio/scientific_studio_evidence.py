@@ -110,7 +110,7 @@ CHECKS[-1:-1] = [
     'Downloaded city and facility files replay the same revision in the core',
     'Handoff requires consent and archive restore opens a separate city after invalid file refusal']
 CHECKS.insert(-1,'Recovery file restores approved inputs and undo history under a separate project identity')
-ASSETS += ['academy.py','academy_core.mjs','academy_task.mjs','academy_ui.mjs','academy.css','p2_study.py','p2_geometry.py','p2_process.py','p2_view.mjs','p2_ui.mjs','p2.css','p2_intake.py','flow_balance.mjs','engineering_model.mjs','facility_map.mjs','facility_paths.mjs','facility_board.js','facility_board.css','facility_scene.js','flow_canvas.js','link_session.mjs','link_plan.mjs','link_ui.js','links.css']
+ASSETS += ['p4_data.py','p4_transport.py','p4_lca.py','p4_study.py','p4_ui.mjs','p4.css','academy.py','academy_core.mjs','academy_task.mjs','academy_ui.mjs','academy.css','p2_study.py','p2_geometry.py','p2_process.py','p2_view.mjs','p2_ui.mjs','p2.css','p2_intake.py','flow_balance.mjs','engineering_model.mjs','facility_map.mjs','facility_paths.mjs','facility_board.js','facility_board.css','facility_scene.js','flow_canvas.js','link_session.mjs','link_plan.mjs','link_ui.js','links.css']
 ASSETS += ['city.mjs', 'city_desk.py', 'desk_checks.mjs', 'desk.js', 'desk.css', 'city_evidence.py']
 SHOTS += ['city-home.png','city-mobile-tr.png','city-results.png']
 
